@@ -28,23 +28,31 @@ namespace TrainIdle.Game
         private readonly RailNetwork network;
         private readonly Wallet wallet;
         private readonly DevelopmentManager development;
+        private readonly InventoryManager inventory;
 
         private readonly List<TrainState> trains = new List<TrainState>();
         private int nextTrainId = 1;
 
         public FleetManager(DefinitionDatabase definitions, GameBalance balance, RailNetwork network, Wallet wallet)
-            : this(definitions, balance, network, wallet, null)
+            : this(definitions, balance, network, wallet, null, null)
         {
         }
 
         public FleetManager(DefinitionDatabase definitions, GameBalance balance, RailNetwork network,
             Wallet wallet, DevelopmentManager development)
+            : this(definitions, balance, network, wallet, development, null)
+        {
+        }
+
+        public FleetManager(DefinitionDatabase definitions, GameBalance balance, RailNetwork network,
+            Wallet wallet, DevelopmentManager development, InventoryManager inventory)
         {
             this.definitions = definitions;
             this.balance = balance;
             this.network = network ?? new RailNetwork(null, null);
             this.wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
             this.development = development;
+            this.inventory = inventory;
         }
 
         public string SaveKey => "fleet";
@@ -52,6 +60,7 @@ namespace TrainIdle.Game
         public RailNetwork Network => network;
         public GameBalance Balance => balance;
         public DevelopmentManager Development => development;
+        public InventoryManager Inventory => inventory;
 
         public double DockDuration => balance != null ? Math.Max(0d, balance.dockSeconds) : 4d;
 
@@ -101,7 +110,12 @@ namespace TrainIdle.Game
                     starter.dockRemaining = 0d;
                     starter.segmentTime = 0d;
                     starter.legSpeedFactor = EvaluateConditionSpeedFactor(starter);
+                    RestockTrainDeliveriesAtStation(starter, balance.starterRouteFrom);
                 }
+            }
+            else if (balance.starterRouteFrom != null)
+            {
+                RestockTrainDeliveriesAtStation(starter, balance.starterRouteFrom);
             }
 
             trains.Add(starter);
@@ -351,6 +365,8 @@ namespace TrainIdle.Game
 
             if (network.FindTrack(fromId, toId) == null) return false;
 
+            RestockTrainDeliveriesAtStation(train, network.GetStation(fromId));
+
             train.direction = dir;
             train.nextStopIndex = nextIndex;
             train.docked = false;
@@ -373,7 +389,8 @@ namespace TrainIdle.Game
             string stationId = train.route.stops[train.stopIndex];
             StationDef destStation = network.GetStation(stationId);
 
-            BigNumber payout = CalculateTripIncome(stats, track.Length, destStation, track.Scenic);
+            BigNumber payout = UnloadAndScoreArrival(train, stats, track.Length, stationId, destStation, track.Scenic,
+                out double deliveredCargoWeight);
             if (!payout.IsZero)
             {
                 wallet.Add(payout);
@@ -381,8 +398,16 @@ namespace TrainIdle.Game
                 train.lifetimeEarnings += payout;
             }
 
-            if (development != null && destStation != null && stats.CargoCapacity > 0f)
-                development.RecordCargoDelivery(destStation, stats.CargoCapacity * stats.WelfareRateMultiplier);
+            if (development != null && destStation != null && deliveredCargoWeight > 0d)
+                development.RecordCargoDelivery(destStation, deliveredCargoWeight * stats.WelfareRateMultiplier);
+
+            if (inventory != null && (train.autoStoreMaterialsAtStop || train.storeMaterialsNextStop))
+            {
+                train.storeMaterialsNextStop = false;
+                inventory.StoreAllMaterialsFromTrain(train, out _);
+            }
+
+            RestockTrainDeliveriesAtStation(train, destStation);
 
             if (train.autoRepair && train.condition <= train.autoRepairThreshold)
                 TryAutoRepairAtStation(train);
@@ -608,16 +633,249 @@ namespace TrainIdle.Game
             train.segmentTime = newProfile.TimeAtPosition(preservedPosition);
         }
 
-        // ---- Economy & Estimates ----
+        // ---- Cargo Hold, Auto-Restock, Deliveries & Station Transfers ----
 
-        public BigNumber CalculateTripIncome(TrainStats stats, float trackLength, StationDef destination = null, bool scenicTrack = false)
+        public StationDef GetCurrentStation(TrainState train)
         {
-            double passengerFare = balance != null ? balance.passengerFarePerUnit : 0.05d;
+            if (train == null || train.route == null || train.route.stops.Count == 0) return null;
+            int idx = Mathf.Clamp(train.stopIndex, 0, train.route.stops.Count - 1);
+            return network.GetStation(train.route.stops[idx]);
+        }
+
+        public ResourceDef GetResourceDef(string resourceId)
+        {
+            if (definitions == null || string.IsNullOrEmpty(resourceId)) return null;
+            definitions.TryGet(resourceId, out ResourceDef def);
+            return def;
+        }
+
+        public float GetTrainTotalCargoWeight(TrainState train)
+        {
+            if (train == null || train.cargo == null) return 0f;
+            float total = 0f;
+            for (int i = 0; i < train.cargo.Count; i++)
+            {
+                ResourceStack s = train.cargo[i];
+                if (s.amount <= 0L) continue;
+                ResourceDef def = GetResourceDef(s.resourceId);
+                total += s.amount * (def != null ? def.WeightPerUnit : 1f);
+            }
+            return total;
+        }
+
+        public float GetTrainMaterialsWeight(TrainState train)
+        {
+            if (train == null || train.cargo == null) return 0f;
+            float total = 0f;
+            for (int i = 0; i < train.cargo.Count; i++)
+            {
+                ResourceStack s = train.cargo[i];
+                if (s.amount <= 0L) continue;
+                ResourceDef def = GetResourceDef(s.resourceId);
+                if (def != null && def.Category == ResourceCategory.UpgradeMaterial)
+                    total += s.amount * def.WeightPerUnit;
+            }
+            return total;
+        }
+
+        public ResourceDef ResolveStationDeliverySupply(StationDef station)
+        {
+            if (station != null && station.Supplies != null)
+            {
+                for (int i = 0; i < station.Supplies.Count; i++)
+                {
+                    ResourceDef r = station.Supplies[i];
+                    if (r != null && r.Category == ResourceCategory.Delivery)
+                        return r;
+                }
+            }
+            return balance != null && balance.defaultDelivery != null &&
+                   balance.defaultDelivery.Category == ResourceCategory.Delivery
+                ? balance.defaultDelivery
+                : null;
+        }
+
+        private bool UsesDiscreteCargo(TrainState train)
+        {
+            if (train != null && train.cargo != null && train.cargo.Count > 0) return true;
+            if (balance != null && balance.defaultDelivery != null) return true;
+            foreach (StationDef st in network.Stations)
+            {
+                if (st != null && st.Supplies != null)
+                {
+                    for (int i = 0; i < st.Supplies.Count; i++)
+                        if (st.Supplies[i] != null && st.Supplies[i].Category == ResourceCategory.Delivery)
+                            return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool IsDemandedByStation(StationDef station, ResourceDef resource)
+        {
+            if (station == null || resource == null || station.Demands == null || station.Demands.Count == 0)
+                return false;
+            for (int i = 0; i < station.Demands.Count; i++)
+                if (station.Demands[i] == resource) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Auto-restocks free normal cargo capacity with the station's supplied Delivery resource.
+        /// Any UpgradeMaterials left in the train's hold reduce how many Deliveries fit.
+        /// </summary>
+        public void RestockTrainDeliveriesAtStation(TrainState train, StationDef station)
+        {
+            if (train == null) return;
+            if (train.cargo == null) train.cargo = new List<ResourceStack>();
+
+            ResourceDef supply = ResolveStationDeliverySupply(station);
+            if (supply == null) return;
+
+            float normalCap = Mathf.Max(0f, GetStats(train).CargoCapacity);
+            float usedWeight = GetTrainTotalCargoWeight(train);
+            float freeWeight = normalCap - usedWeight;
+            if (freeWeight <= 1e-4f) return;
+
+            long unitsToLoad = (long)Math.Floor((freeWeight + 1e-4f) / supply.WeightPerUnit);
+            if (unitsToLoad > 0L)
+                InventoryManager.AddToCargoList(train.cargo, supply.Id, unitsToLoad);
+        }
+
+        private BigNumber UnloadAndScoreArrival(
+            TrainState train, TrainStats stats, float trackLength,
+            string stationId, StationDef destination, bool scenicTrack,
+            out double deliveredCargoWeight)
+        {
+            double passengerMoney = EvaluatePassengerMoney(stats, trackLength, destination, scenicTrack);
+            if (stats.PassengerCapacity >= 0.5f)
+                EventBus.Publish(new PassengersTransported(train.id, stationId, Mathf.RoundToInt(stats.PassengerCapacity)));
+
             double cargoRate = balance != null ? balance.cargoRatePerUnit : 0.03d;
-            double deliveryValue = balance != null && balance.defaultDelivery != null
-                ? Math.Max(0.1d, balance.defaultDelivery.BaseValue)
+            double cargoMoney = 0d;
+            deliveredCargoWeight = 0d;
+
+            if (!UsesDiscreteCargo(train))
+            {
+                deliveredCargoWeight = Math.Max(0d, stats.CargoCapacity);
+                cargoMoney = deliveredCargoWeight * trackLength * cargoRate * 1d;
+            }
+            else if (train.cargo != null)
+            {
+                double demandBonus = balance != null ? Math.Max(1d, balance.demandedDeliveryBonus) : 1.25d;
+                for (int i = train.cargo.Count - 1; i >= 0; i--)
+                {
+                    ResourceStack s = train.cargo[i];
+                    if (s.amount <= 0L)
+                    {
+                        train.cargo.RemoveAt(i);
+                        continue;
+                    }
+
+                    ResourceDef def = GetResourceDef(s.resourceId);
+                    if (def == null || def.Category != ResourceCategory.Delivery)
+                        continue;
+
+                    double stackWeight = s.amount * def.WeightPerUnit;
+                    double demandMul = IsDemandedByStation(destination, def) ? demandBonus : 1d;
+                    cargoMoney += stackWeight * trackLength * cargoRate * Math.Max(0.1d, def.BaseValue) * demandMul;
+                    deliveredCargoWeight += stackWeight;
+
+                    EventBus.Publish(new ResourceDelivered(train.id, stationId, def.Id, s.amount, stackWeight));
+                    train.cargo.RemoveAt(i);
+                }
+            }
+
+            double townMul = development != null && destination != null
+                ? development.GetStationPayoutMultiplier(destination)
                 : 1d;
 
+            double total = (passengerMoney + cargoMoney) * townMul * Math.Max(0f, stats.MoneyMultiplier);
+            return total > 0d ? new BigNumber(total) : BigNumber.Zero;
+        }
+
+        public bool TryStoreCargoItem(int trainId, string resourceId, long amount, out string message)
+        {
+            TrainState train = GetTrain(trainId);
+            if (train == null || inventory == null)
+            {
+                message = "Storage unavailable.";
+                return false;
+            }
+
+            if (!inventory.TryStoreFromTrainToUniversal(train, resourceId, amount, out _, out message))
+                return false;
+
+            if (train.docked)
+                RestockTrainDeliveriesAtStation(train, GetCurrentStation(train));
+
+            EventBus.Publish(new FleetChanged(train.id));
+            return true;
+        }
+
+        public bool TryStoreAllMaterialsOrQueue(int trainId, out string message)
+        {
+            TrainState train = GetTrain(trainId);
+            if (train == null || inventory == null)
+            {
+                message = "Storage unavailable.";
+                return false;
+            }
+
+            if (train.docked)
+            {
+                train.storeMaterialsNextStop = false;
+                long moved = inventory.StoreAllMaterialsFromTrain(train, out message);
+                if (moved > 0L)
+                {
+                    RestockTrainDeliveriesAtStation(train, GetCurrentStation(train));
+                    EventBus.Publish(new FleetChanged(train.id));
+                }
+                return moved > 0L;
+            }
+
+            train.storeMaterialsNextStop = !train.storeMaterialsNextStop;
+            message = train.storeMaterialsNextStop
+                ? "Queued: Materials will unload to Universal Storage at the next station stop!"
+                : "Cancelled queued station material unload.";
+            EventBus.Publish(new FleetChanged(train.id));
+            return true;
+        }
+
+        public void SetAutoStoreMaterials(int trainId, bool enabled)
+        {
+            TrainState train = GetTrain(trainId);
+            if (train == null) return;
+            train.autoStoreMaterialsAtStop = enabled;
+            if (enabled) train.storeMaterialsNextStop = false;
+
+            if (enabled && train.docked && inventory != null)
+            {
+                long moved = inventory.StoreAllMaterialsFromTrain(train, out _);
+                if (moved > 0L)
+                    RestockTrainDeliveriesAtStation(train, GetCurrentStation(train));
+            }
+            EventBus.Publish(new FleetChanged(train.id));
+        }
+
+        public bool TryWithdrawCargoItem(int trainId, string resourceId, long amount, out string message)
+        {
+            TrainState train = GetTrain(trainId);
+            if (train == null || inventory == null)
+            {
+                message = "Storage unavailable.";
+                return false;
+            }
+
+            float cap = Mathf.Max(0f, GetStats(train).CargoCapacity);
+            return inventory.TryWithdrawFromUniversalToTrain(train, cap, resourceId, amount, out _, out message);
+        }
+
+        // ---- Economy & Estimates ----
+
+        private double EvaluatePassengerMoney(TrainStats stats, float trackLength, StationDef destination, bool scenicTrack)
+        {
+            double passengerFare = balance != null ? balance.passengerFarePerUnit : 0.05d;
             RegionDef region = destination != null ? destination.Region : null;
             double comfortFactor = region != null
                 ? region.EvaluateComfortSuitability(stats.Comfort)
@@ -629,9 +887,51 @@ namespace TrainIdle.Game
                 comfortFactor *= 1d + (stats.Comfort - 1d) * scenicBonus;
             }
 
-            double passengerMoney = stats.PassengerCapacity * trackLength * passengerFare * comfortFactor;
+            return stats.PassengerCapacity * trackLength * passengerFare * comfortFactor;
+        }
+
+        public BigNumber CalculateTripIncome(TrainStats stats, float trackLength, StationDef destination = null, bool scenicTrack = false)
+        {
+            double cargoRate = balance != null ? balance.cargoRatePerUnit : 0.03d;
+            double deliveryValue = balance != null && balance.defaultDelivery != null
+                ? Math.Max(0.1d, balance.defaultDelivery.BaseValue)
+                : 1d;
+
+            double passengerMoney = EvaluatePassengerMoney(stats, trackLength, destination, scenicTrack);
             double cargoMoney = stats.CargoCapacity * trackLength * cargoRate * deliveryValue;
 
+            double townMul = development != null && destination != null
+                ? development.GetStationPayoutMultiplier(destination)
+                : 1d;
+
+            double total = (passengerMoney + cargoMoney) * townMul * Math.Max(0f, stats.MoneyMultiplier);
+            return total > 0d ? new BigNumber(total) : BigNumber.Zero;
+        }
+
+        private BigNumber EstimateLegIncomeForTrain(
+            TrainState train, TrainStats stats, float trackLength,
+            StationDef origin, StationDef destination, bool scenicTrack)
+        {
+            if (!UsesDiscreteCargo(train))
+                return CalculateTripIncome(stats, trackLength, destination, scenicTrack);
+
+            ResourceDef supply = ResolveStationDeliverySupply(origin);
+            if (supply == null)
+                return CalculateTripIncome(stats, trackLength, destination, scenicTrack);
+
+            float matWeight = (train.autoStoreMaterialsAtStop || train.storeMaterialsNextStop)
+                ? 0f
+                : GetTrainMaterialsWeight(train);
+            float freeForDeliveries = Mathf.Max(0f, stats.CargoCapacity - matWeight);
+            long units = (long)Math.Floor((freeForDeliveries + 1e-4f) / supply.WeightPerUnit);
+            double delivWeight = units * supply.WeightPerUnit;
+
+            double cargoRate = balance != null ? balance.cargoRatePerUnit : 0.03d;
+            double demandBonus = balance != null ? Math.Max(1d, balance.demandedDeliveryBonus) : 1.25d;
+            double demandMul = IsDemandedByStation(destination, supply) ? demandBonus : 1d;
+
+            double passengerMoney = EvaluatePassengerMoney(stats, trackLength, destination, scenicTrack);
+            double cargoMoney = delivWeight * trackLength * cargoRate * Math.Max(0.1d, supply.BaseValue) * demandMul;
             double townMul = development != null && destination != null
                 ? development.GetStationPayoutMultiplier(destination)
                 : 1d;
@@ -663,10 +963,11 @@ namespace TrainIdle.Game
                 TrackDef track = network.FindTrack(train.route.stops[idx], train.route.stops[next]);
                 if (track == null) return BigNumber.Zero;
 
+                StationDef orig = network.GetStation(train.route.stops[idx]);
                 StationDef dest = network.GetStation(train.route.stops[next]);
                 TravelProfile profile = new TravelProfile(track.Length, effectiveSpeed, stats.Acceleration);
                 cycleTime += profile.TotalTime + DockDuration;
-                cyclePayout += CalculateTripIncome(stats, track.Length, dest, track.Scenic);
+                cyclePayout += EstimateLegIncomeForTrain(train, stats, track.Length, orig, dest, track.Scenic);
                 idx = next;
             }
 
@@ -774,17 +1075,24 @@ namespace TrainIdle.Game
             }
 
             BigNumber cost = loco.UpgradeCost.MoneyCostAt(train.locomotiveLevel);
-            if (!wallet.TrySpend(cost))
+            if (!wallet.CanAfford(cost))
             {
                 reason = $"Need ${cost}.";
                 return false;
             }
+
+            if (inventory != null && !inventory.CanAffordUpgradeCurveMaterials(loco.UpgradeCost, train.locomotiveLevel, out reason))
+                return false;
+
+            wallet.TrySpend(cost);
+            inventory?.TrySpendUpgradeCurveMaterials(loco.UpgradeCost, train.locomotiveLevel, out _);
 
             double preservedPos = CaptureCurrentSegmentPosition(train);
             train.locomotiveLevel++;
             ResyncSegmentForNewSpeed(train, preservedPos);
 
             reason = null;
+            EventBus.Publish(new TrainPartUpgraded(train.id, isLocomotive: true, train.locomotiveLevel));
             EventBus.Publish(new FleetChanged(train.id));
             return true;
         }
@@ -824,14 +1132,24 @@ namespace TrainIdle.Game
             }
 
             BigNumber cost = def.UpgradeCost.MoneyCostAt(ws.level);
-            if (!wallet.TrySpend(cost))
+            if (!wallet.CanAfford(cost))
             {
                 reason = $"Need ${cost}.";
                 return false;
             }
 
+            if (inventory != null && !inventory.CanAffordUpgradeCurveMaterials(def.UpgradeCost, ws.level, out reason))
+                return false;
+
+            wallet.TrySpend(cost);
+            inventory?.TrySpendUpgradeCurveMaterials(def.UpgradeCost, ws.level, out _);
+
             ws.level++;
+            if (train.docked && def.Category == WagonCategory.Cargo)
+                RestockTrainDeliveriesAtStation(train, GetCurrentStation(train));
+
             reason = null;
+            EventBus.Publish(new TrainPartUpgraded(train.id, isLocomotive: false, ws.level));
             EventBus.Publish(new FleetChanged(train.id));
             return true;
         }
@@ -849,15 +1167,24 @@ namespace TrainIdle.Game
             }
 
             BigNumber cost = new BigNumber(Math.Max(0d, wagonDef.CraftMoney));
-            if (!wallet.TrySpend(cost))
+            if (!wallet.CanAfford(cost))
             {
                 reason = $"Need ${cost}.";
                 return false;
             }
 
+            if (inventory != null && !inventory.CanAffordMaterials(wagonDef.CraftMaterials, out reason))
+                return false;
+
+            wallet.TrySpend(cost);
+            inventory?.TrySpendMaterials(wagonDef.CraftMaterials, out _);
+
             double preservedPos = CaptureCurrentSegmentPosition(train);
             train.wagons.Add(new WagonState { defId = wagonDef.Id, level = 0 });
             ResyncSegmentForNewSpeed(train, preservedPos);
+
+            if (train.docked && wagonDef.Category == WagonCategory.Cargo)
+                RestockTrainDeliveriesAtStation(train, GetCurrentStation(train));
 
             reason = null;
             EventBus.Publish(new FleetChanged(train.id));
@@ -883,9 +1210,17 @@ namespace TrainIdle.Game
             WagonDef def = null;
             if (definitions != null) definitions.TryGet(train.wagons[wagonIndex].defId, out def);
 
+            if (def != null && def.Category == WagonCategory.Cargo && !train.docked && GetTrainMaterialsWeight(train) > 0.01f)
+            {
+                reason = "Unload carried materials at a station before selling a Cargo Wagon.";
+                return false;
+            }
+
             double preservedPos = CaptureCurrentSegmentPosition(train);
             train.wagons.RemoveAt(wagonIndex);
             ResyncSegmentForNewSpeed(train, preservedPos);
+
+            TrimCargoAfterCapacityDrop(train);
 
             BigNumber refund = GetWagonSellRefund(def);
             if (!refund.IsZero) wallet.Add(refund);
@@ -893,6 +1228,28 @@ namespace TrainIdle.Game
             reason = null;
             EventBus.Publish(new FleetChanged(train.id));
             return true;
+        }
+
+        private void TrimCargoAfterCapacityDrop(TrainState train)
+        {
+            if (train == null || train.cargo == null || train.cargo.Count == 0) return;
+
+            float newCap = Mathf.Max(0f, GetStats(train).CargoCapacity);
+            if (train.docked && inventory != null && GetTrainMaterialsWeight(train) > newCap + 1e-4f)
+                inventory.StoreAllMaterialsFromTrain(train, out _);
+
+            float excess = GetTrainTotalCargoWeight(train) - newCap;
+            for (int i = train.cargo.Count - 1; i >= 0 && excess > 1e-4f; i--)
+            {
+                ResourceStack s = train.cargo[i];
+                ResourceDef r = GetResourceDef(s.resourceId);
+                if (r == null || r.Category != ResourceCategory.Delivery) continue;
+
+                long drop = Math.Min(s.amount, Math.Max(1L, (long)Math.Ceiling((excess - 1e-4f) / r.WeightPerUnit)));
+                s.amount -= drop;
+                excess -= drop * r.WeightPerUnit;
+                if (s.amount <= 0L) train.cargo.RemoveAt(i);
+            }
         }
 
         public bool TrySetRoute(int trainId, RouteData newRoute, out string reason)
@@ -917,6 +1274,8 @@ namespace TrainIdle.Game
             train.dockRemaining = 0d;
             train.segmentTime = 0d;
             train.legSpeedFactor = EvaluateConditionSpeedFactor(train);
+
+            RestockTrainDeliveriesAtStation(train, GetCurrentStation(train));
 
             reason = null;
             EventBus.Publish(new FleetChanged(train.id));
@@ -945,6 +1304,7 @@ namespace TrainIdle.Game
                 {
                     foreach (TrainState t in snap.trains)
                     {
+                        if (t.cargo == null) t.cargo = new List<ResourceStack>();
                         if (!t.brokenDown && t.condition <= 0f) t.condition = 1f;
                         if (t.autoRepairThreshold <= 0f) t.autoRepairThreshold = 0.5f;
                         if (t.legSpeedFactor <= 0f) t.legSpeedFactor = EvaluateConditionSpeedFactor(t);

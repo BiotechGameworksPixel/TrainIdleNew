@@ -87,7 +87,12 @@ namespace TrainIdle.Game
 
         private void OnDestroy()
         {
-            if (Instance == this) Instance = null;
+            context?.Dispose();
+            if (Instance == this)
+            {
+                Instance = null;
+                GameContext.Clear();
+            }
         }
 
 #if UNITY_EDITOR

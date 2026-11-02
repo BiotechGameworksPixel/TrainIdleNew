@@ -16,6 +16,7 @@ namespace TrainIdle.EditorTools
     {
         public const string TrainsDir = "Assets/_Project/Art/Sprites/Trains";
         public const string WorldDir = "Assets/_Project/Art/Sprites/World";
+        public const string ItemsDir = "Assets/_Project/Art/Sprites/Items";
         public const string UiDir = "Assets/_Project/Art/UI";
 
         public const string LocoRedTankPath = TrainsDir + "/Spr_Loco_RedTankEngine.png";
@@ -32,6 +33,12 @@ namespace TrainIdle.EditorTools
         public const string BgGrassPath = WorldDir + "/Spr_Bg_GrassStrip.png";
         public const string BgRailTiePath = WorldDir + "/Spr_Bg_RailTie.png";
         public const string BgSteelRailPath = WorldDir + "/Spr_Bg_SteelRail.png";
+        public const string WorldGroundSalvagePath = WorldDir + "/Spr_World_GroundSalvage.png";
+
+        public const string ResGeneralCratesPath = ItemsDir + "/Spr_Res_GeneralCrates.png";
+        public const string ResResinLumberPath = ItemsDir + "/Spr_Res_ResinLumber.png";
+        public const string ResScrapSteelPath = ItemsDir + "/Spr_Res_ScrapSteel.png";
+        public const string ResBrassGearsPath = ItemsDir + "/Spr_Res_BrassGears.png";
 
         public const string UiPanel9SlicePath = UiDir + "/Spr_UI_Panel9Slice.png";
         public const string UiCard9SlicePath = UiDir + "/Spr_UI_Card9Slice.png";
@@ -58,6 +65,12 @@ namespace TrainIdle.EditorTools
             public Sprite BgGrass;
             public Sprite BgRailTie;
             public Sprite BgSteelRail;
+            public Sprite WorldGroundSalvage;
+
+            public Sprite ResGeneralCrates;
+            public Sprite ResResinLumber;
+            public Sprite ResScrapSteel;
+            public Sprite ResBrassGears;
 
             public Sprite UiPanel9Slice;
             public Sprite UiCard9Slice;
@@ -86,6 +99,7 @@ namespace TrainIdle.EditorTools
         {
             Directory.CreateDirectory(TrainsDir);
             Directory.CreateDirectory(WorldDir);
+            Directory.CreateDirectory(ItemsDir);
             Directory.CreateDirectory(UiDir);
 
             // Trains & Wagons
@@ -110,6 +124,13 @@ namespace TrainIdle.EditorTools
             WritePngIfNeeded(BgGrassPath, overwriteExisting, DrawGrassTile);
             WritePngIfNeeded(BgRailTiePath, overwriteExisting, () => DrawSolidBevel(8, 4, new Color32(98, 66, 42, 255), new Color32(68, 44, 28, 255)));
             WritePngIfNeeded(BgSteelRailPath, overwriteExisting, DrawSteelRail);
+            WritePngIfNeeded(WorldGroundSalvagePath, overwriteExisting, DrawGroundSalvageBundle);
+
+            // Resources & Cargo Icons
+            WritePngIfNeeded(ResGeneralCratesPath, overwriteExisting, DrawCrateIcon);
+            WritePngIfNeeded(ResResinLumberPath, overwriteExisting, DrawLumberIcon);
+            WritePngIfNeeded(ResScrapSteelPath, overwriteExisting, DrawScrapSteelIcon);
+            WritePngIfNeeded(ResBrassGearsPath, overwriteExisting, DrawBrassGearIcon);
 
             // UI 9-Slice & Map
             WritePngIfNeeded(UiPanel9SlicePath, overwriteExisting, () => DrawNineSliceBox(16, 16,
@@ -141,6 +162,12 @@ namespace TrainIdle.EditorTools
                 BgGrass = PixelArtSpritePostprocessor.ImportAndLoadSprite(BgGrassPath),
                 BgRailTie = PixelArtSpritePostprocessor.ImportAndLoadSprite(BgRailTiePath),
                 BgSteelRail = PixelArtSpritePostprocessor.ImportAndLoadSprite(BgSteelRailPath),
+                WorldGroundSalvage = PixelArtSpritePostprocessor.ImportAndLoadSprite(WorldGroundSalvagePath),
+
+                ResGeneralCrates = PixelArtSpritePostprocessor.ImportAndLoadSprite(ResGeneralCratesPath),
+                ResResinLumber = PixelArtSpritePostprocessor.ImportAndLoadSprite(ResResinLumberPath),
+                ResScrapSteel = PixelArtSpritePostprocessor.ImportAndLoadSprite(ResScrapSteelPath),
+                ResBrassGears = PixelArtSpritePostprocessor.ImportAndLoadSprite(ResBrassGearsPath),
 
                 UiPanel9Slice = PixelArtSpritePostprocessor.ImportAndLoadSprite(UiPanel9SlicePath, new Vector4(4, 4, 4, 4)),
                 UiCard9Slice = PixelArtSpritePostprocessor.ImportAndLoadSprite(UiCard9SlicePath, new Vector4(3, 3, 3, 3)),
@@ -597,6 +624,126 @@ namespace TrainIdle.EditorTools
             FillRect(t, 2, 2, 12, 5, red);
             FillRect(t, 2, 5, 5, 4, cab);
             FillRect(t, 11, 7, 2, 3, dark);
+            t.Apply();
+            return t;
+        }
+
+        private static Texture2D DrawCrateIcon()
+        {
+            Texture2D t = NewTex(16, 16);
+            Color32 outline = new Color32(34, 24, 16, 255);
+            Color32 wood = new Color32(182, 128, 72, 255);
+            Color32 plank = new Color32(154, 102, 54, 255);
+            Color32 highlight = new Color32(214, 162, 98, 255);
+
+            FillRect(t, 2, 2, 12, 12, outline);
+            FillRect(t, 3, 3, 10, 10, wood);
+            FillRect(t, 3, 7, 10, 2, plank);
+            FillRect(t, 3, 11, 10, 2, highlight);
+            for (int d = 0; d < 8; d++)
+                t.SetPixel(4 + d, 4 + d, plank);
+            t.Apply();
+            return t;
+        }
+
+        private static Texture2D DrawLumberIcon()
+        {
+            Texture2D t = NewTex(16, 16);
+            Color32 bark = new Color32(96, 62, 36, 255);
+            Color32 pine = new Color32(168, 116, 64, 255);
+            Color32 cut = new Color32(232, 192, 124, 255);
+            Color32 strap = new Color32(78, 86, 98, 255);
+
+            // 3 stacked pine logs
+            FillRect(t, 2, 3, 12, 4, bark);
+            FillRect(t, 3, 4, 9, 2, pine);
+            FillRect(t, 12, 4, 2, 2, cut);
+
+            FillRect(t, 2, 7, 12, 4, bark);
+            FillRect(t, 3, 8, 9, 2, pine);
+            FillRect(t, 12, 8, 2, 2, cut);
+
+            FillRect(t, 4, 11, 10, 3, bark);
+            FillRect(t, 5, 11, 7, 2, pine);
+            FillRect(t, 12, 11, 2, 2, cut);
+
+            FillRect(t, 6, 3, 2, 11, strap);
+            t.Apply();
+            return t;
+        }
+
+        private static Texture2D DrawScrapSteelIcon()
+        {
+            Texture2D t = NewTex(16, 16);
+            Color32 dark = new Color32(42, 48, 58, 255);
+            Color32 steel = new Color32(138, 152, 172, 255);
+            Color32 shine = new Color32(206, 218, 232, 255);
+            Color32 rust = new Color32(164, 88, 52, 255);
+
+            // Crossed riveted steel I-beam / girder plates
+            FillRect(t, 2, 3, 12, 4, dark);
+            FillRect(t, 3, 4, 10, 2, steel);
+            FillRect(t, 3, 5, 10, 1, shine);
+
+            FillRect(t, 3, 8, 11, 5, dark);
+            FillRect(t, 4, 9, 9, 3, steel);
+            FillRect(t, 4, 11, 9, 1, shine);
+            t.SetPixel(5, 10, rust);
+            t.SetPixel(8, 10, dark);
+            t.SetPixel(11, 10, rust);
+            t.Apply();
+            return t;
+        }
+
+        private static Texture2D DrawBrassGearIcon()
+        {
+            Texture2D t = NewTex(16, 16);
+            Color32 outline = new Color32(64, 46, 18, 255);
+            Color32 brass = new Color32(226, 182, 68, 255);
+            Color32 bright = new Color32(252, 224, 122, 255);
+            Color32 clear = new Color32(0, 0, 0, 0);
+
+            // Cog teeth
+            FillRect(t, 7, 1, 2, 14, outline);
+            FillRect(t, 1, 7, 14, 2, outline);
+            FillRect(t, 3, 3, 10, 10, outline);
+            FillCircle(t, 8, 8, 5, brass);
+            FillCircle(t, 7, 9, 3, bright);
+            FillCircle(t, 8, 8, 2, outline);
+            t.SetPixel(8, 8, clear);
+            t.SetPixel(7, 8, clear);
+            t.SetPixel(8, 7, clear);
+            t.SetPixel(7, 7, clear);
+            t.Apply();
+            return t;
+        }
+
+        private static Texture2D DrawGroundSalvageBundle()
+        {
+            // 28x20 trackside crate + steel beam with warm golden glint outline so it stands out on the rails
+            Texture2D t = NewTex(28, 20);
+            Color32 glint = new Color32(250, 214, 96, 235);
+            Color32 outline = new Color32(28, 24, 20, 255);
+            Color32 wood = new Color32(178, 122, 66, 255);
+            Color32 woodDark = new Color32(132, 86, 44, 255);
+            Color32 steel = new Color32(146, 162, 184, 255);
+            Color32 shine = new Color32(216, 228, 242, 255);
+
+            // Crate with golden highlight rim
+            FillRect(t, 2, 1, 16, 14, glint);
+            FillRect(t, 3, 1, 14, 13, outline);
+            FillRect(t, 4, 2, 12, 11, wood);
+            FillRect(t, 4, 7, 12, 2, woodDark);
+
+            // Leaning steel girder & brass sparkle on right
+            FillRect(t, 13, 3, 13, 6, outline);
+            FillRect(t, 14, 4, 11, 4, steel);
+            FillRect(t, 14, 7, 11, 1, shine);
+
+            // Sparkle star above crate
+            FillRect(t, 21, 13, 1, 5, glint);
+            FillRect(t, 19, 15, 5, 1, glint);
+            t.SetPixel(21, 15, new Color32(255, 255, 255, 255));
             t.Apply();
             return t;
         }

@@ -41,6 +41,11 @@ namespace TrainIdle.Game
         public BigNumber lifetimeMaintenanceSpent;
         public int breakdownCount;
 
+        // Cargo Hold & Station Transfer Rules
+        public List<ResourceStack> cargo = new List<ResourceStack>();
+        public bool autoStoreMaterialsAtStop;
+        public bool storeMaterialsNextStop;
+
         // Stats
         public double odometer;
         public BigNumber lifetimeEarnings;
@@ -126,5 +131,51 @@ namespace TrainIdle.Game
     {
         public readonly int TrainId;
         public FleetChanged(int trainId) { TrainId = trainId; }
+    }
+
+    public readonly struct ResourceDelivered
+    {
+        public readonly int TrainId;
+        public readonly string StationId;
+        public readonly string ResourceId;
+        public readonly long Amount;
+        public readonly double Weight;
+
+        public ResourceDelivered(int trainId, string stationId, string resourceId, long amount, double weight)
+        {
+            TrainId = trainId;
+            StationId = stationId;
+            ResourceId = resourceId;
+            Amount = amount;
+            Weight = weight;
+        }
+    }
+
+    public readonly struct PassengersTransported
+    {
+        public readonly int TrainId;
+        public readonly string StationId;
+        public readonly int Count;
+
+        public PassengersTransported(int trainId, string stationId, int count)
+        {
+            TrainId = trainId;
+            StationId = stationId;
+            Count = count;
+        }
+    }
+
+    public readonly struct TrainPartUpgraded
+    {
+        public readonly int TrainId;
+        public readonly bool IsLocomotive;
+        public readonly int NewLevel;
+
+        public TrainPartUpgraded(int trainId, bool isLocomotive, int newLevel)
+        {
+            TrainId = trainId;
+            IsLocomotive = isLocomotive;
+            NewLevel = newLevel;
+        }
     }
 }

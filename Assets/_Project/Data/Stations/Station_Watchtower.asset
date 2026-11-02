@@ -24,8 +24,11 @@ MonoBehaviour:
   buildingPrefabOverride: {fileID: 0}
   buildingSize: {x: 248, y: 112}
   buildingTint: {r: 1, g: 1, b: 1, a: 1}
-  supplies: []
-  demands: []
+  supplies:
+  - {fileID: 11400000, guid: 8b4a35c0477397545b01a8bf70ff2bca, type: 2}
+  demands:
+  - {fileID: 11400000, guid: 8b4a35c0477397545b01a8bf70ff2bca, type: 2}
+  - {fileID: 11400000, guid: 8688fddcad100e34abb15efdf9824d7a, type: 2}
   townCargoPerLevel: 120
   townBonusPerLevel: 0.06
   maxTownLevel: 10

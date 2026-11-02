@@ -60,6 +60,24 @@ namespace TrainIdle.Data
         [Tooltip("Wear rate multiplier while Check-Up Overhaul is active (0.5 = half wear).")]
         [Range(0.05f, 1f)] public float overhaulWearMultiplier = 0.50f;
 
+        [Header("Cargo, Overloading & Encounters")]
+        [Tooltip("Extra cargo weight ratio allowed above normal capacity when picking up items mid-route (0.10 = +10% overload; pickups beyond this throw out equal-weight deliveries).")]
+        [Range(0f, 0.25f)] public float overloadBufferRatio = 0.10f;
+        [Tooltip("Bonus delivery payout multiplier when a destination station explicitly demands that resource.")]
+        [Range(1f, 2f)] public float demandedDeliveryBonus = 1.25f;
+        [Tooltip("Seconds of active train travel between trackside ground pickups spawning.")]
+        [Min(3f)] public float groundPickupIntervalSeconds = 11f;
+        [Tooltip("Seconds a trackside ground pickup stays clickable before scrolling past.")]
+        [Min(4f)] public float groundPickupLifetimeSeconds = 16f;
+        [Tooltip("Seconds of active train travel between random travel event prompts.")]
+        [Min(8f)] public float travelEventIntervalSeconds = 28f;
+        [Tooltip("Seconds a travel event prompt stays open before safely auto-resolving Choice B.")]
+        [Min(8f)] public float travelEventExpirySeconds = 35f;
+        [Tooltip("Offline seconds per automatic salvage material roll into Universal Storage.")]
+        [Min(30f)] public float offlineSecondsPerSalvageRoll = 120f;
+        [Tooltip("Maximum offline salvage rolls awarded in a single offline return.")]
+        [Min(0)] public int maxOfflineSalvageRolls = 20;
+
         [Header("Manager")]
         [Min(1)] public int maxTrains = 1;
     }

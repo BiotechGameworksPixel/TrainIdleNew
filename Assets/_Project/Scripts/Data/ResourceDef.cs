@@ -5,16 +5,23 @@ namespace TrainIdle.Data
     [CreateAssetMenu(menuName = "TrainIdle/Resource", fileName = "Resource_")]
     public class ResourceDef : GameDefinition
     {
+        [Header("Cargo & Economy Properties")]
+        [Tooltip("Delivery = station freight sold on arrival; UpgradeMaterial = salvaged/rewarded crafting & upgrade parts.")]
         [SerializeField] private ResourceCategory category;
 
         [Tooltip("Share of a cargo wagon's weight capacity used by one unit.")]
-        [SerializeField, Min(0f)] private float weightPerUnit = 1f;
+        [SerializeField, Min(0.01f)] private float weightPerUnit = 1f;
 
-        [Tooltip("Money per delivered unit (Delivery category only).")]
+        [Tooltip("Money multiplier per delivered weight unit (Delivery category only).")]
         [SerializeField] private double baseValue = 1d;
 
+        [Header("Pixel-Art Visuals")]
+        [Tooltip("Color tint multiplied over this resource's Icon sprite in cargo & storage lists (White = pure pixel colors).")]
+        [SerializeField] private Color iconTint = Color.white;
+
         public ResourceCategory Category => category;
-        public float WeightPerUnit => weightPerUnit;
+        public float WeightPerUnit => weightPerUnit > 0.01f ? weightPerUnit : 0.01f;
         public double BaseValue => baseValue;
+        public Color IconTint => iconTint;
     }
 }

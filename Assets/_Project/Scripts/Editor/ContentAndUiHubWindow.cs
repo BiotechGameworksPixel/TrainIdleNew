@@ -28,6 +28,7 @@ namespace TrainIdle.EditorTools
             Cities,
             RegionsAndTracks,
             SetsAndResources,
+            QuestsAndEvents,
             SceneUiAndPrefabs
         }
 
@@ -215,6 +216,7 @@ namespace TrainIdle.EditorTools
             AddSidebarTab("Cities / Stations", HubSection.Cities);
             AddSidebarTab("Regions & Tracks", HubSection.RegionsAndTracks);
             AddSidebarTab("Sets & Resources", HubSection.SetsAndResources);
+            AddSidebarTab("Quests & Travel Events", HubSection.QuestsAndEvents);
 
             VisualElement spacer = new VisualElement { style = { height = 10 } };
             sidebarContainer.Add(spacer);
@@ -320,6 +322,23 @@ namespace TrainIdle.EditorTools
                     PopulateAssetButtons<TrainSetDef>(listScroll, s => $"Tier {s.Tier}: {s.DisplayName} (Max Lv.{s.UpgradeLimit})");
                     listScroll.Add(CreateSectionHeader("RESOURCES & DELIVERIES"));
                     PopulateAssetButtons<ResourceDef>(listScroll, r => $"{r.DisplayName}  [{r.Category}]");
+                    break;
+
+                case HubSection.QuestsAndEvents:
+                    VisualElement qeCreateRow = new VisualElement { style = { flexDirection = FlexDirection.Row, marginBottom = 6 } };
+                    Button newQuestBtn = new Button(CreateNewQuest) { text = "+ Quest" };
+                    newQuestBtn.style.flexGrow = 1;
+                    Button newEventBtn = new Button(CreateNewTravelEvent) { text = "+ Travel Event" };
+                    newEventBtn.style.flexGrow = 1;
+                    newEventBtn.style.marginLeft = 4;
+                    qeCreateRow.Add(newQuestBtn);
+                    qeCreateRow.Add(newEventBtn);
+                    listPaneContainer.Add(qeCreateRow);
+
+                    listScroll.Add(CreateSectionHeader("CONTRACTS / QUESTS"));
+                    PopulateAssetButtons<QuestDef>(listScroll, q => $"{q.DisplayName}  (${q.RewardMoney:0} • {q.RewardXp} XP)");
+                    listScroll.Add(CreateSectionHeader("RANDOM TRAVEL EVENTS"));
+                    PopulateAssetButtons<TravelEventDef>(listScroll, ev => $"{ev.DisplayName}  [w={ev.SelectionWeight:0.#}]");
                     break;
             }
 
@@ -427,6 +446,7 @@ namespace TrainIdle.EditorTools
             AddSceneSelectButton(selectRow1, "Select BottomTrainStrip", "WidgetCanvas/BottomTrainStrip");
             AddSceneSelectButton(selectRow1, "Select Train & Wagons", "WidgetCanvas/BottomTrainStrip/TrainVisual");
             AddSceneSelectButton(selectRow1, "Select Station Depot", "WidgetCanvas/BottomTrainStrip/StationDepot");
+            AddSceneSelectButton(selectRow1, "Select Trackside Ground Pickup", "WidgetCanvas/BottomTrainStrip/GroundPickup");
             AddSceneSelectButton(selectRow1, "Select Compact HUD Pill", "WidgetCanvas/CompactHudPill");
             AddSceneSelectButton(selectRow1, "Select Management Drawer", "WidgetCanvas/FullManagementDrawer");
             AddSceneSelectButton(selectRow1, "Select Mini-Map Device", "WidgetCanvas/MiniMapDevice");
@@ -444,6 +464,16 @@ namespace TrainIdle.EditorTools
             toggleDrawerBtn.style.unityFontStyleAndWeight = FontStyle.Bold;
             toggleDrawerBtn.style.marginRight = 6;
             sceneActionsRow.Add(toggleDrawerBtn);
+
+            Button switchDrawerTabBtn = new Button(SwitchDrawerTabEditModePreview)
+            {
+                text = "Switch Drawer Tab Preview (Fleet ↔ Cargo & Quests)"
+            };
+            switchDrawerTabBtn.style.height = 28;
+            switchDrawerTabBtn.style.backgroundColor = new Color(0.26f, 0.40f, 0.32f, 0.95f);
+            switchDrawerTabBtn.style.unityFontStyleAndWeight = FontStyle.Bold;
+            switchDrawerTabBtn.style.marginRight = 6;
+            sceneActionsRow.Add(switchDrawerTabBtn);
 
             Button syncPinsBtn = new Button(SyncScenePinsToAssets)
             {
@@ -472,9 +502,10 @@ namespace TrainIdle.EditorTools
                 style = { whiteSpace = WhiteSpace.Normal, marginBottom = 8, fontSize = 11 }
             });
 
-            VisualElement folderRow = new VisualElement { style = { flexDirection = FlexDirection.Row, marginBottom = 8 } };
+            VisualElement folderRow = new VisualElement { style = { flexDirection = FlexDirection.Row, flexWrap = Wrap.Wrap, marginBottom = 8 } };
             AddPingFolderButton(folderRow, "Ping Art/Sprites/Trains", PlaceholderPixelArtGenerator.TrainsDir);
             AddPingFolderButton(folderRow, "Ping Art/Sprites/World", PlaceholderPixelArtGenerator.WorldDir);
+            AddPingFolderButton(folderRow, "Ping Art/Sprites/Items", PlaceholderPixelArtGenerator.ItemsDir);
             AddPingFolderButton(folderRow, "Ping Art/UI (9-Slice & Map)", PlaceholderPixelArtGenerator.UiDir);
             prefabCard.Add(folderRow);
 
@@ -482,6 +513,7 @@ namespace TrainIdle.EditorTools
             AddOpenPrefabButton(pfGrid, "PF_LocomotiveView", WidgetPrefabAndSceneBuilder.LocoViewPrefabPath);
             AddOpenPrefabButton(pfGrid, "PF_WagonView", WidgetPrefabAndSceneBuilder.WagonViewPrefabPath);
             AddOpenPrefabButton(pfGrid, "PF_StationDepotView", WidgetPrefabAndSceneBuilder.StationViewPrefabPath);
+            AddOpenPrefabButton(pfGrid, "PF_GroundPickupView", WidgetPrefabAndSceneBuilder.GroundPickupPrefabPath);
             AddOpenPrefabButton(pfGrid, "PF_BottomTrainStrip", WidgetPrefabAndSceneBuilder.BottomStripPrefabPath);
             AddOpenPrefabButton(pfGrid, "PF_MiniMapDevice", WidgetPrefabAndSceneBuilder.MiniMapPrefabPath);
             AddOpenPrefabButton(pfGrid, "PF_MapStationPin", WidgetPrefabAndSceneBuilder.MapPinPrefabPath);
@@ -490,6 +522,8 @@ namespace TrainIdle.EditorTools
             AddOpenPrefabButton(pfGrid, "PF_WagonListRow", WidgetPrefabAndSceneBuilder.WagonRowPrefabPath);
             AddOpenPrefabButton(pfGrid, "PF_ShopWagonButton", WidgetPrefabAndSceneBuilder.ShopBtnPrefabPath);
             AddOpenPrefabButton(pfGrid, "PF_RouteStopButton", WidgetPrefabAndSceneBuilder.RouteStopBtnPrefabPath);
+            AddOpenPrefabButton(pfGrid, "PF_CargoStackRow", WidgetPrefabAndSceneBuilder.CargoRowPrefabPath);
+            AddOpenPrefabButton(pfGrid, "PF_QuestRow", WidgetPrefabAndSceneBuilder.QuestRowPrefabPath);
             prefabCard.Add(pfGrid);
             inspectorScroll.Add(prefabCard);
 
@@ -555,7 +589,7 @@ namespace TrainIdle.EditorTools
                 {
                     Undo.RecordObject(pillRt, "Move Compact Pill For Drawer Preview");
                     Vector2 pos = pillRt.anchoredPosition;
-                    pillRt.anchoredPosition = new Vector2(pos.x, nextActive ? 468f : 236f);
+                    pillRt.anchoredPosition = new Vector2(pos.x, nextActive ? 518f : 236f);
                 }
             }
 
@@ -566,6 +600,57 @@ namespace TrainIdle.EditorTools
             SetStatus(nextActive
                 ? "FullManagementDrawer is now VISIBLE in Scene/Game View for visual editing! Click again to fold back to Compact Mode."
                 : "FullManagementDrawer hidden (Compact Mode default restored).");
+        }
+
+        private void SwitchDrawerTabEditModePreview()
+        {
+            GameObject canvasGo = GameObject.Find("WidgetCanvas");
+            if (canvasGo == null)
+            {
+                SetStatus("Open Bootstrap.unity first (WidgetCanvas not found in active scene).");
+                return;
+            }
+
+            Transform drawerT = canvasGo.transform.Find("FullManagementDrawer");
+            Transform pillT = canvasGo.transform.Find("CompactHudPill");
+            if (drawerT == null)
+            {
+                SetStatus("FullManagementDrawer not found under WidgetCanvas.");
+                return;
+            }
+
+            if (!drawerT.gameObject.activeSelf)
+            {
+                Undo.RecordObject(drawerT.gameObject, "Show Management Drawer Preview");
+                drawerT.gameObject.SetActive(true);
+                if (pillT != null && pillT.TryGetComponent(out RectTransform pillRt))
+                {
+                    Undo.RecordObject(pillRt, "Move Compact Pill For Drawer Preview");
+                    pillRt.anchoredPosition = new Vector2(pillRt.anchoredPosition.x, 518f);
+                }
+            }
+
+            Transform fleetTab = drawerT.Find("FleetTabContent");
+            Transform cargoTab = drawerT.Find("CargoQuestsTabContent");
+            if (fleetTab == null || cargoTab == null)
+            {
+                SetStatus("Drawer tab containers not found — run TrainIdle ▸ Setup ▸ Create Bootstrap Scene.");
+                return;
+            }
+
+            bool showCargoNext = fleetTab.gameObject.activeSelf;
+            Undo.RecordObject(fleetTab.gameObject, "Switch Drawer Tab Preview");
+            Undo.RecordObject(cargoTab.gameObject, "Switch Drawer Tab Preview");
+            fleetTab.gameObject.SetActive(!showCargoNext);
+            cargoTab.gameObject.SetActive(showCargoNext);
+
+            Selection.activeGameObject = showCargoNext ? cargoTab.gameObject : fleetTab.gameObject;
+            if (!Application.isPlaying)
+                EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+
+            SetStatus(showCargoNext
+                ? "Previewing Tab 2: [Cargo Hold (+Overload), Universal Storage & Quests] in Scene/Game View!"
+                : "Previewing Tab 1: [Fleet, Maintenance & Routes] in Scene/Game View!");
         }
 
         private void SyncScenePinsToAssets()
@@ -619,12 +704,15 @@ namespace TrainIdle.EditorTools
                 WidgetPrefabAndSceneBuilder.LocoViewPrefabPath,
                 WidgetPrefabAndSceneBuilder.WagonViewPrefabPath,
                 WidgetPrefabAndSceneBuilder.StationViewPrefabPath,
+                WidgetPrefabAndSceneBuilder.GroundPickupPrefabPath,
                 WidgetPrefabAndSceneBuilder.BottomStripPrefabPath,
                 WidgetPrefabAndSceneBuilder.MapPinPrefabPath,
                 WidgetPrefabAndSceneBuilder.MiniMapPrefabPath,
                 WidgetPrefabAndSceneBuilder.WagonRowPrefabPath,
                 WidgetPrefabAndSceneBuilder.ShopBtnPrefabPath,
                 WidgetPrefabAndSceneBuilder.RouteStopBtnPrefabPath,
+                WidgetPrefabAndSceneBuilder.CargoRowPrefabPath,
+                WidgetPrefabAndSceneBuilder.QuestRowPrefabPath,
                 WidgetPrefabAndSceneBuilder.CompactPillPrefabPath,
                 WidgetPrefabAndSceneBuilder.ManagementDrawerPrefabPath
             };
@@ -761,12 +849,58 @@ namespace TrainIdle.EditorTools
 
         private void CreateNewResource()
         {
+            PlaceholderPixelArtGenerator.SpriteBundle sprites = PlaceholderPixelArtGenerator.EnsureAllSprites(false);
             ResourceDef asset = CreateUniqueDefinition<ResourceDef>(
                 "Assets/_Project/Data/Resources", "Resource_NewResource", "new_resource", "New Resource",
                 so =>
                 {
+                    so.FindProperty("icon").objectReferenceValue = sprites.ResGeneralCrates;
                     so.FindProperty("weightPerUnit").floatValue = 1f;
                     so.FindProperty("baseValue").doubleValue = 2d;
+                });
+            SelectNewlyCreated(asset);
+        }
+
+        private void CreateNewQuest()
+        {
+            PlaceholderPixelArtGenerator.SpriteBundle sprites = PlaceholderPixelArtGenerator.EnsureAllSprites(false);
+            QuestDef asset = CreateUniqueDefinition<QuestDef>(
+                "Assets/_Project/Data/Quests", "Quest_NewContract", "new_contract", "New Contract",
+                so =>
+                {
+                    so.FindProperty("icon").objectReferenceValue = sprites.ResGeneralCrates;
+                    so.FindProperty("description").stringValue = "Deliver goods or gather upgrade materials along the line.";
+                    SerializedProperty objs = so.FindProperty("objectives");
+                    objs.arraySize = 1;
+                    objs.GetArrayElementAtIndex(0).FindPropertyRelative("type").enumValueIndex = (int)ObjectiveType.DeliverResource;
+                    objs.GetArrayElementAtIndex(0).FindPropertyRelative("amount").longValue = 30L;
+                    so.FindProperty("rewardMoney").doubleValue = 75d;
+                    so.FindProperty("rewardXp").intValue = 15;
+                });
+            SelectNewlyCreated(asset);
+        }
+
+        private void CreateNewTravelEvent()
+        {
+            PlaceholderPixelArtGenerator.SpriteBundle sprites = PlaceholderPixelArtGenerator.EnsureAllSprites(false);
+            ResourceDef defaultMat = FindFirstAsset<ResourceDef>();
+            TravelEventDef asset = CreateUniqueDefinition<TravelEventDef>(
+                "Assets/_Project/Data/Events", "Event_NewEncounter", "new_encounter", "New Trackside Encounter",
+                so =>
+                {
+                    so.FindProperty("icon").objectReferenceValue = sprites.WorldGroundSalvage;
+                    so.FindProperty("description").stringValue = "A trackside salvage opportunity appears beside the rails.";
+                    so.FindProperty("selectionWeight").floatValue = 1f;
+                    so.FindProperty("choiceALabel").stringValue = "Salvage Crate";
+                    if (defaultMat != null)
+                    {
+                        SerializedProperty rew = so.FindProperty("choiceACargoRewards");
+                        rew.arraySize = 1;
+                        rew.GetArrayElementAtIndex(0).FindPropertyRelative("resource").objectReferenceValue = defaultMat;
+                        rew.GetArrayElementAtIndex(0).FindPropertyRelative("amount").longValue = 1L;
+                    }
+                    so.FindProperty("choiceBLabel").stringValue = "Keep Rolling (+$8)";
+                    so.FindProperty("choiceBMoneyReward").doubleValue = 8d;
                 });
             SelectNewlyCreated(asset);
         }

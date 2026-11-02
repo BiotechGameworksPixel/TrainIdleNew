@@ -23,6 +23,7 @@ namespace TrainIdle.Game.UI
         [SerializeField] private RectTransform wagonsContainer;
         [SerializeField] private List<WagonVisualView> wagonViews = new List<WagonVisualView>();
         [SerializeField] private StationVisualView stationView;
+        [SerializeField] private GroundPickupVisualView groundPickupView;
         [SerializeField] private GameObject breakdownBanner;
         [SerializeField] private UnityEngine.UI.Text payoutToastText;
 
@@ -55,6 +56,8 @@ namespace TrainIdle.Game.UI
         [SerializeField] private float dockedStationX = 580f;
         [SerializeField] private float departedExitStationX = -240f;
         [SerializeField] private float approachingEnterStationX = 1700f;
+        [SerializeField] private float groundPickupEnterX = 1360f;
+        [SerializeField] private float groundPickupExitX = 120f;
 
         [Header("Smoke & Toast Colors")]
         [SerializeField] private Color healthySmokeColor = new Color(0.95f, 0.96f, 0.98f, 1f);
@@ -64,8 +67,10 @@ namespace TrainIdle.Game.UI
         [SerializeField] private Color incomeToastColor = new Color(0.45f, 1.00f, 0.55f, 1f);
         [SerializeField] private Color townUpToastColor = new Color(0.98f, 0.86f, 0.36f, 1f);
         [SerializeField] private Color welfareUpToastColor = new Color(0.48f, 0.88f, 1.00f, 1f);
+        [SerializeField] private Color salvageToastColor = new Color(1.00f, 0.82f, 0.32f, 1f);
 
         private float stationBaseY = 56f;
+        private float groundPickupBaseY = 56f;
         private Vector2 toastBasePosition = new Vector2(560f, 148f);
         private float toastTimer;
         private float scrollDistance;
@@ -93,7 +98,8 @@ namespace TrainIdle.Game.UI
             List<RectTransform> sleepers,
             UnityEngine.UI.Image grass,
             UnityEngine.UI.Image ballast,
-            UnityEngine.UI.Image rail)
+            UnityEngine.UI.Image rail,
+            GroundPickupVisualView pickupInstance = null)
         {
             defaultLocomotivePrefab = locoPrefab;
             defaultWagonPrefab = wagonPrefab;
@@ -102,6 +108,7 @@ namespace TrainIdle.Game.UI
             wagonsContainer = wagonsRt;
             wagonViews = initialWagons ?? new List<WagonVisualView>();
             stationView = stationInstance;
+            groundPickupView = pickupInstance;
             breakdownBanner = bdBanner;
             payoutToastText = toastTxt;
             mountainTiles = mountains ?? new List<RectTransform>();
@@ -121,6 +128,9 @@ namespace TrainIdle.Game.UI
             if (stationView != null && stationView.RootRect != null)
                 stationBaseY = stationView.RootRect.anchoredPosition.y;
 
+            if (groundPickupView != null && groundPickupView.RootRect != null)
+                groundPickupBaseY = groundPickupView.RootRect.anchoredPosition.y;
+
             if (payoutToastText != null)
                 toastBasePosition = payoutToastText.rectTransform.anchoredPosition;
         }
@@ -129,6 +139,12 @@ namespace TrainIdle.Game.UI
         {
             if (!IsPrebuilt)
                 BuildFallbackRuntimeHierarchy(transform.parent != null ? transform.parent : transform);
+
+            if (groundPickupView != null)
+            {
+                groundPickupView.BindClick(OnClickGroundPickupInStrip);
+                groundPickupView.gameObject.SetActive(false);
+            }
 
             if (breakdownBanner != null) breakdownBanner.SetActive(false);
             if (payoutToastText != null) payoutToastText.gameObject.SetActive(false);
@@ -139,6 +155,7 @@ namespace TrainIdle.Game.UI
             EventBus.Subscribe<TrainArrived>(OnTrainArrived);
             EventBus.Subscribe<TownLevelChanged>(OnTownLevelChanged);
             EventBus.Subscribe<RegionWelfareChanged>(OnWelfareChanged);
+            EventBus.Subscribe<GroundPickupCollected>(OnGroundPickupCollected);
         }
 
         private void OnDisable()
@@ -146,9 +163,20 @@ namespace TrainIdle.Game.UI
             EventBus.Unsubscribe<TrainArrived>(OnTrainArrived);
             EventBus.Unsubscribe<TownLevelChanged>(OnTownLevelChanged);
             EventBus.Unsubscribe<RegionWelfareChanged>(OnWelfareChanged);
+            EventBus.Unsubscribe<GroundPickupCollected>(OnGroundPickupCollected);
         }
 
         private void OnTrainArrived(TrainArrived e) => ShowToast($"+${e.Income}", incomeToastColor);
+
+        private void OnGroundPickupCollected(GroundPickupCollected e) => ShowToast(e.Summary, salvageToastColor);
+
+        private void OnClickGroundPickupInStrip()
+        {
+            GameContext ctx = GameContext.Current;
+            if (ctx == null || ctx.Encounters == null || ctx.Fleet.Trains.Count == 0) return;
+            if (!ctx.Encounters.TryCollectGroundPickup(ctx.Fleet.Trains[0].id, out string reason))
+                ShowToast(reason, new Color(1f, 0.52f, 0.36f, 1f));
+        }
 
         private void OnTownLevelChanged(TownLevelChanged e)
         {
@@ -216,6 +244,7 @@ namespace TrainIdle.Game.UI
                 locomotiveView.AnimateSteam(Time.unscaledTime, isMoving, train.brokenDown, smokeBase);
 
             UpdateStationPosition(ctx, train);
+            UpdateGroundPickupPosition(ctx);
 
             if (toastTimer > 0f && payoutToastText != null)
             {
@@ -293,6 +322,28 @@ namespace TrainIdle.Game.UI
             {
                 sRt.gameObject.SetActive(false);
             }
+        }
+
+        private void UpdateGroundPickupPosition(GameContext ctx)
+        {
+            if (groundPickupView == null || ctx.Encounters == null) return;
+
+            ActiveGroundPickup pickup = ctx.Encounters.CurrentPickup;
+            if (!pickup.IsActive)
+            {
+                if (groundPickupView.gameObject.activeSelf)
+                    groundPickupView.gameObject.SetActive(false);
+                return;
+            }
+
+            if (!groundPickupView.gameObject.activeSelf)
+                groundPickupView.gameObject.SetActive(true);
+
+            groundPickupView.ApplyPickup(pickup.Resource, pickup.Amount);
+
+            float x = Mathf.Lerp(groundPickupExitX, groundPickupEnterX, pickup.NormalizedScrollX);
+            float pulseY = Mathf.Round(Mathf.Sin(Time.unscaledTime * 5f) * 2f);
+            groundPickupView.RootRect.anchoredPosition = new Vector2(Mathf.Round(x), groundPickupBaseY + pulseY);
         }
 
         private void ApplyStationVisual(GameContext ctx, string stationId)

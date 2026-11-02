@@ -2573,7 +2573,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 560, y: 148}
-  m_SizeDelta: {x: 300, y: 32}
+  m_SizeDelta: {x: 360, y: 32}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &590427406520292925
 CanvasRenderer:
@@ -4956,6 +4956,7 @@ RectTransform:
   - {fileID: 8407648192849740188}
   - {fileID: 3700811086918617856}
   - {fileID: 7040714700705938142}
+  - {fileID: 8094498046676938269}
   - {fileID: 8221511883949383371}
   - {fileID: 8751156473571022683}
   - {fileID: 6102202782261957303}
@@ -5001,6 +5002,7 @@ MonoBehaviour:
   - {fileID: 8147764225032382798}
   - {fileID: 5126438468022848679}
   stationView: {fileID: 4874647796984926417}
+  groundPickupView: {fileID: 7682487265996658827}
   breakdownBanner: {fileID: 8694329901514280326}
   payoutToastText: {fileID: 4054394584672824753}
   mountainTiles:
@@ -5114,6 +5116,8 @@ MonoBehaviour:
   dockedStationX: 580
   departedExitStationX: -240
   approachingEnterStationX: 1700
+  groundPickupEnterX: 1360
+  groundPickupExitX: 120
   healthySmokeColor: {r: 0.95, g: 0.96, b: 0.98, a: 1}
   tunedOverhaulSmokeColor: {r: 1, g: 0.95, b: 0.78, a: 1}
   wornSmokeColor: {r: 0.55, g: 0.53, b: 0.5, a: 1}
@@ -5121,6 +5125,7 @@ MonoBehaviour:
   incomeToastColor: {r: 0.45, g: 1, b: 0.55, a: 1}
   townUpToastColor: {r: 0.98, g: 0.86, b: 0.36, a: 1}
   welfareUpToastColor: {r: 0.48, g: 0.88, b: 1, a: 1}
+  salvageToastColor: {r: 1, g: 0.82, b: 0.32, a: 1}
 --- !u!1 &6579815807989428453
 GameObject:
   m_ObjectHideFlags: 0
@@ -8187,4 +8192,121 @@ MonoBehaviour:
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 1857819720250741483, guid: 294e364d2b76dfc42b229a47caf66788, type: 3}
   m_PrefabInstance: {fileID: 4787720753665244453}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &4877945263881851350
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1773163331030706973}
+    m_Modifications:
+    - target: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 148
+      objectReference: {fileID: 0}
+    - target: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 58
+      objectReference: {fileID: 0}
+    - target: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 920
+      objectReference: {fileID: 0}
+    - target: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 56
+      objectReference: {fileID: 0}
+    - target: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4540185374083292810, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_Name
+      value: GroundPickup
+      objectReference: {fileID: 0}
+    - target: {fileID: 4540185374083292810, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+--- !u!114 &7682487265996658827 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2966847583517624669, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+  m_PrefabInstance: {fileID: 4877945263881851350}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b6db5227b2c74840b7a40400a7bec19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TrainIdle.Game::TrainIdle.Game.UI.GroundPickupVisualView
+--- !u!224 &8094498046676938269 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 3739287628004966347, guid: 4df068a777cabb24b9484849949958ef, type: 3}
+  m_PrefabInstance: {fileID: 4877945263881851350}
   m_PrefabAsset: {fileID: 0}

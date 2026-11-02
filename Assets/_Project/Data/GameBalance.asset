@@ -40,4 +40,12 @@ MonoBehaviour:
   overhaulBuffDistance: 600
   overhaulSpeedBonus: 0.12
   overhaulWearMultiplier: 0.5
+  overloadBufferRatio: 0.1
+  demandedDeliveryBonus: 1.25
+  groundPickupIntervalSeconds: 11
+  groundPickupLifetimeSeconds: 16
+  travelEventIntervalSeconds: 28
+  travelEventExpirySeconds: 35
+  offlineSecondsPerSalvageRoll: 120
+  maxOfflineSalvageRolls: 20
   maxTrains: 1

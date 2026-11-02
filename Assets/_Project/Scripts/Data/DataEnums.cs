@@ -88,6 +88,7 @@ namespace TrainIdle.Data
         UpgradeAnyTrain,
         ReachWelfareLevel,
         ReachManagerLevel,
-        CraftLocomotive
+        CraftLocomotive,
+        GatherResource
     }
 }
