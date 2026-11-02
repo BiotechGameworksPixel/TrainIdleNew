@@ -3,9 +3,9 @@ using System;
 namespace TrainIdle.Game
 {
     /// <summary>
-    /// Analytic accelerate → cruise → brake motion over one track segment. Because position is a pure
-    /// function of time, any simulation step size (60 fps or a 72 s offline step) gives identical results.
-    /// Acceleration and braking use the same rate.
+    /// Analytic accelerate → cruise → brake motion over one track segment. Because position and its
+    /// inverse are pure functions of time/distance, any simulation step size (60 fps or a multi-hour
+    /// offline step) gives identical results. Acceleration and braking use the same rate.
     /// </summary>
     public readonly struct TravelProfile
     {
@@ -31,8 +31,8 @@ namespace TrainIdle.Game
 
             // Short segments never reach max speed (triangular profile).
             PeakSpeed = Math.Min(maxSpeed, Math.Sqrt(Acceleration * Distance));
-            AccelTime = PeakSpeed / Acceleration;
-            AccelDistance = PeakSpeed * PeakSpeed / (2d * Acceleration);
+            AccelTime = double.IsInfinity(Acceleration) ? 0d : PeakSpeed / Acceleration;
+            AccelDistance = double.IsInfinity(Acceleration) ? 0d : PeakSpeed * PeakSpeed / (2d * Acceleration);
             CruiseTime = Math.Max(0d, Distance - 2d * AccelDistance) / PeakSpeed;
             TotalTime = 2d * AccelTime + CruiseTime;
         }
@@ -48,6 +48,23 @@ namespace TrainIdle.Game
 
             double remaining = TotalTime - t;
             return Distance - 0.5d * Acceleration * remaining * remaining;
+        }
+
+        /// <summary>Exact inverse of <see cref="PositionAt"/>: elapsed segment time when position reaches <paramref name="pos"/>.</summary>
+        public double TimeAtPosition(double pos)
+        {
+            if (TotalTime <= 0d || pos <= 0d) return 0d;
+            if (pos >= Distance) return TotalTime;
+
+            if (pos < AccelDistance && !double.IsInfinity(Acceleration))
+                return Math.Sqrt(2d * pos / Acceleration);
+
+            double cruiseEndPos = Distance - AccelDistance;
+            if (pos <= cruiseEndPos || double.IsInfinity(Acceleration))
+                return AccelTime + (pos - AccelDistance) / PeakSpeed;
+
+            double distLeft = Math.Max(0d, Distance - pos);
+            return TotalTime - Math.Sqrt(2d * distLeft / Acceleration);
         }
 
         public double SpeedAt(double t)

@@ -20,6 +20,7 @@ MonoBehaviour:
   starterRouteFrom: {fileID: 11400000, guid: 684fed6509a2c8142863a302bead25c0, type: 2}
   starterRouteTo: {fileID: 11400000, guid: 79233ceab3e5c1f49b9cf9f3a525b0b8, type: 2}
   passengerFarePerUnit: 0.025
+  scenicComfortBonus: 0.35
   cargoRatePerUnit: 0.018
   defaultDelivery: {fileID: 11400000, guid: 8b4a35c0477397545b01a8bf70ff2bca, type: 2}
   dockSeconds: 3.5
@@ -27,4 +28,16 @@ MonoBehaviour:
   capacityPerLevel: 0.16
   sellRefund: 0.5
   defaultUpgradeLimit: 10
+  wearPerDistanceUnit: 0.00055
+  wagonWearPerSlot: 0.06
+  wornThreshold: 0.5
+  wornMinSpeedFactor: 0.55
+  baseRepairFee: 12
+  repairCostPerInvestedMoney: 0.12
+  emergencyRepairMultiplier: 1.35
+  autoRepairCostMultiplier: 0.9
+  overhaulCostMultiplier: 1.55
+  overhaulBuffDistance: 600
+  overhaulSpeedBonus: 0.12
+  overhaulWearMultiplier: 0.5
   maxTrains: 1

@@ -20,6 +20,7 @@ namespace TrainIdle.Game
         public DefinitionDatabase Definitions { get; }
         public GameBalance Balance { get; }
         public RailNetwork Network { get; }
+        public DevelopmentManager Development { get; }
         public FleetManager Fleet { get; }
 
         public GameContext(DefinitionDatabase definitions, ITimeProvider time, SaveSystem saveSystem)
@@ -36,10 +37,12 @@ namespace TrainIdle.Game
             Saves = new SaveManager(saveSystem, time);
             Offline = new OfflineProgress();
             Wallet = new Wallet();
+            Development = new DevelopmentManager();
             Network = RailNetwork.FromDatabase(definitions);
-            Fleet = new FleetManager(definitions, balance, Network, Wallet);
+            Fleet = new FleetManager(definitions, balance, Network, Wallet, Development);
 
             Saves.Register(Wallet);
+            Saves.Register(Development);
             Saves.Register(Fleet);
             Ticks.Register(Fleet);
         }

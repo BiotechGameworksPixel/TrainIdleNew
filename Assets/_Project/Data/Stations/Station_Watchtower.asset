@@ -20,5 +20,8 @@ MonoBehaviour:
   mapPosition: {x: 74, y: 44}
   supplies: []
   demands: []
+  townCargoPerLevel: 120
+  townBonusPerLevel: 0.06
+  maxTownLevel: 10
   canCraftLocomotives: 0
   requiredWelfareToCraft: 0

@@ -7,11 +7,10 @@ using UnityEngine;
 namespace TrainIdle.Game.UI
 {
     /// <summary>
-    /// Builds the temporary Phase 1 desktop widget UI:
-    /// 1) Simulated starry desktop backdrop (Editor preview only; hidden in transparent overlay mode)
-    /// 2) Bottom close-up parallax train strip (<see cref="BottomStripWorldView"/>)
-    /// 3) Bottom-right 3-zoom-state map device (<see cref="MiniMapWidgetView"/>)
-    /// 4) Compact status pill vs Full Bottom Management Drawer (2 UI modes from the design doc)
+    /// Builds the temporary Phase 1–2 desktop widget UI:
+    /// - Compact status pill (money, net income/m, route, live condition badge &amp; quick repair button)
+    /// - Full Bottom Management Drawer (Locomotive + Set Upgrade Wall + Maintenance/Overhaul/Auto-Repair,
+    ///   Wagons &amp; Shop, Town/Region Welfare &amp; Route Builder)
     /// </summary>
     public sealed class TrainWidgetHud : MonoBehaviour
     {
@@ -29,11 +28,25 @@ namespace TrainIdle.Game.UI
         // Compact pill
         private UnityEngine.UI.Text compactMoneyText;
         private UnityEngine.UI.Text compactStatusText;
+        private UnityEngine.UI.Text compactConditionText;
+        private UnityEngine.UI.Button compactQuickRepairBtn;
+        private UnityEngine.UI.Text compactQuickRepairLabel;
         private UnityEngine.UI.Text compactToggleBtnLabel;
 
-        // Management drawer - Column 1 (Locomotive)
+        // Management drawer - Column 1 (Locomotive, Condition & Set Wall)
         private UnityEngine.UI.Text locoHeaderText;
+        private UnityEngine.UI.Image setWallBannerBg;
+        private UnityEngine.UI.Text setWallBannerText;
         private UnityEngine.UI.Text locoStatsText;
+        private RectTransform conditionBarFill;
+        private UnityEngine.UI.Image conditionBarFillImg;
+        private UnityEngine.UI.Text conditionBarText;
+        private UnityEngine.UI.Button repairBtn;
+        private UnityEngine.UI.Text repairBtnLabel;
+        private UnityEngine.UI.Button overhaulBtn;
+        private UnityEngine.UI.Text overhaulBtnLabel;
+        private UnityEngine.UI.Button autoRepairBtn;
+        private UnityEngine.UI.Text autoRepairBtnLabel;
         private UnityEngine.UI.Button upgradeLocoBtn;
         private UnityEngine.UI.Text upgradeLocoBtnLabel;
 
@@ -43,7 +56,8 @@ namespace TrainIdle.Game.UI
         private readonly List<(WagonDef def, UnityEngine.UI.Button btn, UnityEngine.UI.Text label)> shopButtons =
             new List<(WagonDef, UnityEngine.UI.Button, UnityEngine.UI.Text)>();
 
-        // Management drawer - Column 3 (Routes & Dev)
+        // Management drawer - Column 3 (Welfare, Routes & Dev)
+        private UnityEngine.UI.Text welfareStatusText;
         private UnityEngine.UI.Text activeRouteText;
         private UnityEngine.UI.Text draftRouteText;
         private UnityEngine.UI.Text modeBtnLabel;
@@ -60,16 +74,23 @@ namespace TrainIdle.Game.UI
         private void OnEnable()
         {
             EventBus.Subscribe<FleetChanged>(OnFleetChanged);
+            EventBus.Subscribe<TrainBrokenDown>(OnTrainBrokenDown);
             EventBus.Subscribe<GameEvents.OfflineProgressApplied>(OnOfflineApplied);
         }
 
         private void OnDisable()
         {
             EventBus.Unsubscribe<FleetChanged>(OnFleetChanged);
+            EventBus.Unsubscribe<TrainBrokenDown>(OnTrainBrokenDown);
             EventBus.Unsubscribe<GameEvents.OfflineProgressApplied>(OnOfflineApplied);
         }
 
         private void OnFleetChanged(FleetChanged _) => RefreshStaticLists();
+
+        private void OnTrainBrokenDown(TrainBrokenDown _)
+        {
+            ShowFeedback("Train broke down at 0% condition! Repair or enable Auto-Repair.");
+        }
 
         private void OnOfflineApplied(GameEvents.OfflineProgressApplied e)
         {
@@ -80,23 +101,17 @@ namespace TrainIdle.Game.UI
         {
             Transform canvasRoot = transform;
 
-            // Simulated starry desktop preview (Editor / non-overlay preview)
             GameObject skyBackdrop = BuildSimulatedDesktopBackdrop(canvasRoot);
             if (DesktopWidgetWindow.Instance != null)
                 DesktopWidgetWindow.Instance.SetSimulatedDesktopBackdrop(skyBackdrop);
 
-            // Bottom close-up train strip
             GameObject stripGo = new GameObject("BottomTrainStrip", typeof(RectTransform));
             BottomStripWorldView stripView = stripGo.AddComponent<BottomStripWorldView>();
             stripView.Build(canvasRoot);
 
-            // Compact top-left status pill (sits right on the top lip of the bottom strip)
             BuildCompactBar(canvasRoot);
-
-            // Full bottom management drawer (toggled on/off)
             BuildManagementDrawer(canvasRoot);
 
-            // Bottom-right framed mini-map device
             GameObject mapGo = new GameObject("MiniMapDevice", typeof(RectTransform));
             miniMap = mapGo.AddComponent<MiniMapWidgetView>();
             miniMap.Build(canvasRoot, () => SetManagementExpanded(!managementExpanded), OnStationPinClicked);
@@ -107,7 +122,6 @@ namespace TrainIdle.Game.UI
             RectTransform backdrop = UiBuilder.CreateRect("SimulatedDesktopBackdrop", parent,
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
 
-            // Subtle stars + hint text so the developer sees where the transparent desktop sits
             for (int i = 0; i < 28; i++)
             {
                 float nx = ((i * 37) % 97) / 100f + 0.015f;
@@ -118,7 +132,7 @@ namespace TrainIdle.Game.UI
             }
 
             UnityEngine.UI.Text hint = UiBuilder.CreateText("DesktopPreviewHint", backdrop,
-                "PC DESKTOP AREA (Transparent & click-through in Windows overlay build • Press F11 or [BG] to toggle preview)",
+                "PC DESKTOP AREA (Transparent & click-through in Windows overlay build • Press F11 or [Sky / Alpha] to toggle preview)",
                 12, new Color(0.75f, 0.82f, 0.95f, 0.45f), TextAnchor.UpperCenter);
             hint.rectTransform.anchorMin = new Vector2(0f, 1f);
             hint.rectTransform.anchorMax = new Vector2(1f, 1f);
@@ -132,24 +146,42 @@ namespace TrainIdle.Game.UI
         private void BuildCompactBar(Transform parent)
         {
             UnityEngine.UI.Image pill = UiBuilder.CreatePanel("CompactHudPill", parent,
-                new Color(0.12f, 0.14f, 0.18f, 0.90f),
+                new Color(0.12f, 0.14f, 0.18f, 0.92f),
                 new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(12f, 236f),
-                new Vector2(560f, 34f), new Vector2(0f, 0f));
+                new Vector2(720f, 34f), new Vector2(0f, 0f));
 
-            compactMoneyText = UiBuilder.CreateText("MoneyText", pill.transform, "$0", 15,
+            compactMoneyText = UiBuilder.CreateText("MoneyText", pill.transform, "$0", 14,
                 new Color(0.98f, 0.86f, 0.38f), TextAnchor.MiddleLeft, FontStyle.Bold);
             compactMoneyText.rectTransform.anchorMin = new Vector2(0f, 0f);
             compactMoneyText.rectTransform.anchorMax = new Vector2(0f, 1f);
             compactMoneyText.rectTransform.pivot = new Vector2(0f, 0.5f);
             compactMoneyText.rectTransform.anchoredPosition = new Vector2(12f, 0f);
-            compactMoneyText.rectTransform.sizeDelta = new Vector2(180f, 0f);
+            compactMoneyText.rectTransform.sizeDelta = new Vector2(195f, 0f);
 
             compactStatusText = UiBuilder.CreateText("StatusText", pill.transform, "", 12,
                 new Color(0.84f, 0.88f, 0.94f), TextAnchor.MiddleLeft);
             compactStatusText.rectTransform.anchorMin = new Vector2(0f, 0f);
             compactStatusText.rectTransform.anchorMax = new Vector2(1f, 1f);
-            compactStatusText.rectTransform.offsetMin = new Vector2(195f, 0f);
-            compactStatusText.rectTransform.offsetMax = new Vector2(-112f, 0f);
+            compactStatusText.rectTransform.offsetMin = new Vector2(210f, 0f);
+            compactStatusText.rectTransform.offsetMax = new Vector2(-280f, 0f);
+
+            compactConditionText = UiBuilder.CreateText("ConditionText", pill.transform, "Cond: 100%", 12,
+                new Color(0.55f, 0.94f, 0.62f), TextAnchor.MiddleRight, FontStyle.Bold);
+            compactConditionText.rectTransform.anchorMin = new Vector2(1f, 0f);
+            compactConditionText.rectTransform.anchorMax = new Vector2(1f, 1f);
+            compactConditionText.rectTransform.pivot = new Vector2(1f, 0.5f);
+            compactConditionText.rectTransform.anchoredPosition = new Vector2(-196f, 0f);
+            compactConditionText.rectTransform.sizeDelta = new Vector2(96f, 0f);
+
+            compactQuickRepairBtn = UiBuilder.CreateButton("QuickRepairBtn", pill.transform,
+                "Repair", 11, new Color(0.72f, 0.36f, 0.16f), Color.white,
+                OnClickRepairTrain, out compactQuickRepairLabel);
+            RectTransform qrRt = compactQuickRepairBtn.GetComponent<RectTransform>();
+            qrRt.anchorMin = new Vector2(1f, 0.5f);
+            qrRt.anchorMax = new Vector2(1f, 0.5f);
+            qrRt.pivot = new Vector2(1f, 0.5f);
+            qrRt.anchoredPosition = new Vector2(-106f, 0f);
+            qrRt.sizeDelta = new Vector2(84f, 24f);
 
             UnityEngine.UI.Button manageBtn = UiBuilder.CreateButton("ToggleManageBtn", pill.transform,
                 "▲ Manage", 12, new Color(0.24f, 0.42f, 0.62f), Color.white,
@@ -159,52 +191,89 @@ namespace TrainIdle.Game.UI
             btnRt.anchorMax = new Vector2(1f, 0.5f);
             btnRt.pivot = new Vector2(1f, 0.5f);
             btnRt.anchoredPosition = new Vector2(-6f, 0f);
-            btnRt.sizeDelta = new Vector2(98f, 24f);
+            btnRt.sizeDelta = new Vector2(94f, 24f);
         }
 
         private void BuildManagementDrawer(Transform parent)
         {
             UnityEngine.UI.Image drawerBg = UiBuilder.CreatePanel("FullManagementDrawer", parent,
-                new Color(0.11f, 0.13f, 0.17f, 0.95f),
+                new Color(0.11f, 0.13f, 0.17f, 0.96f),
                 new Vector2(0f, 0f), new Vector2(0.77f, 0f), new Vector2(0f, 230f),
-                new Vector2(-8f, 235f), new Vector2(0f, 0f));
+                new Vector2(-8f, 255f), new Vector2(0f, 0f));
             managementDrawer = drawerBg.gameObject;
 
-            // Move compact pill right above the drawer when open, or keep layout tidy inside 3 columns:
-            // Column 1: Locomotive & Stats (0.00 .. 0.30)
-            RectTransform col1 = CreateDrawerCard("LocomotiveCard", drawerBg.transform, 0.008f, 0.295f);
-            locoHeaderText = UiBuilder.CreateText("Header", col1, "TRAIN 1 — LOCOMOTIVE", 13,
+            // ---- Column 1: Locomotive, Set Wall & Maintenance (0.008 .. 0.315) ----
+            RectTransform col1 = CreateDrawerCard("LocomotiveCard", drawerBg.transform, 0.008f, 0.315f);
+            locoHeaderText = UiBuilder.CreateText("Header", col1, "TRAIN 1 — LOCOMOTIVE", 12,
                 new Color(0.98f, 0.84f, 0.40f), TextAnchor.UpperLeft, FontStyle.Bold);
             locoHeaderText.rectTransform.offsetMin = new Vector2(10f, 10f);
-            locoHeaderText.rectTransform.offsetMax = new Vector2(-10f, -8f);
+            locoHeaderText.rectTransform.offsetMax = new Vector2(-10f, -6f);
 
-            locoStatsText = UiBuilder.CreateText("Stats", col1, "", 12,
+            setWallBannerBg = UiBuilder.CreatePanel("SetWallBanner", col1,
+                new Color(0.20f, 0.24f, 0.30f, 0.95f),
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -26f),
+                new Vector2(-16f, 28f), new Vector2(0.5f, 1f));
+            setWallBannerText = UiBuilder.CreateText("Text", setWallBannerBg.transform, "", 10,
+                new Color(0.86f, 0.92f, 0.98f), TextAnchor.MiddleLeft);
+            setWallBannerText.rectTransform.offsetMin = new Vector2(6f, 1f);
+            setWallBannerText.rectTransform.offsetMax = new Vector2(-6f, -1f);
+
+            locoStatsText = UiBuilder.CreateText("Stats", col1, "", 11,
                 new Color(0.86f, 0.90f, 0.95f), TextAnchor.UpperLeft);
-            locoStatsText.rectTransform.offsetMin = new Vector2(10f, 44f);
-            locoStatsText.rectTransform.offsetMax = new Vector2(-10f, -30f);
+            locoStatsText.rectTransform.offsetMin = new Vector2(10f, 96f);
+            locoStatsText.rectTransform.offsetMax = new Vector2(-10f, -58f);
 
-            upgradeLocoBtn = UiBuilder.CreateButton("UpgradeLocoBtn", col1, "Upgrade Locomotive", 12,
+            // Condition bar
+            UnityEngine.UI.Image condBg = UiBuilder.CreatePanel("ConditionBarBg", col1,
+                new Color(0.09f, 0.11f, 0.14f),
+                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 70f),
+                new Vector2(-16f, 18f), new Vector2(0.5f, 0f));
+            conditionBarFillImg = UiBuilder.CreatePanel("Fill", condBg.transform,
+                new Color(0.28f, 0.68f, 0.38f),
+                new Vector2(0f, 0f), new Vector2(1f, 1f), Vector2.zero, Vector2.zero, new Vector2(0f, 0.5f));
+            conditionBarFill = conditionBarFillImg.rectTransform;
+            conditionBarText = UiBuilder.CreateText("Label", condBg.transform, "Condition: 100%", 10,
+                Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+
+            // Maintenance action row: Repair | Check-Up | Auto
+            RectTransform maintRow = UiBuilder.CreateRect("MaintRow", col1,
+                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 40f),
+                new Vector2(-16f, 26f), new Vector2(0.5f, 0f));
+
+            repairBtn = UiBuilder.CreateButton("RepairBtn", maintRow, "Repair", 10,
+                new Color(0.62f, 0.34f, 0.16f), Color.white, OnClickRepairTrain, out repairBtnLabel);
+            PlaceRowButton(repairBtn, 0f, 0.32f);
+
+            overhaulBtn = UiBuilder.CreateButton("OverhaulBtn", maintRow, "Check-Up", 10,
+                new Color(0.24f, 0.44f, 0.58f), Color.white, OnClickOverhaulTrain, out overhaulBtnLabel);
+            PlaceRowButton(overhaulBtn, 0.33f, 0.68f);
+
+            autoRepairBtn = UiBuilder.CreateButton("AutoRepairBtn", maintRow, "Auto: OFF", 10,
+                new Color(0.28f, 0.31f, 0.38f), Color.white, OnClickToggleAutoRepair, out autoRepairBtnLabel);
+            PlaceRowButton(autoRepairBtn, 0.69f, 1f);
+
+            // Upgrade Locomotive button
+            upgradeLocoBtn = UiBuilder.CreateButton("UpgradeLocoBtn", col1, "Upgrade Locomotive", 11,
                 new Color(0.22f, 0.50f, 0.30f), Color.white, OnClickUpgradeLocomotive, out upgradeLocoBtnLabel);
             RectTransform upRt = upgradeLocoBtn.GetComponent<RectTransform>();
             upRt.anchorMin = new Vector2(0f, 0f);
             upRt.anchorMax = new Vector2(1f, 0f);
             upRt.pivot = new Vector2(0.5f, 0f);
             upRt.anchoredPosition = new Vector2(0f, 8f);
-            upRt.sizeDelta = new Vector2(-20f, 30f);
+            upRt.sizeDelta = new Vector2(-16f, 28f);
 
-            // Column 2: Wagons & Shop (0.305 .. 0.655)
-            RectTransform col2 = CreateDrawerCard("WagonsCard", drawerBg.transform, 0.303f, 0.655f);
-            wagonHeaderText = UiBuilder.CreateText("Header", col2, "WAGONS (0/0 SLOTS)", 13,
+            // ---- Column 2: Wagons & Shop (0.322 .. 0.662) ----
+            RectTransform col2 = CreateDrawerCard("WagonsCard", drawerBg.transform, 0.322f, 0.662f);
+            wagonHeaderText = UiBuilder.CreateText("Header", col2, "WAGONS (0/0 SLOTS)", 12,
                 new Color(0.98f, 0.84f, 0.40f), TextAnchor.UpperLeft, FontStyle.Bold);
             wagonHeaderText.rectTransform.offsetMin = new Vector2(10f, 10f);
-            wagonHeaderText.rectTransform.offsetMax = new Vector2(-10f, -8f);
+            wagonHeaderText.rectTransform.offsetMax = new Vector2(-10f, -6f);
 
             wagonListContainer = UiBuilder.CreateRect("AttachedWagons", col2,
                 new Vector2(0f, 0f), new Vector2(1f, 1f), Vector2.zero, Vector2.zero);
             wagonListContainer.offsetMin = new Vector2(8f, 44f);
             wagonListContainer.offsetMax = new Vector2(-8f, -28f);
 
-            // Shop bar along bottom of Column 2
             RectTransform shopRow = UiBuilder.CreateRect("WagonShopRow", col2,
                 new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 8f), new Vector2(-16f, 30f), new Vector2(0.5f, 0f));
 
@@ -217,7 +286,7 @@ namespace TrainIdle.Game.UI
                 {
                     WagonDef def = allWagons[i];
                     UnityEngine.UI.Button buyBtn = UiBuilder.CreateButton($"Buy_{def.Id}", shopRow,
-                        $"+ {def.DisplayName} (${def.CraftMoney:0})", 11,
+                        $"+ {def.DisplayName} (${def.CraftMoney:0})", 10,
                         new Color(0.24f, 0.38f, 0.56f), Color.white,
                         () => OnClickBuyWagon(def), out UnityEngine.UI.Text buyLbl);
 
@@ -230,26 +299,30 @@ namespace TrainIdle.Game.UI
                 }
             }
 
-            // Column 3: Route Editor & Dev Controls (0.663 .. 0.992)
-            RectTransform col3 = CreateDrawerCard("RouteAndDevCard", drawerBg.transform, 0.663f, 0.992f);
-            UnityEngine.UI.Text routeHdr = UiBuilder.CreateText("Header", col3, "ROUTE & TEST CONTROLS", 13,
+            // ---- Column 3: Welfare, Route Editor & Dev Controls (0.669 .. 0.992) ----
+            RectTransform col3 = CreateDrawerCard("RouteAndDevCard", drawerBg.transform, 0.669f, 0.992f);
+            UnityEngine.UI.Text routeHdr = UiBuilder.CreateText("Header", col3, "WELFARE, ROUTE & TEST", 12,
                 new Color(0.98f, 0.84f, 0.40f), TextAnchor.UpperLeft, FontStyle.Bold);
             routeHdr.rectTransform.offsetMin = new Vector2(10f, 10f);
-            routeHdr.rectTransform.offsetMax = new Vector2(-10f, -8f);
+            routeHdr.rectTransform.offsetMax = new Vector2(-10f, -6f);
+
+            welfareStatusText = UiBuilder.CreateText("WelfareStatus", col3, "", 11,
+                new Color(0.62f, 0.88f, 1.0f), TextAnchor.UpperLeft, FontStyle.Bold);
+            welfareStatusText.rectTransform.offsetMin = new Vector2(10f, 10f);
+            welfareStatusText.rectTransform.offsetMax = new Vector2(-10f, -26f);
 
             activeRouteText = UiBuilder.CreateText("ActiveRoute", col3, "", 11,
                 new Color(0.78f, 0.94f, 0.80f), TextAnchor.UpperLeft);
             activeRouteText.rectTransform.offsetMin = new Vector2(10f, 10f);
-            activeRouteText.rectTransform.offsetMax = new Vector2(-10f, -28f);
+            activeRouteText.rectTransform.offsetMax = new Vector2(-10f, -45f);
 
             draftRouteText = UiBuilder.CreateText("DraftRoute", col3, "", 11,
                 new Color(0.88f, 0.90f, 0.95f), TextAnchor.UpperLeft);
             draftRouteText.rectTransform.offsetMin = new Vector2(10f, 10f);
-            draftRouteText.rectTransform.offsetMax = new Vector2(-10f, -48f);
+            draftRouteText.rectTransform.offsetMax = new Vector2(-10f, -63f);
 
-            // Station quick-add buttons row
             RectTransform stRow = UiBuilder.CreateRect("StationButtons", col3,
-                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -72f), new Vector2(-16f, 26f), new Vector2(0.5f, 1f));
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -84f), new Vector2(-16f, 25f), new Vector2(0.5f, 1f));
             if (ctx != null)
             {
                 List<StationDef> stations = new List<StationDef>(ctx.Network.Stations);
@@ -268,9 +341,8 @@ namespace TrainIdle.Game.UI
                 }
             }
 
-            // Route action row: Mode | Apply | Clear
             RectTransform actRow = UiBuilder.CreateRect("RouteActions", col3,
-                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -102f), new Vector2(-16f, 26f), new Vector2(0.5f, 1f));
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -113f), new Vector2(-16f, 25f), new Vector2(0.5f, 1f));
 
             PlaceRowButton(UiBuilder.CreateButton("ModeBtn", actRow, "Mode: Ping-Pong", 10,
                 new Color(0.32f, 0.34f, 0.44f), Color.white, ToggleDraftMode, out modeBtnLabel), 0f, 0.44f);
@@ -279,15 +351,14 @@ namespace TrainIdle.Game.UI
             PlaceRowButton(UiBuilder.CreateButton("ClearRouteBtn", actRow, "Clear", 10,
                 new Color(0.48f, 0.25f, 0.25f), Color.white, ClearDraftRoute, out _), 0.79f, 1f);
 
-            feedbackText = UiBuilder.CreateText("Feedback", col3, "Tip: Click station pins on the map or +Station buttons.", 10,
+            feedbackText = UiBuilder.CreateText("Feedback", col3, "Tip: Watchtower Pass is Scenic (bonus for Parlor Cars!).", 10,
                 new Color(0.95f, 0.78f, 0.42f), TextAnchor.MiddleLeft);
             feedbackText.rectTransform.anchorMin = new Vector2(0f, 0f);
             feedbackText.rectTransform.anchorMax = new Vector2(1f, 0f);
             feedbackText.rectTransform.pivot = new Vector2(0.5f, 0f);
             feedbackText.rectTransform.anchoredPosition = new Vector2(0f, 38f);
-            feedbackText.rectTransform.sizeDelta = new Vector2(-20f, 22f);
+            feedbackText.rectTransform.sizeDelta = new Vector2(-20f, 26f);
 
-            // Dev / playtest bar along bottom of Column 3
             RectTransform devRow = UiBuilder.CreateRect("DevRow", col3,
                 new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 8f), new Vector2(-16f, 26f), new Vector2(0.5f, 0f));
 
@@ -334,7 +405,7 @@ namespace TrainIdle.Game.UI
             {
                 compactToggleBtnLabel.text = expanded ? "▼ Compact" : "▲ Manage";
                 RectTransform pillRt = compactToggleBtnLabel.transform.parent.parent.GetComponent<RectTransform>();
-                pillRt.anchoredPosition = new Vector2(12f, expanded ? 470f : 236f);
+                pillRt.anchoredPosition = new Vector2(12f, expanded ? 490f : 236f);
             }
         }
 
@@ -348,6 +419,37 @@ namespace TrainIdle.Game.UI
                 ShowFeedback(reason);
             else
                 ShowFeedback("Locomotive upgraded!");
+        }
+
+        private void OnClickRepairTrain()
+        {
+            GameContext ctx = GameContext.Current;
+            if (ctx == null || ctx.Fleet.Trains.Count == 0) return;
+            if (!ctx.Fleet.TryRepairTrain(ctx.Fleet.Trains[0].id, out string reason))
+                ShowFeedback(reason);
+            else
+                ShowFeedback("Train repaired to 100%!");
+        }
+
+        private void OnClickOverhaulTrain()
+        {
+            GameContext ctx = GameContext.Current;
+            if (ctx == null || ctx.Fleet.Trains.Count == 0) return;
+            if (!ctx.Fleet.TryOverhaulTrain(ctx.Fleet.Trains[0].id, out string reason))
+                ShowFeedback(reason);
+            else
+                ShowFeedback("Check-Up Overhaul complete! (+12% speed, 50% wear for 600u)");
+        }
+
+        private void OnClickToggleAutoRepair()
+        {
+            GameContext ctx = GameContext.Current;
+            if (ctx == null || ctx.Fleet.Trains.Count == 0) return;
+            TrainState train = ctx.Fleet.Trains[0];
+            ctx.Fleet.SetAutoRepair(train.id, !train.autoRepair, 0.5f);
+            ShowFeedback(train.autoRepair
+                ? "Auto-Repair ON: repairs at stations below 50% (10% discount)."
+                : "Auto-Repair OFF.");
         }
 
         private void OnClickBuyWagon(WagonDef def)
@@ -424,13 +526,13 @@ namespace TrainIdle.Game.UI
             BigNumber before = ctx.Wallet.Money;
             ctx.Ticks.FastForward(3600d);
             BigNumber gained = ctx.Wallet.Money - before;
-            ShowFeedback($"+1h simulated: earned +${gained}!");
+            ShowFeedback($"+1h simulated: net ${gained}!");
         }
 
         private void ShowFeedback(string msg)
         {
             feedbackMessage = msg ?? "";
-            feedbackTimer = 4f;
+            feedbackTimer = 4.5f;
             if (feedbackText != null) feedbackText.text = feedbackMessage;
         }
 
@@ -443,6 +545,7 @@ namespace TrainIdle.Game.UI
 
             TrainState train = ctx.Fleet.Trains[0];
             List<WagonDef> defs = ctx.Fleet.GetWagonDefs(train);
+            float capPerLv = ctx.Balance != null ? ctx.Balance.capacityPerLevel : 0.16f;
 
             foreach (GameObject go in dynamicWagonRows) Destroy(go);
             dynamicWagonRows.Clear();
@@ -457,17 +560,26 @@ namespace TrainIdle.Game.UI
                 BigNumber upCost = ctx.Fleet.GetWagonUpgradeCost(train, index);
                 BigNumber refund = ctx.Fleet.GetWagonSellRefund(def);
 
+                string detail = "";
+                if (def != null)
+                {
+                    float effCap = def.Capacity * (1f + capPerLv * ws.level);
+                    detail = def.Category == WagonCategory.Passenger
+                        ? $" [{effCap:0}p x{def.Comfort:F1}]"
+                        : $" [{effCap:0}c]";
+                }
+
                 UnityEngine.UI.Image row = UiBuilder.CreatePanel($"WagonRow{i}", wagonListContainer,
                     new Color(0.21f, 0.25f, 0.31f),
                     new Vector2(0f, 1f), new Vector2(1f, 1f),
                     new Vector2(0f, -i * 34f), new Vector2(0f, 30f), new Vector2(0.5f, 1f));
 
                 UnityEngine.UI.Text lbl = UiBuilder.CreateText("Label", row.transform,
-                    $"{i + 1}. {title}  Lv.{ws.level}/{maxLv}", 11, Color.white, TextAnchor.MiddleLeft);
+                    $"{i + 1}. {title} Lv.{ws.level}/{maxLv}{detail}", 10, Color.white, TextAnchor.MiddleLeft);
                 lbl.rectTransform.offsetMin = new Vector2(8f, 0f);
                 lbl.rectTransform.offsetMax = new Vector2(-162f, 0f);
 
-                string upLabel = ws.level >= maxLv ? "MAX" : $"Up ${upCost}";
+                string upLabel = ws.level >= maxLv ? "SET CAP" : $"Up ${upCost}";
                 UnityEngine.UI.Button upBtn = UiBuilder.CreateButton("UpBtn", row.transform, upLabel, 10,
                     new Color(0.22f, 0.48f, 0.30f), Color.white, () =>
                     {
@@ -510,10 +622,9 @@ namespace TrainIdle.Game.UI
                 activeRouteText.text = "Active: " + FormatRoute(ctx.Network, r.stops, r.mode);
             }
 
-            if (draftStops.Count == 0)
-                draftRouteText.text = "Draft: (click map pins or +Station to build)";
-            else
-                draftRouteText.text = "Draft: " + FormatRoute(ctx.Network, draftStops, draftMode);
+            draftRouteText.text = draftStops.Count == 0
+                ? "Draft: (click map pins or +Station)"
+                : "Draft: " + FormatRoute(ctx.Network, draftStops, draftMode);
 
             if (modeBtnLabel != null)
                 modeBtnLabel.text = draftMode == RouteMode.PingPong ? "Mode: Ping-Pong ↔" : "Mode: Loop ↻";
@@ -540,54 +651,133 @@ namespace TrainIdle.Game.UI
 
             TrainState train = ctx.Fleet.Trains[0];
             TrainStats stats = ctx.Fleet.GetStats(train);
-            BigNumber perMin = ctx.Fleet.EstimateIncomePerMinute(train);
+            BigNumber grossMin = ctx.Fleet.EstimateIncomePerMinute(train);
+            BigNumber wearMin = ctx.Fleet.EstimateMaintenanceCostPerMinute(train);
+            BigNumber netMin = grossMin > wearMin ? grossMin - wearMin : BigNumber.Zero;
+            float wornThreshold = ctx.Balance != null ? ctx.Balance.wornThreshold : 0.5f;
 
+            // Compact Pill
             if (compactMoneyText != null)
-                compactMoneyText.text = $"${ctx.Wallet.Money}  (+${perMin}/m)";
+                compactMoneyText.text = $"${ctx.Wallet.Money}  (+${netMin}/m)";
 
             if (compactStatusText != null)
             {
-                if (train.docked && train.route.stops.Count > 0)
+                if (train.brokenDown)
+                    compactStatusText.text = "STOPPED — Needs Repair!";
+                else if (train.docked && train.route.stops.Count > 0)
                 {
-                    string st = ctx.Network.Name(train.route.stops[Mathf.Clamp(train.stopIndex, 0, train.route.stops.Count - 1)]);
-                    compactStatusText.text = $"Docked: {st} ({train.dockRemaining:0.0}s)";
+                    string st = ctx.Network.Name(train.route.stops[Mathf.Clamp(train.stopIndex, 0, train.route.stops.Count - 1)]).Split(' ')[0];
+                    compactStatusText.text = $"Docked: {st} ({train.dockRemaining:F1}s)";
                 }
                 else if (train.route.stops.Count >= 2)
                 {
                     string a = ctx.Network.Name(train.route.stops[train.stopIndex]).Split(' ')[0];
                     string b = ctx.Network.Name(train.route.stops[train.nextStopIndex]).Split(' ')[0];
-                    compactStatusText.text = $"{a} → {b}  •  {ctx.Fleet.GetCurrentSpeed(train):F1} u/s";
+                    compactStatusText.text = $"{a} → {b} • {ctx.Fleet.GetCurrentSpeed(train):F1} u/s";
+                }
+            }
+
+            if (compactConditionText != null)
+            {
+                if (train.brokenDown)
+                {
+                    compactConditionText.text = "BROKEN!";
+                    compactConditionText.color = new Color(1f, 0.40f, 0.36f);
+                }
+                else
+                {
+                    compactConditionText.text = $"Cond {train.condition * 100f:0}%";
+                    compactConditionText.color = train.condition < wornThreshold
+                        ? new Color(1f, 0.78f, 0.32f)
+                        : new Color(0.55f, 0.94f, 0.62f);
+                }
+            }
+
+            if (compactQuickRepairBtn != null)
+            {
+                bool showQuickRepair = train.brokenDown || train.condition < 0.65f;
+                compactQuickRepairBtn.gameObject.SetActive(showQuickRepair);
+                if (showQuickRepair && compactQuickRepairLabel != null)
+                {
+                    BigNumber rc = ctx.Fleet.GetRepairCost(train);
+                    compactQuickRepairLabel.text = $"Fix ${rc}";
+                    compactQuickRepairBtn.interactable = ctx.Wallet.CanAfford(rc);
                 }
             }
 
             if (!managementExpanded) return;
 
+            // Column 1: Locomotive, Set Wall & Maintenance
             LocomotiveDef loco = ctx.Fleet.GetLocomotive(train);
             int maxLv = ctx.Fleet.GetLocomotiveMaxLevel(train);
             BigNumber locoCost = ctx.Fleet.GetLocomotiveUpgradeCost(train);
+            SetWallStatus wall = ctx.Fleet.GetSetWallStatus(train);
 
             if (locoHeaderText != null)
                 locoHeaderText.text = $"{train.name.ToUpperInvariant()} — {(loco != null ? loco.DisplayName : "Locomotive")} Lv.{train.locomotiveLevel}/{maxLv}";
 
+            if (setWallBannerText != null && setWallBannerBg != null)
+            {
+                setWallBannerText.text = wall.Message;
+                setWallBannerBg.color = wall.IsEntireTrainAtCap
+                    ? new Color(0.46f, 0.34f, 0.12f, 0.96f)
+                    : (wall.IsLocomotiveAtCap ? new Color(0.34f, 0.28f, 0.16f, 0.95f) : new Color(0.20f, 0.24f, 0.30f, 0.95f));
+            }
+
             if (locoStatsText != null)
             {
                 locoStatsText.text =
-                    $"Max Speed: {stats.MaxSpeed:F1} u/s   Accel: {stats.Acceleration:F1}\n" +
-                    $"Passengers: {stats.PassengerCapacity:0}  (Comfort x{stats.Comfort:0.00})\n" +
-                    $"Cargo Cap: {stats.CargoCapacity:0}   Passive: +${stats.PassiveIncomePerSecond:0.00}/s\n" +
-                    $"Trips: {train.tripsCompleted}   Last Trip: +${train.lastTripIncome}\n" +
-                    $"Distance: {train.odometer:0} u   Earned: ${train.lifetimeEarnings}";
+                    $"Speed: {ctx.Fleet.GetEffectiveMaxSpeed(train, stats):F1} u/s (base {stats.MaxSpeed:F1})  Trips: {train.tripsCompleted}\n" +
+                    $"Passengers: {stats.PassengerCapacity:0} (Comfort x{stats.Comfort:F2})  Cargo: {stats.CargoCapacity:0}\n" +
+                    $"Gross: +${grossMin}/m   Wear: -${wearMin}/m   Last: +${train.lastTripIncome}";
+            }
+
+            if (conditionBarFill != null && conditionBarFillImg != null && conditionBarText != null)
+            {
+                conditionBarFill.anchorMax = new Vector2(Mathf.Clamp01((float)train.condition), 1f);
+                conditionBarFillImg.color = train.brokenDown
+                    ? new Color(0.75f, 0.20f, 0.18f)
+                    : (train.condition < wornThreshold ? new Color(0.84f, 0.58f, 0.18f) : new Color(0.26f, 0.66f, 0.38f));
+
+                string tuneTag = train.overhaulDistanceRemaining > 1.0 ? $" • Tuned ({train.overhaulDistanceRemaining:0}u)" : "";
+                conditionBarText.text = train.brokenDown
+                    ? "BROKEN DOWN (0%) — Emergency +35% Repair Fee"
+                    : $"Condition: {train.condition * 100f:0}%{tuneTag}";
+            }
+
+            BigNumber repCost = ctx.Fleet.GetRepairCost(train);
+            if (repairBtn != null && repairBtnLabel != null)
+            {
+                bool needsRep = train.brokenDown || train.condition < 0.995f;
+                repairBtnLabel.text = needsRep ? $"Repair ${repCost}" : "Condition OK";
+                repairBtn.interactable = needsRep && ctx.Wallet.CanAfford(repCost);
+            }
+
+            BigNumber ovCost = ctx.Fleet.GetOverhaulCost(train);
+            if (overhaulBtn != null && overhaulBtnLabel != null)
+            {
+                overhaulBtnLabel.text = $"Check-Up ${ovCost}";
+                overhaulBtn.interactable = ctx.Wallet.CanAfford(ovCost);
+            }
+
+            if (autoRepairBtn != null && autoRepairBtnLabel != null)
+            {
+                autoRepairBtnLabel.text = train.autoRepair ? "Auto @50%: ON" : "Auto @50%: OFF";
+                autoRepairBtn.GetComponent<UnityEngine.UI.Image>().color = train.autoRepair
+                    ? new Color(0.22f, 0.48f, 0.32f)
+                    : new Color(0.28f, 0.31f, 0.38f);
             }
 
             if (upgradeLocoBtn != null && upgradeLocoBtnLabel != null)
             {
                 bool atCap = train.locomotiveLevel >= maxLv;
                 upgradeLocoBtnLabel.text = atCap
-                    ? $"MAX LEVEL (Set Cap Lv.{maxLv})"
+                    ? $"SET UPGRADE WALL (Lv.{maxLv} Cap)"
                     : $"Upgrade Locomotive (${locoCost})";
                 upgradeLocoBtn.interactable = !atCap && ctx.Wallet.CanAfford(locoCost);
             }
 
+            // Column 2
             if (wagonHeaderText != null)
                 wagonHeaderText.text = $"WAGONS ({train.wagons.Count} / {stats.WagonSlots} SLOTS)";
 
@@ -598,11 +788,26 @@ namespace TrainIdle.Game.UI
                 entry.btn.interactable = hasFreeSlot && ctx.Wallet.CanAfford(new BigNumber(entry.def.CraftMoney));
             }
 
+            // Column 3: Region Welfare & Town Development
+            if (welfareStatusText != null && ctx.Definitions != null)
+            {
+                RegionDef region = null;
+                foreach (RegionDef r in ctx.Definitions.All<RegionDef>()) { region = r; break; }
+                if (region != null)
+                {
+                    int wLv = ctx.Development.GetRegionWelfareLevel(region);
+                    int rLv = ctx.Development.GetRegionRailLevel(region);
+                    double delivered = ctx.Development.GetRegionCargo(region.Id);
+                    double target = ctx.Development.GetRegionNextCargoTarget(region);
+                    welfareStatusText.text = $"{region.DisplayName}: Welfare Lv.{wLv} (Rail Lv.{rLv}) • Cargo {delivered:0}/{target:0}";
+                }
+            }
+
             if (feedbackTimer > 0f)
             {
                 feedbackTimer -= Time.unscaledDeltaTime;
                 if (feedbackTimer <= 0f && feedbackText != null)
-                    feedbackText.text = "Tip: Click station pins on the map or +Station buttons.";
+                    feedbackText.text = "Tip: Watchtower Pass is Scenic (bonus for Parlor Cars!).";
             }
         }
     }

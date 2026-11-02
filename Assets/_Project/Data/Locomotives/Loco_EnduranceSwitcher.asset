@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d390dcc1d1b8ff48861f64652179af2, type: 3}
+  m_Name: Loco_EnduranceSwitcher
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.LocomotiveDef
+  id: endurance_switcher
+  displayName: Endurance Switcher
+  description: Self-sustaining locomotive with 60% lower wear rate, slightly fewer
+    slots.
+  icon: {fileID: 0}
+  set: {fileID: 11400000, guid: be7f0f21c0c8e734d8588b342dd662e5, type: 2}
+  role: 5
+  baseSpeed: 13
+  acceleration: 10
+  wagonSlots: 3
+  requiredRailLevel: 0
+  supportedBiomes: 1
+  craftMoney: 180
+  craftMaterials: []
+  craftMinWelfare: 0
+  upgradeCost:
+    baseMoney: 50
+    growth: 1.25
+    materials: []
+    materialGrowth: 1.2
+  maintenanceRate: 0.4
+  modifiers: []

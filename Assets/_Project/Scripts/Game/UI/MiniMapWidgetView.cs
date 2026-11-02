@@ -9,8 +9,8 @@ namespace TrainIdle.Game.UI
     /// <summary>
     /// Bottom-right framed mini-map device matching the user's screenshot.
     /// Supports the 3 zoom states from the design doc:
-    /// 0 = Global Map, 1 = Main Region Map (with clickable stations &amp; live train marker), 2 = Close-Up Telemetry.
-    /// Top tab toggles between Compact and Full Management UI modes.
+    /// 0 = Global Map, 1 = Main Region Map (with clickable stations, Town Lv badges &amp; live train marker),
+    /// 2 = Close-Up Telemetry (condition, wear, speed, welfare).
     /// </summary>
     public sealed class MiniMapWidgetView : MonoBehaviour
     {
@@ -22,6 +22,7 @@ namespace TrainIdle.Game.UI
         }
 
         private readonly Dictionary<string, Vector2> stationScreenPositions = new Dictionary<string, Vector2>();
+        private readonly Dictionary<string, UnityEngine.UI.Text> stationLabels = new Dictionary<string, UnityEngine.UI.Text>();
         private readonly List<GameObject> dynamicRouteLines = new List<GameObject>();
 
         private Action onToggleManagement;
@@ -53,24 +54,21 @@ namespace TrainIdle.Game.UI
             root.anchoredPosition = Vector2.zero;
             root.sizeDelta = new Vector2(0f, 305f);
 
-            // Top tab button (matching the < [   ] > tab on top of the device in the mockup)
-            UnityEngine.UI.Button tabBtn = UiBuilder.CreateButton("TopModeTab", root, "◄  MANAGE  ►", 12,
+            UnityEngine.UI.Button tabBtn = UiBuilder.CreateButton("TopModeTab", root, "▲  MANAGE  ▲", 12,
                 new Color(0.45f, 0.43f, 0.48f), new Color(0.95f, 0.95f, 0.97f),
                 () => onToggleManagement?.Invoke(), out topTabLabel);
             RectTransform tabRt = tabBtn.GetComponent<RectTransform>();
             tabRt.anchorMin = new Vector2(0.5f, 1f);
             tabRt.anchorMax = new Vector2(0.5f, 1f);
             tabRt.pivot = new Vector2(0.5f, 1f);
-            tabRt.anchoredPosition = new Vector2(0f, 0f);
+            tabRt.anchoredPosition = Vector2.zero;
             tabRt.sizeDelta = new Vector2(160f, 30f);
 
-            // Outer gray device housing
             UnityEngine.UI.Image frame = UiBuilder.CreatePanel("DeviceFrame", root, new Color(0.36f, 0.34f, 0.39f),
                 new Vector2(0f, 0f), new Vector2(1f, 1f), Vector2.zero, Vector2.zero);
-            frame.rectTransform.offsetMin = new Vector2(0f, 0f);
+            frame.rectTransform.offsetMin = Vector2.zero;
             frame.rectTransform.offsetMax = new Vector2(0f, -26f);
 
-            // Inner green CRT/map screen
             UnityEngine.UI.Image screen = UiBuilder.CreatePanel("MapScreen", frame.transform, new Color(0.56f, 0.67f, 0.36f),
                 new Vector2(0f, 0f), new Vector2(1f, 1f), Vector2.zero, Vector2.zero);
             screen.rectTransform.offsetMin = new Vector2(16f, 16f);
@@ -81,14 +79,12 @@ namespace TrainIdle.Game.UI
             BuildRegionLayer(screen.rectTransform);
             BuildCloseUpLayer(screen.rectTransform);
 
-            // Zoom title badge (top-left of screen)
             UnityEngine.UI.Image titleBadge = UiBuilder.CreatePanel("ZoomBadge", screen.transform,
                 new Color(0.14f, 0.18f, 0.13f, 0.78f),
-                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(8f, -8f), new Vector2(150f, 22f), new Vector2(0f, 1f));
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(8f, -8f), new Vector2(176f, 22f), new Vector2(0f, 1f));
             zoomTitleLabel = UiBuilder.CreateText("ZoomLabel", titleBadge.transform, "REGION: PINE VALLEY", 11,
                 new Color(0.92f, 0.96f, 0.85f), TextAnchor.MiddleCenter, FontStyle.Bold);
 
-            // + / - Zoom buttons (top-right of screen, matching mockup)
             UnityEngine.UI.Button plusBtn = UiBuilder.CreateButton("ZoomInButton", screen.transform, "+", 18,
                 new Color(0.22f, 0.28f, 0.18f, 0.9f), new Color(0.92f, 0.97f, 0.86f),
                 () => SetZoomState((MapZoomState)Mathf.Min((int)MapZoomState.CloseUp, (int)zoomState + 1)), out _);
@@ -126,14 +122,12 @@ namespace TrainIdle.Game.UI
             UiBuilder.CreateLine("GlobalLink1", globalLayer.transform, new Vector2(-70f, -15f), new Vector2(35f, 35f), 4f, new Color(0.3f, 0.35f, 0.25f));
             UiBuilder.CreateLine("GlobalLink2", globalLayer.transform, new Vector2(-70f, -15f), new Vector2(75f, -40f), 4f, new Color(0.3f, 0.35f, 0.25f));
 
-            // Unlocked starter region button
             UnityEngine.UI.Button pineBtn = UiBuilder.CreateButton("RegionPineValley", globalLayer.transform,
                 "Pine Valley\n[Active]", 11, new Color(0.20f, 0.46f, 0.24f), Color.white,
                 () => SetZoomState(MapZoomState.Region), out _);
             pineBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(-70f, -15f);
             pineBtn.GetComponent<RectTransform>().sizeDelta = new Vector2(104f, 44f);
 
-            // Placeholder future regions (Phase 4 preview)
             UnityEngine.UI.Image coldNode = UiBuilder.CreatePanel("RegionFrostpeak", globalLayer.transform,
                 new Color(0.25f, 0.33f, 0.42f, 0.85f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(35f, 35f), new Vector2(110f, 40f));
@@ -149,14 +143,12 @@ namespace TrainIdle.Game.UI
         {
             regionLayer = UiBuilder.CreateRect("RegionLayer", screen, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
 
-            // Decorative lake in center-left matching screenshot
             UiBuilder.CreatePanel("Lake", regionLayer, new Color(0.42f, 0.67f, 0.82f, 0.9f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-24f, -10f),
                 new Vector2(88f, 52f), raycastTarget: false);
 
             routeHighlightLayer = UiBuilder.CreateRect("RouteHighlights", regionLayer, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
 
-            // Red train marker
             UnityEngine.UI.Image markerImg = UiBuilder.CreatePanel("TrainMarker", regionLayer,
                 new Color(0.86f, 0.20f, 0.16f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, new Vector2(18f, 12f), raycastTarget: false);
@@ -174,14 +166,14 @@ namespace TrainIdle.Game.UI
             card.rectTransform.offsetMin = new Vector2(12f, 12f);
             card.rectTransform.offsetMax = new Vector2(-46f, -38f);
 
-            closeUpInfoText = UiBuilder.CreateText("TelemetryText", card.transform, "", 12,
+            closeUpInfoText = UiBuilder.CreateText("TelemetryText", card.transform, "", 11,
                 new Color(0.92f, 0.97f, 0.88f), TextAnchor.UpperLeft);
-            closeUpInfoText.rectTransform.offsetMin = new Vector2(10f, 28f);
-            closeUpInfoText.rectTransform.offsetMax = new Vector2(-10f, -10f);
+            closeUpInfoText.rectTransform.offsetMin = new Vector2(10f, 26f);
+            closeUpInfoText.rectTransform.offsetMax = new Vector2(-10f, -8f);
 
             UnityEngine.UI.Image barBg = UiBuilder.CreatePanel("ProgressBarBg", card.transform,
                 new Color(0.08f, 0.11f, 0.08f), new Vector2(0f, 0f), new Vector2(1f, 0f),
-                new Vector2(0f, 10f), new Vector2(-20f, 12f), new Vector2(0.5f, 0f));
+                new Vector2(0f, 10f), new Vector2(-20f, 10f), new Vector2(0.5f, 0f));
             closeUpProgressBarFill = UiBuilder.CreatePanel("Fill", barBg.transform,
                 new Color(0.92f, 0.74f, 0.24f), new Vector2(0f, 0f), new Vector2(0f, 1f),
                 Vector2.zero, Vector2.zero, new Vector2(0f, 0.5f)).rectTransform;
@@ -193,20 +185,20 @@ namespace TrainIdle.Game.UI
             if (ctx == null || regionLayer == null) return;
 
             stationScreenPositions.Clear();
+            stationLabels.Clear();
             foreach (StationDef s in ctx.Network.Stations)
                 stationScreenPositions[s.Id] = s.MapPosition;
 
-            // Base tracks
             foreach (TrackDef t in ctx.Network.Tracks)
             {
                 if (!stationScreenPositions.TryGetValue(t.StationA.Id, out Vector2 a)) continue;
                 if (!stationScreenPositions.TryGetValue(t.StationB.Id, out Vector2 b)) continue;
-                UiBuilder.CreateLine($"Track_{t.Id}", regionLayer, a, b, 5f, new Color(0.32f, 0.27f, 0.24f));
+                Color c = t.Scenic ? new Color(0.28f, 0.44f, 0.30f) : new Color(0.32f, 0.27f, 0.24f);
+                UiBuilder.CreateLine($"Track_{t.Id}", regionLayer, a, b, 5f, c);
             }
 
             routeHighlightLayer.SetAsLastSibling();
 
-            // Station pins (clickable!)
             foreach (StationDef station in ctx.Network.Stations)
             {
                 StationDef captured = station;
@@ -219,17 +211,19 @@ namespace TrainIdle.Game.UI
                 pinRt.anchoredPosition = pos;
                 pinRt.sizeDelta = new Vector2(16f, 16f);
 
-                UnityEngine.UI.Text lbl = UiBuilder.CreateText("StationName", pinRt, station.DisplayName, 11,
+                UnityEngine.UI.Text lbl = UiBuilder.CreateText("StationName", pinRt, station.DisplayName, 10,
                     new Color(0.11f, 0.15f, 0.09f), TextAnchor.UpperCenter, FontStyle.Bold);
                 lbl.rectTransform.anchorMin = new Vector2(0.5f, 0f);
                 lbl.rectTransform.anchorMax = new Vector2(0.5f, 0f);
                 lbl.rectTransform.pivot = new Vector2(0.5f, 1f);
                 lbl.rectTransform.anchoredPosition = new Vector2(0f, -2f);
-                lbl.rectTransform.sizeDelta = new Vector2(110f, 18f);
+                lbl.rectTransform.sizeDelta = new Vector2(126f, 18f);
+                stationLabels[station.Id] = lbl;
             }
 
             trainMarker.SetAsLastSibling();
             RebuildActiveRouteHighlight();
+            RefreshStationLevelLabels();
         }
 
         private void SetZoomState(MapZoomState next)
@@ -238,21 +232,66 @@ namespace TrainIdle.Game.UI
             if (globalLayer != null) globalLayer.SetActive(zoomState == MapZoomState.Global);
             if (regionLayer != null) regionLayer.gameObject.SetActive(zoomState == MapZoomState.Region);
             if (closeUpLayer != null) closeUpLayer.SetActive(zoomState == MapZoomState.CloseUp);
+            RefreshZoomTitle();
+        }
 
-            if (zoomTitleLabel != null)
+        private void RefreshZoomTitle()
+        {
+            if (zoomTitleLabel == null) return;
+            switch (zoomState)
             {
-                switch (zoomState)
-                {
-                    case MapZoomState.Global: zoomTitleLabel.text = "MAP: GLOBAL (1/3)"; break;
-                    case MapZoomState.Region: zoomTitleLabel.text = "MAP: PINE VALLEY (2/3)"; break;
-                    case MapZoomState.CloseUp: zoomTitleLabel.text = "TRAIN TELEMETRY (3/3)"; break;
-                }
+                case MapZoomState.Global:
+                    zoomTitleLabel.text = "MAP: GLOBAL (1/3)";
+                    break;
+                case MapZoomState.Region:
+                    int welfare = GetCurrentRegionWelfare();
+                    zoomTitleLabel.text = $"PINE VALLEY • W.LV {welfare} (2/3)";
+                    break;
+                case MapZoomState.CloseUp:
+                    zoomTitleLabel.text = "TRAIN TELEMETRY (3/3)";
+                    break;
             }
         }
 
-        private void OnEnable() => EventBus.Subscribe<FleetChanged>(OnFleetChanged);
-        private void OnDisable() => EventBus.Unsubscribe<FleetChanged>(OnFleetChanged);
+        private static int GetCurrentRegionWelfare()
+        {
+            GameContext ctx = GameContext.Current;
+            if (ctx == null || ctx.Definitions == null) return 0;
+            foreach (RegionDef r in ctx.Definitions.All<RegionDef>())
+                return ctx.Development.GetRegionWelfareLevel(r);
+            return 0;
+        }
+
+        private void OnEnable()
+        {
+            EventBus.Subscribe<FleetChanged>(OnFleetChanged);
+            EventBus.Subscribe<TownLevelChanged>(OnTownChanged);
+            EventBus.Subscribe<RegionWelfareChanged>(OnWelfareChanged);
+        }
+
+        private void OnDisable()
+        {
+            EventBus.Unsubscribe<FleetChanged>(OnFleetChanged);
+            EventBus.Unsubscribe<TownLevelChanged>(OnTownChanged);
+            EventBus.Unsubscribe<RegionWelfareChanged>(OnWelfareChanged);
+        }
+
         private void OnFleetChanged(FleetChanged _) => RebuildActiveRouteHighlight();
+        private void OnTownChanged(TownLevelChanged _) => RefreshStationLevelLabels();
+        private void OnWelfareChanged(RegionWelfareChanged _) => RefreshZoomTitle();
+
+        private void RefreshStationLevelLabels()
+        {
+            GameContext ctx = GameContext.Current;
+            if (ctx == null) return;
+            foreach (StationDef st in ctx.Network.Stations)
+            {
+                if (!stationLabels.TryGetValue(st.Id, out UnityEngine.UI.Text lbl) || lbl == null) continue;
+                int lv = ctx.Development.GetStationLevel(st);
+                lbl.text = lv > 0 ? $"{st.DisplayName} [Lv.{lv}]" : st.DisplayName;
+            }
+            RefreshZoomTitle();
+        }
 
         private void RebuildActiveRouteHighlight()
         {
@@ -310,30 +349,32 @@ namespace TrainIdle.Game.UI
                 TrainStats stats = ctx.Fleet.GetStats(train);
                 float p = train.docked ? 0f : ctx.Fleet.GetNormalizedProgress(train);
                 string status;
-                if (train.docked && train.route.stops.Count > 0)
+                if (train.brokenDown) status = "BROKEN DOWN (0%)";
+                else if (train.docked && train.route.stops.Count > 0)
                 {
                     string st = ctx.Network.Name(train.route.stops[Mathf.Clamp(train.stopIndex, 0, train.route.stops.Count - 1)]);
-                    status = $"Docked at {st} ({train.dockRemaining:0.0}s)";
+                    status = $"Docked at {st} ({train.dockRemaining:F1}s)";
                 }
                 else if (train.route.stops.Count >= 2)
                 {
-                    string a = ctx.Network.Name(train.route.stops[train.stopIndex]);
-                    string b = ctx.Network.Name(train.route.stops[train.nextStopIndex]);
+                    string a = ctx.Network.Name(train.route.stops[train.stopIndex]).Split(' ')[0];
+                    string b = ctx.Network.Name(train.route.stops[train.nextStopIndex]).Split(' ')[0];
                     status = $"{a} → {b} ({p * 100f:0}%)";
                 }
                 else status = "No route";
 
+                BigNumber grossMin = ctx.Fleet.EstimateIncomePerMinute(train);
+                BigNumber wearMin = ctx.Fleet.EstimateMaintenanceCostPerMinute(train);
+
                 closeUpInfoText.text =
                     $"{train.name} — {status}\n" +
-                    $"Speed: {ctx.Fleet.GetCurrentSpeed(train):F1} / {stats.MaxSpeed:F1} u/s\n" +
-                    $"Passengers: {stats.PassengerCapacity:0} (Comfort x{stats.Comfort:0.00})\n" +
-                    $"Cargo Cap: {stats.CargoCapacity:0}   Trips: {train.tripsCompleted}\n" +
-                    $"Last Payout: ${train.lastTripIncome}";
+                    $"Speed: {ctx.Fleet.GetCurrentSpeed(train):F1} / {ctx.Fleet.GetEffectiveMaxSpeed(train, stats):F1} u/s\n" +
+                    $"Condition: {train.condition * 100f:0}%  (AutoRepair: {(train.autoRepair ? "ON" : "OFF")})\n" +
+                    $"Gross: +${grossMin}/m   Wear: -${wearMin}/m\n" +
+                    $"Passengers: {stats.PassengerCapacity:0} (x{stats.Comfort:F2})   Cargo: {stats.CargoCapacity:0}";
 
                 if (closeUpProgressBarFill != null)
-                {
                     closeUpProgressBarFill.anchorMax = new Vector2(Mathf.Clamp01(p), 1f);
-                }
             }
         }
     }

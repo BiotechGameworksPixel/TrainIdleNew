@@ -7,7 +7,7 @@ namespace TrainIdle.Game.UI
 {
     /// <summary>
     /// Temporary close-up side-view bottom strip (parallax mountains, pine trees, clouds, grass,
-    /// scrolling sleepers, station building, and dynamic locomotive + wagons).
+    /// scrolling sleepers, station building, and dynamic locomotive + wagons + wear/breakdown visuals).
     /// Anchored to the bottom-left 77% of the screen, matching the desktop widget mockup.
     /// </summary>
     public sealed class BottomStripWorldView : MonoBehaviour
@@ -29,6 +29,7 @@ namespace TrainIdle.Game.UI
         private RectTransform stationRoot;
         private UnityEngine.UI.Text stationSignText;
         private UnityEngine.UI.Text payoutToastText;
+        private GameObject breakdownBanner;
         private float toastTimer;
 
         private float scrollDistance;
@@ -59,7 +60,6 @@ namespace TrainIdle.Game.UI
                     new Vector2(150f, h), new Vector2(0.5f, 0.5f), raycastTarget: false);
                 peak.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
 
-                // Snow cap
                 UiBuilder.CreatePanel("SnowCap", peak.transform, new Color(0.92f, 0.95f, 0.98f, 0.85f),
                     new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(16f, -16f),
                     new Vector2(34f, 34f), raycastTarget: false);
@@ -100,7 +100,6 @@ namespace TrainIdle.Game.UI
                 treeTiles.Add(tree);
             }
 
-            // Station building (green-roofed depot on right side of track, matching mockup)
             BuildStationDepot(root);
 
             // Ground grass + dark bottom bezel + ballast + sleepers + steel rail
@@ -124,16 +123,25 @@ namespace TrainIdle.Game.UI
             UiBuilder.CreatePanel("SteelRail", root, new Color(0.72f, 0.75f, 0.80f),
                 new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 56f), new Vector2(0f, 3f), new Vector2(0f, 0f), raycastTarget: false);
 
-            // Train visual container
             BuildTrainVisual(root);
 
-            // Floating arrival payout toast
-            payoutToastText = UiBuilder.CreateText("PayoutToast", root, "", 18, new Color(0.45f, 1f, 0.55f),
+            // Breakdown warning tag above locomotive
+            UnityEngine.UI.Image bdBg = UiBuilder.CreatePanel("BreakdownBanner", root,
+                new Color(0.68f, 0.16f, 0.14f, 0.94f),
+                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(580f, 158f),
+                new Vector2(210f, 26f), new Vector2(0.5f, 0.5f), raycastTarget: false);
+            UiBuilder.CreateText("Label", bdBg.transform, "BROKEN DOWN — Repair Needed!", 11,
+                Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            breakdownBanner = bdBg.gameObject;
+            breakdownBanner.SetActive(false);
+
+            // Floating arrival / milestone toast
+            payoutToastText = UiBuilder.CreateText("PayoutToast", root, "", 17, new Color(0.45f, 1f, 0.55f),
                 TextAnchor.MiddleCenter, FontStyle.Bold);
             payoutToastText.rectTransform.anchorMin = new Vector2(0f, 0f);
             payoutToastText.rectTransform.anchorMax = new Vector2(0f, 0f);
-            payoutToastText.rectTransform.sizeDelta = new Vector2(220f, 32f);
-            payoutToastText.rectTransform.anchoredPosition = new Vector2(460f, 148f);
+            payoutToastText.rectTransform.sizeDelta = new Vector2(300f, 32f);
+            payoutToastText.rectTransform.anchoredPosition = new Vector2(560f, 148f);
             payoutToastText.gameObject.SetActive(false);
         }
 
@@ -143,15 +151,12 @@ namespace TrainIdle.Game.UI
                 new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(1020f, 56f),
                 new Vector2(250f, 110f), new Vector2(0.5f, 0f));
 
-            // Log walls
             UiBuilder.CreatePanel("DepotWalls", stationRoot, new Color(0.40f, 0.30f, 0.25f),
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(224f, 66f), new Vector2(0.5f, 0f), raycastTarget: false);
-            // Green curved/tiered roof matching screenshot
             UiBuilder.CreatePanel("DepotRoofLower", stationRoot, new Color(0.22f, 0.58f, 0.34f),
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 64f), new Vector2(246f, 26f), new Vector2(0.5f, 0f), raycastTarget: false);
             UiBuilder.CreatePanel("DepotRoofCrown", stationRoot, new Color(0.27f, 0.67f, 0.40f),
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 88f), new Vector2(140f, 16f), new Vector2(0.5f, 0f), raycastTarget: false);
-            // Door + warm windows
             UiBuilder.CreatePanel("Door", stationRoot, new Color(0.48f, 0.29f, 0.14f),
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(36f, 44f), new Vector2(0.5f, 0f), raycastTarget: false);
             UiBuilder.CreatePanel("WinLeft", stationRoot, new Color(0.95f, 0.82f, 0.44f, 0.85f),
@@ -159,10 +164,9 @@ namespace TrainIdle.Game.UI
             UiBuilder.CreatePanel("WinRight", stationRoot, new Color(0.95f, 0.82f, 0.44f, 0.85f),
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(64f, 18f), new Vector2(44f, 28f), new Vector2(0.5f, 0f), raycastTarget: false);
 
-            // Station name sign
             UnityEngine.UI.Image signBg = UiBuilder.CreatePanel("StationSign", stationRoot, new Color(0.14f, 0.17f, 0.21f, 0.92f),
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 54f), new Vector2(180f, 22f), new Vector2(0.5f, 0f), raycastTarget: false);
-            stationSignText = UiBuilder.CreateText("SignLabel", signBg.transform, "OAKRIDGE DEPOT", 12,
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 54f), new Vector2(196f, 22f), new Vector2(0.5f, 0f), raycastTarget: false);
+            stationSignText = UiBuilder.CreateText("SignLabel", signBg.transform, "OAKRIDGE DEPOT", 11,
                 new Color(0.96f, 0.93f, 0.82f), TextAnchor.MiddleCenter, FontStyle.Bold);
         }
 
@@ -172,7 +176,6 @@ namespace TrainIdle.Game.UI
                 new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(540f, 59f),
                 new Vector2(160f, 82f), new Vector2(1f, 0f));
 
-            // Red steam locomotive (facing right, positioned at x=0 right edge of trainRoot)
             RectTransform loco = UiBuilder.CreateRect("Locomotive", trainRoot,
                 new Vector2(1f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(132f, 76f), new Vector2(1f, 0f));
 
@@ -194,7 +197,6 @@ namespace TrainIdle.Game.UI
             UiBuilder.CreatePanel("Cowcatcher", loco, new Color(0.85f, 0.25f, 0.20f),
                 new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(116f, 10f), new Vector2(14f, 16f), new Vector2(0f, 0f), raycastTarget: false);
 
-            // Wheels
             for (int w = 0; w < 4; w++)
             {
                 UiBuilder.CreatePanel($"Wheel{w}", loco, new Color(0.62f, 0.16f, 0.14f),
@@ -202,7 +204,6 @@ namespace TrainIdle.Game.UI
                     new Vector2(20f, 20f), new Vector2(0f, 0f), raycastTarget: false);
             }
 
-            // Steam puffs
             for (int p = 0; p < 3; p++)
             {
                 RectTransform puff = UiBuilder.CreatePanel($"Steam{p}", loco, new Color(0.95f, 0.95f, 0.97f, 0.6f),
@@ -212,13 +213,38 @@ namespace TrainIdle.Game.UI
             }
         }
 
-        private void OnEnable() => EventBus.Subscribe<TrainArrived>(OnTrainArrived);
-        private void OnDisable() => EventBus.Unsubscribe<TrainArrived>(OnTrainArrived);
+        private void OnEnable()
+        {
+            EventBus.Subscribe<TrainArrived>(OnTrainArrived);
+            EventBus.Subscribe<TownLevelChanged>(OnTownLevelChanged);
+            EventBus.Subscribe<RegionWelfareChanged>(OnWelfareChanged);
+        }
 
-        private void OnTrainArrived(TrainArrived e)
+        private void OnDisable()
+        {
+            EventBus.Unsubscribe<TrainArrived>(OnTrainArrived);
+            EventBus.Unsubscribe<TownLevelChanged>(OnTownLevelChanged);
+            EventBus.Unsubscribe<RegionWelfareChanged>(OnWelfareChanged);
+        }
+
+        private void OnTrainArrived(TrainArrived e) => ShowToast($"+${e.Income}", new Color(0.45f, 1f, 0.55f));
+
+        private void OnTownLevelChanged(TownLevelChanged e)
+        {
+            string name = GameContext.Current != null ? GameContext.Current.Network.Name(e.StationId) : e.StationId;
+            ShowToast($"Town Up! {name} Lv.{e.NewLevel}", new Color(0.98f, 0.86f, 0.36f));
+        }
+
+        private void OnWelfareChanged(RegionWelfareChanged e)
+        {
+            ShowToast($"Welfare Lv.{e.NewWelfareLevel}! (Rail Lv.{e.NewRailLevel})", new Color(0.48f, 0.88f, 1f));
+        }
+
+        private void ShowToast(string text, Color color)
         {
             if (payoutToastText == null) return;
-            payoutToastText.text = $"+${e.Income}";
+            payoutToastText.text = text;
+            payoutToastText.color = color;
             payoutToastText.gameObject.SetActive(true);
             toastTimer = 2.2f;
         }
@@ -231,6 +257,9 @@ namespace TrainIdle.Game.UI
             TrainState train = ctx.Fleet.Trains[0];
             SyncWagonVisuals(ctx.Fleet, train);
 
+            if (breakdownBanner != null && breakdownBanner.activeSelf != train.brokenDown)
+                breakdownBanner.SetActive(train.brokenDown);
+
             float dt = Time.unscaledDeltaTime;
             float simSpeed = (float)(ctx.Fleet.GetCurrentSpeed(train) * System.Math.Min(ctx.Ticks.TimeScale, 8d));
             float pixelSpeed = simSpeed * 18f;
@@ -241,8 +270,16 @@ namespace TrainIdle.Game.UI
             WrapLayer(treeTiles, scrollDistance * 0.45f, TreeTileStep);
             WrapLayer(sleeperTiles, scrollDistance, SleeperTileStep);
 
-            // Chug bobbing + steam animation while moving
-            if (!train.docked && simSpeed > 0.1f)
+            float wornThreshold = ctx.Balance != null ? ctx.Balance.wornThreshold : 0.5f;
+            Color smokeBase = train.brokenDown
+                ? new Color(0.18f, 0.18f, 0.20f)
+                : (train.condition < wornThreshold
+                    ? new Color(0.55f, 0.53f, 0.50f)
+                    : (train.overhaulDistanceRemaining > 1.0
+                        ? new Color(1.0f, 0.96f, 0.82f)
+                        : new Color(0.95f, 0.96f, 0.98f)));
+
+            if (!train.docked && !train.brokenDown && simSpeed > 0.1f)
             {
                 bobPhase += dt * Mathf.Clamp(simSpeed * 2.2f, 4f, 22f);
                 float bob = Mathf.Abs(Mathf.Sin(bobPhase)) * 2.2f;
@@ -253,23 +290,24 @@ namespace TrainIdle.Game.UI
                     float t = Mathf.Repeat(Time.unscaledTime * 1.4f + i * 0.33f, 1f);
                     steamPuffs[i].anchoredPosition = new Vector2(98f - t * 38f, 76f + t * 42f);
                     var img = steamPuffs[i].GetComponent<UnityEngine.UI.Image>();
-                    if (img != null) img.color = new Color(0.95f, 0.96f, 0.98f, (1f - t) * 0.65f);
+                    if (img != null) img.color = new Color(smokeBase.r, smokeBase.g, smokeBase.b, (1f - t) * 0.68f);
                 }
             }
             else
             {
                 trainRoot.anchoredPosition = new Vector2(640f, 59f);
+                float rate = train.brokenDown ? 0.9f : 0.45f;
+                float alpha = train.brokenDown ? 0.75f : 0.30f;
                 for (int i = 0; i < steamPuffs.Count; i++)
                 {
-                    float t = Mathf.Repeat(Time.unscaledTime * 0.45f + i * 0.33f, 1f);
-                    steamPuffs[i].anchoredPosition = new Vector2(101f, 76f + t * 24f);
+                    float t = Mathf.Repeat(Time.unscaledTime * rate + i * 0.33f, 1f);
+                    steamPuffs[i].anchoredPosition = new Vector2(101f, 76f + t * 34f);
                     var img = steamPuffs[i].GetComponent<UnityEngine.UI.Image>();
-                    if (img != null) img.color = new Color(0.95f, 0.96f, 0.98f, (1f - t) * 0.30f);
+                    if (img != null) img.color = new Color(smokeBase.r, smokeBase.g, smokeBase.b, (1f - t) * alpha);
                 }
             }
 
-            // Station depot slides in when docked or nearing destination
-            UpdateStationPosition(ctx.Fleet, train);
+            UpdateStationPosition(ctx, train);
 
             if (toastTimer > 0f && payoutToastText != null)
             {
@@ -280,14 +318,15 @@ namespace TrainIdle.Game.UI
             }
         }
 
-        private void UpdateStationPosition(FleetManager fleet, TrainState train)
+        private void UpdateStationPosition(GameContext ctx, TrainState train)
         {
             if (stationRoot == null || train.route == null || train.route.stops.Count == 0) return;
+            FleetManager fleet = ctx.Fleet;
 
             if (train.docked)
             {
                 string stationId = train.route.stops[Mathf.Clamp(train.stopIndex, 0, train.route.stops.Count - 1)];
-                stationSignText.text = fleet.Network.Name(stationId).ToUpperInvariant();
+                stationSignText.text = FormatStationBanner(ctx, stationId);
                 stationRoot.anchoredPosition = new Vector2(580f, 56f);
                 stationRoot.gameObject.SetActive(true);
                 return;
@@ -296,18 +335,16 @@ namespace TrainIdle.Game.UI
             float p = fleet.GetNormalizedProgress(train);
             if (p < 0.14f)
             {
-                // Departing: depot scrolls off to the left
                 string fromId = train.route.stops[Mathf.Clamp(train.stopIndex, 0, train.route.stops.Count - 1)];
-                stationSignText.text = fleet.Network.Name(fromId).ToUpperInvariant();
+                stationSignText.text = FormatStationBanner(ctx, fromId);
                 float x = Mathf.Lerp(580f, -220f, p / 0.14f);
                 stationRoot.anchoredPosition = new Vector2(x, 56f);
                 stationRoot.gameObject.SetActive(true);
             }
             else if (p > 0.78f)
             {
-                // Approaching destination: depot slides in from the right
                 string toId = train.route.stops[Mathf.Clamp(train.nextStopIndex, 0, train.route.stops.Count - 1)];
-                stationSignText.text = fleet.Network.Name(toId).ToUpperInvariant();
+                stationSignText.text = FormatStationBanner(ctx, toId);
                 float x = Mathf.Lerp(StripWidthEstimate + 180f, 580f, (p - 0.78f) / 0.22f);
                 stationRoot.anchoredPosition = new Vector2(x, 56f);
                 stationRoot.gameObject.SetActive(true);
@@ -316,6 +353,14 @@ namespace TrainIdle.Game.UI
             {
                 stationRoot.gameObject.SetActive(false);
             }
+        }
+
+        private static string FormatStationBanner(GameContext ctx, string stationId)
+        {
+            StationDef st = ctx.Network.GetStation(stationId);
+            if (st == null) return stationId.ToUpperInvariant();
+            int lv = ctx.Development.GetStationLevel(st);
+            return lv > 0 ? $"{st.DisplayName.ToUpperInvariant()} (LV.{lv})" : st.DisplayName.ToUpperInvariant();
         }
 
         private void SyncWagonVisuals(FleetManager fleet, TrainState train)
@@ -343,11 +388,10 @@ namespace TrainIdle.Game.UI
                     new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(rightOffset, 0f),
                     new Vector2(110f, 64f), new Vector2(1f, 0f));
 
-                // Coupler
                 UiBuilder.CreatePanel("Coupler", wagon, new Color(0.20f, 0.22f, 0.25f),
                     new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(8f, 12f), new Vector2(10f, 5f), new Vector2(1f, 0f), raycastTarget: false);
 
-                Color bodyColor = new Color(0.28f, 0.44f, 0.58f); // Passenger blue
+                Color bodyColor = new Color(0.28f, 0.44f, 0.58f);
                 Color roofColor = new Color(0.55f, 0.58f, 0.63f);
                 bool hasWindows = true;
 
@@ -382,13 +426,11 @@ namespace TrainIdle.Game.UI
                 }
                 else
                 {
-                    // Cargo sliding door detail
                     UiBuilder.CreatePanel("CargoDoor", wagon, bodyColor * 0.78f,
                         new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 14f),
                         new Vector2(36f, 36f), new Vector2(0.5f, 0f), raycastTarget: false);
                 }
 
-                // Bogie wheels
                 UiBuilder.CreatePanel("WheelL", wagon, new Color(0.22f, 0.24f, 0.27f),
                     new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(14f, 0f), new Vector2(16f, 16f), new Vector2(0f, 0f), raycastTarget: false);
                 UiBuilder.CreatePanel("WheelR", wagon, new Color(0.22f, 0.24f, 0.27f),

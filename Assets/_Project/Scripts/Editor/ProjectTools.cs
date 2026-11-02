@@ -46,10 +46,10 @@ namespace TrainIdle.EditorTools
 
             // 1. Starter Train Set
             TrainSetDef starterSet = CreateOrLoad<TrainSetDef>(DataRoot + "/Sets/Set_StarterSteam.asset",
-                "starter_steam_set", "Rusty Steam Set", "Basic early-game steam set.", so =>
+                "starter_steam_set", "Rusty Steam Set", "Basic early-game steam set (Lv.6 upgrade wall).", so =>
                 {
                     so.FindProperty("tier").intValue = 1;
-                    so.FindProperty("upgradeLimit").intValue = 10;
+                    so.FindProperty("upgradeLimit").intValue = 6;
                 });
 
             // 2. Resources
@@ -80,6 +80,20 @@ namespace TrainIdle.EditorTools
                     so.FindProperty("wagonSlots").intValue = 4;
                     so.FindProperty("supportedBiomes").intValue = (int)Biome.Temperate;
                     SetCostCurve(so.FindProperty("upgradeCost"), 45d, 1.25d);
+                });
+
+            CreateOrLoad<LocomotiveDef>(DataRoot + "/Locomotives/Loco_EnduranceSwitcher.asset",
+                "endurance_switcher", "Endurance Switcher", "Self-sustaining locomotive with 60% lower wear rate, slightly fewer slots.", so =>
+                {
+                    so.FindProperty("set").objectReferenceValue = starterSet;
+                    so.FindProperty("role").enumValueIndex = (int)LocomotiveRole.SelfSustaining;
+                    so.FindProperty("baseSpeed").floatValue = 13f;
+                    so.FindProperty("acceleration").floatValue = 10f;
+                    so.FindProperty("wagonSlots").intValue = 3;
+                    so.FindProperty("maintenanceRate").floatValue = 0.40f;
+                    so.FindProperty("craftMoney").doubleValue = 180d;
+                    so.FindProperty("supportedBiomes").intValue = (int)Biome.Temperate;
+                    SetCostCurve(so.FindProperty("upgradeCost"), 50d, 1.25d);
                 });
 
             // 4. Starter & Shop Wagons

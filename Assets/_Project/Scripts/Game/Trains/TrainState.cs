@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TrainIdle.Core;
+using TrainIdle.Data;
 
 namespace TrainIdle.Game
 {
@@ -11,7 +12,7 @@ namespace TrainIdle.Game
         public int level;
     }
 
-    /// <summary>Persisted state of one train (composition + where it is on its route).</summary>
+    /// <summary>Persisted state of one train (composition, route, motion, and maintenance).</summary>
     [Serializable]
     public class TrainState
     {
@@ -29,12 +30,45 @@ namespace TrainIdle.Game
         public bool docked = true;
         public double dockRemaining;
         public double segmentTime;
+        public float legSpeedFactor = 1f;
+
+        // Wear & Maintenance
+        public double condition = 1d;
+        public bool brokenDown;
+        public bool autoRepair;
+        public float autoRepairThreshold = 0.5f;
+        public double overhaulDistanceRemaining;
+        public BigNumber lifetimeMaintenanceSpent;
+        public int breakdownCount;
 
         // Stats
         public double odometer;
         public BigNumber lifetimeEarnings;
         public BigNumber lastTripIncome;
         public int tripsCompleted;
+    }
+
+    public readonly struct SetWallStatus
+    {
+        public readonly TrainSetDef Set;
+        public readonly int UpgradeLimit;
+        public readonly bool IsLocomotiveAtCap;
+        public readonly int WagonsAtCap;
+        public readonly int TotalWagons;
+        public readonly string Message;
+
+        public bool IsAnyPartAtCap => IsLocomotiveAtCap || WagonsAtCap > 0;
+        public bool IsEntireTrainAtCap => IsLocomotiveAtCap && WagonsAtCap >= TotalWagons;
+
+        public SetWallStatus(TrainSetDef set, int limit, bool locoAtCap, int wagonsAtCap, int totalWagons, string message)
+        {
+            Set = set;
+            UpgradeLimit = limit;
+            IsLocomotiveAtCap = locoAtCap;
+            WagonsAtCap = wagonsAtCap;
+            TotalWagons = totalWagons;
+            Message = message;
+        }
     }
 
     public readonly struct TrainArrived
@@ -65,7 +99,29 @@ namespace TrainIdle.Game
         }
     }
 
-    /// <summary>Composition, route or train list changed (UI should rebuild).</summary>
+    public readonly struct TrainBrokenDown
+    {
+        public readonly int TrainId;
+        public TrainBrokenDown(int trainId) { TrainId = trainId; }
+    }
+
+    public readonly struct TrainRepaired
+    {
+        public readonly int TrainId;
+        public readonly BigNumber Cost;
+        public readonly bool WasOverhaul;
+        public readonly bool WasAuto;
+
+        public TrainRepaired(int trainId, BigNumber cost, bool wasOverhaul, bool wasAuto)
+        {
+            TrainId = trainId;
+            Cost = cost;
+            WasOverhaul = wasOverhaul;
+            WasAuto = wasAuto;
+        }
+    }
+
+    /// <summary>Composition, maintenance, route or train list changed (UI should rebuild).</summary>
     public readonly struct FleetChanged
     {
         public readonly int TrainId;
