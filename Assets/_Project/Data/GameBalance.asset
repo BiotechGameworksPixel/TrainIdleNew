@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9df10bcada4ff24ebc68bbbb231e898, type: 3}
+  m_Name: GameBalance
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.GameBalance
+  startingMoney: 25
+  starterLocomotive: {fileID: 11400000, guid: 2c0ff49e6f8046e4f9701cd5d751017f, type: 2}
+  starterWagons:
+  - {fileID: 11400000, guid: c95d8878a4c1df94a9a5974973ac40ea, type: 2}
+  - {fileID: 11400000, guid: 00dc7549fc653ed40bc8c341f9be285d, type: 2}
+  starterRouteFrom: {fileID: 11400000, guid: 684fed6509a2c8142863a302bead25c0, type: 2}
+  starterRouteTo: {fileID: 11400000, guid: 79233ceab3e5c1f49b9cf9f3a525b0b8, type: 2}
+  passengerFarePerUnit: 0.025
+  cargoRatePerUnit: 0.018
+  defaultDelivery: {fileID: 11400000, guid: 8b4a35c0477397545b01a8bf70ff2bca, type: 2}
+  dockSeconds: 3.5
+  speedPerLevel: 0.1
+  capacityPerLevel: 0.16
+  sellRefund: 0.5
+  defaultUpgradeLimit: 10
+  maxTrains: 1

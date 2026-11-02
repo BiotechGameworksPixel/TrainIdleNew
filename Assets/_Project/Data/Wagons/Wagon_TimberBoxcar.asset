@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4edd77f85a06be547be174b975652057, type: 3}
+  m_Name: Wagon_TimberBoxcar
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.WagonDef
+  id: timber_boxcar
+  displayName: Timber Boxcar
+  description: Carries town deliveries and generates small passive income.
+  icon: {fileID: 0}
+  set: {fileID: 11400000, guid: be7f0f21c0c8e734d8588b342dd662e5, type: 2}
+  category: 1
+  kind: 0
+  capacity: 16
+  comfort: 1
+  passiveIncome: 0.25
+  requiredRailLevel: 0
+  craftMoney: 45
+  craftMaterials: []
+  upgradeCost:
+    baseMoney: 32
+    growth: 1.22
+    materials: []
+    materialGrowth: 1.2
+  modifiers: []

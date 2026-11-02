@@ -18,22 +18,35 @@ namespace TrainIdle.Game
         public OfflineProgress Offline { get; }
         public Wallet Wallet { get; }
         public DefinitionDatabase Definitions { get; }
+        public GameBalance Balance { get; }
+        public RailNetwork Network { get; }
+        public FleetManager Fleet { get; }
 
         public GameContext(DefinitionDatabase definitions, ITimeProvider time, SaveSystem saveSystem)
+            : this(definitions, null, time, saveSystem)
+        {
+        }
+
+        public GameContext(DefinitionDatabase definitions, GameBalance balance, ITimeProvider time, SaveSystem saveSystem)
         {
             Definitions = definitions;
+            Balance = balance;
             Time = time;
             Ticks = new TickSystem();
             Saves = new SaveManager(saveSystem, time);
             Offline = new OfflineProgress();
             Wallet = new Wallet();
+            Network = RailNetwork.FromDatabase(definitions);
+            Fleet = new FleetManager(definitions, balance, Network, Wallet);
 
             Saves.Register(Wallet);
+            Saves.Register(Fleet);
+            Ticks.Register(Fleet);
         }
 
-        public static GameContext Create(DefinitionDatabase definitions, ITimeProvider time, SaveSystem saveSystem)
+        public static GameContext Create(DefinitionDatabase definitions, GameBalance balance, ITimeProvider time, SaveSystem saveSystem)
         {
-            Current = new GameContext(definitions, time, saveSystem);
+            Current = new GameContext(definitions, balance, time, saveSystem);
             return Current;
         }
 

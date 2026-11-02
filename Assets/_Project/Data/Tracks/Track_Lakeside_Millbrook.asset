@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4dc7072c06ea3c74e98682660ade2488, type: 3}
+  m_Name: Track_Lakeside_Millbrook
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.TrackDef
+  id: track_lakeside_millbrook
+  displayName: "Lakeside Crossing \u2013 Millbrook Mill"
+  description: 
+  icon: {fileID: 0}
+  stationA: {fileID: 11400000, guid: 79233ceab3e5c1f49b9cf9f3a525b0b8, type: 2}
+  stationB: {fileID: 11400000, guid: c8d6233153b7a67499cc4b8f2e052b9c, type: 2}
+  length: 75
+  requiredRailLevel: 0
+  scenic: 0

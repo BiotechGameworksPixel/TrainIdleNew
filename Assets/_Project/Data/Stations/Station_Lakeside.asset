@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14fcd521acee6c6428bba06064151319, type: 3}
+  m_Name: Station_Lakeside
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.StationDef
+  id: lakeside
+  displayName: Lakeside Crossing
+  description: Junction town overlooking Pine Lake.
+  icon: {fileID: 0}
+  region: {fileID: 11400000, guid: a557a0a0813b7a04580c228fd4902dc2, type: 2}
+  mapPosition: {x: -22, y: 26}
+  supplies: []
+  demands: []
+  canCraftLocomotives: 0
+  requiredWelfareToCraft: 0

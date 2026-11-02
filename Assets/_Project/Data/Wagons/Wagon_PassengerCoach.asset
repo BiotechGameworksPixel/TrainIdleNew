@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4edd77f85a06be547be174b975652057, type: 3}
+  m_Name: Wagon_PassengerCoach
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.WagonDef
+  id: passenger_coach
+  displayName: Passenger Coach
+  description: High passenger capacity with modest comfort.
+  icon: {fileID: 0}
+  set: {fileID: 11400000, guid: be7f0f21c0c8e734d8588b342dd662e5, type: 2}
+  category: 0
+  kind: 1
+  capacity: 14
+  comfort: 1
+  passiveIncome: 0
+  requiredRailLevel: 0
+  craftMoney: 40
+  craftMaterials: []
+  upgradeCost:
+    baseMoney: 28
+    growth: 1.22
+    materials: []
+    materialGrowth: 1.2
+  modifiers: []

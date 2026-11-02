@@ -3,7 +3,9 @@
     "rootNamespace": "TrainIdle.Game",
     "references": [
         "TrainIdle.Core",
-        "TrainIdle.Data"
+        "TrainIdle.Data",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

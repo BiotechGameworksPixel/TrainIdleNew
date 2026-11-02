@@ -5,8 +5,9 @@ using UnityEngine;
 namespace TrainIdle.Game
 {
     /// <summary>
-    /// Entry point of the game. Builds the <see cref="GameContext"/>, loads the save, applies offline
-    /// progress, drives the simulation clock and autosaves. Lives in the Bootstrap scene.
+    /// Entry point of the game. Builds the <see cref="GameContext"/>, loads the save (or spawns the
+    /// starter train on a fresh game), applies offline progress, drives the simulation clock and autosaves.
+    /// Configured for a PC / Steam desktop widget that keeps running while unfocused.
     /// </summary>
     [DefaultExecutionOrder(-1000)]
     public sealed class GameBootstrap : MonoBehaviour
@@ -14,13 +15,9 @@ namespace TrainIdle.Game
         public static GameBootstrap Instance { get; private set; }
 
         [SerializeField] private DefinitionDatabase definitions;
+        [SerializeField] private GameBalance balance;
         [SerializeField, Min(5f)] private float autosaveIntervalSeconds = 30f;
         [SerializeField] private int targetFrameRate = 60;
-
-        [Header("Temporary (Phase 0 test)")]
-        [Tooltip("Gives money per second through the simulation so save/offline progress can be verified. Remove in Phase 1.")]
-        [SerializeField] private bool enableTestIncome = true;
-        [SerializeField] private double testIncomePerSecond = 1d;
 
         private GameContext context;
         private float autosaveTimer;
@@ -37,21 +34,27 @@ namespace TrainIdle.Game
 
             Instance = this;
             DontDestroyOnLoad(gameObject);
+
+            // Desktop widget must continue running while the player works in other apps.
+            Application.runInBackground = true;
             Application.targetFrameRate = targetFrameRate;
 
-            context = GameContext.Create(definitions, new SystemTimeProvider(), new SaveSystem(SaveSystem.DefaultPath));
-
-            if (enableTestIncome)
-                context.Ticks.Register(new TestIncome(context.Wallet, testIncomePerSecond));
-
-            LoadAndCatchUp();
+            context = GameContext.Create(definitions, balance, new SystemTimeProvider(), new SaveSystem(SaveSystem.DefaultPath));
+            LoadOrStartNewGame();
         }
 
-        private void LoadAndCatchUp()
+        private void LoadOrStartNewGame()
         {
-            if (!context.Saves.Load()) return;
-
-            ApplyOfflineProgress();
+            if (context.Saves.Load())
+            {
+                context.Fleet.EnsureStarterFleet(grantStartingMoney: false);
+                ApplyOfflineProgress();
+            }
+            else
+            {
+                context.Fleet.EnsureStarterFleet(grantStartingMoney: true);
+                context.Saves.Save();
+            }
         }
 
         private void ApplyOfflineProgress()
@@ -59,7 +62,7 @@ namespace TrainIdle.Game
             if (context.Saves.LastSaveUtc.HasValue)
                 context.Offline.Apply(context.Saves.LastSaveUtc.Value, context.Time, context.Ticks);
 
-            // Save right away so the same away-time can never be credited twice (e.g. after a crash).
+            // Persist immediately so away-time cannot be credited twice.
             context.Saves.Save();
         }
 
@@ -77,15 +80,6 @@ namespace TrainIdle.Game
             }
         }
 
-        // Mobile: backgrounding the app is the main "player left" signal.
-        private void OnApplicationPause(bool paused)
-        {
-            if (context == null || Instance != this) return;
-
-            if (paused) context.Saves.Save();
-            else ApplyOfflineProgress();
-        }
-
         private void OnApplicationQuit()
         {
             if (context != null && Instance == this) context.Saves.Save();
@@ -96,18 +90,12 @@ namespace TrainIdle.Game
             if (Instance == this) Instance = null;
         }
 
-        private sealed class TestIncome : ISimulated
+#if UNITY_EDITOR
+        public void SetEditorReferences(DefinitionDatabase db, GameBalance bal)
         {
-            private readonly Wallet wallet;
-            private readonly double perSecond;
-
-            public TestIncome(Wallet wallet, double perSecond)
-            {
-                this.wallet = wallet;
-                this.perSecond = perSecond;
-            }
-
-            public void Simulate(double deltaSeconds) => wallet.Add(new BigNumber(perSecond * deltaSeconds));
+            definitions = db;
+            balance = bal;
         }
+#endif
     }
 }
