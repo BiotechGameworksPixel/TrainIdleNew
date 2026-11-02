@@ -1,4 +1,4 @@
-# Train Idle – Architecture (Phase 0, Phase 1 & Phase 2)
+# Train Idle – Architecture (Phase 0, Phase 1, Phase 2 & Pixel-Art Scene/Prefab Pipeline)
 
 ## Platform Target: PC / Steam Bottom-of-Screen Desktop Widget
 
@@ -7,18 +7,34 @@
   - On Windows standalone (`UNITY_STANDALONE_WIN && !UNITY_EDITOR`), docks a borderless (`WS_POPUP`), always-on-top (`WS_EX_TOPMOST`), DWM-transparent (`DwmExtendFrameIntoClientArea`) window across the primary monitor's work area (`SPI_GETWORKAREA`, sitting right above the Windows taskbar).
   - Dynamically toggles `WS_EX_TRANSPARENT` click-through whenever the cursor is above the bottom train strip / right mini-map / expanded management drawer, so clicking desktop icons above the train passes straight through to Windows.
   - Press **F11** (or click **Sky / Alpha** in the management drawer) to switch between desktop overlay and standard windowed mode.
-  - Requires `PlayerSettings.preserveFramebufferAlpha = true`, `PlayerSettings.useFlipModelSwapchain = false`, and `Camera.allowHDR = false` (configured automatically by `TrainIdle ▸ Setup ▸ Configure PC Desktop Widget Settings`).
+  - Requires `PlayerSettings.preserveFramebufferAlpha = true`, `PlayerSettings.useFlipModelSwapchain = false`, `QualitySettings.antiAliasing = 0`, and `Camera.allowHDR = false` / `Camera.allowMSAA = false` (configured automatically by `TrainIdle ▸ Setup ▸ Configure PC Desktop Widget Settings`).
+
+## Pixel-Art Asset, Prefab & Scene-First UI Pipeline
+
+- **Auto Pixel-Art Import (`PixelArtSpritePostprocessor`):**
+  - Any brand-new texture dropped anywhere under `Assets/_Project/Art/` is automatically imported as `TextureImporterType.Sprite`, `FilterMode.Point`, `mipmapEnabled = false`, `TextureImporterCompression.Uncompressed` (RGBA32), `spritePixelsPerUnit = 16f` so pixel art never looks blurry or compressed.
+  - Existing textures and artist overrides (`importSettingsMissing == false`) are never clobbered.
+- **Placeholder Pixel-Art Sprites (`Assets/_Project/Art/...`):**
+  - `Sprites/Trains/`: `Spr_Loco_RedTankEngine.png`, `Spr_Loco_EnduranceSwitcher.png`, `Spr_Wagon_PassengerCoach.png`, `Spr_Wagon_LuxuryParlor.png`, `Spr_Wagon_TimberBoxcar.png`, `Spr_Fx_SteamPuff.png`.
+  - `Sprites/World/`: `Spr_Station_Depot.png`, `Spr_Bg_Mountain.png`, `Spr_Bg_Cloud.png`, `Spr_Bg_PineTree.png`, `Spr_Bg_GrassStrip.png`, `Spr_Bg_RailTie.png`, `Spr_Bg_SteelRail.png`.
+  - `UI/`: 9-slice UI panels/cards/buttons/device bezel (`Spr_UI_Panel9Slice.png`, `Spr_UI_Card9Slice.png`, `Spr_UI_Button9Slice.png`, `Spr_UI_DeviceFrame9Slice.png`) plus `Spr_Map_PineValleyBg.png`, `Spr_Map_StationPin.png`, `Spr_Map_TrainMarker.png`.
+  - Existing `.png` files on disk are **never overwritten** unless explicitly reset via `TrainIdle ▸ Art & Prefabs ▸ Force Reset Placeholder Pixel Art PNGs`.
+- **Modular Prefabs (`Assets/_Project/Prefabs/...`) & Pre-Built Scene (`Bootstrap.unity`):**
+  - `Prefabs/Trains/`: `PF_LocomotiveView.prefab` (`LocomotiveVisualView`), `PF_WagonView.prefab` (`WagonVisualView`).
+  - `Prefabs/World/`: `PF_StationDepotView.prefab` (`StationVisualView`), `PF_BottomTrainStrip.prefab` (`BottomStripWorldView`).
+  - `Prefabs/UI/`: `PF_MapStationPin.prefab` (`MapStationPinView`), `PF_MiniMapDevice.prefab` (`MiniMapWidgetView`), `PF_CompactHudPill.prefab`, `PF_FullManagementDrawer.prefab`, `PF_WagonListRow.prefab` (`WagonRowItemView`), `PF_ShopWagonButton.prefab` & `PF_RouteStopButton.prefab` (`ActionButtonItemView`).
+  - All composite and leaf prefabs are instantiated directly inside `WidgetCanvas` in `Assets/_Project/Scenes/Bootstrap.unity` with wired `[SerializeField]` Inspector slots — visible, selectable, and draggable in Edit Mode before pressing Play.
 
 ## Assemblies (`Assets/_Project/Scripts`)
 
 ```
 TrainIdle.Core    pure game-agnostic infrastructure (BigNumber, EventBus, TickSystem, OfflineProgress, Save)
       ▲
-TrainIdle.Data    ScriptableObject definitions (LocomotiveDef, WagonDef, StationDef, TrackDef, RegionDef, GameBalance, ...)
+TrainIdle.Data    ScriptableObject definitions with gameplay stats + pixel-art visual fields
       ▲
-TrainIdle.Game    runtime simulation, desktop window controller, and temporary widget UI
+TrainIdle.Game    runtime simulation, desktop window controller, and [SerializeField] scene/prefab widget UI
       ▲
-TrainIdle.Editor  editor setup, database & balance tools   TrainIdle.Tests.EditMode  unit tests (60 tests)
+TrainIdle.Editor  Content & UI Hub, pixel-art/prefab builders, setup & balance tools   TrainIdle.Tests.EditMode  unit tests (60 tests)
 ```
 
 ## Core, Phase 1 & Phase 2 Systems
@@ -33,15 +49,18 @@ TrainIdle.Editor  editor setup, database & balance tools   TrainIdle.Tests.EditM
 | `RailNetwork` | Station & track graph, `PingPong` (`A ↔ B ↔ C`) and `Loop` (`A → B → C → A`) route validation. |
 | `TrainStats` | Aggregates locomotive & wagon capacities, weighted comfort, level scaling, wear rate (`LocomotiveRole.SelfSustaining` & per-wagon slots), and `StatModifier`s. |
 | `DevelopmentManager` | Persists cumulative cargo delivered per station (Town Development levels & payout multiplier) and per region (Welfare & Railroad levels), publishing `TownLevelChanged` and `RegionWelfareChanged`. |
-| `FleetManager` | Simulates trains across segments & docking, pays passenger/cargo trip + passive income (with region volume/luxury suitability, scenic bonus, and town development bonus), tracks piecewise-linear distance wear & mid-leg breakdown halts, handles proactive repair / Station Auto-Repair (`@50%` discount) / Check-Up Overhaul (`+speed`, `0.5x` wear), upgrades, wagon shop, and `SetWallStatus`. |
-| `TrainWidgetHud` / `BottomStripWorldView` / `MiniMapWidgetView` | Temporary placeholder bottom-of-screen widget visuals & buttons (2 UI modes + 3 map zoom states + condition/repair/set-wall/welfare HUD), isolated in `TrainIdle.Game.UI` so final art/prefabs can replace them cleanly. |
+| `FleetManager` | Simulates trains across segments & docking, pays passenger/cargo trip + passive income (with region volume/luxury suitability, scenic bonus, and town development bonus), tracks exact `double` piecewise-linear distance wear & mid-leg breakdown halts, handles proactive repair / Station Auto-Repair (`@50%` discount) / Check-Up Overhaul (`+speed`, `0.5x` wear), upgrades, wagon shop, and `SetWallStatus`. |
+| `TrainWidgetHud` / `BottomStripWorldView` / `MiniMapWidgetView` | `[SerializeField]` scene-and-prefab-driven widget controllers binding pre-built Scene UI, train/wagon/depot visuals, parallax tiles, and draggable mini-map city pins without overriding Edit-Mode layout tweaks. |
+| `ContentAndUiHubWindow` | Centralized UI Toolkit EditorWindow (`TrainIdle ▸ Content & UI Hub`) for live Inspector editing & creation of all Trains, Wagons, Cities, Regions, Tracks, Sets, GameBalance, Scene UI preview toggling, Map Pin syncing, and bulk `.ttf`/`.otf` Pixel Font swapping. |
 | `EconomyBalanceWindow` | UI Toolkit EditorWindow (`TrainIdle ▸ Balance ▸ Economy & Curve Simulator`) evaluating per-level upgrade costs, gross/wear/net income per minute, payback time, headless playthrough-to-wall simulation, and CSV export. |
 
 ## Editor Menu (`TrainIdle`)
 
-- `TrainIdle ▸ Balance ▸ Economy & Curve Simulator` – Opens the UI Toolkit economy curve evaluator, playthrough-to-wall simulator, and CSV exporter.
-- `TrainIdle ▸ Setup ▸ Create Bootstrap Scene` – Configures PC widget settings, generates starter data assets, rebuilds `DefinitionDatabase`, and builds `Scenes/Bootstrap.unity`.
-- `TrainIdle ▸ Setup ▸ Generate Starter Content (Phase 1)` – Creates/updates starter sets, locomotives (including `Loco_EnduranceSwitcher`), wagons, stations, tracks, region, and `GameBalance.asset`.
-- `TrainIdle ▸ Setup ▸ Configure PC Desktop Widget Settings` – Applies `PlayerSettings` for background execution and DWM alpha transparency.
+- `TrainIdle ▸ Content & UI Hub` – Unified dashboard for editing/creating all Trains, Wagons, Cities, Regions, Tracks, Sets, GameBalance, Scene UI, Prefabs, and Pixel Fonts.
+- `TrainIdle ▸ Balance ▸ Economy & Curve Simulator` – Economy curve evaluator, playthrough-to-wall simulator, and CSV exporter.
+- `TrainIdle ▸ Art & Prefabs ▸ Generate Missing Placeholder Pixel Art` – Generates any missing `.png` sprites under `Assets/_Project/Art/` without overwriting existing files.
+- `TrainIdle ▸ Art & Prefabs ▸ Rebuild UI & Train Prefabs` – Rebuilds modular `.prefab` assets under `Assets/_Project/Prefabs/`.
+- `TrainIdle ▸ Setup ▸ Create Bootstrap Scene` – Configures PC widget settings, ensures starter data & sprites, rebuilds Prefabs & `DefinitionDatabase`, and populates `Scenes/Bootstrap.unity` with live Prefab instances.
+- `TrainIdle ▸ Setup ▸ Ensure Starter Content & Pixel Sprites` – Ensures starter assets & fallback sprites exist while preserving custom stats and custom sprites.
 - `TrainIdle ▸ Definitions ▸ Rebuild Database` – Scans all `GameDefinition` assets into `DefinitionDatabase.asset` and validates IDs.
 - `TrainIdle ▸ Save ▸ Delete Save File / Open Save Folder`

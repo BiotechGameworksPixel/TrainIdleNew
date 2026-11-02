@@ -16,9 +16,15 @@ MonoBehaviour:
   displayName: Endurance Switcher
   description: Self-sustaining locomotive with 60% lower wear rate, slightly fewer
     slots.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 288b629e598c25b4ab8b938216a34ac3, type: 3}
   set: {fileID: 11400000, guid: be7f0f21c0c8e734d8588b342dd662e5, type: 2}
   role: 5
+  sideViewSprite: {fileID: 21300000, guid: 288b629e598c25b4ab8b938216a34ac3, type: 3}
+  visualPrefabOverride: {fileID: 0}
+  visualSize: {x: 132, y: 76}
+  visualTint: {r: 1, g: 1, b: 1, a: 1}
+  smokeEmitterOffset: {x: 96, y: 76}
+  couplerGap: 10
   baseSpeed: 13
   acceleration: 10
   wagonSlots: 3

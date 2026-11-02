@@ -8,9 +8,14 @@ namespace TrainIdle.Data
     /// </summary>
     public abstract class GameDefinition : ScriptableObject
     {
+        [Header("Identity & UI Icon")]
+        [Tooltip("Stable unique ID saved in player save files. Avoid changing after release.")]
         [SerializeField] private string id;
+        [Tooltip("Player-facing name shown in UI, signs, and maps.")]
         [SerializeField] private string displayName;
+        [Tooltip("Player-facing description or tooltip summary.")]
         [SerializeField, TextArea] private string description;
+        [Tooltip("Small UI icon sprite (shop buttons, inventory, tooltips).")]
         [SerializeField] private Sprite icon;
 
         public string Id => id;

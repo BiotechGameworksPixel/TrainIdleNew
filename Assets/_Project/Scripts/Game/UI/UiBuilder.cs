@@ -37,10 +37,13 @@ namespace TrainIdle.Game.UI
 
         public static UnityEngine.UI.Image CreatePanel(string name, Transform parent, Color color,
             Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPos, Vector2 sizeDelta, Vector2? pivot = null,
-            bool raycastTarget = true)
+            bool raycastTarget = true, Sprite sprite = null, bool sliced = false)
         {
             RectTransform rt = CreateRect(name, parent, anchorMin, anchorMax, anchoredPos, sizeDelta, pivot);
             UnityEngine.UI.Image img = rt.gameObject.AddComponent<UnityEngine.UI.Image>();
+            img.sprite = sprite;
+            if (sprite != null && sliced)
+                img.type = UnityEngine.UI.Image.Type.Sliced;
             img.color = color;
             img.raycastTarget = raycastTarget;
             return img;
@@ -64,10 +67,12 @@ namespace TrainIdle.Game.UI
         }
 
         public static UnityEngine.UI.Button CreateButton(string name, Transform parent, string label,
-            int fontSize, Color bgColor, Color textColor, Action onClick, out UnityEngine.UI.Text labelText)
+            int fontSize, Color bgColor, Color textColor, Action onClick, out UnityEngine.UI.Text labelText,
+            Sprite bgSprite = null, bool sliced = false)
         {
             UnityEngine.UI.Image bg = CreatePanel(name, parent, bgColor,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(120f, 30f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(120f, 30f),
+                sprite: bgSprite, sliced: sliced);
 
             UnityEngine.UI.Button btn = bg.gameObject.AddComponent<UnityEngine.UI.Button>();
             btn.targetGraphic = bg;

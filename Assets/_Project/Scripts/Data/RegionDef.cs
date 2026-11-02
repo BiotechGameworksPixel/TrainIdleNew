@@ -17,10 +17,29 @@ namespace TrainIdle.Data
     [CreateAssetMenu(menuName = "TrainIdle/Region", fileName = "Region_")]
     public class RegionDef : GameDefinition
     {
+        [Header("Biome & Progression")]
+        [Tooltip("Environmental biome of this region (locomotives must support this biome to operate here).")]
         [SerializeField] private Biome biome = Biome.Temperate;
+        [Tooltip("Display/unlock order on the global map (0 = starter region).")]
         [SerializeField] private int mapOrder;
+        [Tooltip("Cumulative cargo milestones that raise Welfare Level and Railroad Level.")]
         [SerializeField] private List<WelfareLevel> welfareLevels = new List<WelfareLevel>();
+        [Tooltip("Requirements to unlock travel into this region.")]
         [SerializeField] private UnlockRequirements unlock = new UnlockRequirements();
+
+        [Header("Pixel Art Parallax & Mini-Map Visuals")]
+        [Tooltip("Pixel-art regional map background displayed inside the bottom-right mini-map screen.")]
+        [SerializeField] private Sprite miniMapBackgroundSprite;
+        [Tooltip("Tint applied to the regional mini-map background.")]
+        [SerializeField] private Color miniMapTint = Color.white;
+        [Tooltip("Far parallax mountain sprite for this region's bottom strip.")]
+        [SerializeField] private Sprite mountainSprite;
+        [Tooltip("Drifting cloud sprite for this region's bottom strip.")]
+        [SerializeField] private Sprite cloudSprite;
+        [Tooltip("Midground tree/foliage parallax sprite for this region's bottom strip.")]
+        [SerializeField] private Sprite treeSprite;
+        [Tooltip("Foreground ground/grass strip sprite for this region's bottom strip.")]
+        [SerializeField] private Sprite groundSprite;
 
         [Header("Passenger Suitability")]
         [Tooltip("Multiplier on seat volume (higher favors high-capacity Coach wagons).")]
@@ -32,6 +51,12 @@ namespace TrainIdle.Data
         public int MapOrder => mapOrder;
         public IReadOnlyList<WelfareLevel> WelfareLevels => welfareLevels;
         public UnlockRequirements Unlock => unlock;
+        public Sprite MiniMapBackgroundSprite => miniMapBackgroundSprite;
+        public Color MiniMapTint => miniMapTint;
+        public Sprite MountainSprite => mountainSprite;
+        public Sprite CloudSprite => cloudSprite;
+        public Sprite TreeSprite => treeSprite;
+        public Sprite GroundSprite => groundSprite;
         public float PassengerVolumeWeight => passengerVolumeWeight;
         public float PassengerLuxuryWeight => passengerLuxuryWeight;
 

@@ -6,31 +6,64 @@ namespace TrainIdle.Data
     [CreateAssetMenu(menuName = "TrainIdle/Locomotive", fileName = "Loco_")]
     public class LocomotiveDef : GameDefinition
     {
+        [Header("Classification")]
+        [Tooltip("Train Set that determines this locomotive's tier and max upgrade level wall.")]
         [SerializeField] private TrainSetDef set;
+        [Tooltip("Archetype role (Standard, HeavyHauler, Express, LongRunner, RapidTransit, SelfSustaining).")]
         [SerializeField] private LocomotiveRole role;
 
+        [Header("Pixel Art & Scene Visuals")]
+        [Tooltip("Side-view pixel-art sprite rendered in the bottom train strip.")]
+        [SerializeField] private Sprite sideViewSprite;
+        [Tooltip("Optional custom prefab override (must have LocomotiveVisualView). Leave empty to use PF_LocomotiveView.")]
+        [SerializeField] private GameObject visualPrefabOverride;
+        [Tooltip("On-screen size in reference UI pixels (1920x1080 canvas).")]
+        [SerializeField] private Vector2 visualSize = new Vector2(132f, 76f);
+        [Tooltip("Color tint multiplied over the side-view sprite (use White for pure pixel-art colors).")]
+        [SerializeField] private Color visualTint = Color.white;
+        [Tooltip("Offset from locomotive bottom-left corner (in UI pixels) where chimney steam puffs spawn.")]
+        [SerializeField] private Vector2 smokeEmitterOffset = new Vector2(96f, 76f);
+        [Tooltip("Horizontal gap (in UI pixels) between the back of this locomotive and the first wagon.")]
+        [SerializeField] private float couplerGap = 10f;
+
         [Header("Performance")]
+        [Tooltip("Base cruising speed in track distance units per second at Level 0.")]
         [SerializeField, Min(0f)] private float baseSpeed = 1f;
+        [Tooltip("Acceleration & braking rate in units/s².")]
         [SerializeField, Min(0f)] private float acceleration = 1f;
+        [Tooltip("Maximum number of wagons this locomotive can pull.")]
         [SerializeField, Min(1)] private int wagonSlots = 3;
 
         [Header("Requirements")]
+        [Tooltip("Minimum region Railroad Level required to run on routes there.")]
         [SerializeField, Min(0)] private int requiredRailLevel;
+        [Tooltip("Biome flags this locomotive is equipped to traverse.")]
         [SerializeField] private Biome supportedBiomes = Biome.Temperate;
 
         [Header("Crafting & Upgrades")]
+        [Tooltip("Money cost to craft/buy this locomotive (also scales repair value).")]
         [SerializeField] private double craftMoney;
+        [Tooltip("Special crafting materials required to build this locomotive.")]
         [SerializeField] private List<ResourceAmount> craftMaterials = new List<ResourceAmount>();
         [Tooltip("Welfare level a station's region needs before this can be crafted there.")]
         [SerializeField, Min(0)] private int craftMinWelfare;
+        [Tooltip("Geometric cost curve for upgrading this locomotive up to its Train Set limit.")]
         [SerializeField] private UpgradeCostCurve upgradeCost = new UpgradeCostCurve();
 
         [Header("Maintenance & Effects")]
+        [Tooltip("Wear rate multiplier (1.0 = normal wear, 0.4 = 60% slower wear).")]
         [SerializeField, Min(0f)] private float maintenanceRate = 1f;
+        [Tooltip("Additional stat modifiers granted by this locomotive.")]
         [SerializeField] private List<StatModifier> modifiers = new List<StatModifier>();
 
         public TrainSetDef Set => set;
         public LocomotiveRole Role => role;
+        public Sprite SideViewSprite => sideViewSprite;
+        public GameObject VisualPrefabOverride => visualPrefabOverride;
+        public Vector2 VisualSize => visualSize.sqrMagnitude > 1f ? visualSize : new Vector2(132f, 76f);
+        public Color VisualTint => visualTint;
+        public Vector2 SmokeEmitterOffset => smokeEmitterOffset;
+        public float CouplerGap => couplerGap;
         public float BaseSpeed => baseSpeed;
         public float Acceleration => acceleration;
         public int WagonSlots => wagonSlots;
