@@ -9,9 +9,15 @@ using UnityEngine;
 
 namespace TrainIdle.Tests
 {
-    /// <summary>Phase 5: tech trees, set unlocks, tier rules, slots per category, crafting = new train line.</summary>
+    /// <summary>
+    /// Phase 5b: HOI4-style research tabs. Slots unlock crafting, upgrades live inside slots, timed research in slots,
+    /// eras / exclusive groups / any-of / requirements, milestone rewards, obsolescence, per-model caps and wagon kinds,
+    /// tier rule, slots per category, save migration, validation and the shared layout.
+    /// </summary>
     public class Phase5TechTreeTests
     {
+        // ------------------------------------------------------------------ Helpers
+
         private static void SetPrivateField(object target, string fieldName, object value)
         {
             Type t = target.GetType();
@@ -35,27 +41,54 @@ namespace TrainIdle.Tests
         private static StatModifier Mul(StatType s, float v) => new StatModifier { stat = s, op = ModifierOp.Multiply, value = v };
         private static StatModifier Add(StatType s, float v) => new StatModifier { stat = s, op = ModifierOp.Add, value = v };
 
-        private static TechNode Node(string id, TechBranch branch, double cost, params StatModifier[] effects) => new TechNode
+        private static TechSlot Slot(string id, GameDefinition item, string lane, int tier, double cost = 100d, params string[] prereqs) => new TechSlot
         {
-            id = id, displayName = id, branch = branch, moneyCost = cost, moneyGrowth = 2d, maxRank = 1,
-            effects = new List<StatModifier>(effects)
+            id = id, item = item, kind = item != null ? TechSlotKind.Model : TechSlotKind.Milestone, displayName = item == null ? id : null,
+            laneId = lane, tier = tier, moneyCost = cost, researchSeconds = 0f, prerequisites = new List<string>(prereqs),
         };
 
+        private static TechUpgrade Up(string id, double cost, params StatModifier[] effects) => new TechUpgrade
+        {
+            id = id, displayName = id, moneyCost = cost, moneyGrowth = 2d, maxRank = 1, researchSeconds = 0f,
+            effects = new List<StatModifier>(effects),
+        };
+
+        private static List<TechLane> Lanes(params string[] ids)
+        {
+            List<TechLane> list = new List<TechLane>();
+            for (int i = 0; i < ids.Length; i++) list.Add(new TechLane { id = ids[i], title = ids[i], column = i });
+            return list;
+        }
+
+        private static List<TechTierRow> Tiers(int count)
+        {
+            List<TechTierRow> list = new List<TechTierRow>();
+            for (int i = 0; i < count; i++) list.Add(new TechTierRow { tier = i, label = $"T{i}" });
+            return list;
+        }
+
+        /// <summary>
+        /// Locomotives tab: loco0 (start) → loco1, plus lanes a/b/c for extra slots.
+        /// Passenger tab: coach0 (start), coach1 (needs loco1 researched — cross-tab requirement).
+        /// Cargo tab: box0 (start).
+        /// </summary>
         private sealed class Rig
         {
             public TrainSetDef Set0, Set1;
-            public LocomotiveDef Loco0, Loco1;
-            public WagonDef Coach0, Box0, Coach1;
+            public LocomotiveDef Loco0, Loco1, LocoX, LocoY;
+            public WagonDef Coach0, Box0, Coach1, Tanker0;
             public StationDef Station;
-            public ResourceDef Steel;
-            public TechTreeDef Tree0, Tree1;
+            public TechTreeDef LocoTree, PassTree, CargoTree;
+            public List<TechSlot> LocoSlots, PassSlots, CargoSlots;
+            public List<TechEra> Eras = new List<TechEra>();
+            public GameBalance Balance;
             public Wallet Wallet;
             public InventoryManager Inventory;
             public FleetManager Fleet;
             public TechTreeManager Tech;
             public DefinitionDatabase Db;
 
-            public Rig(List<TechNode> tree0Nodes = null, int maxTrains = 3)
+            public Rig(int maxTrains = 3, int researchSlots = 2, Action<Rig> customize = null)
             {
                 Set0 = MakeDef<TrainSetDef>("set0");
                 SetPrivateField(Set0, "tier", 0);
@@ -67,40 +100,58 @@ namespace TrainIdle.Tests
 
                 Loco0 = MakeLoco("loco0", Set0, 2, 1, 100d);
                 Loco1 = MakeLoco("loco1", Set1, 3, 2, 500d);
-                Coach0 = MakeWagon("coach0", Set0, WagonCategory.Passenger, 10f);
-                Box0 = MakeWagon("box0", Set0, WagonCategory.Cargo, 10f);
-                Coach1 = MakeWagon("coach1", Set1, WagonCategory.Passenger, 20f);
+                LocoX = MakeLoco("locox", Set1, 2, 2, 100d);
+                LocoY = MakeLoco("locoy", Set1, 2, 2, 100d);
+                Coach0 = MakeWagon("coach0", Set0, WagonCategory.Passenger, WagonKind.Coach, 10f);
+                Box0 = MakeWagon("box0", Set0, WagonCategory.Cargo, WagonKind.Standard, 10f);
+                Tanker0 = MakeWagon("tanker0", Set0, WagonCategory.Cargo, WagonKind.LiquidTanker, 10f);
+                Coach1 = MakeWagon("coach1", Set1, WagonCategory.Passenger, WagonKind.Coach, 20f);
                 Station = MakeDef<StationDef>("station_a");
-                Steel = MakeDef<ResourceDef>("steel");
-                SetPrivateField(Steel, "category", ResourceCategory.UpgradeMaterial);
 
-                Tree0 = MakeDef<TechTreeDef>("tree0");
-                List<TechNode> nodes = tree0Nodes ?? new List<TechNode>
-                {
-                    Node("speed", TechBranch.Locomotive, 100d, Mul(StatType.Speed, 1.1f)),
-                    Node("capstone", TechBranch.Locomotive, 200d),
-                };
-                foreach (TechNode n in nodes)
-                    if (n.id == "capstone") n.unlocksSet = Set1;
-                Tree0.SetContent(Set0, nodes);
-                Tree1 = MakeDef<TechTreeDef>("tree1");
-                Tree1.SetContent(Set1, new List<TechNode> { Node("t1_seats", TechBranch.Passenger, 100d, Mul(StatType.PassengerCapacity, 1.5f)) });
+                TechSlot s0 = Slot("loco0", Loco0, "std", 0);
+                s0.researchedAtStart = true;
+                LocoSlots = new List<TechSlot> { s0, Slot("loco1", Loco1, "std", 1, 200d, "loco0") };
+                TechSlot c0 = Slot("coach0", Coach0, "coach", 0);
+                c0.researchedAtStart = true;
+                TechSlot c1 = Slot("coach1", Coach1, "coach", 1, 50d, "coach0");
+                c1.requirements.Add(new TechRequirement { type = TechRequirementType.SlotResearched, text = "loco1" });
+                PassSlots = new List<TechSlot> { c0, c1 };
+                TechSlot b0 = Slot("box0", Box0, "box", 0);
+                b0.researchedAtStart = true;
+                TechSlot t0 = Slot("tanker0", Tanker0, "tank", 0);
+                t0.researchedAtStart = true;
+                CargoSlots = new List<TechSlot> { b0, t0 };
+
+                customize?.Invoke(this);
+
+                LocoTree = MakeDef<TechTreeDef>("tree_loco");
+                LocoTree.SetContent(TechTab.Locomotives, Lanes("std", "a", "b", "c"), Tiers(4), Eras, LocoSlots, 0);
+                PassTree = MakeDef<TechTreeDef>("tree_pass");
+                PassTree.SetContent(TechTab.PassengerWagons, Lanes("coach"), Tiers(2), null, PassSlots, 1);
+                CargoTree = MakeDef<TechTreeDef>("tree_cargo");
+                CargoTree.SetContent(TechTab.CargoWagons, Lanes("box", "tank"), Tiers(1), null, CargoSlots, 2);
 
                 Db = ScriptableObject.CreateInstance<DefinitionDatabase>();
-                Db.SetDefinitions(new GameDefinition[] { Set0, Set1, Loco0, Loco1, Coach0, Box0, Coach1, Station, Steel, Tree0, Tree1 });
+                Db.SetDefinitions(new GameDefinition[]
+                {
+                    Set0, Set1, Loco0, Loco1, LocoX, LocoY, Coach0, Box0, Tanker0, Coach1, Station, LocoTree, PassTree, CargoTree
+                });
 
-                GameBalance balance = ScriptableObject.CreateInstance<GameBalance>();
-                balance.maxTrains = maxTrains;
-                balance.wearPerDistanceUnit = 0f;
+                Balance = ScriptableObject.CreateInstance<GameBalance>();
+                Balance.maxTrains = maxTrains;
+                Balance.researchSlots = researchSlots;
+                Balance.wearPerDistanceUnit = 0f;
+                Balance.aheadOfTimePenaltyPerTier = 0f;
 
                 Wallet = new Wallet();
                 Wallet.Add(new BigNumber(100000d));
                 Inventory = new InventoryManager(Db);
                 DevelopmentManager dev = new DevelopmentManager();
                 RailNetwork net = new RailNetwork(new[] { Station }, null);
-                Fleet = new FleetManager(Db, balance, net, Wallet, dev, Inventory);
+                Fleet = new FleetManager(Db, Balance, net, Wallet, dev, Inventory);
                 Tech = new TechTreeManager(Db, Wallet, Inventory, dev);
                 Tech.SetFleet(Fleet);
+                Tech.SetBalance(Balance);
                 Fleet.SetTechTree(Tech);
             }
 
@@ -117,11 +168,12 @@ namespace TrainIdle.Tests
                 return l;
             }
 
-            private static WagonDef MakeWagon(string id, TrainSetDef set, WagonCategory cat, float capacity)
+            private static WagonDef MakeWagon(string id, TrainSetDef set, WagonCategory cat, WagonKind kind, float capacity)
             {
                 WagonDef w = MakeDef<WagonDef>(id);
                 SetPrivateField(w, "set", set);
                 SetPrivateField(w, "category", cat);
+                SetPrivateField(w, "kind", kind);
                 SetPrivateField(w, "capacity", capacity);
                 SetPrivateField(w, "comfort", 1f);
                 SetPrivateField(w, "craftMoney", 10d);
@@ -129,76 +181,303 @@ namespace TrainIdle.Tests
                 return w;
             }
 
+            public TechSlot LocoSlot(string id) => LocoSlots.Find(s => s.id == id);
+
             public TrainState Craft(LocomotiveDef loco)
             {
                 Assert.IsTrue(Fleet.TryCraftLocomotive(loco, Station.Id, out string r, out TrainState t), r);
                 return t;
             }
+
+            public void Research(string slotId)
+            {
+                Assert.IsTrue(Tech.TryStartSlot(slotId, out string m), m);
+                Assert.IsTrue(Tech.IsSlotResearched(slotId), $"{slotId} should be researched (instant)");
+            }
         }
 
+        // ------------------------------------------------------------------ Slots unlock crafting
+
         [Test]
-        public void Research_SpendsMoney_AndAppliesLocomotiveEffect()
+        public void StarterSlots_AreCraftable_OthersNeedResearch()
         {
             Rig rig = new Rig();
-            TrainState train = rig.Craft(rig.Loco0);
-            float before = rig.Fleet.GetStats(train).MaxSpeed;
-            BigNumber money = rig.Wallet.Money;
+            Assert.IsTrue(rig.Tech.IsItemUnlocked(rig.Loco0));
+            Assert.IsFalse(rig.Tech.IsItemUnlocked(rig.Loco1));
+            StringAssert.Contains("Research", rig.Fleet.GetLocomotiveCraftBlockReason(rig.Loco1));
+            Assert.AreEqual(TechSlotState.Available, rig.Tech.GetSlotState(rig.LocoTree, rig.LocoSlot("loco1")));
 
-            Assert.IsTrue(rig.Tech.TryResearch("speed", out string msg), msg);
-            Assert.AreEqual(1, rig.Tech.GetRank("speed"));
-            Assert.AreEqual((double)(money - new BigNumber(100d)), (double)rig.Wallet.Money, 1e-6);
-            Assert.AreEqual(before * 1.1f, rig.Fleet.GetStats(train).MaxSpeed, 1e-3);
-            Assert.IsFalse(rig.Tech.TryResearch("speed", out _), "max rank 1");
-        }
-
-        [Test]
-        public void Ranks_CompoundMultiplyEffects_AndCostGrows()
-        {
-            TechNode ranked = Node("speed", TechBranch.Locomotive, 100d, Mul(StatType.Speed, 1.1f));
-            ranked.maxRank = 3;
-            Rig rig = new Rig(new List<TechNode> { ranked });
-            TrainState train = rig.Craft(rig.Loco0);
-            float baseSpeed = rig.Fleet.GetStats(train).MaxSpeed;
-
-            Assert.AreEqual(100d, (double)rig.Tech.GetMoneyCost(ranked), 1e-6);
-            rig.Tech.TryResearch("speed", out _);
-            Assert.AreEqual(200d, (double)rig.Tech.GetMoneyCost(ranked), 1e-6);
-            rig.Tech.TryResearch("speed", out _);
-            Assert.AreEqual(baseSpeed * 1.21f, rig.Fleet.GetStats(train).MaxSpeed, 1e-3);
-        }
-
-        [Test]
-        public void Prerequisites_AndExclusiveLines_AreEnforced()
-        {
-            TechNode root = Node("root", TechBranch.Locomotive, 10d);
-            TechNode a = Node("a", TechBranch.Locomotive, 10d, Mul(StatType.Speed, 1.2f));
-            TechNode b = Node("b", TechBranch.Locomotive, 10d, Add(StatType.CargoSlots, 1f));
-            TechNode after = Node("after", TechBranch.Locomotive, 10d);
-            a.prerequisites.Add("root"); a.line = "Spec";
-            b.prerequisites.Add("root"); b.line = "Spec";
-            after.prerequisites.Add(TechTreeDef.LinePrefix + "Spec");
-            Rig rig = new Rig(new List<TechNode> { root, a, b, after });
-
-            Assert.IsFalse(rig.Tech.TryResearch("a", out _), "needs root first");
-            Assert.IsFalse(rig.Tech.TryResearch("after", out _), "needs a line choice");
-            Assert.IsTrue(rig.Tech.TryResearch("root", out _));
-            Assert.IsTrue(rig.Tech.TryResearch("b", out _));
-            Assert.IsFalse(rig.Tech.TryResearch("a", out string reason), "line already chosen");
-            StringAssert.Contains("Line chosen", reason);
-            Assert.IsTrue(rig.Tech.TryResearch("after", out _), "any node of the line satisfies line: prerequisite");
-        }
-
-        [Test]
-        public void Capstone_UnlocksNextSet_ForLocomotiveCrafting()
-        {
-            Rig rig = new Rig();
-            rig.Craft(rig.Loco0);
-            Assert.IsFalse(rig.Tech.IsSetUnlocked(rig.Set1));
-            Assert.IsNotNull(rig.Fleet.GetLocomotiveCraftBlockReason(rig.Loco1));
-
-            Assert.IsTrue(rig.Tech.TryResearch("capstone", out string msg), msg);
-            Assert.IsTrue(rig.Tech.IsSetUnlocked(rig.Set1));
+            BigNumber before = rig.Wallet.Money;
+            rig.Research("loco1");
+            Assert.AreEqual((double)(before - new BigNumber(200d)), (double)rig.Wallet.Money, 1e-6);
             Assert.IsNull(rig.Fleet.GetLocomotiveCraftBlockReason(rig.Loco1));
+            Assert.IsTrue(rig.Tech.IsSetUnlocked(rig.Set1));
+        }
+
+        [Test]
+        public void TimedResearch_UsesResearchSlots_RunsOffline_AndCancelRefunds()
+        {
+            Rig rig = new Rig(researchSlots: 1, customize: r =>
+            {
+                r.LocoSlot("loco1").researchSeconds = 100f;
+                TechSlot x = Slot("locox", r.LocoX, "a", 1, 10d, "loco0");
+                x.researchSeconds = 50f;
+                r.LocoSlots.Add(x);
+            });
+            BigNumber start = rig.Wallet.Money;
+
+            Assert.IsTrue(rig.Tech.TryStartSlot("loco1", out string m), m);
+            Assert.AreEqual(TechSlotState.Researching, rig.Tech.GetSlotState(rig.LocoTree, rig.LocoSlot("loco1")));
+            Assert.IsFalse(rig.Tech.TryStartSlot("locox", out m), "only one research slot");
+            StringAssert.Contains("busy", m);
+
+            rig.Tech.Simulate(40d);
+            Assert.IsFalse(rig.Tech.IsSlotResearched("loco1"));
+            Assert.AreEqual(0.4f, rig.Tech.GetActive("loco1").Progress01, 1e-3);
+
+            Assert.IsTrue(rig.Tech.CancelResearch("loco1", out m), m);
+            Assert.AreEqual((double)start, (double)rig.Wallet.Money, 1e-6, "full refund by default");
+
+            Assert.IsTrue(rig.Tech.TryStartSlot("loco1", out m), m);
+            rig.Tech.Simulate(1000d); // e.g. an offline catch-up
+            Assert.IsTrue(rig.Tech.IsSlotResearched("loco1"));
+            Assert.AreEqual(1, rig.Tech.FreeResearchSlots);
+        }
+
+        [Test]
+        public void ResearchSpeed_AndAheadOfTimePenalty_ChangeDuration()
+        {
+            Rig rig = new Rig();
+            TechSlot s = rig.LocoSlot("loco1");
+            s.researchSeconds = 100f;
+            rig.Balance.researchSpeed = 2f;
+            Assert.AreEqual(50f, rig.Tech.GetSlotResearchSeconds(s), 1e-3);
+
+            s.tier = 3; // rail level 0 → tier 3 is 2 tiers ahead
+            rig.Balance.researchSpeed = 1f;
+            rig.Balance.aheadOfTimePenaltyPerTier = 0.5f;
+            Assert.AreEqual(2, rig.Tech.TiersAhead(s));
+            Assert.AreEqual(200f, rig.Tech.GetSlotResearchSeconds(s), 1e-3);
+        }
+
+        // ------------------------------------------------------------------ Upgrades inside slots
+
+        [Test]
+        public void Upgrade_AppliesToItsModelOnly_AndRanksCompound()
+        {
+            Rig rig = new Rig(customize: r =>
+            {
+                TechUpgrade speed = Up("speed", 100d, Mul(StatType.Speed, 1.1f));
+                speed.maxRank = 3;
+                r.LocoSlot("loco0").upgrades.Add(speed);
+            });
+            TechUpgrade up = rig.LocoSlot("loco0").upgrades[0];
+            rig.Research("loco1");
+            TrainState t0 = rig.Craft(rig.Loco0);
+            TrainState t1 = rig.Craft(rig.Loco1);
+            float base0 = rig.Fleet.GetStats(t0).MaxSpeed;
+            float base1 = rig.Fleet.GetStats(t1).MaxSpeed;
+
+            Assert.AreEqual(100d, (double)rig.Tech.GetUpgradeMoneyCost(up), 1e-6);
+            Assert.IsTrue(rig.Tech.TryStartUpgrade("speed", out string m), m);
+            Assert.AreEqual(200d, (double)rig.Tech.GetUpgradeMoneyCost(up), 1e-6);
+            Assert.IsTrue(rig.Tech.TryStartUpgrade("speed", out m), m);
+
+            Assert.AreEqual(2, rig.Tech.GetUpgradeRank("speed"));
+            Assert.AreEqual(base0 * 1.21f, rig.Fleet.GetStats(t0).MaxSpeed, 1e-3);
+            Assert.AreEqual(base1, rig.Fleet.GetStats(t1).MaxSpeed, 1e-3, "other locomotive models are untouched");
+        }
+
+        [Test]
+        public void WagonUpgrade_AffectsEachCopyOfThatWagon()
+        {
+            Rig rig = new Rig(customize: r => r.PassSlots[1].upgrades.Add(Up("seats", 10d, Mul(StatType.PassengerCapacity, 1.5f))));
+            rig.Research("loco1");
+            rig.Research("coach1");
+            TrainState t = rig.Craft(rig.Loco1);
+            Assert.IsTrue(rig.Fleet.TryBuyWagon(t.id, rig.Coach0, out string r), r); // 10 seats
+            Assert.IsTrue(rig.Fleet.TryBuyWagon(t.id, rig.Coach1, out r), r);        // 20 seats
+            Assert.IsTrue(rig.Fleet.TryBuyWagon(t.id, rig.Coach1, out r), r);        // 20 seats
+            Assert.AreEqual(50f, rig.Fleet.GetStats(t).PassengerCapacity, 1e-3);
+
+            Assert.IsTrue(rig.Tech.TryStartUpgrade("seats", out string m), m);
+            Assert.AreEqual(10f + 30f + 30f, rig.Fleet.GetStats(t).PassengerCapacity, 1e-3);
+        }
+
+        [Test]
+        public void UpgradeNeedsItsSlot_Prerequisites_AndExclusiveLines()
+        {
+            Rig rig = new Rig(customize: r =>
+            {
+                TechUpgrade root = Up("root", 10d);
+                TechUpgrade a = Up("a", 10d, Mul(StatType.Speed, 1.2f));
+                TechUpgrade b = Up("b", 10d, Add(StatType.CargoSlots, 1f));
+                TechUpgrade after = Up("after", 10d);
+                a.prerequisites.Add("root"); a.line = "Spec";
+                b.prerequisites.Add("root"); b.line = "Spec";
+                after.prerequisites.Add(TechTreeDef.LinePrefix + "Spec");
+                r.LocoSlot("loco1").upgrades.AddRange(new[] { root, a, b, after });
+            });
+
+            Assert.IsFalse(rig.Tech.TryStartUpgrade("root", out string m), "slot not researched yet");
+            StringAssert.Contains("Research", m);
+            rig.Research("loco1");
+            Assert.IsFalse(rig.Tech.TryStartUpgrade("a", out _), "needs root first");
+            Assert.IsFalse(rig.Tech.TryStartUpgrade("after", out _), "needs a line choice");
+            Assert.IsTrue(rig.Tech.TryStartUpgrade("root", out _));
+            Assert.IsTrue(rig.Tech.TryStartUpgrade("b", out _));
+            Assert.IsFalse(rig.Tech.TryStartUpgrade("a", out m), "line already chosen");
+            StringAssert.Contains("Line chosen", m);
+            Assert.IsTrue(rig.Tech.TryStartUpgrade("after", out m), m);
+        }
+
+        [Test]
+        public void UpgradeRequiredModelLevel_IsEnforced()
+        {
+            Rig rig = new Rig(customize: r =>
+            {
+                TechUpgrade u = Up("tuned", 10d);
+                u.requiredModelLevel = 2;
+                r.LocoSlot("loco0").upgrades.Add(u);
+            });
+            TrainState t = rig.Craft(rig.Loco0);
+            Assert.IsFalse(rig.Tech.TryStartUpgrade("tuned", out string m));
+            StringAssert.Contains("Lv.2", m);
+            Assert.IsTrue(rig.Fleet.TryUpgradeLocomotive(t.id, out m), m);
+            Assert.IsTrue(rig.Fleet.TryUpgradeLocomotive(t.id, out m), m);
+            Assert.IsTrue(rig.Tech.TryStartUpgrade("tuned", out m), m);
+        }
+
+        // ------------------------------------------------------------------ Unlock rules
+
+        [Test]
+        public void ExclusiveGroup_ResearchingOneLocksTheOther()
+        {
+            Rig rig = new Rig(customize: r =>
+            {
+                TechSlot x = Slot("locox", r.LocoX, "a", 1, 10d, "loco0");
+                TechSlot y = Slot("locoy", r.LocoY, "b", 1, 10d, "loco0");
+                x.exclusiveGroup = y.exclusiveGroup = "doctrine";
+                r.LocoSlots.Add(x);
+                r.LocoSlots.Add(y);
+            });
+            rig.Research("locox");
+            Assert.IsFalse(rig.Tech.TryStartSlot("locoy", out string m));
+            StringAssert.Contains("Chose", m);
+        }
+
+        [Test]
+        public void AnyOfPrerequisites_NeedJustOne()
+        {
+            Rig rig = new Rig(customize: r =>
+            {
+                TechSlot x = Slot("locox", r.LocoX, "a", 2, 10d);
+                x.anyOfPrerequisites.AddRange(new[] { "loco1", "missing_never" });
+                r.LocoSlots.Add(x);
+            });
+            Assert.IsFalse(rig.Tech.TryStartSlot("locox", out string m));
+            StringAssert.Contains("one of", m);
+            rig.Research("loco1");
+            rig.Research("locox");
+        }
+
+        [Test]
+        public void EraGate_BlocksItsTiersUntilTheMilestone_AndRevealSilhouette()
+        {
+            Rig rig = new Rig(customize: r =>
+            {
+                TechSlot gate = Slot("diesel_engines", null, "std", 2, 10d, "loco0");
+                TechSlot x = Slot("locox", r.LocoX, "a", 2, 10d, "loco0");
+                x.reveal = TechReveal.Silhouette;
+                r.LocoSlots.Add(gate);
+                r.LocoSlots.Add(x);
+                r.Eras.Add(new TechEra { id = "diesel", title = "Diesel", fromTier = 2, toTier = 3, gateSlotId = "diesel_engines" });
+            });
+            TechSlot locox = rig.LocoSlot("locox");
+            Assert.IsFalse(rig.Tech.TryStartSlot("locox", out string m));
+            StringAssert.Contains("Diesel", m);
+            Assert.AreEqual(TechSlotState.Locked, rig.Tech.GetSlotState(rig.LocoTree, locox),
+                "prerequisites met, only the era is missing → shown as locked, not silhouette");
+
+            rig.Research("diesel_engines");
+            Assert.AreEqual(TechSlotState.Available, rig.Tech.GetSlotState(rig.LocoTree, locox));
+        }
+
+        [Test]
+        public void Requirements_CrossTabSlot_TrainLines_AndModelOwned()
+        {
+            Rig rig = new Rig(customize: r =>
+            {
+                TechSlot x = Slot("locox", r.LocoX, "a", 1, 10d, "loco0");
+                x.requirements.Add(new TechRequirement { type = TechRequirementType.TrainLines, intValue = 2 });
+                x.requirements.Add(new TechRequirement { type = TechRequirementType.ModelOwned, model = r.Box0, intValue = 1 });
+                r.LocoSlots.Add(x);
+            });
+
+            Assert.IsFalse(rig.Tech.TryStartSlot("coach1", out string m), "Iron coach needs the Tier 1 locomotive researched");
+            rig.Research("loco1");
+            rig.Research("coach1");
+
+            TrainState t = rig.Craft(rig.Loco0);
+            Assert.IsFalse(rig.Tech.TryStartSlot("locox", out m));
+            rig.Craft(rig.Loco0);
+            Assert.IsFalse(rig.Tech.TryStartSlot("locox", out m), "still needs a box0");
+            Assert.IsTrue(rig.Fleet.TryBuyWagon(t.id, rig.Box0, out m), m);
+            rig.Research("locox");
+        }
+
+        [Test]
+        public void Milestones_GrantTrainLinesAndResearchSlots()
+        {
+            Rig rig = new Rig(maxTrains: 1, researchSlots: 1, customize: r =>
+            {
+                TechSlot m = Slot("telegraph", null, "a", 1, 10d, "loco0");
+                m.grantsResearchSlots = 1;
+                m.grantsTrainLines = 2;
+                r.LocoSlots.Add(m);
+            });
+            Assert.AreEqual(1, rig.Fleet.MaxTrains);
+            Assert.AreEqual(1, rig.Tech.ResearchSlotCount);
+            rig.Research("telegraph");
+            Assert.AreEqual(3, rig.Fleet.MaxTrains);
+            Assert.AreEqual(2, rig.Tech.ResearchSlotCount);
+        }
+
+        [Test]
+        public void Obsoletes_BlocksNewCrafting_ButNotRunningTrains()
+        {
+            Rig rig = new Rig(customize: r => r.LocoSlot("loco1").obsoletes.Add("loco0"));
+            TrainState old = rig.Craft(rig.Loco0);
+            rig.Research("loco1");
+            Assert.IsTrue(rig.Tech.IsItemObsolete(rig.Loco0, out string by));
+            Assert.AreEqual("loco1", by);
+            Assert.IsNotNull(rig.Fleet.GetLocomotiveCraftBlockReason(rig.Loco0));
+            Assert.AreSame(old, rig.Fleet.Trains[0], "the running Tier 0 line keeps going");
+        }
+
+        // ------------------------------------------------------------------ Per-model settings
+
+        [Test]
+        public void LevelCapOverride_BeatsTheSetCap()
+        {
+            Rig rig = new Rig();
+            Assert.AreEqual(6, rig.Fleet.GetUpgradeLimit(rig.Loco0));
+            SetPrivateField(rig.Loco0, "levelCapOverride", 9);
+            Assert.AreEqual(9, rig.Fleet.GetUpgradeLimit(rig.Loco0));
+            SetPrivateField(rig.Coach0, "levelCapOverride", 3);
+            Assert.AreEqual(3, rig.Fleet.GetUpgradeLimit(rig.Coach0));
+        }
+
+        [Test]
+        public void AllowedWagonKinds_LimitWhatALocomotiveCanPull()
+        {
+            Rig rig = new Rig();
+            SetPrivateField(rig.Loco0, "allowedWagonKinds", new List<WagonKind> { WagonKind.Standard, WagonKind.Coach });
+            TrainState t = rig.Craft(rig.Loco0);
+            Assert.IsTrue(rig.Fleet.TryBuyWagon(t.id, rig.Box0, out string r), r);
+            SetPrivateField(rig.Loco0, "cargoSlots", 3);
+            Assert.IsFalse(rig.Fleet.TryBuyWagon(t.id, rig.Tanker0, out r));
+            Assert.IsNotNull(r);
         }
 
         [Test]
@@ -206,7 +485,8 @@ namespace TrainIdle.Tests
         {
             Rig rig = new Rig();
             TrainState t0 = rig.Craft(rig.Loco0);
-            rig.Tech.TryResearch("capstone", out _);
+            rig.Research("loco1");
+            rig.Research("coach1");
             TrainState t1 = rig.Craft(rig.Loco1);
 
             Assert.IsFalse(rig.Fleet.TryBuyWagon(t0.id, rig.Coach1, out string reason));
@@ -216,22 +496,19 @@ namespace TrainIdle.Tests
         }
 
         [Test]
-        public void LockedSet_WagonsCannotBeBought()
+        public void UnresearchedWagon_CannotBeBought()
         {
             Rig rig = new Rig();
-            rig.Craft(rig.Loco0);
-            // Even with a Tier 1 loco hand-placed, the set itself is still locked.
-            TrainState fake = rig.Fleet.Trains[0];
-            fake.locomotiveId = rig.Loco1.Id;
-            Assert.IsFalse(rig.Fleet.TryBuyWagon(fake.id, rig.Coach1, out string reason));
-            StringAssert.Contains("locked", reason);
+            rig.Research("loco1");
+            TrainState t1 = rig.Craft(rig.Loco1);
+            Assert.IsFalse(rig.Fleet.TryBuyWagon(t1.id, rig.Coach1, out string reason));
+            StringAssert.Contains("Research", reason);
         }
 
         [Test]
-        public void SlotsPerCategory_AreEnforced_AndTechCanAddSlots()
+        public void SlotsPerCategory_AreEnforced_AndAnUpgradeCanAddSlots()
         {
-            TechNode extra = Node("extra_cargo", TechBranch.Locomotive, 10d, Add(StatType.CargoSlots, 1f));
-            Rig rig = new Rig(new List<TechNode> { extra });
+            Rig rig = new Rig(customize: r => r.LocoSlot("loco0").upgrades.Add(Up("extra_cargo", 10d, Add(StatType.CargoSlots, 1f))));
             TrainState t = rig.Craft(rig.Loco0); // 2 passenger + 1 cargo
 
             Assert.IsTrue(rig.Fleet.TryBuyWagon(t.id, rig.Box0, out _));
@@ -239,23 +516,9 @@ namespace TrainIdle.Tests
             StringAssert.Contains("cargo", reason);
             Assert.IsTrue(rig.Fleet.TryBuyWagon(t.id, rig.Coach0, out _), "passenger slots are separate");
 
-            rig.Tech.TryResearch("extra_cargo", out _);
+            Assert.IsTrue(rig.Tech.TryStartUpgrade("extra_cargo", out string m), m);
             Assert.AreEqual(2, rig.Fleet.GetStats(t).CargoSlots);
             Assert.IsTrue(rig.Fleet.TryBuyWagon(t.id, rig.Box0, out reason), reason);
-        }
-
-        [Test]
-        public void PassengerBranch_AffectsOnlyThatSetsPassengerWagons()
-        {
-            Rig rig = new Rig();
-            rig.Tech.TryResearch("capstone", out _);
-            TrainState t1 = rig.Craft(rig.Loco1);
-            rig.Fleet.TryBuyWagon(t1.id, rig.Coach0, out _); // 10 seats, Tier 0
-            rig.Fleet.TryBuyWagon(t1.id, rig.Coach1, out _); // 20 seats, Tier 1
-            Assert.AreEqual(30f, rig.Fleet.GetStats(t1).PassengerCapacity, 1e-3);
-
-            Assert.IsTrue(rig.Tech.TryResearch("t1_seats", out string msg), msg);
-            Assert.AreEqual(10f + 30f, rig.Fleet.GetStats(t1).PassengerCapacity, 1e-3, "x1.5 only on the Tier 1 coach");
         }
 
         [Test]
@@ -280,34 +543,93 @@ namespace TrainIdle.Tests
             Assert.AreEqual(a.id, rig.Fleet.SelectedTrainId, "wraps around");
         }
 
+        // ------------------------------------------------------------------ Saves
+
         [Test]
-        public void ResearchRanks_SurviveSaveAndRestore()
+        public void ResearchedSlots_Ranks_AndActiveProjects_SurviveSaveAndRestore()
         {
-            Rig rig = new Rig();
-            rig.Tech.TryResearch("capstone", out _);
+            Action<Rig> setup = r =>
+            {
+                r.LocoSlot("loco0").upgrades.Add(Up("speed", 10d, Mul(StatType.Speed, 1.1f)));
+                TechSlot x = Slot("locox", r.LocoX, "a", 1, 10d, "loco0");
+                x.researchSeconds = 100f;
+                r.LocoSlots.Add(x);
+            };
+            Rig rig = new Rig(customize: setup);
+            rig.Research("loco1");
+            Assert.IsTrue(rig.Tech.TryStartUpgrade("speed", out string m), m);
+            Assert.IsTrue(rig.Tech.TryStartSlot("locox", out m), m);
+            rig.Tech.Simulate(30d);
             string json = rig.Tech.Capture();
 
-            Rig fresh = new Rig();
+            Rig fresh = new Rig(customize: setup);
             fresh.Tech.Restore(json);
-            Assert.AreEqual(1, fresh.Tech.GetRank("capstone"));
-            Assert.IsTrue(fresh.Tech.IsSetUnlocked(fresh.Set1));
+            Assert.IsTrue(fresh.Tech.IsSlotResearched("loco1"));
+            Assert.AreEqual(1, fresh.Tech.GetUpgradeRank("speed"));
+            Assert.IsTrue(fresh.Tech.IsResearching("locox"));
+            fresh.Tech.Simulate(70d);
+            Assert.IsTrue(fresh.Tech.IsSlotResearched("locox"));
         }
 
         [Test]
-        public void TreeValidation_FindsUnknownPrerequisitesAndLoops()
+        public void OldPhase5Save_MigratesThroughLegacyNodeIds()
         {
+            Rig rig = new Rig(customize: r =>
+            {
+                r.LocoSlot("loco1").legacyNodeIds.Add("t0_capstone");
+                r.LocoSlot("loco0").upgrades.Add(Up("t0_firebox", 10d, Mul(StatType.Speed, 1.1f)));
+            });
+            // Phase 5 saves only had node ids and ranks.
+            rig.Tech.Restore("{\"nodeIds\":[\"t0_capstone\",\"t0_firebox\"],\"ranks\":[1,2]}");
+            Assert.IsTrue(rig.Tech.IsSlotResearched("loco1"), "old capstone → Tier 1 locomotive slot");
+            Assert.AreEqual(2, rig.Tech.GetUpgradeRank("t0_firebox"), "old node → upgrade with the same id");
+            Assert.IsTrue(rig.Tech.IsItemUnlocked(rig.Loco1));
+        }
+
+        // ------------------------------------------------------------------ Validation & layout
+
+        [Test]
+        public void TreeValidation_FindsProblems()
+        {
+            LocomotiveDef loco = MakeDef<LocomotiveDef>("l");
+            WagonDef coach = MakeDef<WagonDef>("w");
             TechTreeDef tree = MakeDef<TechTreeDef>("bad_tree");
-            TechNode x = Node("x", TechBranch.Locomotive, 1d);
-            TechNode y = Node("y", TechBranch.Locomotive, 1d);
-            x.prerequisites.Add("y");
-            y.prerequisites.Add("x");
-            TechNode z = Node("z", TechBranch.Cargo, 1d);
-            z.prerequisites.Add("missing");
-            tree.SetContent(MakeDef<TrainSetDef>("s"), new List<TechNode> { x, y, z });
+            TechSlot x = Slot("x", loco, "lane", 0, 1d, "y");
+            TechSlot y = Slot("y", null, "lane", 1, 1d, "x");
+            TechSlot z = Slot("z", null, "lane", 1, 1d, "missing");
+            TechSlot w = Slot("w", coach, "nowhere", 5, 1d);
+            tree.SetContent(TechTab.Locomotives, Lanes("lane"), Tiers(2), null, new List<TechSlot> { x, y, z, w });
 
             List<string> errors = tree.Validate();
-            Assert.IsTrue(errors.Exists(e => e.Contains("unknown node 'missing'")));
-            Assert.IsTrue(errors.Exists(e => e.Contains("loop")));
+            Assert.IsTrue(errors.Exists(e => e.Contains("unknown slot 'missing'")), "unknown prerequisite");
+            Assert.IsTrue(errors.Exists(e => e.Contains("loop")), "loop");
+            Assert.IsTrue(errors.Exists(e => e.Contains("share the same cell")), "y and z share a cell");
+            Assert.IsTrue(errors.Exists(e => e.Contains("unknown lane")), "unknown lane");
+            Assert.IsTrue(errors.Exists(e => e.Contains("has no row")), "tier without a row");
+            Assert.IsTrue(errors.Exists(e => e.Contains("only hold locomotives")), "wagon on the locomotive tab");
+        }
+
+        [Test]
+        public void Layout_PutsEraHeaderAboveItsTier_AndCellLookupRoundTrips()
+        {
+            Rig rig = new Rig(customize: r =>
+            {
+                r.LocoSlots.Add(Slot("gate", null, "std", 2, 1d, "loco1"));
+                r.LocoSlots.Add(Slot("locox", r.LocoX, "b", 2, 1d, "loco1"));
+                r.Eras.Add(new TechEra { id = "e", title = "Era", fromTier = 2, toTier = 3, gateSlotId = "gate" });
+            });
+            TechTreeLayout layout = TechTreeLayout.Build(rig.LocoTree);
+            float gap = layout.RowTop(2) - layout.RowTop(1);
+            Assert.AreEqual(layout.CellHeight + layout.GapY + layout.EraHeaderHeight, gap, 1e-3, "era header strip inserted");
+
+            Rect gateRect = layout.SlotRect(rig.LocoSlot("gate"));
+            Assert.Less(gateRect.yMax, layout.RowTop(2) + 0.01f, "gate milestone sits in the header, above the tier row");
+
+            Rect cell = layout.SlotRect(rig.LocoSlot("locox"));
+            Assert.IsTrue(layout.TryCellAt(cell.center, out int tier, out int col));
+            Assert.AreEqual(2, tier);
+            Assert.AreEqual(2, col);
+            Assert.IsTrue(rig.LocoTree.Validate().TrueForAll(e => !e.Contains("same cell")), "gate is not in a cell");
         }
     }
 }

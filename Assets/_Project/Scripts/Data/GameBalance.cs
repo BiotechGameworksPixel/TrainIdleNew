@@ -39,6 +39,16 @@ namespace TrainIdle.Data
         [Tooltip("Most trains the player can run. Phase 6 replaces this with Manager (Conductor) level limits.")]
         [Min(1)] public int maxTrains = 4;
 
+        [Header("Research (Tech Tree)")]
+        [Tooltip("How many research projects run at the same time. Milestones can add more.")]
+        [Min(1)] public int researchSlots = 2;
+        [Tooltip("Global research speed (2 = twice as fast). Useful for testing and difficulty.")]
+        [Min(0.01f)] public float researchSpeed = 1f;
+        [Tooltip("Ahead-of-time penalty: extra research time per tier the slot is above the highest region Railroad Level + 1 (0.5 = +50% per tier).")]
+        [Min(0f)] public float aheadOfTimePenaltyPerTier = 0.5f;
+        [Tooltip("Share of the research money refunded when a project is cancelled.")]
+        [Range(0f, 1f)] public float researchCancelRefund = 1f;
+
         [Header("Wear & Maintenance")]
         [Tooltip("Condition (0..1) lost per distance unit at 1.0 MaintenanceRate. 0 = disable wear.")]
         [Min(0f)] public float wearPerDistanceUnit = 0.00055f;

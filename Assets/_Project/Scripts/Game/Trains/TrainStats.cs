@@ -28,12 +28,12 @@ namespace TrainIdle.Game
             IReadOnlyList<WagonDef> wagons, IReadOnlyList<WagonState> wagonStates, GameBalance balance)
             => Calculate(loco, locoLevel, wagons, wagonStates, balance, null);
 
-        /// <param name="techModifiers">Researched tech effects for (set, branch); null = no tech tree.
-        /// Locomotive-branch effects apply train-wide. Passenger / Cargo effects on Seats, Comfort, Cargo and
-        /// Passive Income apply to each wagon of that set and category; their other stats apply once per train.</param>
+        /// <param name="techModifiers">Researched upgrade effects of a model's tech slot; null = no tech tree.
+        /// Locomotive upgrades apply train-wide. Wagon upgrades on Seats, Comfort, Cargo and Passive Income apply to
+        /// each copy of that wagon model; their other stats apply once per train.</param>
         public static TrainStats Calculate(LocomotiveDef loco, int locoLevel,
             IReadOnlyList<WagonDef> wagons, IReadOnlyList<WagonState> wagonStates, GameBalance balance,
-            System.Func<TrainSetDef, TechBranch, IReadOnlyList<StatModifier>> techModifiers)
+            System.Func<GameDefinition, IReadOnlyList<StatModifier>> techModifiers)
         {
             TrainStats s = default;
             s.MoneyMultiplier = 1f;
@@ -53,8 +53,8 @@ namespace TrainIdle.Game
 
             ModifierTotals mods = new ModifierTotals();
             mods.AddAll(loco.Modifiers);
-            if (techModifiers != null) mods.AddAll(techModifiers(loco.Set, TechBranch.Locomotive));
-            HashSet<(TrainSetDef, TechBranch)> trainWideApplied = new HashSet<(TrainSetDef, TechBranch)>();
+            if (techModifiers != null) mods.AddAll(techModifiers(loco));
+            HashSet<WagonDef> trainWideApplied = new HashSet<WagonDef>();
 
             float comfortWeighted = 0f;
             int activeWagons = 0;
@@ -65,12 +65,11 @@ namespace TrainIdle.Game
                 activeWagons++;
                 float levelMul = 1f + capPerLevel * wagonStates[i].level;
 
-                // Per-wagon tech effects (this wagon's set + category branch).
+                // Per-wagon tech effects (upgrades researched inside this wagon model's slot).
                 ModifierTotals wagonMods = null;
-                TechBranch branch = w.Category == WagonCategory.Cargo ? TechBranch.Cargo : TechBranch.Passenger;
-                if (techModifiers != null && w.Category != WagonCategory.Special)
+                if (techModifiers != null)
                 {
-                    IReadOnlyList<StatModifier> tm = techModifiers(w.Set, branch);
+                    IReadOnlyList<StatModifier> tm = techModifiers(w);
                     if (tm != null && tm.Count > 0)
                     {
                         wagonMods = new ModifierTotals();
@@ -80,7 +79,7 @@ namespace TrainIdle.Game
                             if (IsPerWagonStat(m.stat)) wagonMods.Add(m);
                             else trainWide.Add(m);
                         }
-                        if (trainWide.Count > 0 && trainWideApplied.Add((w.Set, branch))) mods.AddAll(trainWide);
+                        if (trainWide.Count > 0 && trainWideApplied.Add(w)) mods.AddAll(trainWide);
                     }
                 }
 

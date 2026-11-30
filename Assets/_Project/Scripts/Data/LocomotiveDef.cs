@@ -33,6 +33,8 @@ namespace TrainIdle.Data
         [SerializeField, Min(0f)] private float acceleration = 1f;
         [Tooltip("Legacy / fallback: wagons of any kind. Used only when Passenger Slots and Cargo Slots are both 0.")]
         [SerializeField, Min(1)] private int wagonSlots = 3;
+        [Tooltip("Wagon kinds this locomotive can pull (e.g. an Express that refuses Heavy Flatbeds). Empty = any kind.")]
+        [SerializeField] private List<WagonKind> allowedWagonKinds = new List<WagonKind>();
         [Tooltip("Passenger wagons this locomotive can pull (slots per category). 0 + 0 = use Wagon Slots for any kind.")]
         [SerializeField, Min(0)] private int passengerSlots;
         [Tooltip("Cargo wagons this locomotive can pull (slots per category).")]
@@ -51,6 +53,8 @@ namespace TrainIdle.Data
         [SerializeField] private List<ResourceAmount> craftMaterials = new List<ResourceAmount>();
         [Tooltip("Welfare level a station's region needs before this can be crafted there.")]
         [SerializeField, Min(0)] private int craftMinWelfare;
+        [Tooltip("Level cap for this model. 0 = use its Train Set's upgrade limit.")]
+        [SerializeField, Min(0)] private int levelCapOverride;
         [Tooltip("Geometric cost curve for upgrading this locomotive up to its Train Set limit.")]
         [SerializeField] private UpgradeCostCurve upgradeCost = new UpgradeCostCurve();
 
@@ -76,6 +80,12 @@ namespace TrainIdle.Data
         public int WagonSlots => UsesCategorySlots ? passengerSlots + cargoSlots : wagonSlots;
         public bool UsesCategorySlots => passengerSlots + cargoSlots > 0;
         public int PassengerSlots => passengerSlots;
+        public IReadOnlyList<WagonKind> AllowedWagonKinds => allowedWagonKinds;
+        public int LevelCapOverride => levelCapOverride;
+
+        /// <summary>True if this locomotive may pull the wagon's kind (empty list = any).</summary>
+        public bool CanPullKind(WagonKind kind) =>
+            allowedWagonKinds == null || allowedWagonKinds.Count == 0 || allowedWagonKinds.Contains(kind);
         public int CargoSlots => cargoSlots;
         public int RequiredRailLevel => requiredRailLevel;
         public Biome SupportedBiomes => supportedBiomes;

@@ -54,9 +54,11 @@ namespace TrainIdle.Game
             Fleet.SetNewLineBonus(NewLines);
             Tech = new TechTreeManager(definitions, Wallet, Inventory, Development);
             Tech.SetFleet(Fleet);
+            Tech.SetBalance(balance);
             Fleet.SetTechTree(Tech);
             Quests = new QuestManager(definitions, Wallet, Inventory, Development, Fleet);
             Access.SetQuestLookup(Quests.IsCompleted);
+            Tech.SetQuestLookup(Quests.IsCompleted);
             Encounters = new EncounterManager(definitions, balance, Wallet, Inventory, Fleet);
 
             Saves.Register(Wallet);
@@ -70,6 +72,7 @@ namespace TrainIdle.Game
             Ticks.Register(Fleet);
             Ticks.Register(Encounters);
             Ticks.Register(NewLines);
+            Ticks.Register(Tech); // research projects keep running offline
         }
 
         public void Dispose()

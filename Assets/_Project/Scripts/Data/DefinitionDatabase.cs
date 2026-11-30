@@ -62,16 +62,43 @@ namespace TrainIdle.Data
                 if (!seen.Add(d.Id)) errors.Add($"Duplicate id '{d.Id}' ('{d.name}').");
             }
 
-            // Tech trees: per-tree checks plus node ids unique across all trees (saves key on node id).
-            HashSet<string> nodeIds = new HashSet<string>();
+            // Tech trees: per-tree checks plus slot / upgrade ids unique across all trees (saves key on them).
+            HashSet<string> slotIds = new HashSet<string>();
+            HashSet<string> upgradeIds = new HashSet<string>();
             foreach (GameDefinition d in definitions)
             {
                 if (!(d is TechTreeDef tree)) continue;
                 errors.AddRange(tree.Validate());
-                HashSet<string> own = new HashSet<string>();
-                foreach (TechNode n in tree.Nodes)
-                    if (n != null && !string.IsNullOrEmpty(n.id) && own.Add(n.id) && !nodeIds.Add(n.id))
-                        errors.Add($"Tech node id '{n.id}' is used in more than one tree.");
+                HashSet<string> ownSlots = new HashSet<string>();
+                HashSet<string> ownUpgrades = new HashSet<string>();
+                foreach (TechSlot s in tree.Slots)
+                {
+                    if (s == null || string.IsNullOrEmpty(s.id)) continue;
+                    if (ownSlots.Add(s.id) && !slotIds.Add(s.id))
+                        errors.Add($"Tech slot id '{s.id}' is used in more than one tree.");
+                    foreach (TechUpgrade u in s.upgrades)
+                        if (u != null && !string.IsNullOrEmpty(u.id) && ownUpgrades.Add(u.id) && !upgradeIds.Add(u.id))
+                            errors.Add($"Tech upgrade id '{u.id}' is used in more than one tree.");
+                }
+            }
+
+            // Cross-tab references: era gates and SlotResearched requirements may point at another tab's slot.
+            foreach (GameDefinition d in definitions)
+            {
+                if (!(d is TechTreeDef tree)) continue;
+                foreach (TechEra e in tree.Eras)
+                    if (e != null && !string.IsNullOrEmpty(e.gateSlotId) && !slotIds.Contains(e.gateSlotId))
+                        errors.Add($"Tech tree '{tree.Id}': era '{e.id}' gate '{e.gateSlotId}' is not a slot in any tree.");
+                foreach (TechSlot s in tree.Slots)
+                {
+                    if (s == null) continue;
+                    foreach (TechRequirement r in s.requirements)
+                        if (r != null && r.type == TechRequirementType.SlotResearched && !slotIds.Contains(r.text))
+                            errors.Add($"Slot '{s.id}' requires unknown slot '{r.text}'.");
+                    foreach (string o in s.obsoletes)
+                        if (!string.IsNullOrEmpty(o) && !slotIds.Contains(o))
+                            errors.Add($"Slot '{s.id}' obsoletes unknown slot '{o}'.");
+                }
             }
 
             return errors;

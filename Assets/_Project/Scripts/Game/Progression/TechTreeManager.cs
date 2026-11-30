@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace TrainIdle.Game
 {
-    /// <summary>Raised after a tech node gains a rank.</summary>
+    /// <summary>Raised when a slot is researched or an upgrade gains a rank.</summary>
     public readonly struct TechResearched
     {
         public readonly string NodeId;
@@ -14,26 +14,65 @@ namespace TrainIdle.Game
         public TechResearched(string nodeId, int rank) { NodeId = nodeId; Rank = rank; }
     }
 
-    /// <summary>Raised when a capstone node unlocks a train set (its locomotive becomes craftable).</summary>
+    /// <summary>Raised when the first model of a train set becomes craftable.</summary>
     public readonly struct TrainSetUnlocked
     {
         public readonly string SetId;
         public TrainSetUnlocked(string setId) { SetId = setId; }
     }
 
+    /// <summary>Raised when a research project starts, finishes or is cancelled.</summary>
+    public readonly struct ResearchChanged
+    {
+        public readonly string Id;
+        public readonly bool Completed;
+        public readonly string Title;
+        public ResearchChanged(string id, bool completed, string title) { Id = id; Completed = completed; Title = title; }
+    }
+
+    public enum TechSlotState
+    {
+        /// <summary>Not shown (reveal = Hidden and not yet available).</summary>
+        Hidden,
+        /// <summary>Shown as a silhouette (reveal = Silhouette and not yet available).</summary>
+        Silhouette,
+        /// <summary>Visible but prerequisites / requirements not met.</summary>
+        Locked,
+        /// <summary>Can be researched now (cost aside).</summary>
+        Available,
+        Researching,
+        Researched
+    }
+
+    /// <summary>A running research project (a slot or one rank of an upgrade).</summary>
+    [Serializable]
+    public class ActiveResearch
+    {
+        public string id;
+        public bool isUpgrade;
+        public float remaining;
+        public float total;
+        public double paidMoney;
+
+        public float Progress01 => total > 0.0001f ? Mathf.Clamp01(1f - remaining / total) : 1f;
+    }
+
     /// <summary>
-    /// Player progress through the per-tier tech trees (<see cref="TechTreeDef"/>): node ranks, exclusive
-    /// line choices, capstone set unlocks and the stat effects the researched nodes give.
-    /// Effects are scoped by branch: Locomotive nodes affect trains pulled by that set's locomotive,
-    /// Passenger / Cargo nodes affect each wagon of that set and category (see <see cref="TrainStats"/>).
+    /// Player progress through the tech trees (<see cref="TechTreeDef"/>): which model slots are researched
+    /// (= craftable), upgrade ranks inside slots, and the research projects running in the limited research slots.
+    /// Research takes game time, so it continues offline. Upgrade effects apply to every copy of their model
+    /// (see <see cref="TrainStats"/>).
     /// </summary>
-    public sealed class TechTreeManager : ISaveable
+    public sealed class TechTreeManager : ISaveable, ISimulated
     {
         [Serializable]
         private class Snapshot
         {
+            // Field names kept from Phase 5 so old saves restore their upgrade ranks.
             public List<string> nodeIds = new List<string>();
             public List<int> ranks = new List<int>();
+            public List<string> researchedSlots = new List<string>();
+            public List<ActiveResearch> active = new List<ActiveResearch>();
         }
 
         private readonly DefinitionDatabase definitions;
@@ -41,11 +80,19 @@ namespace TrainIdle.Game
         private readonly InventoryManager inventory;
         private readonly DevelopmentManager development;
         private FleetManager fleet;
+        private GameBalance balance;
+        private Func<string, bool> questCompleted;
 
+        private readonly HashSet<string> researchedSlots = new HashSet<string>();
         private readonly Dictionary<string, int> ranks = new Dictionary<string, int>();
-        private readonly Dictionary<(TrainSetDef, TechBranch), List<StatModifier>> modifierCache =
-            new Dictionary<(TrainSetDef, TechBranch), List<StatModifier>>();
+        private readonly List<ActiveResearch> active = new List<ActiveResearch>();
+        private readonly Dictionary<GameDefinition, List<StatModifier>> modifierCache = new Dictionary<GameDefinition, List<StatModifier>>();
         private static readonly List<StatModifier> Empty = new List<StatModifier>();
+
+        private List<TechTreeDef> treeCache;
+        private Dictionary<string, (TechTreeDef, TechSlot)> slotIndex;
+        private Dictionary<string, (TechTreeDef, TechSlot, TechUpgrade)> upgradeIndex;
+        private Dictionary<GameDefinition, (TechTreeDef, TechSlot)> itemIndex;
 
         public TechTreeManager(DefinitionDatabase definitions, Wallet wallet, InventoryManager inventory,
             DevelopmentManager development)
@@ -58,210 +105,583 @@ namespace TrainIdle.Game
 
         public string SaveKey => "techTree";
 
-        /// <summary>Lets nodes check locomotive levels and unlock Auto-Repair.</summary>
         public void SetFleet(FleetManager fleetManager) => fleet = fleetManager;
+        public void SetBalance(GameBalance gameBalance) => balance = gameBalance;
+        public void SetQuestLookup(Func<string, bool> isQuestCompleted) => questCompleted = isQuestCompleted;
 
-        public IEnumerable<TechTreeDef> Trees =>
-            definitions != null ? definitions.All<TechTreeDef>() : Array.Empty<TechTreeDef>();
+        // ------------------------------------------------------------------ Lookup
 
-        public TechTreeDef GetTree(TrainSetDef set)
+        /// <summary>Tab trees in tab order (legacy-format assets are skipped).</summary>
+        public IReadOnlyList<TechTreeDef> Trees
         {
-            if (set == null) return null;
+            get
+            {
+                EnsureIndex();
+                return treeCache;
+            }
+        }
+
+        public TechTreeDef GetTree(TechTab tab)
+        {
             foreach (TechTreeDef t in Trees)
-                if (t != null && t.Set == set) return t;
+                if (t.Tab == tab) return t;
             return null;
         }
 
-        public bool TryFindNode(string nodeId, out TechTreeDef tree, out TechNode node)
+        public bool TryFindSlot(string slotId, out TechTreeDef tree, out TechSlot slot)
         {
-            foreach (TechTreeDef t in Trees)
+            EnsureIndex();
+            if (slotId != null && slotIndex.TryGetValue(slotId, out var hit)) { tree = hit.Item1; slot = hit.Item2; return true; }
+            tree = null; slot = null;
+            return false;
+        }
+
+        public bool TryFindUpgrade(string upgradeId, out TechTreeDef tree, out TechSlot slot, out TechUpgrade upgrade)
+        {
+            EnsureIndex();
+            if (upgradeId != null && upgradeIndex.TryGetValue(upgradeId, out var hit))
             {
-                TechNode n = t?.Find(nodeId);
-                if (n == null) continue;
-                tree = t;
-                node = n;
+                tree = hit.Item1; slot = hit.Item2; upgrade = hit.Item3;
                 return true;
             }
-            tree = null;
-            node = null;
+            tree = null; slot = null; upgrade = null;
             return false;
         }
 
-        public int GetRank(string nodeId) => nodeId != null && ranks.TryGetValue(nodeId, out int r) ? r : 0;
-        public int GetRank(TechNode node) => node != null ? GetRank(node.id) : 0;
-
-        /// <summary>The node already chosen in an exclusive line, or null.</summary>
-        public TechNode GetLineChoice(TechTreeDef tree, string line)
+        public TechSlot FindSlotForItem(GameDefinition item, out TechTreeDef tree)
         {
-            if (tree == null || string.IsNullOrEmpty(line)) return null;
-            foreach (TechNode n in tree.Nodes)
-                if (n != null && n.line == line && GetRank(n) > 0) return n;
+            EnsureIndex();
+            if (item != null && itemIndex.TryGetValue(item, out var hit)) { tree = hit.Item1; return hit.Item2; }
+            tree = null;
             return null;
         }
 
-        // ---- Sets ----
+        private void EnsureIndex()
+        {
+            if (treeCache != null) return;
+            treeCache = new List<TechTreeDef>();
+            slotIndex = new Dictionary<string, (TechTreeDef, TechSlot)>();
+            upgradeIndex = new Dictionary<string, (TechTreeDef, TechSlot, TechUpgrade)>();
+            itemIndex = new Dictionary<GameDefinition, (TechTreeDef, TechSlot)>();
+            if (definitions == null) return;
 
-        /// <summary>A set is open if it starts unlocked or a researched capstone unlocks it.</summary>
+            foreach (TechTreeDef t in definitions.All<TechTreeDef>())
+                if (t != null && !t.IsLegacyFormat) treeCache.Add(t);
+            treeCache.Sort((a, b) => a.TabOrder != b.TabOrder ? a.TabOrder.CompareTo(b.TabOrder) : a.Tab.CompareTo(b.Tab));
+
+            foreach (TechTreeDef t in treeCache)
+                foreach (TechSlot s in t.Slots)
+                {
+                    if (s == null || string.IsNullOrEmpty(s.id)) continue;
+                    if (!slotIndex.ContainsKey(s.id)) slotIndex[s.id] = (t, s);
+                    if (s.item != null && !itemIndex.ContainsKey(s.item)) itemIndex[s.item] = (t, s);
+                    foreach (TechUpgrade u in s.upgrades)
+                        if (u != null && !string.IsNullOrEmpty(u.id) && !upgradeIndex.ContainsKey(u.id))
+                            upgradeIndex[u.id] = (t, s, u);
+                }
+        }
+
+        // ------------------------------------------------------------------ Models & sets
+
+        public bool IsSlotResearched(string slotId)
+        {
+            if (string.IsNullOrEmpty(slotId)) return false;
+            if (researchedSlots.Contains(slotId)) return true;
+            if (!TryFindSlot(slotId, out _, out TechSlot slot)) return false;
+            if (slot.researchedAtStart) return true;
+            foreach (string legacy in slot.legacyNodeIds)
+                if (GetUpgradeRank(legacy) > 0) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Can this locomotive / wagon be crafted? Models in a tree need their slot researched; models without a slot
+        /// follow their set's "Unlocked At Start" flag.
+        /// </summary>
+        public bool IsItemUnlocked(GameDefinition item)
+        {
+            if (item == null) return true;
+            TechSlot slot = FindSlotForItem(item, out _);
+            if (slot != null) return IsSlotResearched(slot.id);
+            TrainSetDef set = item is LocomotiveDef l ? l.Set : (item is WagonDef w ? w.Set : null);
+            return set == null || set.UnlockedAtStart;
+        }
+
+        /// <summary>True when a researched slot lists this model's slot under "obsoletes" (no new crafting).</summary>
+        public bool IsItemObsolete(GameDefinition item, out string replacedBy)
+        {
+            replacedBy = null;
+            TechSlot slot = FindSlotForItem(item, out _);
+            if (slot == null) return false;
+            foreach (TechTreeDef t in Trees)
+                foreach (TechSlot s in t.Slots)
+                    if (s != null && s.obsoletes != null && s.obsoletes.Contains(slot.id) && IsSlotResearched(s.id))
+                    {
+                        replacedBy = s.Title;
+                        return true;
+                    }
+            return false;
+        }
+
+        /// <summary>A set counts as unlocked once any model of it is craftable.</summary>
         public bool IsSetUnlocked(TrainSetDef set)
         {
-            if (set == null || set.UnlockedAtStart) return true;
+            if (set == null) return true;
+            bool anyModelInTree = false;
             foreach (TechTreeDef t in Trees)
-            {
-                if (t == null) continue;
-                foreach (TechNode n in t.Nodes)
-                    if (n != null && n.unlocksSet == set && GetRank(n) > 0) return true;
-            }
-            return false;
-        }
-
-        /// <summary>The capstone node that unlocks <paramref name="set"/>, for "how do I get this" hints.</summary>
-        public TechNode FindUnlockingNode(TrainSetDef set, out TechTreeDef tree)
-        {
-            foreach (TechTreeDef t in Trees)
-            {
-                if (t == null) continue;
-                foreach (TechNode n in t.Nodes)
-                    if (n != null && n.unlocksSet == set) { tree = t; return n; }
-            }
-            tree = null;
-            return null;
-        }
-
-        // ---- Research ----
-
-        /// <summary>Why the node can't be researched right now (ignoring cost), or null.</summary>
-        public string GetLockReason(TechTreeDef tree, TechNode node)
-        {
-            if (tree == null || node == null) return "Unknown node.";
-            int rank = GetRank(node);
-            if (rank >= Math.Max(1, node.maxRank)) return "Maxed.";
-            if (!IsSetUnlocked(tree.Set)) return $"{SetName(tree.Set)} is locked.";
-
-            if (node.prerequisites != null)
-                foreach (string p in node.prerequisites)
+                foreach (TechSlot s in t.Slots)
                 {
-                    if (string.IsNullOrEmpty(p)) continue;
-                    if (p.StartsWith(TechTreeDef.LinePrefix))
-                    {
-                        string lineName = p.Substring(TechTreeDef.LinePrefix.Length);
-                        if (GetLineChoice(tree, lineName) == null) return $"Pick a {lineName} node first.";
-                        continue;
-                    }
-                    if (GetRank(p) > 0) continue;
-                    TechNode pre = tree.Find(p);
-                    if (pre == null) TryFindNode(p, out _, out pre);
-                    return $"Needs {(pre != null ? pre.displayName : p)}.";
+                    TrainSetDef itemSet = s?.item is LocomotiveDef l ? l.Set : (s?.item is WagonDef w ? w.Set : null);
+                    if (itemSet != set) continue;
+                    anyModelInTree = true;
+                    if (IsSlotResearched(s.id)) return true;
                 }
+            return !anyModelInTree && set.UnlockedAtStart;
+        }
 
-            if (!string.IsNullOrEmpty(node.line))
+        /// <summary>Extra train lines granted by researched milestones.</summary>
+        public int BonusTrainLines
+        {
+            get
             {
-                TechNode chosen = GetLineChoice(tree, node.line);
-                if (chosen != null && chosen != node) return $"Line chosen: {chosen.displayName}.";
+                int n = 0;
+                foreach (TechTreeDef t in Trees)
+                    foreach (TechSlot s in t.Slots)
+                        if (s != null && s.grantsTrainLines > 0 && IsSlotResearched(s.id)) n += s.grantsTrainLines;
+                return n;
+            }
+        }
+
+        public int ResearchSlotCount
+        {
+            get
+            {
+                int n = balance != null ? Math.Max(1, balance.researchSlots) : 2;
+                foreach (TechTreeDef t in Trees)
+                    foreach (TechSlot s in t.Slots)
+                        if (s != null && s.grantsResearchSlots > 0 && IsSlotResearched(s.id)) n += s.grantsResearchSlots;
+                return n;
+            }
+        }
+
+        public IReadOnlyList<ActiveResearch> Active => active;
+        public int FreeResearchSlots => Math.Max(0, ResearchSlotCount - active.Count);
+        public ActiveResearch GetActive(string id) => active.Find(a => a.id == id);
+        public bool IsResearching(string id) => GetActive(id) != null;
+
+        // ------------------------------------------------------------------ Slot state
+
+        public TechSlotState GetSlotState(TechTreeDef tree, TechSlot slot)
+        {
+            if (slot == null) return TechSlotState.Hidden;
+            if (IsSlotResearched(slot.id)) return TechSlotState.Researched;
+            if (IsResearching(slot.id)) return TechSlotState.Researching;
+            if (GetSlotLockReason(tree, slot) == null) return TechSlotState.Available;
+            switch (slot.reveal)
+            {
+                case TechReveal.Hidden: return PrerequisitesMet(slot) ? TechSlotState.Locked : TechSlotState.Hidden;
+                case TechReveal.Silhouette: return PrerequisitesMet(slot) ? TechSlotState.Locked : TechSlotState.Silhouette;
+                default: return TechSlotState.Locked;
+            }
+        }
+
+        private bool PrerequisitesMet(TechSlot slot)
+        {
+            foreach (string p in slot.prerequisites)
+                if (!string.IsNullOrEmpty(p) && !IsSlotResearched(p)) return false;
+            if (slot.anyOfPrerequisites != null && slot.anyOfPrerequisites.Count > 0)
+            {
+                bool any = false;
+                foreach (string p in slot.anyOfPrerequisites)
+                    if (IsSlotResearched(p)) { any = true; break; }
+                if (!any) return false;
+            }
+            return true;
+        }
+
+        /// <summary>Why the slot can't be started (ignoring cost and free research slots), or null.</summary>
+        public string GetSlotLockReason(TechTreeDef tree, TechSlot slot)
+        {
+            if (slot == null) return "Unknown slot.";
+            if (IsSlotResearched(slot.id)) return "Researched.";
+            if (IsResearching(slot.id)) return "Researching.";
+
+            TechEra era = tree != null ? tree.EraOf(slot.tier) : null;
+            if (era != null && !string.IsNullOrEmpty(era.gateSlotId) && era.gateSlotId != slot.id && !IsSlotResearched(era.gateSlotId))
+                return $"Needs {TitleOf(era.gateSlotId)} ({era.title}).";
+
+            foreach (string p in slot.prerequisites)
+                if (!string.IsNullOrEmpty(p) && !IsSlotResearched(p)) return $"Needs {TitleOf(p)}.";
+
+            if (slot.anyOfPrerequisites != null && slot.anyOfPrerequisites.Count > 0)
+            {
+                bool any = false;
+                List<string> names = new List<string>();
+                foreach (string p in slot.anyOfPrerequisites)
+                {
+                    if (IsSlotResearched(p)) { any = true; break; }
+                    names.Add(TitleOf(p));
+                }
+                if (!any) return $"Needs one of: {string.Join(" / ", names)}.";
             }
 
-            if (node.requiredWelfare > 0 && GetHighestWelfare() < node.requiredWelfare)
-                return $"Needs Welfare {node.requiredWelfare}.";
+            if (!string.IsNullOrEmpty(slot.exclusiveGroup) && tree != null)
+                foreach (TechSlot other in tree.Slots)
+                    if (other != null && other != slot && other.exclusiveGroup == slot.exclusiveGroup &&
+                        (IsSlotResearched(other.id) || IsResearching(other.id)))
+                        return $"Chose {other.Title} instead.";
 
-            if (node.requiredLocomotiveLevel > 0 && GetBestLocomotiveLevel(tree.Set) < node.requiredLocomotiveLevel)
-                return $"Needs a {SetName(tree.Set)} locomotive at Lv.{node.requiredLocomotiveLevel}.";
-
+            foreach (TechRequirement r in slot.requirements)
+                if (!IsRequirementMet(r)) return $"Needs {DescribeRequirement(r)}.";
             return null;
         }
 
-        public BigNumber GetMoneyCost(TechNode node) =>
-            node != null ? new BigNumber(node.MoneyCostAtRank(GetRank(node))) : BigNumber.Zero;
+        public BigNumber GetSlotMoneyCost(TechSlot slot) => slot != null ? new BigNumber(Math.Max(0d, slot.moneyCost)) : BigNumber.Zero;
 
-        public bool CanAfford(TechNode node, out string missing)
+        /// <summary>Research time after research speed and the ahead-of-time penalty.</summary>
+        public float GetSlotResearchSeconds(TechSlot slot)
+        {
+            if (slot == null) return 0f;
+            float seconds = slot.researchSeconds / ResearchSpeed;
+            float penalty = balance != null ? balance.aheadOfTimePenaltyPerTier : 0.5f;
+            int tiersAhead = slot.tier - (GetHighestRailLevel() + 1);
+            if (tiersAhead > 0 && penalty > 0f) seconds *= 1f + penalty * tiersAhead;
+            return Mathf.Max(0f, seconds);
+        }
+
+        public int TiersAhead(TechSlot slot) => slot != null ? Math.Max(0, slot.tier - (GetHighestRailLevel() + 1)) : 0;
+
+        private float ResearchSpeed => balance != null ? Mathf.Max(0.01f, balance.researchSpeed) : 1f;
+
+        public bool CanAffordSlot(TechSlot slot, out string missing)
         {
             missing = null;
-            if (node == null) return false;
-            BigNumber cost = GetMoneyCost(node);
+            BigNumber cost = GetSlotMoneyCost(slot);
             if (wallet != null && !wallet.CanAfford(cost)) { missing = $"Need ${cost}."; return false; }
-            if (inventory != null && !inventory.CanAffordMaterials(node.materials, out missing)) return false;
+            if (inventory != null && !inventory.CanAffordMaterials(slot.materials, out missing)) return false;
             return true;
         }
 
-        public bool CanResearch(TechTreeDef tree, TechNode node, out string reason)
+        public bool TryStartSlot(string slotId, out string message)
         {
-            reason = GetLockReason(tree, node);
-            if (reason != null) return false;
-            return CanAfford(node, out reason);
-        }
+            if (!TryFindSlot(slotId, out TechTreeDef tree, out TechSlot slot)) { message = "Unknown research."; return false; }
+            message = GetSlotLockReason(tree, slot);
+            if (message != null) return false;
+            float seconds = GetSlotResearchSeconds(slot);
+            if (seconds > 0f && FreeResearchSlots <= 0) { message = $"All {ResearchSlotCount} research slots are busy."; return false; }
+            if (!CanAffordSlot(slot, out message)) return false;
 
-        public bool TryResearch(string nodeId, out string message)
-        {
-            if (!TryFindNode(nodeId, out TechTreeDef tree, out TechNode node))
-            {
-                message = "Unknown tech node.";
-                return false;
-            }
-            if (!CanResearch(tree, node, out message)) return false;
-
-            BigNumber cost = GetMoneyCost(node);
+            BigNumber cost = GetSlotMoneyCost(slot);
             wallet?.TrySpend(cost);
-            inventory?.TrySpendMaterials(node.materials, out _);
+            inventory?.TrySpendMaterials(slot.materials, out _);
 
-            int rank = GetRank(node) + 1;
-            ranks[node.id] = rank;
-            modifierCache.Clear();
-
-            message = node.maxRank > 1 ? $"{node.displayName} rank {rank}/{node.maxRank} researched!" : $"{node.displayName} researched!";
-            if (node.unlocksSet != null && rank == 1)
+            if (seconds <= 0f)
             {
-                message = $"{node.displayName} researched — {SetName(node.unlocksSet)} unlocked! Craft its locomotive in the Shop.";
-                EventBus.Publish(new TrainSetUnlocked(node.unlocksSet.Id));
+                CompleteSlot(slot);
+                message = $"{slot.Title} researched!";
+                return true;
             }
-            if (node.unlocksAutoRepair) fleet?.UnlockAutoRepair();
 
-            EventBus.Publish(new TechResearched(node.id, rank));
-            EventBus.Publish(new FleetChanged(0)); // stats changed
+            active.Add(new ActiveResearch { id = slot.id, isUpgrade = false, remaining = seconds, total = seconds, paidMoney = (double)cost });
+            message = $"Researching {slot.Title} ({FormatSeconds(seconds)}).";
+            EventBus.Publish(new ResearchChanged(slot.id, false, slot.Title));
             return true;
         }
 
-        // ---- Effects ----
+        // ------------------------------------------------------------------ Upgrades inside slots
 
-        /// <summary>Researched effects of one set and branch, already scaled by rank.</summary>
-        public IReadOnlyList<StatModifier> GetModifiers(TrainSetDef set, TechBranch branch)
+        public int GetUpgradeRank(string upgradeId) => upgradeId != null && ranks.TryGetValue(upgradeId, out int r) ? r : 0;
+
+        /// <summary>The upgrade already chosen in an exclusive line of this slot, or null.</summary>
+        public TechUpgrade GetLineChoice(TechSlot slot, string line)
         {
-            if (set == null) return Empty;
-            if (modifierCache.TryGetValue((set, branch), out List<StatModifier> cached)) return cached;
+            if (slot == null || string.IsNullOrEmpty(line)) return null;
+            foreach (TechUpgrade u in slot.upgrades)
+                if (u != null && u.line == line && (GetUpgradeRank(u.id) > 0 || IsResearching(u.id))) return u;
+            return null;
+        }
+
+        public string GetUpgradeLockReason(TechSlot slot, TechUpgrade up)
+        {
+            if (slot == null || up == null) return "Unknown upgrade.";
+            if (!IsSlotResearched(slot.id)) return $"Research {slot.Title} first.";
+            if (GetUpgradeRank(up.id) >= Math.Max(1, up.maxRank)) return "Maxed.";
+            if (IsResearching(up.id)) return "Researching.";
+
+            foreach (string p in up.prerequisites)
+            {
+                if (string.IsNullOrEmpty(p)) continue;
+                if (p.StartsWith(TechTreeDef.LinePrefix))
+                {
+                    string lineName = p.Substring(TechTreeDef.LinePrefix.Length);
+                    TechUpgrade chosen = GetLineChoice(slot, lineName);
+                    if (chosen == null || GetUpgradeRank(chosen.id) <= 0) return $"Pick a {lineName} upgrade first.";
+                    continue;
+                }
+                if (GetUpgradeRank(p) <= 0)
+                {
+                    TechUpgrade pre = slot.FindUpgrade(p);
+                    return $"Needs {(pre != null ? pre.displayName : p)}.";
+                }
+            }
+
+            if (!string.IsNullOrEmpty(up.line))
+            {
+                TechUpgrade chosen = GetLineChoice(slot, up.line);
+                if (chosen != null && chosen != up) return $"Line chosen: {chosen.displayName}.";
+            }
+
+            if (up.requiredModelLevel > 0 && GetBestModelLevel(slot.item) < up.requiredModelLevel)
+                return $"Needs a {slot.Title} at Lv.{up.requiredModelLevel}.";
+
+            foreach (TechRequirement r in up.requirements)
+                if (!IsRequirementMet(r)) return $"Needs {DescribeRequirement(r)}.";
+            return null;
+        }
+
+        public BigNumber GetUpgradeMoneyCost(TechUpgrade up) =>
+            up != null ? new BigNumber(up.MoneyCostAtRank(GetUpgradeRank(up.id))) : BigNumber.Zero;
+
+        public float GetUpgradeResearchSeconds(TechUpgrade up) =>
+            up != null ? up.SecondsAtRank(GetUpgradeRank(up.id)) / ResearchSpeed : 0f;
+
+        public bool CanAffordUpgrade(TechUpgrade up, out string missing)
+        {
+            missing = null;
+            if (up == null) return false;
+            BigNumber cost = GetUpgradeMoneyCost(up);
+            if (wallet != null && !wallet.CanAfford(cost)) { missing = $"Need ${cost}."; return false; }
+            if (inventory != null && !inventory.CanAffordMaterials(up.materials, out missing)) return false;
+            return true;
+        }
+
+        public bool TryStartUpgrade(string upgradeId, out string message)
+        {
+            if (!TryFindUpgrade(upgradeId, out _, out TechSlot slot, out TechUpgrade up)) { message = "Unknown upgrade."; return false; }
+            message = GetUpgradeLockReason(slot, up);
+            if (message != null) return false;
+            float seconds = GetUpgradeResearchSeconds(up);
+            if (seconds > 0f && FreeResearchSlots <= 0) { message = $"All {ResearchSlotCount} research slots are busy."; return false; }
+            if (!CanAffordUpgrade(up, out message)) return false;
+
+            BigNumber cost = GetUpgradeMoneyCost(up);
+            wallet?.TrySpend(cost);
+            inventory?.TrySpendMaterials(up.materials, out _);
+
+            if (seconds <= 0f)
+            {
+                CompleteUpgrade(slot, up);
+                message = $"{up.displayName} researched!";
+                return true;
+            }
+            active.Add(new ActiveResearch { id = up.id, isUpgrade = true, remaining = seconds, total = seconds, paidMoney = (double)cost });
+            message = $"Researching {up.displayName} ({FormatSeconds(seconds)}).";
+            EventBus.Publish(new ResearchChanged(up.id, false, up.displayName));
+            return true;
+        }
+
+        /// <summary>Stops a project and refunds its money (GameBalance.researchCancelRefund) and materials.</summary>
+        public bool CancelResearch(string id, out string message)
+        {
+            ActiveResearch a = GetActive(id);
+            if (a == null) { message = "Not being researched."; return false; }
+            active.Remove(a);
+            double refundRate = balance != null ? balance.researchCancelRefund : 1f;
+            if (a.paidMoney > 0d && refundRate > 0d) wallet?.Add(new BigNumber(a.paidMoney * refundRate));
+
+            List<ResourceAmount> mats = null;
+            string title = id;
+            if (a.isUpgrade && TryFindUpgrade(id, out _, out _, out TechUpgrade up)) { mats = up.materials; title = up.displayName; }
+            else if (!a.isUpgrade && TryFindSlot(id, out _, out TechSlot slot)) { mats = slot.materials; title = slot.Title; }
+            if (mats != null && inventory != null)
+                foreach (ResourceAmount m in mats)
+                    if (m.resource != null && m.amount > 0) inventory.Add(m.resource, m.amount);
+
+            message = $"Cancelled {title}; refunded.";
+            EventBus.Publish(new ResearchChanged(id, false, title));
+            return true;
+        }
+
+        // ------------------------------------------------------------------ Simulation
+
+        public void Simulate(double deltaSeconds)
+        {
+            if (deltaSeconds <= 0d || active.Count == 0) return;
+            for (int i = active.Count - 1; i >= 0; i--)
+            {
+                ActiveResearch a = active[i];
+                a.remaining -= (float)deltaSeconds;
+                if (a.remaining > 0f) continue;
+                active.RemoveAt(i);
+                if (a.isUpgrade)
+                {
+                    if (TryFindUpgrade(a.id, out _, out TechSlot slot, out TechUpgrade up)) CompleteUpgrade(slot, up);
+                }
+                else if (TryFindSlot(a.id, out _, out TechSlot slot))
+                {
+                    CompleteSlot(slot);
+                }
+            }
+        }
+
+        private void CompleteSlot(TechSlot slot)
+        {
+            TrainSetDef set = slot.item is LocomotiveDef l ? l.Set : (slot.item is WagonDef w ? w.Set : null);
+            bool setWasOpen = set == null || IsSetUnlocked(set);
+
+            researchedSlots.Add(slot.id);
+            modifierCache.Clear();
+            if (slot.unlocksAutoRepair) fleet?.UnlockAutoRepair();
+
+            EventBus.Publish(new ResearchChanged(slot.id, true, slot.Title));
+            EventBus.Publish(new TechResearched(slot.id, 1));
+            if (!setWasOpen && set != null) EventBus.Publish(new TrainSetUnlocked(set.Id));
+            EventBus.Publish(new FleetChanged(0));
+        }
+
+        private void CompleteUpgrade(TechSlot slot, TechUpgrade up)
+        {
+            int rank = GetUpgradeRank(up.id) + 1;
+            ranks[up.id] = rank;
+            modifierCache.Clear();
+            if (up.unlocksAutoRepair) fleet?.UnlockAutoRepair();
+            EventBus.Publish(new ResearchChanged(up.id, true, up.displayName));
+            EventBus.Publish(new TechResearched(up.id, rank));
+            EventBus.Publish(new FleetChanged(0));
+        }
+
+        // ------------------------------------------------------------------ Effects
+
+        /// <summary>Researched upgrade effects of a model's slot, already scaled by rank.</summary>
+        public IReadOnlyList<StatModifier> GetModifiers(GameDefinition item)
+        {
+            if (item == null) return Empty;
+            if (modifierCache.TryGetValue(item, out List<StatModifier> cached)) return cached;
 
             List<StatModifier> list = new List<StatModifier>();
-            TechTreeDef tree = GetTree(set);
-            if (tree != null)
-            {
-                foreach (TechNode n in tree.Nodes)
+            TechSlot slot = FindSlotForItem(item, out _);
+            if (slot != null)
+                foreach (TechUpgrade u in slot.upgrades)
                 {
-                    if (n == null || n.branch != branch || n.effects == null) continue;
-                    int rank = GetRank(n);
+                    if (u == null || u.effects == null) continue;
+                    int rank = GetUpgradeRank(u.id);
                     if (rank <= 0) continue;
-                    foreach (StatModifier m in n.effects)
+                    foreach (StatModifier m in u.effects)
                     {
                         StatModifier scaled = m;
                         scaled.value = m.op == ModifierOp.Add ? m.value * rank : Mathf.Pow(m.value, rank);
                         list.Add(scaled);
                     }
                 }
-            }
-            modifierCache[(set, branch)] = list;
+            modifierCache[item] = list;
             return list;
         }
 
-        /// <summary>Plain-language summary of a node's effects, e.g. "+10% Speed, +2 Cargo Slots".</summary>
-        public static string DescribeEffects(TechNode node)
+        // ------------------------------------------------------------------ Requirements
+
+        public bool IsRequirementMet(TechRequirement r)
         {
-            if (node == null) return "";
+            if (r == null) return true;
+            switch (r.type)
+            {
+                case TechRequirementType.WelfareLevel: return GetHighestWelfare() >= r.intValue;
+                case TechRequirementType.RailLevel: return GetHighestRailLevel() >= r.intValue;
+                case TechRequirementType.QuestCompleted:
+                    return r.quest == null || (questCompleted != null && questCompleted(r.quest.Id));
+                case TechRequirementType.SlotResearched: return string.IsNullOrEmpty(r.text) || IsSlotResearched(r.text);
+                case TechRequirementType.ModelOwned: return CountOwned(r.model) >= Math.Max(1, r.intValue);
+                case TechRequirementType.ModelAtLevel: return GetBestModelLevel(r.model) >= r.intValue;
+                case TechRequirementType.TrainLines: return fleet != null && fleet.Trains.Count >= r.intValue;
+                case TechRequirementType.LifetimeEarnings:
+                    return wallet == null || wallet.LifetimeEarned >= new BigNumber(r.moneyValue);
+                case TechRequirementType.UpgradeResearched: return GetUpgradeRank(r.text) >= Math.Max(1, r.intValue);
+                default: return true;
+            }
+        }
+
+        public string DescribeRequirement(TechRequirement r)
+        {
+            if (r == null) return "";
+            if (!string.IsNullOrEmpty(r.customLabel)) return r.customLabel;
+            string model = r.model != null ? r.model.DisplayName : "?";
+            switch (r.type)
+            {
+                case TechRequirementType.WelfareLevel: return $"Welfare {r.intValue}";
+                case TechRequirementType.RailLevel: return $"Railroad Level {r.intValue}";
+                case TechRequirementType.QuestCompleted: return $"contract \"{(r.quest != null ? r.quest.DisplayName : "?")}\"";
+                case TechRequirementType.SlotResearched: return $"{TitleOf(r.text)} researched";
+                case TechRequirementType.ModelOwned: return $"{Math.Max(1, r.intValue)}× {model} owned";
+                case TechRequirementType.ModelAtLevel: return $"a {model} at Lv.{r.intValue}";
+                case TechRequirementType.TrainLines: return $"{r.intValue} train lines";
+                case TechRequirementType.LifetimeEarnings: return $"${new BigNumber(r.moneyValue)} earned in total";
+                case TechRequirementType.UpgradeResearched:
+                    return TryFindUpgrade(r.text, out _, out _, out TechUpgrade u)
+                        ? $"{u.displayName}{(r.intValue > 1 ? $" rank {r.intValue}" : "")}" : $"upgrade {r.text}";
+                default: return r.type.ToString();
+            }
+        }
+
+        private int CountOwned(GameDefinition model)
+        {
+            if (fleet == null || model == null) return 0;
+            int n = 0;
+            foreach (TrainState t in fleet.Trains)
+            {
+                if (t.locomotiveId == model.Id) n++;
+                foreach (WagonState w in t.wagons)
+                    if (w.defId == model.Id) n++;
+            }
+            return n;
+        }
+
+        private int GetBestModelLevel(GameDefinition model)
+        {
+            if (fleet == null || model == null) return 0;
+            int best = 0;
+            foreach (TrainState t in fleet.Trains)
+            {
+                if (t.locomotiveId == model.Id) best = Math.Max(best, t.locomotiveLevel);
+                foreach (WagonState w in t.wagons)
+                    if (w.defId == model.Id) best = Math.Max(best, w.level);
+            }
+            return best;
+        }
+
+        private int GetHighestWelfare()
+        {
+            if (development == null || definitions == null) return 0;
+            int best = 0;
+            foreach (RegionDef r in definitions.All<RegionDef>())
+                best = Math.Max(best, development.GetRegionWelfareLevel(r));
+            return best;
+        }
+
+        private int GetHighestRailLevel()
+        {
+            if (development == null || definitions == null) return 0;
+            int best = 0;
+            foreach (RegionDef r in definitions.All<RegionDef>())
+                best = Math.Max(best, development.GetRegionRailLevel(r));
+            return best;
+        }
+
+        private string TitleOf(string slotId) =>
+            TryFindSlot(slotId, out _, out TechSlot s) ? s.Title : slotId;
+
+        // ------------------------------------------------------------------ Text helpers
+
+        /// <summary>"+10% Speed, +1 Cargo Slots".</summary>
+        public static string DescribeEffects(IReadOnlyList<StatModifier> effects)
+        {
+            if (effects == null) return "";
             List<string> parts = new List<string>();
-            if (node.effects != null)
-                foreach (StatModifier m in node.effects)
-                {
-                    string stat = StatLabel(m.stat);
-                    parts.Add(m.op == ModifierOp.Multiply
-                        ? $"{(m.value >= 1f ? "+" : "")}{(m.value - 1f) * 100f:0.#}% {stat}"
-                        : $"{(m.value >= 0f ? "+" : "")}{m.value:0.##} {stat}");
-                }
-            if (node.unlocksSet != null) parts.Add($"unlocks {SetName(node.unlocksSet)}");
-            if (node.unlocksAutoRepair) parts.Add("unlocks Auto-Repair");
+            foreach (StatModifier m in effects)
+            {
+                string stat = StatLabel(m.stat);
+                parts.Add(m.op == ModifierOp.Multiply
+                    ? $"{(m.value >= 1f ? "+" : "")}{(m.value - 1f) * 100f:0.#}% {stat}"
+                    : $"{(m.value >= 0f ? "+" : "")}{m.value:0.##} {stat}");
+            }
             return string.Join(", ", parts);
         }
 
@@ -285,32 +705,15 @@ namespace TrainIdle.Game
             }
         }
 
-        // ---- Helpers ----
-
-        private int GetHighestWelfare()
+        public static string FormatSeconds(float seconds)
         {
-            if (development == null || definitions == null) return 0;
-            int best = 0;
-            foreach (RegionDef r in definitions.All<RegionDef>())
-                best = Math.Max(best, development.GetRegionWelfareLevel(r));
-            return best;
+            int total = Mathf.Max(0, Mathf.RoundToInt(seconds));
+            if (total >= 3600) return $"{total / 3600}h {(total % 3600) / 60:00}m";
+            if (total >= 60) return $"{total / 60}m {total % 60:00}s";
+            return $"{total}s";
         }
 
-        private int GetBestLocomotiveLevel(TrainSetDef set)
-        {
-            if (fleet == null) return 0;
-            int best = 0;
-            foreach (TrainState t in fleet.Trains)
-            {
-                LocomotiveDef loco = fleet.GetLocomotive(t);
-                if (loco != null && loco.Set == set) best = Math.Max(best, t.locomotiveLevel);
-            }
-            return best;
-        }
-
-        private static string SetName(TrainSetDef set) => set != null ? set.DisplayName : "This set";
-
-        // ---- Persistence ----
+        // ------------------------------------------------------------------ Persistence
 
         public string Capture()
         {
@@ -320,25 +723,50 @@ namespace TrainIdle.Game
                 snap.nodeIds.Add(kv.Key);
                 snap.ranks.Add(kv.Value);
             }
+            snap.researchedSlots.AddRange(researchedSlots);
+            snap.active.AddRange(active);
             return JsonUtility.ToJson(snap);
         }
 
         public void Restore(string json)
         {
             ranks.Clear();
+            researchedSlots.Clear();
+            active.Clear();
             modifierCache.Clear();
-            Snapshot snap = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<Snapshot>(json);
-            if (snap?.nodeIds != null)
-                for (int i = 0; i < snap.nodeIds.Count && i < snap.ranks.Count; i++)
-                    if (!string.IsNullOrEmpty(snap.nodeIds[i]) && snap.ranks[i] > 0)
-                        ranks[snap.nodeIds[i]] = snap.ranks[i];
 
-            // Re-apply one-off unlocks from researched nodes.
+            Snapshot snap = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<Snapshot>(json);
+            if (snap != null)
+            {
+                if (snap.nodeIds != null)
+                    for (int i = 0; i < snap.nodeIds.Count && i < snap.ranks.Count; i++)
+                        if (!string.IsNullOrEmpty(snap.nodeIds[i]) && snap.ranks[i] > 0) ranks[snap.nodeIds[i]] = snap.ranks[i];
+                if (snap.researchedSlots != null)
+                    foreach (string s in snap.researchedSlots)
+                        if (!string.IsNullOrEmpty(s)) researchedSlots.Add(s);
+                if (snap.active != null)
+                    foreach (ActiveResearch a in snap.active)
+                        if (a != null && !string.IsNullOrEmpty(a.id)) active.Add(a);
+            }
+
+            // Re-apply one-off unlocks.
+            if (fleet == null || fleet.AutoRepairUnlocked) return;
             foreach (TechTreeDef t in Trees)
-                if (t != null)
-                    foreach (TechNode n in t.Nodes)
-                        if (n != null && n.unlocksAutoRepair && GetRank(n) > 0 && fleet != null && !fleet.AutoRepairUnlocked)
-                            fleet.UnlockAutoRepair();
+                foreach (TechSlot s in t.Slots)
+                {
+                    if (s == null) continue;
+                    bool unlock = s.unlocksAutoRepair && IsSlotResearched(s.id);
+                    foreach (TechUpgrade u in s.upgrades)
+                        if (u != null && u.unlocksAutoRepair && GetUpgradeRank(u.id) > 0) unlock = true;
+                    if (unlock) { fleet.UnlockAutoRepair(); return; }
+                }
+        }
+
+        /// <summary>Test / editor helper: forget the cached tree index after changing tree assets.</summary>
+        public void InvalidateIndex()
+        {
+            treeCache = null;
+            modifierCache.Clear();
         }
     }
 }

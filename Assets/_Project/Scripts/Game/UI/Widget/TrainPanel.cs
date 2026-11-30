@@ -7,177 +7,79 @@ using UnityEngine;
 namespace TrainIdle.Game.UI
 {
     /// <summary>
-    /// Train &amp; Tech Tree (train rail button 2), one merged tab:
-    /// - Left: the tier's tech tree, one branch at a time (Locomotive / Passenger / Cargo). Each branch starts with
-    ///   the level upgrades of that part of the selected train, followed by the branch's tech nodes.
-    ///   The 4th footer button switches between the trees of unlocked tiers.
+    /// Train (train rail button 2):
+    /// - Left: level upgrades of the selected train's locomotive and each wagon (capped per model), plus a shortcut
+    ///   into the Research tree where each model's own upgrades live.
     /// - Right: the selected train — stats, condition, maintenance (repair, check-up, auto-repair) and wagons (sell).
     /// </summary>
     public sealed class TrainPanel : WidgetPanel
     {
-        private TechBranch branch = TechBranch.Locomotive;
-        private TrainSetDef viewedSet;
-        private int lastTrainId = -1;
-
         public override WidgetPanelId Id => WidgetPanelId.Train;
-        public override string Title => "Train & Tech Tree";
+        public override string Title => "Train & Upgrades";
 
         protected override void Refresh(GameContext ctx, TrainState train)
         {
             if (train == null) return;
             LocomotiveDef loco = ctx.Fleet.GetLocomotive(train);
-            if (train.id != lastTrainId || viewedSet == null)
-            {
-                lastTrainId = train.id;
-                viewedSet = loco != null ? loco.Set : null;
-            }
-
-            RefreshTree(ctx, train, loco);
+            RefreshLevels(ctx, train, loco);
             RefreshTrain(ctx, train, loco);
         }
 
-        // ------------------------------------------------------------ Left: levels + tech tree
+        // ------------------------------------------------------------ Left: level upgrades
 
-        private void RefreshTree(GameContext ctx, TrainState train, LocomotiveDef loco)
+        private void RefreshLevels(GameContext ctx, TrainState train, LocomotiveDef loco)
         {
             if (left == null) return;
-            TechTreeManager tech = ctx.Tech;
-            TechTreeDef tree = tech != null ? tech.GetTree(viewedSet) : null;
-            string setName = viewedSet != null ? viewedSet.DisplayName : "Starter Set";
-            int tier = viewedSet != null ? viewedSet.Tier : 0;
-
-            left.SetHeader($"Tier {tier} · {setName} — {BranchName(branch)}");
+            left.SetHeader("Level Upgrades");
             left.ShowBar(false);
-            left.SetInfo(tree == null
-                ? "No tech tree for this tier yet (create one under Data/TechTrees)."
-                : "Level upgrades first, then this branch's tech. Nodes marked 'Line' are a choice: picking one locks the others in that line.");
+            left.SetInfo("Each model levels up to its own cap. Model upgrades (Express Valves, Sturdy Boiler, …) are researched in the Tech Tree.");
 
             left.BeginRows();
-            AddLevelRows(ctx, train, loco);
-            if (tree != null) AddNodeRows(ctx, tech, tree);
-            left.EndRows("Nothing in this branch yet.");
-
-            left.SetFooter(0, "Locomotive", () => SetBranch(TechBranch.Locomotive), true,
-                branch == TechBranch.Locomotive ? UiButtonStyle.Primary : UiButtonStyle.Secondary);
-            left.SetFooter(1, "Passenger", () => SetBranch(TechBranch.Passenger), true,
-                branch == TechBranch.Passenger ? UiButtonStyle.Primary : UiButtonStyle.Secondary);
-            left.SetFooter(2, "Cargo", () => SetBranch(TechBranch.Cargo), true,
-                branch == TechBranch.Cargo ? UiButtonStyle.Primary : UiButtonStyle.Secondary);
-
-            List<TrainSetDef> sets = GetViewableSets(ctx);
-            if (sets.Count > 1)
+            if (loco != null)
             {
-                int idx = Mathf.Max(0, sets.IndexOf(viewedSet));
-                TrainSetDef next = sets[(idx + 1) % sets.Count];
-                left.SetFooter(3, $"Tier {next.Tier} ▸", () => { viewedSet = next; RefreshNow(); }, true, UiButtonStyle.Accent);
-            }
-            else left.HideFootersFrom(3);
-        }
-
-        /// <summary>Level upgrades of the selected train's parts that belong to the viewed set and branch.</summary>
-        private void AddLevelRows(GameContext ctx, TrainState train, LocomotiveDef loco)
-        {
-            if (branch == TechBranch.Locomotive)
-            {
-                if (loco == null || loco.Set != viewedSet) return;
                 int maxLv = ctx.Fleet.GetLocomotiveMaxLevel(train);
                 bool atCap = train.locomotiveLevel >= maxLv;
                 BigNumber cost = ctx.Fleet.GetLocomotiveUpgradeCost(train);
                 left.AddRow()
                     .SetIcon(loco.Icon != null ? loco.Icon : loco.SideViewSprite)
                     .SetText($"{loco.DisplayName}  Lv.{train.locomotiveLevel}/{maxLv}",
-                        atCap ? "Set cap reached — research this tier's capstone to move on." : MaterialHint(ctx, loco.UpgradeCost, train.locomotiveLevel, "speed"))
+                        atCap ? "At its cap — research a newer locomotive." : MaterialHint(ctx, loco.UpgradeCost, train.locomotiveLevel, "speed"))
                     .SetBar(maxLv > 0 ? (float)train.locomotiveLevel / maxLv : -1f)
                     .SetButtonA(atCap ? "Cap" : $"Up ${cost}", () =>
                     {
                         Toast(ctx.Fleet.TryUpgradeLocomotive(train.id, out string r) ? "Locomotive upgraded!" : r);
                         RefreshNow();
-                    }, !atCap && ctx.Wallet.CanAfford(cost));
-                return;
+                    }, !atCap && ctx.Wallet.CanAfford(cost))
+                    .SetButtonB("Tech", () => Hud?.OpenResearchFor(loco), true, UiButtonStyle.Secondary);
             }
 
-            WagonCategory category = branch == TechBranch.Cargo ? WagonCategory.Cargo : WagonCategory.Passenger;
             List<WagonDef> defs = ctx.Fleet.GetWagonDefs(train);
             for (int i = 0; i < train.wagons.Count; i++)
             {
                 WagonDef def = i < defs.Count ? defs[i] : null;
-                if (def == null || def.Category != category || def.Set != viewedSet) continue;
+                if (def == null) continue;
                 int index = i;
                 WagonState ws = train.wagons[i];
                 int maxLv = ctx.Fleet.GetWagonMaxLevel(def);
                 bool canUp = ws.level < maxLv;
                 BigNumber cost = ctx.Fleet.GetWagonUpgradeCost(train, index);
+                string what = def.Category == WagonCategory.Cargo ? "cargo" : "seats";
                 left.AddRow()
                     .SetIcon(def.Icon != null ? def.Icon : def.SideViewSprite)
                     .SetText($"{def.DisplayName}  Lv.{ws.level}/{maxLv}",
-                        canUp ? MaterialHint(ctx, def.UpgradeCost, ws.level, category == WagonCategory.Cargo ? "cargo" : "seats") : "Set cap reached.")
+                        canUp ? MaterialHint(ctx, def.UpgradeCost, ws.level, what) : "At its cap.")
                     .SetBar(maxLv > 0 ? (float)ws.level / maxLv : -1f)
                     .SetButtonA(canUp ? $"Up ${cost}" : "Cap", () =>
                     {
                         if (!ctx.Fleet.TryUpgradeWagon(train.id, index, out string r)) Toast(r);
                         RefreshNow();
-                    }, canUp && ctx.Wallet.CanAfford(cost));
+                    }, canUp && ctx.Wallet.CanAfford(cost))
+                    .SetButtonB("Tech", () => Hud?.OpenResearchFor(def), true, UiButtonStyle.Secondary);
             }
-        }
+            left.EndRows("No locomotive.");
 
-        private void AddNodeRows(GameContext ctx, TechTreeManager tech, TechTreeDef tree)
-        {
-            List<TechNode> nodes = new List<TechNode>();
-            foreach (TechNode n in tree.Nodes)
-                if (n != null && n.branch == branch) nodes.Add(n);
-            nodes.Sort((a, b) => a.gridPosition.y != b.gridPosition.y
-                ? a.gridPosition.y.CompareTo(b.gridPosition.y)
-                : a.gridPosition.x.CompareTo(b.gridPosition.x));
-
-            foreach (TechNode node in nodes)
-            {
-                TechNode n = node;
-                int rank = tech.GetRank(n);
-                int maxRank = Mathf.Max(1, n.maxRank);
-                bool maxed = rank >= maxRank;
-                string lockReason = maxed ? null : tech.GetLockReason(tree, n);
-                bool affordable = tech.CanAfford(n, out string missing);
-
-                StringBuilder sub = new StringBuilder();
-                if (!string.IsNullOrEmpty(n.line)) sub.Append($"Line «{n.line}» · ");
-                sub.Append(TechTreeManager.DescribeEffects(n));
-                if (lockReason != null) sub.Append($" — {lockReason}");
-                else if (!maxed && n.materials != null && n.materials.Count > 0) sub.Append($" — {FormatMaterials(ctx, n.materials)}");
-
-                string title = maxRank > 1 ? $"{n.displayName}  ({rank}/{maxRank})" : n.displayName;
-                string button = maxed ? "Done" : (lockReason != null ? "Locked" : $"${tech.GetMoneyCost(n)}");
-                bool lineLost = lockReason != null && lockReason.StartsWith("Line chosen");
-
-                left.AddRow()
-                    .SetIcon(n.icon)
-                    .SetText(title, sub.ToString())
-                    .SetBar(maxRank > 1 ? (float)rank / maxRank : -1f)
-                    .SetButtonA(button, () =>
-                    {
-                        tech.TryResearch(n.id, out string msg);
-                        Toast(msg);
-                        RefreshNow();
-                    }, !maxed && lockReason == null && affordable,
-                        maxed ? UiButtonStyle.Accent : (n.unlocksSet != null ? UiButtonStyle.Accent : UiButtonStyle.Primary))
-                    .SetState(rank > 0, lineLost || (lockReason != null && !maxed && rank == 0 && !lockReason.StartsWith("Needs Welfare")));
-            }
-        }
-
-        private void SetBranch(TechBranch b)
-        {
-            branch = b;
-            RefreshNow();
-        }
-
-        /// <summary>Tiers whose tree you can look at: unlocked sets that have a tree, by tier.</summary>
-        private static List<TrainSetDef> GetViewableSets(GameContext ctx)
-        {
-            List<TrainSetDef> sets = new List<TrainSetDef>();
-            if (ctx.Tech == null) return sets;
-            foreach (TechTreeDef t in ctx.Tech.Trees)
-                if (t != null && t.Set != null && ctx.Tech.IsSetUnlocked(t.Set) && !sets.Contains(t.Set)) sets.Add(t.Set);
-            sets.Sort((a, b) => a.Tier.CompareTo(b.Tier));
-            return sets;
+            left.SetFooter(0, "Open Tech Tree", () => Hud?.OpenPanel(WidgetPanelId.Research), true, UiButtonStyle.Accent);
+            left.HideFootersFrom(1);
         }
 
         // ------------------------------------------------------------ Right: the train
@@ -267,8 +169,6 @@ namespace TrainIdle.Game.UI
 
         // ------------------------------------------------------------ Helpers
 
-        private static string BranchName(TechBranch b) =>
-            b == TechBranch.Locomotive ? "Locomotive" : (b == TechBranch.Passenger ? "Passenger" : "Cargo");
 
         private static string MaterialHint(GameContext ctx, UpgradeCostCurve curve, int level, string what)
         {

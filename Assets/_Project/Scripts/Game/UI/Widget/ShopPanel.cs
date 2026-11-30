@@ -41,12 +41,14 @@ namespace TrainIdle.Game.UI
             left.BeginRows();
             foreach (WagonDef def in wagons)
             {
+                if (!ShowInShop(ctx, def)) continue;
                 WagonDef wagon = def;
                 string block = ctx.Fleet.GetWagonAttachBlockReason(train, def);
                 bool matsOk = ctx.Inventory == null || ctx.Inventory.CanAffordMaterials(def.CraftMaterials, out _);
                 BigNumber price = new BigNumber(def.CraftMoney);
                 bool canBuy = block == null && matsOk && ctx.Wallet.CanAfford(price);
-                bool tierLocked = block != null && (block.Contains("locked") || block.Contains("Needs a Tier"));
+                bool unresearched = ctx.Tech != null && !ctx.Tech.IsItemUnlocked(def);
+                bool tierLocked = unresearched || (block != null && block.Contains("Needs a Tier"));
 
                 string kind = def.Category == WagonCategory.Passenger
                     ? $"{def.Capacity:0} seats · comfort x{def.Comfort:0.0}"
@@ -58,11 +60,12 @@ namespace TrainIdle.Game.UI
                 left.AddRow()
                     .SetIcon(def.Icon != null ? def.Icon : def.SideViewSprite)
                     .SetText(def.DisplayName, sub)
-                    .SetButtonA(tierLocked ? "Locked" : $"${price}", () =>
+                    .SetButtonA(unresearched ? "Research ▸" : (tierLocked ? "Locked" : $"${price}"), () =>
                     {
+                        if (unresearched) { Hud?.OpenResearchFor(wagon); return; }
                         Toast(ctx.Fleet.TryBuyWagon(train.id, wagon, out string r) ? $"Attached {wagon.DisplayName} to {train.name}." : r);
                         RefreshNow();
-                    }, canBuy)
+                    }, canBuy || unresearched, unresearched ? UiButtonStyle.Secondary : UiButtonStyle.Primary)
                     .SetState(false, tierLocked || !matsOk);
             }
             left.EndRows("No wagons for sale.");
@@ -85,6 +88,7 @@ namespace TrainIdle.Game.UI
             right.BeginRows();
             foreach (LocomotiveDef def in locos)
             {
+                if (!ShowInShop(ctx, def)) continue;
                 LocomotiveDef loco = def;
                 string block = ctx.Fleet.GetLocomotiveCraftBlockReason(def);
                 bool affordable = ctx.Fleet.CanAffordLocomotive(def, out _);
@@ -93,18 +97,19 @@ namespace TrainIdle.Game.UI
                 string sub = $"Tier {TierOf(def.Set)} · {def.Role} · {def.BaseSpeed:0.0} u/s · {slots} · floor {def.ConditionFloor * 100f:0}%";
                 if (!string.IsNullOrEmpty(mats)) sub += $" · {mats}";
                 if (block != null) sub += $" — {block}";
-                bool setLocked = ctx.Tech != null && !ctx.Tech.IsSetUnlocked(def.Set);
+                bool setLocked = ctx.Tech != null && !ctx.Tech.IsItemUnlocked(def);
 
                 right.AddRow()
                     .SetIcon(def.Icon != null ? def.Icon : def.SideViewSprite)
                     .SetText(def.DisplayName, sub)
-                    .SetButtonA(setLocked ? "Locked" : $"${new BigNumber(def.CraftMoney)}", () =>
+                    .SetButtonA(setLocked ? "Research ▸" : $"${new BigNumber(def.CraftMoney)}", () =>
                     {
+                        if (setLocked) { Hud?.OpenResearchFor(loco); return; }
                         bool ok = ctx.Fleet.TryCraftLocomotive(loco, buildAt != null ? buildAt.Id : null, out string r, out _);
                         Toast(r);
                         if (ok) Hud?.OpenPanel(WidgetPanelId.Route); // give the new line a route next
                         else RefreshNow();
-                    }, block == null && affordable, UiButtonStyle.Accent)
+                    }, (block == null && affordable) || setLocked, setLocked ? UiButtonStyle.Secondary : UiButtonStyle.Accent)
                     .SetState(false, setLocked);
             }
             right.EndRows("No locomotives.");
@@ -112,6 +117,17 @@ namespace TrainIdle.Game.UI
         }
 
         private static int TierOf(TrainSetDef set) => set != null ? set.Tier : 0;
+
+        /// <summary>Craftable models, plus the next ones you could research (so the Shop isn't the whole tree).</summary>
+        private static bool ShowInShop(GameContext ctx, GameDefinition def)
+        {
+            TechTreeManager tech = ctx.Tech;
+            if (tech == null || tech.IsItemUnlocked(def)) return true;
+            TechSlot slot = tech.FindSlotForItem(def, out TechTreeDef tree);
+            if (slot == null) return false;
+            TechSlotState state = tech.GetSlotState(tree, slot);
+            return state == TechSlotState.Available || state == TechSlotState.Researching;
+        }
 
         private static string FormatMaterials(GameContext ctx, IReadOnlyList<ResourceAmount> list)
         {

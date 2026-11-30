@@ -646,9 +646,10 @@ namespace TrainIdle.EditorTools
             }
             EditorUtility.SetDirty(balance);
 
-            // Phase 5: Tier 1 set + tech trees (assets saved first so the starter set/materials load by path).
+            // Tech trees: Tier 1-4 sets, example models and the three research tabs (assets saved first so the
+            // starter set/materials load by path). Also migrates the old Phase 5 trees.
             AssetDatabase.SaveAssets();
-            Phase5Content.Ensure(overwriteExistingStats);
+            TechTreeExamples.Ensure(overwriteExistingStats);
 
             RebuildDatabase();
             AssetDatabase.SaveAssets();

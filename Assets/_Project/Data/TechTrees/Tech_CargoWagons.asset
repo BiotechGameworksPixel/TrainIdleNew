@@ -1,0 +1,685 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 372b69b2f08738041879d4cac5d4ea8e, type: 3}
+  m_Name: Tech_CargoWagons
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.TechTreeDef
+  id: tech_cargo_wagons
+  displayName: Cargo Wagons
+  description: Boxcars, flatbeds, tankers, vaults and the crafting workshop wagon.
+  icon: {fileID: 0}
+  tab: 2
+  tabOrder: 2
+  lanes:
+  - id: boxcar
+    title: Boxcar
+    column: 0
+    width: 1
+    tint: {r: 0.85, g: 0.8, b: 0.7, a: 1}
+    description: General freight.
+  - id: flatbed
+    title: Flatbed
+    column: 1
+    width: 1
+    tint: {r: 0.7, g: 0.7, b: 0.75, a: 1}
+    description: Carries more, slows the train.
+  - id: tanker
+    title: Tanker
+    column: 2
+    width: 1
+    tint: {r: 0.55, g: 0.75, b: 0.95, a: 1}
+    description: Liquids for region development.
+  - id: vault
+    title: Vault
+    column: 3
+    width: 1
+    tint: {r: 1, g: 0.85, b: 0.4, a: 1}
+    description: Valuable goods, high passive income.
+  - id: crafting
+    title: Crafting (special)
+    column: 4
+    width: 1
+    tint: {r: 0.9, g: 0.6, b: 0.45, a: 1}
+    description: 'Special: turns resources into parts on the move.'
+  tiers:
+  - tier: 0
+    label: 'T0
+
+      Rusty Steam'
+    set: {fileID: 11400000, guid: be7f0f21c0c8e734d8588b342dd662e5, type: 2}
+  - tier: 1
+    label: 'T1
+
+      Iron Works'
+    set: {fileID: 11400000, guid: 0325974c01a21e7429b9330fc8b7e78b, type: 2}
+  - tier: 2
+    label: 'T2
+
+      Steel Age'
+    set: {fileID: 11400000, guid: a282d82e424390b4c80b002a98e30da0, type: 2}
+  - tier: 3
+    label: 'T3
+
+      Diesel'
+    set: {fileID: 11400000, guid: 892e3b2dc82d5264e8c3d579c4d3c8d6, type: 2}
+  - tier: 4
+    label: 'T4
+
+      Electric'
+    set: {fileID: 11400000, guid: 34852ff0a671cc44d99ec1a5047ac8c8, type: 2}
+  eras:
+  - id: era_diesel_wagons
+    title: "Diesel Era \u2014 needs Diesel Engines (Locomotives tab)"
+    fromTier: 3
+    toTier: 3
+    gateSlotId: diesel_engines
+    tint: {r: 0.82, g: 0.42, b: 0.15, a: 1}
+  - id: era_electric_wagons
+    title: "Electric Era \u2014 needs Electrification (Locomotives tab)"
+    fromTier: 4
+    toTier: 4
+    gateSlotId: electrification
+    tint: {r: 0.35, g: 0.6, b: 1, a: 1}
+  slots:
+  - id: timber_boxcar
+    kind: 0
+    item: {fileID: 11400000, guid: 00dc7549fc653ed40bc8c341f9be285d, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: boxcar
+    tier: 0
+    subColumn: 0
+    researchedAtStart: 1
+    prerequisites: []
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades:
+    - id: t0_racks
+      displayName: Reinforced Racks
+      description: More cargo in every Tier 0 cargo wagon.
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 120
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 1
+      researchSeconds: 180
+      researchGrowth: 1.3
+      effects:
+      - stat: 5
+        op: 1
+        value: 1.1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: t0_bulk
+      displayName: Bulk Loading
+      description: Even more cargo room.
+      icon: {fileID: 0}
+      prerequisites:
+      - t0_racks
+      line: Freight Contracts
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 350
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 2
+      researchSeconds: 600
+      researchGrowth: 1.3
+      effects:
+      - stat: 5
+        op: 1
+        value: 1.15
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: t0_express_freight
+      displayName: Express Freight
+      description: Cargo wagons earn more passive income.
+      icon: {fileID: 0}
+      prerequisites:
+      - t0_racks
+      line: Freight Contracts
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 350
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 2
+      researchSeconds: 600
+      researchGrowth: 1.3
+      effects:
+      - stat: 7
+        op: 1
+        value: 1.3
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: t0_supply_deals
+      displayName: Town Supply Deals
+      description: Deliveries raise welfare faster.
+      icon: {fileID: 0}
+      prerequisites:
+      - line:Freight Contracts
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 600
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 3
+      researchSeconds: 900
+      researchGrowth: 1.3
+      effects:
+      - stat: 10
+        op: 1
+        value: 1.1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: iron_hopper
+    kind: 0
+    item: {fileID: 11400000, guid: 9b010f8d0ed3dc34bb7b0a6ede9bd901, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: boxcar
+    tier: 1
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - timber_boxcar
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements:
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: iron_mare
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 900
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 4
+    researchSeconds: 900
+    upgrades:
+    - id: t1_hoppers
+      displayName: Steel Hoppers
+      description: More cargo in every Tier 1 cargo wagon.
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 700
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 2
+      researchSeconds: 900
+      researchGrowth: 1.3
+      effects:
+      - stat: 5
+        op: 1
+        value: 1.1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: t1_ore
+      displayName: Ore Contracts
+      description: Deliveries raise welfare much faster.
+      icon: {fileID: 0}
+      prerequisites:
+      - t1_hoppers
+      line: Iron Freight Line
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 2000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 1800
+      researchGrowth: 1.3
+      effects:
+      - stat: 10
+        op: 1
+        value: 1.2
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: t1_bulk
+      displayName: Bulk Freight
+      description: Much more cargo room.
+      icon: {fileID: 0}
+      prerequisites:
+      - t1_hoppers
+      line: Iron Freight Line
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 2000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 1800
+      researchGrowth: 1.3
+      effects:
+      - stat: 5
+        op: 1
+        value: 1.2
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds:
+    - t0_capstone
+    designerNotes: 
+  - id: iron_flatbed
+    kind: 0
+    item: {fileID: 11400000, guid: 42deba8a0a3696044b9084da8bfd8833, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: flatbed
+    tier: 1
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - timber_boxcar
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements:
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: iron_ox
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 1200
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 8
+    researchSeconds: 1200
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: steel_boxcar
+    kind: 0
+    item: {fileID: 11400000, guid: 5ce00bececdb54b48a76672e9f0a9431, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: boxcar
+    tier: 2
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - iron_hopper
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements:
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: steel_duke
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 4000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 12
+    researchSeconds: 3000
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: steel_flatbed
+    kind: 0
+    item: {fileID: 11400000, guid: 988814a1f68204343bec68bcf810a75b, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: flatbed
+    tier: 2
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - iron_flatbed
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 4500
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 16
+    researchSeconds: 3000
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: oil_tanker
+    kind: 0
+    item: {fileID: 11400000, guid: 834de233adf970649a2e9cf6861743b4, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: tanker
+    tier: 2
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - iron_hopper
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 5000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 14
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 6
+    researchSeconds: 3600
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: strongbox_car
+    kind: 0
+    item: {fileID: 11400000, guid: 0f3babe1d7ff7d74e852b0cb50bdfe3c, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: vault
+    tier: 2
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites: []
+    anyOfPrerequisites:
+    - iron_hopper
+    - iron_flatbed
+    exclusiveGroup: 
+    requirements:
+    - type: 7
+      intValue: 1
+      moneyValue: 50000
+      text: 
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 6000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 18
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 8
+    researchSeconds: 3600
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: diesel_boxcar
+    kind: 0
+    item: {fileID: 11400000, guid: 94a8576dded98c74c840852355c1f864, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: boxcar
+    tier: 3
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - steel_boxcar
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 15000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 30
+    researchSeconds: 7200
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: chem_tanker
+    kind: 0
+    item: {fileID: 11400000, guid: 728dbaabe960afb49964dddb035ed1ee, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: tanker
+    tier: 3
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - oil_tanker
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 18000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 26
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 12
+    researchSeconds: 7200
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: armored_vault
+    kind: 0
+    item: {fileID: 11400000, guid: e90df053492f136449716945010c631e, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: vault
+    tier: 3
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - strongbox_car
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 22000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 36
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 16
+    researchSeconds: 9000
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: workshop_car
+    kind: 0
+    item: {fileID: 11400000, guid: 7fba4fcd4d848bd4199329dafbf9529a, type: 2}
+    displayName: 
+    description: 'Special: a rolling workshop. Turns resources into parts on the
+      move (feature hook: WagonKind.Crafting).'
+    icon: {fileID: 0}
+    laneId: crafting
+    tier: 3
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - steel_boxcar
+    - oil_tanker
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 1
+    moneyCost: 20000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 20
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 20
+    researchSeconds: 9000
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: electric_boxcar
+    kind: 0
+    item: {fileID: 11400000, guid: c559cfaed4d605d45a0c056e76dc871b, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: boxcar
+    tier: 4
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - diesel_boxcar
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 60000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 60
+    researchSeconds: 14400
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: mega_flatbed
+    kind: 0
+    item: {fileID: 11400000, guid: 18baa3e1a97b71d4284152d9889bda6c, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: flatbed
+    tier: 4
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - steel_flatbed
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 65000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 80
+    researchSeconds: 14400
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: bullion_vault
+    kind: 0
+    item: {fileID: 11400000, guid: 40388cbf145842f48898d218466597d7, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: vault
+    tier: 4
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - armored_vault
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 1
+    moneyCost: 90000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 60
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 40
+    researchSeconds: 18000
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  legacySet: {fileID: 0}
+  legacyNodes: []

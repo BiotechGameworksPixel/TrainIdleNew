@@ -33,6 +33,8 @@ namespace TrainIdle.EditorTools
         public const string LeftRailPrefabPath = WidgetPrefabDir + "/PF_LeftRail.prefab";
         public const string TrainRailPrefabPath = WidgetPrefabDir + "/PF_TrainRail.prefab";
         public const string ControlPanelPrefabPath = WidgetPrefabDir + "/PF_ControlPanel.prefab";
+        public const string TechCardPrefabPath = WidgetPrefabDir + "/PF_TechSlotCard.prefab";
+        public const string ResearchPanelName = "Research";
 
         private const string ThemeImportMarker = "TrainIdleThemeSprite";
         private const float ThemePixelsPerUnit = 50f;
@@ -45,6 +47,9 @@ namespace TrainIdle.EditorTools
         public const float MapWidth = 440f;
         public const float MapHeight = 305f;
         public static readonly Vector2 PanelSize = new Vector2(640f, 440f);
+        /// <summary>The Research panel is wide: tree grid on the left, detail column on the right.</summary>
+        public static readonly Vector2 ResearchPanelSize = new Vector2(1300f, 660f);
+        private const float ResearchDetailWidth = 380f;
         private const float RowHeight = 54f;
         private const float PanelBottom = StripHeight + 8f;
 
@@ -96,6 +101,17 @@ namespace TrainIdle.EditorTools
             ("stripBottomBar", "Spr_Theme_StripBottomBar", 2),
             ("stripBallast", "Spr_Theme_StripBallast", 0),
             ("skyStar", "Spr_Theme_SkyStar", 0),
+            ("iconResearch", "Spr_Theme_IconResearch", 0),
+            ("techCardLocked", "Spr_Theme_TechCardLocked", 6),
+            ("techCardAvailable", "Spr_Theme_TechCardAvailable", 6),
+            ("techCardResearching", "Spr_Theme_TechCardResearching", 6),
+            ("techCardResearched", "Spr_Theme_TechCardResearched", 6),
+            ("techCardSelected", "Spr_Theme_TechCardSelected", 6),
+            ("techConnector", "Spr_Theme_TechConnector", 0),
+            ("techConnectorActive", "Spr_Theme_TechConnectorActive", 0),
+            ("techConnectorAnyOf", "Spr_Theme_TechConnectorAnyOf", 0),
+            ("techEraFrame", "Spr_Theme_TechEraFrame", 6),
+            ("techLaneHeader", "Spr_Theme_TechLaneHeader", 5),
         };
 
         private enum BarKind { None, Progress, Condition, Cargo }
@@ -129,7 +145,7 @@ namespace TrainIdle.EditorTools
             new PanelSpec { Name = "Inventory", Component = typeof(InventoryPanel), RightSide = true,
                 Left = new ColumnSpec(BarKind.Cargo, 2), Right = new ColumnSpec(BarKind.None, 1) },
             new PanelSpec { Name = "Train", Component = typeof(TrainPanel), RightSide = true,
-                Left = new ColumnSpec(BarKind.None, 4), Right = new ColumnSpec(BarKind.Condition, 1) },
+                Left = new ColumnSpec(BarKind.None, 1), Right = new ColumnSpec(BarKind.Condition, 1) },
             new PanelSpec { Name = "Route", Component = typeof(RoutePanel), RightSide = true,
                 Left = new ColumnSpec(BarKind.None, 3), Right = new ColumnSpec(BarKind.None, 0) },
         };
@@ -190,6 +206,8 @@ namespace TrainIdle.EditorTools
             BuildControlPanelPrefab();
             foreach (PanelSpec spec in Panels)
                 BuildPanelPrefab(spec, row);
+            TechSlotCard card = BuildTechCardPrefab();
+            BuildResearchPanelPrefab(row, card);
 
             RetireLegacyPrefabs();
             AssetDatabase.SaveAssets();
@@ -453,7 +471,7 @@ namespace TrainIdle.EditorTools
                 (WidgetPanelId.Inventory, theme.iconInventory, "InventoryButton"),
                 (WidgetPanelId.Train, theme.iconTrain, "TrainButton"),
                 (WidgetPanelId.None, theme.iconSwitchTrain, "SwitchTrainButton"),
-                (WidgetPanelId.None, theme.iconFreeSlot, "FreeSlot4"),
+                (WidgetPanelId.Research, theme.iconResearch != null ? theme.iconResearch : theme.iconFreeSlot, "ResearchButton"),
             };
             for (int i = 0; i < buttons.Length; i++)
             {
@@ -539,6 +557,156 @@ namespace TrainIdle.EditorTools
             WidgetPanel panel = (WidgetPanel)go.AddComponent(spec.Component);
             panel.Configure(title, closeBtn, left, right);
             SavePrefab<RectTransform>(go, PanelPrefabPath(spec.Name));
+        }
+
+        // ------------------------------------------------------------------ Research (tech tree)
+
+        /// <summary>One box of the tree (TechTreeLayout.CellWidth × CellHeight): frame per state, icon, title, status, progress.</summary>
+        private static TechSlotCard BuildTechCardPrefab()
+        {
+            GameObject go = new GameObject("PF_TechSlotCard", typeof(RectTransform));
+            RectTransform rt = (RectTransform)go.transform;
+            rt.sizeDelta = new Vector2(170f, 74f); // TechTreeLayout sizes each placed card
+            Image frame = go.AddComponent<Image>();
+            frame.sprite = theme.techCardLocked;
+            frame.type = Image.Type.Sliced;
+            frame.raycastTarget = true;
+            Button btn = go.AddComponent<Button>();
+            btn.targetGraphic = frame;
+            SetButtonColors(btn);
+            CanvasGroup group = go.AddComponent<CanvasGroup>();
+
+            Image icon = MakeImage("Icon", rt, null, false);
+            Place(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(7f, 2f), new Vector2(46f, 46f));
+            icon.preserveAspect = true;
+
+            Text title = MakeText("Title", rt, "Model", 12, theme.textMain, TextAnchor.UpperLeft, FontStyle.Bold);
+            Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f),
+                new Vector2(58f, -6f), new Vector2(-64f, 18f));
+            title.horizontalOverflow = HorizontalWrapMode.Wrap;
+            title.resizeTextForBestFit = true;
+            title.resizeTextMinSize = 9;
+            title.resizeTextMaxSize = 12;
+
+            Text status = MakeText("Status", rt, "", 10, theme.textMuted, TextAnchor.UpperLeft);
+            Place(status.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f),
+                new Vector2(58f, -25f), new Vector2(-64f, 34f));
+
+            UiBar bar = MakeBar("Progress", rt, new[] { theme.barFillProgress }, markers: 0, label: false);
+            Place((RectTransform)bar.transform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 5f), new Vector2(-14f, 7f));
+            bar.gameObject.SetActive(false);
+
+            Image outline = MakeImage("Selected", rt, theme.techCardSelected, true);
+            Stretch(outline.rectTransform, new Vector2(-3f, -3f), new Vector2(3f, 3f));
+            outline.gameObject.SetActive(false);
+
+            TechSlotCard card = go.AddComponent<TechSlotCard>();
+            card.Configure(btn, frame, icon, outline, title, status, bar, group,
+                theme.techCardLocked, theme.techCardAvailable, theme.techCardResearching, theme.techCardResearched);
+            return SavePrefab<TechSlotCard>(go, TechCardPrefabPath);
+        }
+
+        /// <summary>
+        /// PF_Panel_Research: title tab, one button per tree tab along the top, a status line, the scrolling tree grid
+        /// (both axes) and the detail column on the right.
+        /// </summary>
+        private static void BuildResearchPanelPrefab(UiListRow rowPrefab, TechSlotCard cardPrefab)
+        {
+            GameObject go = new GameObject($"PF_Panel_{ResearchPanelName}", typeof(RectTransform));
+            RectTransform rt = (RectTransform)go.transform;
+            Place(rt, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(LeftRailWidth + 8f, PanelBottom), ResearchPanelSize);
+            Image frame = go.AddComponent<Image>();
+            frame.sprite = theme.panelFrame;
+            frame.type = Image.Type.Sliced;
+            frame.raycastTarget = true;
+
+            Image tabImg = MakeImage("TitleTab", rt, theme.panelTitleTab, true);
+            Place(tabImg.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(12f, -8f), new Vector2(160f, 26f));
+            Text title = MakeText("Title", tabImg.rectTransform, "Research", 14, theme.textMain, TextAnchor.MiddleLeft, FontStyle.Bold);
+            Stretch(title.rectTransform, new Vector2(10f, 0f), new Vector2(-8f, 0f));
+
+            Image close = MakeImage("CloseButton", rt, theme.panelCloseButton, false, raycast: true);
+            Place(close.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
+                new Vector2(-10f, -8f), new Vector2(26f, 26f));
+            Button closeBtn = close.gameObject.AddComponent<Button>();
+            closeBtn.targetGraphic = close;
+
+            // Tab buttons (one per tree; spare ones hide themselves).
+            RectTransform tabBar = MakeRect("Tabs", rt);
+            Place(tabBar, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(184f, -8f), new Vector2(4 * 166f, 26f));
+            UnityEngine.UI.HorizontalLayoutGroup tl = tabBar.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+            tl.spacing = 6f;
+            tl.childControlWidth = true;
+            tl.childControlHeight = true;
+            tl.childForceExpandWidth = false;
+            tl.childForceExpandHeight = true;
+            List<UiButton> tabs = new List<UiButton>();
+            for (int i = 0; i < 4; i++)
+            {
+                UiButton b = MakeButton($"Tab_{i}", tabBar, "Tab", 13);
+                UnityEngine.UI.LayoutElement le = b.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
+                le.preferredWidth = 160f;
+                tabs.Add(b);
+            }
+
+            Text status = MakeText("Status", rt, "", 11, theme.textMuted, TextAnchor.MiddleRight);
+            Place(status.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
+                new Vector2(-44f, -8f), new Vector2(-(184f + 4 * 166f + 52f), 26f));
+
+            RectTransform body = MakeRect("Body", rt);
+            Stretch(body, new Vector2(12f, 12f), new Vector2(-12f, -42f));
+
+            // Tree grid: inset + ScrollRect (both axes) + masked viewport + content (filled by TechTreeGridView).
+            Image gridBg = MakeImage("TreeGrid", body, theme.panelInset, true, raycast: true);
+            gridBg.rectTransform.anchorMin = Vector2.zero;
+            gridBg.rectTransform.anchorMax = Vector2.one;
+            gridBg.rectTransform.offsetMin = Vector2.zero;
+            gridBg.rectTransform.offsetMax = new Vector2(-(ResearchDetailWidth + 12f), 0f);
+            UnityEngine.UI.ScrollRect scroll = gridBg.gameObject.AddComponent<UnityEngine.UI.ScrollRect>();
+            scroll.horizontal = true;
+            scroll.vertical = true;
+            scroll.movementType = UnityEngine.UI.ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 30f;
+            scroll.inertia = true;
+
+            RectTransform viewport = MakeRect("Viewport", gridBg.rectTransform);
+            Stretch(viewport, new Vector2(4f, 4f), new Vector2(-4f, -4f));
+            viewport.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
+            RectTransform content = MakeRect("Content", viewport);
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = new Vector2(0f, 1f);
+            content.pivot = new Vector2(0f, 1f);
+            content.anchoredPosition = Vector2.zero;
+            content.sizeDelta = new Vector2(800f, 600f);
+            scroll.viewport = viewport;
+            scroll.content = content;
+
+            // Label template lives outside Content (Content is cleared on every rebuild).
+            Text template = MakeText("LabelTemplate", gridBg.rectTransform, "Label", 12, theme.textMain, TextAnchor.MiddleLeft);
+            template.horizontalOverflow = HorizontalWrapMode.Wrap;
+            template.raycastTarget = false;
+            template.gameObject.SetActive(false);
+
+            TechTreeGridView grid = gridBg.gameObject.AddComponent<TechTreeGridView>();
+            grid.Configure(scroll, content, cardPrefab, template, theme.techConnector, theme.techConnectorActive,
+                theme.techConnectorAnyOf, theme.techEraFrame, theme.techLaneHeader);
+
+            // Detail column on the right (progress bar + one footer for Research / Cancel / Craft).
+            PanelColumn detail = MakeColumn("DetailColumn", body, new ColumnSpec(BarKind.Progress, 1), rowPrefab);
+            RectTransform drt = (RectTransform)detail.transform;
+            drt.anchorMin = new Vector2(1f, 0f);
+            drt.anchorMax = new Vector2(1f, 1f);
+            drt.pivot = new Vector2(1f, 0.5f);
+            drt.offsetMin = new Vector2(-ResearchDetailWidth, 0f);
+            drt.offsetMax = Vector2.zero;
+
+            TechTreePanel panel = go.AddComponent<TechTreePanel>();
+            panel.Configure(title, closeBtn, null, detail);
+            panel.ConfigureResearch(grid, tabs.ToArray(), status);
+            SavePrefab<RectTransform>(go, PanelPrefabPath(ResearchPanelName));
         }
 
         private static PanelColumn MakeColumn(string name, Transform parent, ColumnSpec spec, UiListRow rowPrefab)
@@ -792,6 +960,12 @@ namespace TrainIdle.EditorTools
                 if (p == null) continue;
                 p.gameObject.SetActive(false);
                 panels.Add(p.GetComponent<WidgetPanel>());
+            }
+            RectTransform research = InstantiateAt(PanelPrefabPath(ResearchPanelName), panelsRoot);
+            if (research != null)
+            {
+                research.gameObject.SetActive(false);
+                panels.Add(research.GetComponent<WidgetPanel>());
             }
 
             Image toast = MakeImage("Toast", hud, theme.toastBackground, true);

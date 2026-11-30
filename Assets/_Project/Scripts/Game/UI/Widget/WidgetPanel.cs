@@ -12,7 +12,8 @@ namespace TrainIdle.Game.UI
         Settings,
         Inventory,
         Train,
-        Route
+        Route,
+        Research
     }
 
     /// <summary>

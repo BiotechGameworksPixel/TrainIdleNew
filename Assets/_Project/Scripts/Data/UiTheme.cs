@@ -41,6 +41,24 @@ namespace TrainIdle.Data
         public Sprite iconSwitchTrain;
         public Sprite badge;
 
+        [Header("Research / tech tree")]
+        public Sprite iconResearch;
+        [Tooltip("Box frame per state: locked (or silhouette), available, researching, researched.")]
+        public Sprite techCardLocked;
+        public Sprite techCardAvailable;
+        public Sprite techCardResearching;
+        public Sprite techCardResearched;
+        [Tooltip("Outline drawn over the selected box.")]
+        public Sprite techCardSelected;
+        [Tooltip("Required-prerequisite line, highlighted line (parent researched), and 'any of' (dotted, tiled) line.")]
+        public Sprite techConnector;
+        public Sprite techConnectorActive;
+        public Sprite techConnectorAnyOf;
+        [Tooltip("Frame around an era (like HOI4's 'Jet Engines' box). Tinted per era.")]
+        public Sprite techEraFrame;
+        [Tooltip("Column header behind each lane title. Tinted per lane.")]
+        public Sprite techLaneHeader;
+
         [Header("Lists, slots & bars")]
         public Sprite listRow;
         public Sprite listRowHighlight;

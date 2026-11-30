@@ -14,8 +14,7 @@ namespace TrainIdle.Data
         [Tooltip("Upgrade level cap shared by this set's locomotive and wagons.")]
         [SerializeField, Min(1)] private int upgradeLimit = 10;
 
-        [Tooltip("Open from the start. Otherwise a capstone node in a tech tree (TechNode.unlocksSet) unlocks it.\n" +
-                 "An unlocked set lets you craft its locomotive; its wagons need a locomotive of this tier or higher.")]
+        [Tooltip("Only for models that have no tech tree slot: open from the start? Models in a tech tree unlock by research.")]
         [SerializeField] private bool unlockedAtStart = true;
 
         public int Tier => tier;

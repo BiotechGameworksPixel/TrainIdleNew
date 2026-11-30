@@ -43,6 +43,8 @@ namespace TrainIdle.Data
         [SerializeField] private double craftMoney;
         [Tooltip("Optional crafting materials required to build this wagon.")]
         [SerializeField] private List<ResourceAmount> craftMaterials = new List<ResourceAmount>();
+        [Tooltip("Level cap for this model. 0 = use its Train Set's upgrade limit.")]
+        [SerializeField, Min(0)] private int levelCapOverride;
         [Tooltip("Geometric cost curve for upgrading this wagon up to its Train Set limit.")]
         [SerializeField] private UpgradeCostCurve upgradeCost = new UpgradeCostCurve();
 
@@ -65,6 +67,7 @@ namespace TrainIdle.Data
         public double CraftMoney => craftMoney;
         public IReadOnlyList<ResourceAmount> CraftMaterials => craftMaterials;
         public UpgradeCostCurve UpgradeCost => upgradeCost;
+        public int LevelCapOverride => levelCapOverride;
         public IReadOnlyList<StatModifier> Modifiers => modifiers;
     }
 }

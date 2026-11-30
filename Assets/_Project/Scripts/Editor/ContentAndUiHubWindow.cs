@@ -320,8 +320,8 @@ namespace TrainIdle.EditorTools
 
                     listScroll.Add(CreateSectionHeader("TRAIN SETS"));
                     PopulateAssetButtons<TrainSetDef>(listScroll, s => $"Tier {s.Tier}: {s.DisplayName} (Max Lv.{s.UpgradeLimit}){(s.UnlockedAtStart ? "" : " • locked")}");
-                    listScroll.Add(CreateSectionHeader("TECH TREES (edit nodes in the Inspector)"));
-                    PopulateAssetButtons<TechTreeDef>(listScroll, t => $"{t.DisplayName}  [{(t.Set != null ? $"Tier {t.Set.Tier}" : "no set")} • {t.Nodes.Count} nodes]");
+                    listScroll.Add(CreateSectionHeader("TECH TREES (TrainIdle ▸ Tech Tree ▸ Designer)"));
+                    PopulateAssetButtons<TechTreeDef>(listScroll, t => $"{t.DisplayName}  [{t.Tab} • {t.Slots.Count} slots{(t.IsLegacyFormat ? " • OLD FORMAT" : "")}]");
                     listScroll.Add(CreateSectionHeader("RESOURCES & DELIVERIES"));
                     PopulateAssetButtons<ResourceDef>(listScroll, r => $"{r.DisplayName}  [{r.Category}]");
                     break;

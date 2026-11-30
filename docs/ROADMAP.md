@@ -115,15 +115,36 @@ Scope: **Pine Valley only.** The world map and new regions are deferred (see "La
 - ✅ New-line bonus (Open Question 12) and Phase 4 content added to the factory-defaults tool.
 - ✅ UI overhaul (2026-11-05), following the approved layout: left rail (Profile · Shop · Quests · Settings) | bottom train strip | train rail (Inventory · Locomotive & Wagons with maintenance · 2 free slots) | control panel (decoration) | always-open map with a money tab, +/− zoom and a route icon top-left. One pop-up panel at a time; rail badges for claimable contracts, events, overload and wear.
 - ✅ Sprite slots: every HUD visual uses its own named placeholder sprite from `Data/UiTheme.asset` (45 PNGs in `Art/UI/Theme/`). White-pixel images in the scene went from 73 to 1 (the invisible click area on the trackside pickup). `TrainIdle ▸ UI ▸ Rebuild Widget UI` rebuilds it.
-- Later: the control panel is decoration only for now; Shop ▸ Locomotives shows "Soon" until Phase 5; the two free train-rail slots wait for new features.
+- Later: the control panel is decoration only for now; Shop ▸ Locomotives shows "Soon" until Phase 5; the free train-rail slot became Research in Phase 5b.
 
-## Phase 5 – Locomotive Progression ⬅ NEXT
+## Phase 5 – Locomotive Progression ⬅ IN PROGRESS
+*Decided 2026-11-06:* every tier has its own **tech tree** with three branches (Locomotive, Passenger, Cargo) on top of the level upgrades, merged into one Train tab. Branches have exclusive **lines** (pick one specialisation). A **capstone node** unlocks the next tier's set; its locomotive must be crafted first, and it unlocks that tier's wagons. Older locomotives can't pull newer-tier wagons; newer ones can pull older wagons (capped at their old wall). **Crafting a locomotive starts a new train line** (multiple lines are a core selling point). Locomotives have **passenger and cargo slots** separately.
 
+Built (code, awaiting a compile and test run in Unity):
+- `TechTreeDef` assets (one per set) and `TechTreeManager` (ranks, lines, `line:` prerequisites, welfare and locomotive-level requirements, money and material costs per rank, stat effects per branch, capstone unlocks, Auto-Repair unlock flag, save).
+- Slots per category, set/tier rules for wagons, `TryCraftLocomotive` → new train (limit `GameBalance.maxTrains`, 4 until Phase 6), train selection.
+- HUD: Train & Tech Tree tab, switch-train button on the train rail, Shop crafts locomotives, Profile lists train lines, map shows every train.
+- Content: Tier 0 tree (13 nodes, capstone "Tier 1 Blueprint"), Tier 1 Iron Works set (Iron Mare locomotive, Iron Coach, Iron Hopper) and its tree (10 nodes). `TrainIdle ▸ Setup ▸ Ensure Phase 5 Content`.
+- Tests: `Phase5TechTreeTests` (11).
+
+### Phase 5b – HOI4-style Research screen ✅ (2026-11-30, compiled, 109/109 EditMode tests pass)
+*Decided 2026-11-30:* the tech tree is its own **Research** window (train rail, 4th button) with **tabs along the top**: Locomotives, Passenger Wagons, Cargo Wagons. Special wagons live on the tab of the wagon type they serve (e.g. the Dining Car on Passenger). Each tab looks like the HOI4 tree: tier rows top to bottom, lanes (roles / wagon kinds) left to right, connectors from prerequisites, and framed **eras** (Diesel, Electric) opened by a **gate milestone**. Every box is a **model**: researching it **unlocks crafting** it. Research costs money + materials **and time**, runs in **research slots** (2 at start) and keeps running offline. The old stat nodes now live **inside** the model they upgrade.
+- Data: `TechTreeDef` = one tab (lanes, tier rows with their set, eras, slots). `TechSlot`: model or milestone, lane / tier / sub-column, researched at start, prerequisites (all) + any-of prerequisites, exclusive group, requirements, reveal (visible / silhouette / hidden), money + materials + seconds, upgrades, rewards (research slots, train lines, auto-repair), obsoletes, legacy ids, designer notes. `TechUpgrade`: ranks, cost growth, time growth, prerequisites / `line:`, exclusive line, required model level, requirements, effects.
+- Requirement types: Welfare level, Railroad level, Contract completed, Slot researched (any tab), Model owned ×N, Model at level N, Train lines ≥ N, Lifetime earnings, Upgrade researched.
+- Per model (on the asset): speed, acceleration, passenger / cargo slots, **allowed wagon kinds**, **level cap override**, craft cost, maintenance, condition floor, capacity, comfort, passive income.
+- `GameBalance` Research: `researchSlots`, `researchSpeed`, `aheadOfTimePenaltyPerTier` (researching above your best railroad level takes longer), `researchCancelRefund`.
+- Runtime UI: `TechTreePanel` (tabs, status line, scrolling grid with the same `TechTreeLayout` as the editor, detail pane with stats / checklist / upgrades / Research–Cancel–Craft), `TechSlotCard`, `TechTreeGridView`, Shop "Research ▸" buttons, Train panel "Tech" shortcuts, rail badge when a slot is free and something is researchable.
+- Tools: `TrainIdle ▸ Tech Tree ▸ Designer` (drag boxes, Ctrl-click links, right-click to add models / milestones, inline model stats, validation) and `Create or Migrate Example Trees` (3 tabs, tiers 0–4, ~45 models, every requirement type used once). Old Phase 5 saves migrate (same upgrade ids; `t0_capstone` → Iron Mare / Iron Coach / Iron Hopper).
+
+Next for Phase 5b: real art per model (placeholders are tinted starter sprites), a balance pass of research times / costs with the Economy simulator, a "research queue" (auto-start next), and hooking `WagonKind` specials (Dining multiplier, Crafting wagon, Tourist scenic bonus) into the simulation.
+
+Original scope / still to do:
 - Crafting new locomotives from money + materials, **only in developed enough stations** (`canCraftLocomotives`, `requiredWelfareToCraft`).
 - Tier 2 and Tier 3 sets; finishing a set unlocks the next set's wagons.
 - Locomotive roles as stat modifiers: Heavy Hauler, Express, Long Runner, Rapid Transit, Self Sustaining (each with its own Condition Floor).
 - Capacity and slot rules per locomotive.
-- Resolve Open Questions 2 and 3.
+- Tier 2 set and tree, then a pacing pass so Tier 1 is easy and Tier 2 takes ≥ 45 min (pacing tests).
+- Repair cost scaling (Open Question 11).
 
 **Exit:** a full progression ladder through the first 3 sets that matches the pacing targets.
 
@@ -210,8 +231,8 @@ Estimates assume a solo or very small team. Add about 30% buffer.
 | # | Question | Status |
 |---|---|---|
 | 1 | What unlocks after the last set / end of content? | Decide in P9 |
-| 2 | Locomotive capacity rules for later locomotives | Open (P5) |
-| 3 | When does a new locomotive become available? | Open (P5) |
+| 2 | Locomotive capacity rules for later locomotives | **Decided:** passenger and cargo slots per locomotive; tech nodes can add or remove slots |
+| 3 | When does a new locomotive become available? | **Decided:** a capstone node in the current tier's tech tree unlocks the next set; the locomotive is crafted first and starts a new train line |
 | 4 | Idle vs active reward balance | Partly answered: idle always progresses, active is faster. Tune in P3.5 |
 | 5 | Do trains share track? | **Decided:** independent, no collisions. Queuing/signals parked |
 | 6 | Prestige layer | Decide in P9 |
@@ -229,7 +250,7 @@ Still open:
 - All 176 UI texts use Unity's built-in font; swap in a pixel font with the Content & UI Hub's font tool once you have one.
 - 73 UI elements share one `Spr_UI_WhitePixel` sprite (bars, fills, map lines, sky stars), so they can't be reskinned separately yet. The UI overhaul gives each its own sprite slot.
 - Repair costs are tiny compared to income (~0.3%), so repairing is an easy yes. Revisit with Tier 1 prices (P5).
-- After the Tier 0 wall there is nothing to spend on until Tier 1 exists (P5); money and materials pile up.
+- After the Tier 0 wall, the Tier 0 tech tree and a second Tier 0 line (Endurance Switcher) are now money sinks; Tier 1 prices still need a balance pass.
 - Tier 0 takes ~24 min without the tutorial; the short tutorial track (P8) should bring it down to a couple of minutes.
 
 ## Main Risks

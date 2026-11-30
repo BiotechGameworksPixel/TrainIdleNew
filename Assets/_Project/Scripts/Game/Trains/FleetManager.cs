@@ -220,7 +220,7 @@ namespace TrainIdle.Game
             LocomotiveDef loco = GetLocomotive(train);
             List<WagonDef> wagonDefs = GetWagonDefs(train);
             return TrainStats.Calculate(loco, train.locomotiveLevel, wagonDefs, train.wagons, balance,
-                techTree != null ? techTree.GetModifiers : (Func<TrainSetDef, TechBranch, IReadOnlyList<StatModifier>>)null);
+                techTree != null ? techTree.GetModifiers : (Func<GameDefinition, IReadOnlyList<StatModifier>>)null);
         }
 
         public TrackDef GetCurrentTrack(TrainState train)
@@ -1037,23 +1037,23 @@ namespace TrainIdle.Game
             if (train == null) return default;
             LocomotiveDef loco = GetLocomotive(train);
             TrainSetDef set = loco != null ? loco.Set : null;
-            int limit = GetUpgradeLimit(set);
+            int limit = GetUpgradeLimit(loco);
             bool locoAtCap = train.locomotiveLevel >= limit;
 
             List<WagonDef> wagonDefs = GetWagonDefs(train);
             int wagonsAtCap = 0;
             for (int i = 0; i < train.wagons.Count; i++)
             {
-                int wLim = wagonDefs[i] != null ? GetUpgradeLimit(wagonDefs[i].Set) : limit;
+                int wLim = wagonDefs[i] != null ? GetUpgradeLimit(wagonDefs[i]) : limit;
                 if (train.wagons[i].level >= wLim) wagonsAtCap++;
             }
 
             string setName = set != null ? set.DisplayName : "Starter Set";
             string msg;
             if (locoAtCap && wagonsAtCap >= train.wagons.Count)
-                msg = $"★ {setName} MAXED (Lv.{limit}/{limit})! Develop towns & craft the Tier {(set != null ? set.Tier + 1 : 2)} Locomotive to unlock higher wagon sets.";
+                msg = $"★ {setName} MAXED (Lv.{limit}/{limit})! Research the next locomotive in the Tech Tree.";
             else if (locoAtCap)
-                msg = $"Locomotive hit {setName} cap (Lv.{limit}). Finish upgrading wagons ({wagonsAtCap}/{train.wagons.Count} maxed) or prepare Tier {(set != null ? set.Tier + 1 : 2)} crafting.";
+                msg = $"Locomotive at its cap (Lv.{limit}). Finish the wagons ({wagonsAtCap}/{train.wagons.Count} maxed) or research the next model.";
             else
                 msg = $"{setName} Tier {(set != null ? set.Tier : 1)} • Upgrade cap Lv.{limit}";
 
@@ -1063,8 +1063,15 @@ namespace TrainIdle.Game
         public int GetLocomotiveMaxLevel(TrainState train)
         {
             LocomotiveDef loco = GetLocomotive(train);
-            return loco != null ? GetUpgradeLimit(loco.Set) : 0;
+            return loco != null ? GetUpgradeLimit(loco) : 0;
         }
+
+        /// <summary>The model's own level cap if set, else its Train Set's cap.</summary>
+        public int GetUpgradeLimit(LocomotiveDef loco) =>
+            loco != null && loco.LevelCapOverride > 0 ? loco.LevelCapOverride : GetUpgradeLimit(loco != null ? loco.Set : null);
+
+        public int GetUpgradeLimit(WagonDef wagon) =>
+            wagon != null && wagon.LevelCapOverride > 0 ? wagon.LevelCapOverride : GetUpgradeLimit(wagon != null ? wagon.Set : null);
 
         public BigNumber GetLocomotiveUpgradeCost(TrainState train)
         {
@@ -1078,11 +1085,10 @@ namespace TrainIdle.Game
             LocomotiveDef loco = GetLocomotive(train);
             if (train == null || loco == null) { reason = "Train not found."; return false; }
 
-            int maxLevel = GetUpgradeLimit(loco.Set);
+            int maxLevel = GetUpgradeLimit(loco);
             if (train.locomotiveLevel >= maxLevel)
             {
-                string setName = loco.Set != null ? loco.Set.DisplayName : "current set";
-                reason = $"Upgrade Wall: {setName} cap is Lv.{maxLevel}. Craft the next tier locomotive to progress!";
+                reason = $"Upgrade Wall: {loco.DisplayName} caps at Lv.{maxLevel}. Research the next locomotive in the Tech Tree!";
                 return false;
             }
 
@@ -1109,7 +1115,7 @@ namespace TrainIdle.Game
             return true;
         }
 
-        public int GetWagonMaxLevel(WagonDef wagon) => wagon != null ? GetUpgradeLimit(wagon.Set) : 0;
+        public int GetWagonMaxLevel(WagonDef wagon) => wagon != null ? GetUpgradeLimit(wagon) : 0;
 
         public BigNumber GetWagonUpgradeCost(TrainState train, int wagonIndex)
         {
@@ -1135,11 +1141,10 @@ namespace TrainIdle.Game
                 return false;
             }
 
-            int maxLevel = GetUpgradeLimit(def.Set);
+            int maxLevel = GetUpgradeLimit(def);
             if (ws.level >= maxLevel)
             {
-                string setName = def.Set != null ? def.Set.DisplayName : "current set";
-                reason = $"Upgrade Wall: {setName} cap is Lv.{maxLevel}. Unlock the next locomotive set!";
+                reason = $"Upgrade Wall: {def.DisplayName} caps at Lv.{maxLevel}. Research a newer wagon in the Tech Tree!";
                 return false;
             }
 
@@ -1174,8 +1179,12 @@ namespace TrainIdle.Game
         {
             if (train == null || wagonDef == null) return "Invalid train or wagon.";
             LocomotiveDef loco = GetLocomotive(train);
-            if (techTree != null && !techTree.IsSetUnlocked(wagonDef.Set))
-                return $"{wagonDef.Set.DisplayName} is locked — research its capstone node.";
+            if (techTree != null && !techTree.IsItemUnlocked(wagonDef))
+                return $"Research {wagonDef.DisplayName} in the Tech Tree first.";
+            if (techTree != null && techTree.IsItemObsolete(wagonDef, out string newer))
+                return $"Replaced by {newer} — no longer built.";
+            if (loco != null && !loco.CanPullKind(wagonDef.Kind))
+                return $"{loco.DisplayName} can't pull {wagonDef.Kind} wagons.";
             if (loco != null && loco.Set != null && wagonDef.Set != null && wagonDef.Set.Tier > loco.Set.Tier)
                 return $"Needs a Tier {wagonDef.Set.Tier} locomotive ({loco.DisplayName} is Tier {loco.Set.Tier}).";
 
@@ -1295,17 +1304,16 @@ namespace TrainIdle.Game
 
         // ---- Locomotive crafting: every new locomotive starts its own train line ----
 
-        public int MaxTrains => balance != null ? Math.Max(1, balance.maxTrains) : 4;
+        public int MaxTrains => (balance != null ? Math.Max(1, balance.maxTrains) : 4) + (techTree != null ? techTree.BonusTrainLines : 0);
 
         /// <summary>Why this locomotive can't be crafted now (ignoring cost), or null.</summary>
         public string GetLocomotiveCraftBlockReason(LocomotiveDef loco)
         {
             if (loco == null) return "Unknown locomotive.";
-            if (techTree != null && !techTree.IsSetUnlocked(loco.Set))
-            {
-                TechNode n = techTree.FindUnlockingNode(loco.Set, out _);
-                return n != null ? $"Research \"{n.displayName}\" to unlock." : $"{loco.Set.DisplayName} is locked.";
-            }
+            if (techTree != null && !techTree.IsItemUnlocked(loco))
+                return $"Research {loco.DisplayName} in the Tech Tree first.";
+            if (techTree != null && techTree.IsItemObsolete(loco, out string newer))
+                return $"Replaced by {newer} — no longer built.";
             if (trains.Count >= MaxTrains) return $"Train limit reached ({trains.Count}/{MaxTrains}).";
             if (loco.CraftMinWelfare > 0 && GetHighestWelfare() < loco.CraftMinWelfare)
                 return $"Needs Welfare {loco.CraftMinWelfare} to build.";

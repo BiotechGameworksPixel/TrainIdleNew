@@ -115,6 +115,7 @@ namespace TrainIdle.Game.UI
             EventBus.Subscribe<SelectedTrainChanged>(OnSelectedTrainChanged);
             EventBus.Subscribe<TechResearched>(OnTechResearched);
             EventBus.Subscribe<TrainSetUnlocked>(OnSetUnlocked);
+            EventBus.Subscribe<ResearchChanged>(OnResearchChanged);
         }
 
         private void OnDisable()
@@ -130,6 +131,22 @@ namespace TrainIdle.Game.UI
             EventBus.Unsubscribe<SelectedTrainChanged>(OnSelectedTrainChanged);
             EventBus.Unsubscribe<TechResearched>(OnTechResearched);
             EventBus.Unsubscribe<TrainSetUnlocked>(OnSetUnlocked);
+            EventBus.Unsubscribe<ResearchChanged>(OnResearchChanged);
+        }
+
+        private void OnResearchChanged(ResearchChanged e)
+        {
+            if (e.Completed) ShowToast($"Research complete: {e.Title}!");
+            RefreshOpenPanel();
+        }
+
+        /// <summary>Opens the Research panel on the box of this model (Shop "Research" buttons use it).</summary>
+        public void OpenResearchFor(GameDefinition item)
+        {
+            TechTreePanel research = GetPanel<TechTreePanel>();
+            if (research == null) return;
+            research.Focus(item);
+            OpenPanel(WidgetPanelId.Research);
         }
 
         private void OnSelectedTrainChanged(SelectedTrainChanged e)
@@ -324,11 +341,25 @@ namespace TrainIdle.Game.UI
                     case WidgetPanelId.Train:
                         rb.SetBadge(train.condition < worn ? "!" : null);
                         break;
+                    case WidgetPanelId.Research:
+                        rb.SetBadge(ResearchIdle(ctx) ? "!" : null);
+                        break;
                     default:
                         rb.SetBadge(null);
                         break;
                 }
             }
+        }
+
+        /// <summary>True when a research slot is free and something can be researched (cost aside).</summary>
+        private static bool ResearchIdle(GameContext ctx)
+        {
+            TechTreeManager tech = ctx.Tech;
+            if (tech == null || tech.FreeResearchSlots <= 0) return false;
+            foreach (TechTreeDef t in tech.Trees)
+                foreach (TechSlot s in t.Slots)
+                    if (s != null && tech.GetSlotState(t, s) == TechSlotState.Available) return true;
+            return false;
         }
 
         private static int IndexOfTrain(GameContext ctx, TrainState train)

@@ -24,7 +24,7 @@
 The widget sits along the bottom of the desktop, left to right:
 1. **Left rail (global):** Profile (also lists your train lines), Shop (wagons for the selected train, locomotives that start new lines), Quests (badge for claimable contracts / events), Settings.
 2. **Bottom train strip:** the current train with parallax, stations and clickable trackside salvage.
-3. **Train rail (selected train):** Inventory (cargo hold + Universal Storage), Train & Tech Tree (level upgrades + tech tree branches, condition, maintenance, wagons), Switch Train (badge "2/3"), one free slot.
+3. **Train rail (selected train):** Inventory (cargo hold + Universal Storage), Train & Upgrades (level upgrades, condition, maintenance, wagons), Switch Train (badge "2/3"), **Research** (the tech tree window, see §4.5).
 4. **Control panel:** decoration for now (sliders, lamps, gauge, lever).
 5. **Map device (always open):** money and income tab on top (opens Profile), +/− zoom, and a route icon top-left that opens the Route builder; clicking a station pin adds it to the draft route.
 
@@ -40,7 +40,7 @@ Buttons open one pop-up panel at a time above the strip. Every visual comes from
 
 ### 4.1 Locomotive
 - Determines base speed, acceleration, wagon slot capacity, **Condition Floor** (see §5), and biome compatibility (e.g., cold/hot regions require specific locomotives).
-- **Tech Trees (per tier):** every set has a tech tree with three branches — **Locomotive**, **Passenger**, **Cargo** — on top of the level upgrades, shown together in the Train tab. Nodes cost money and materials per rank and give stat effects. Some nodes form a **line**: pick one (e.g. Express Valves vs Sturdy Boiler vs Heavy Coupling). A **capstone** node unlocks the next tier's set. Trees are data assets (`TechTreeDef`) and fully editable.
+- **Research (see §4.5):** every locomotive and wagon model is a box in the HOI4-style Research window. Researching it unlocks crafting; its own upgrades (e.g. Express Valves vs Sturdy Boiler vs Heavy Coupling) live inside the box.
 - **New locomotive = new train line:** crafting a locomotive starts its own train at the current station, with no wagons and no route yet. Running several lines is a core part of the game; it keeps later, slower tiers busy.
 - **Slots per category:** each locomotive has passenger slots and cargo slots (e.g. Red Tank 3 + 1, Iron Mare 3 + 2).
 - **Tier rule:** a locomotive can pull wagons of its own tier or older (older wagons stay capped at their old set limit), never newer. So the new tier's locomotive must come first.
@@ -84,6 +84,16 @@ Buttons open one pop-up panel at a time above the strip. Every visual comes from
   - **Crafting Wagon:** Uses the train's momentum while moving to transform one material into another automatically.
 
 ---
+
+### 4.5 Research (tech tree)
+- **Window:** Research button on the train rail. Tabs along the top: **Locomotives**, **Passenger Wagons**, **Cargo Wagons**. Special wagons sit on the tab of the wagon type they serve (Dining Car → Passenger, Workshop Car → Cargo).
+- **Layout (like HOI4):** rows are tiers (Rusty Steam, Iron Works, Steel Age, Diesel, Electric), columns are lanes (Standard / Express / Heavy Hauler / Long Runner / Rapid Transit / Self Sustaining; Coach / Parlor / Sleeper / Dining / Tourist; Boxcar / Flatbed / Tanker / Vault / Crafting). Lines connect prerequisites (solid = required, dotted = one of). **Eras** (Diesel, Electric) are framed blocks that need their **gate milestone** first; wagon tabs use the Locomotives milestone.
+- **A box = a model.** Researching it lets you craft it in the Shop. It costs money + materials and **time**; projects run in **research slots** (2 at start, more from milestones) and keep running offline. Researching a tier above your best Railroad Level takes longer.
+- **Unlock conditions:** prerequisites, "one of" prerequisites, exclusive choices (Steel Pacer *or* Steel Sprinter), and requirements: welfare level, railroad level, finished contract, another tab's box, owning N of a model, a model at level N, N train lines, lifetime earnings, an upgrade researched. Boxes can be visible, a "???" silhouette, or hidden until reachable.
+- **Upgrades inside a box:** ranked upgrades for that model (they apply to every copy), with exclusive lines and level requirements.
+- **Milestones:** boxes without a model that open eras and give rewards (+research slot, +train line, Auto-Repair).
+- **Obsolete:** a newer model can retire an old one from crafting; running trains keep going.
+- **Per model:** level cap (from its set, or its own override) and which wagon kinds a locomotive can pull (e.g. Express can't pull flatbeds; Metro only coaches).
 
 ## 5. Maintenance & Wear
 - Trains lose **Condition** per kilometer travelled, scaled by wagon count and locomotive role.
