@@ -57,10 +57,44 @@ namespace TrainIdle.Game.UI
             }
         }
 
+        private string lockTag;
+        private int lastTownLevel;
+
         public void RefreshLabel(int townLevel)
         {
+            lastTownLevel = townLevel;
             if (cityNameLabel == null || station == null) return;
-            cityNameLabel.text = townLevel > 0 ? $"{station.DisplayName} [Lv.{townLevel}]" : station.DisplayName;
+            if (!string.IsNullOrEmpty(lockTag))
+                cityNameLabel.text = $"{station.DisplayName} ({lockTag})";
+            else
+                cityNameLabel.text = townLevel > 0 ? $"{station.DisplayName} [Lv.{townLevel}]" : station.DisplayName;
+        }
+
+        private bool dimmed;
+        public bool IsLocked => dimmed;
+
+        /// <summary>
+        /// Shows a short tag after the station name, e.g. "Welfare 2" (locked) or "NEW +80%".
+        /// <paramref name="dim"/> greys the pin out (locked stations). Pass null to clear.
+        /// </summary>
+        public void SetLocked(string tag, bool dim = true)
+        {
+            lockTag = tag;
+            dimmed = tag != null && dim;
+            float alpha = IsLocked ? 0.4f : 1f;
+            if (pinIconImage != null)
+            {
+                Color c = station != null ? station.MapPinColor : pinIconImage.color;
+                c.a *= alpha;
+                pinIconImage.color = c;
+            }
+            if (cityNameLabel != null)
+            {
+                Color lc = cityNameLabel.color;
+                lc.a = IsLocked ? 0.55f : 1f;
+                cityNameLabel.color = lc;
+            }
+            RefreshLabel(lastTownLevel);
         }
     }
 }

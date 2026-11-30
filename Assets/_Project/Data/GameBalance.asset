@@ -19,33 +19,36 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 00dc7549fc653ed40bc8c341f9be285d, type: 2}
   starterRouteFrom: {fileID: 11400000, guid: 684fed6509a2c8142863a302bead25c0, type: 2}
   starterRouteTo: {fileID: 11400000, guid: 79233ceab3e5c1f49b9cf9f3a525b0b8, type: 2}
-  passengerFarePerUnit: 0.025
+  passengerFarePerUnit: 0.00625
   scenicComfortBonus: 0.35
-  cargoRatePerUnit: 0.018
+  cargoRatePerUnit: 0.0045
   defaultDelivery: {fileID: 11400000, guid: 8b4a35c0477397545b01a8bf70ff2bca, type: 2}
-  dockSeconds: 3.5
+  dockSeconds: 8
   speedPerLevel: 0.1
   capacityPerLevel: 0.16
   sellRefund: 0.5
   defaultUpgradeLimit: 10
-  wearPerDistanceUnit: 0.00055
+  maxTrains: 4
+  wearPerDistanceUnit: 0.000011
   wagonWearPerSlot: 0.06
-  wornThreshold: 0.5
-  wornMinSpeedFactor: 0.55
+  speedLossPerConditionLost: 0.5
+  wornThreshold: 0.75
   baseRepairFee: 12
   repairCostPerInvestedMoney: 0.12
   emergencyRepairMultiplier: 1.35
-  autoRepairCostMultiplier: 0.9
+  autoRepairCostMultiplier: 0.5
+  autoRepairTriggerCondition: 0.85
+  autoRepairUnlockedAtStart: 1
   overhaulCostMultiplier: 1.55
-  overhaulBuffDistance: 600
+  overhaulBuffDistance: 30000
   overhaulSpeedBonus: 0.12
   overhaulWearMultiplier: 0.5
   overloadBufferRatio: 0.1
   demandedDeliveryBonus: 1.25
-  groundPickupIntervalSeconds: 11
-  groundPickupLifetimeSeconds: 16
-  travelEventIntervalSeconds: 28
-  travelEventExpirySeconds: 35
-  offlineSecondsPerSalvageRoll: 120
-  maxOfflineSalvageRolls: 20
-  maxTrains: 1
+  groundPickupIntervalSeconds: 40
+  groundPickupLifetimeSeconds: 20
+  travelEventIntervalSeconds: 150
+  travelEventExpirySeconds: 60
+  salvageTravelSecondsPerRoll: 90
+  newLineBonusPeak: 1
+  newLineBonusSeconds: 10800

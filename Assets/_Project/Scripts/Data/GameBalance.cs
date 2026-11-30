@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace TrainIdle.Data
 {
@@ -34,23 +35,31 @@ namespace TrainIdle.Data
         [Tooltip("Fallback upgrade cap for parts without a Train Set.")]
         [Min(1)] public int defaultUpgradeLimit = 6;
 
+        [Header("Locomotive Crafting & Train Lines (Phase 5)")]
+        [Tooltip("Most trains the player can run. Phase 6 replaces this with Manager (Conductor) level limits.")]
+        [Min(1)] public int maxTrains = 4;
+
         [Header("Wear & Maintenance")]
         [Tooltip("Condition (0..1) lost per distance unit at 1.0 MaintenanceRate. 0 = disable wear.")]
         [Min(0f)] public float wearPerDistanceUnit = 0.00055f;
         [Tooltip("Additional wear multiplier per attached wagon (+0.06 = +6% wear per wagon).")]
         [Min(0f)] public float wagonWearPerSlot = 0.06f;
-        [Tooltip("Below this condition [0..1], train speed starts tapering down.")]
-        [Range(0.05f, 0.95f)] public float wornThreshold = 0.50f;
-        [Tooltip("Minimum speed multiplier right before 0% breakdown.")]
-        [Range(0.1f, 1f)] public float wornMinSpeedFactor = 0.55f;
+        [Tooltip("Speed lost per point of condition lost (0.5 = every 1% condition lost makes the train 0.5% slower). Trains never stop; condition can't drop below the locomotive's Condition Floor.")]
+        [Range(0f, 1f)] public float speedLossPerConditionLost = 0.5f;
+        [Tooltip("UI only: below this condition the train is shown as 'worn' (warning colours, quick-repair button).")]
+        [Range(0.05f, 0.99f)] public float wornThreshold = 0.75f;
         [Tooltip("Flat base fee for a full 0→100% repair.")]
         public double baseRepairFee = 12d;
         [Tooltip("Fraction of the train's total invested money charged for a full 0→100% repair.")]
         [Range(0f, 1f)] public float repairCostPerInvestedMoney = 0.12f;
-        [Tooltip("Cost multiplier when repairing AFTER a 0% breakdown (proactive repair avoids this).")]
+        [Tooltip("Cost multiplier for repairing while the train is travelling between stations (repairing while docked avoids this).")]
         [Min(1f)] public float emergencyRepairMultiplier = 1.35f;
-        [Tooltip("Cost multiplier for scheduled Station Auto-Repair.")]
-        [Range(0.5f, 1.5f)] public float autoRepairCostMultiplier = 0.90f;
+        [Tooltip("Cost multiplier for Station Auto-Repair (0.5 = half price).")]
+        [Range(0.1f, 1.5f)] public float autoRepairCostMultiplier = 0.50f;
+        [Tooltip("Auto-Repair triggers when a train docks below this condition.")]
+        [Range(0.1f, 0.99f)] public float autoRepairTriggerCondition = 0.85f;
+        [Tooltip("TEMPORARY: Auto-Repair is unlocked from the start until its unlocking quest exists. Set false once the quest grants it.")]
+        public bool autoRepairUnlockedAtStart = true;
         [Tooltip("Cost multiplier (relative to a full repair) for a Station Check-Up / Overhaul.")]
         [Min(1f)] public float overhaulCostMultiplier = 1.55f;
         [Tooltip("Distance units for which a Check-Up Overhaul buff lasts.")]
@@ -73,12 +82,14 @@ namespace TrainIdle.Data
         [Min(8f)] public float travelEventIntervalSeconds = 28f;
         [Tooltip("Seconds a travel event prompt stays open before safely auto-resolving Choice B.")]
         [Min(8f)] public float travelEventExpirySeconds = 35f;
-        [Tooltip("Offline seconds per automatic salvage material roll into Universal Storage.")]
-        [Min(30f)] public float offlineSecondsPerSalvageRoll = 120f;
-        [Tooltip("Maximum offline salvage rolls awarded in a single offline return.")]
-        [Min(0)] public int maxOfflineSalvageRolls = 20;
+        [Tooltip("Seconds of travel (per running train, live or offline) per passive salvage roll: +1 upgrade material into Universal Storage. Keeps idle players progressing; clicking trackside pickups is the faster, active way.")]
+        [FormerlySerializedAs("offlineSecondsPerSalvageRoll")]
+        [Min(10f)] public float salvageTravelSecondsPerRoll = 90f;
 
-        [Header("Manager")]
-        [Min(1)] public int maxTrains = 1;
+        [Header("Network Expansion")]
+        [Tooltip("Extra payout for deliveries to a newly opened station (1.0 = +100%), fading to 0 over newLineBonusSeconds.")]
+        [Min(0f)] public float newLineBonusPeak = 1.0f;
+        [Tooltip("Game-time seconds (live and offline) for the new-station bonus to fade from its peak to nothing.")]
+        [Min(60f)] public float newLineBonusSeconds = 10800f;
     }
 }

@@ -29,10 +29,15 @@ MonoBehaviour:
   passiveIncome: 0.25
   requiredRailLevel: 0
   craftMoney: 45
-  craftMaterials: []
+  craftMaterials:
+  - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+    amount: 1
   upgradeCost:
     baseMoney: 32
     growth: 1.22
-    materials: []
-    materialGrowth: 1.2
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 1
+    materialGrowth: 1.3
+    materialsFromLevel: 3
   modifiers: []

@@ -31,8 +31,12 @@ namespace TrainIdle.Data
         [SerializeField, Min(0f)] private float baseSpeed = 1f;
         [Tooltip("Acceleration & braking rate in units/s².")]
         [SerializeField, Min(0f)] private float acceleration = 1f;
-        [Tooltip("Maximum number of wagons this locomotive can pull.")]
+        [Tooltip("Legacy / fallback: wagons of any kind. Used only when Passenger Slots and Cargo Slots are both 0.")]
         [SerializeField, Min(1)] private int wagonSlots = 3;
+        [Tooltip("Passenger wagons this locomotive can pull (slots per category). 0 + 0 = use Wagon Slots for any kind.")]
+        [SerializeField, Min(0)] private int passengerSlots;
+        [Tooltip("Cargo wagons this locomotive can pull (slots per category).")]
+        [SerializeField, Min(0)] private int cargoSlots;
 
         [Header("Requirements")]
         [Tooltip("Minimum region Railroad Level required to run on routes there.")]
@@ -53,6 +57,8 @@ namespace TrainIdle.Data
         [Header("Maintenance & Effects")]
         [Tooltip("Wear rate multiplier (1.0 = normal wear, 0.4 = 60% slower wear).")]
         [SerializeField, Min(0f)] private float maintenanceRate = 1f;
+        [Tooltip("Lowest condition this locomotive can wear down to (0.3-0.6). Higher = sturdier: a train at its floor keeps running, just slower.")]
+        [SerializeField, Range(0.3f, 0.6f)] private float conditionFloor = 0.4f;
         [Tooltip("Additional stat modifiers granted by this locomotive.")]
         [SerializeField] private List<StatModifier> modifiers = new List<StatModifier>();
 
@@ -66,7 +72,11 @@ namespace TrainIdle.Data
         public float CouplerGap => couplerGap;
         public float BaseSpeed => baseSpeed;
         public float Acceleration => acceleration;
-        public int WagonSlots => wagonSlots;
+        /// <summary>Total wagons: passenger + cargo slots, or the legacy shared count.</summary>
+        public int WagonSlots => UsesCategorySlots ? passengerSlots + cargoSlots : wagonSlots;
+        public bool UsesCategorySlots => passengerSlots + cargoSlots > 0;
+        public int PassengerSlots => passengerSlots;
+        public int CargoSlots => cargoSlots;
         public int RequiredRailLevel => requiredRailLevel;
         public Biome SupportedBiomes => supportedBiomes;
         public double CraftMoney => craftMoney;
@@ -74,6 +84,7 @@ namespace TrainIdle.Data
         public int CraftMinWelfare => craftMinWelfare;
         public UpgradeCostCurve UpgradeCost => upgradeCost;
         public float MaintenanceRate => maintenanceRate;
+        public float ConditionFloor => Mathf.Clamp(conditionFloor, 0.3f, 0.6f);
         public IReadOnlyList<StatModifier> Modifiers => modifiers;
 
         /// <summary>True if this locomotive can run in a region of the given biome.</summary>

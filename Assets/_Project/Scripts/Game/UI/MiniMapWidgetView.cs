@@ -24,6 +24,8 @@ namespace TrainIdle.Game.UI
         [Header("Prefabs (For New Cities & Route Lines)")]
         [SerializeField] private MapStationPinView stationPinPrefab;
         [SerializeField] private Sprite lineSprite;
+        [Tooltip("Sprite for the active route overlay; falls back to the track sprite.")]
+        [SerializeField] private Sprite routeHighlightSprite;
 
         [Header("Device Frame & Controls")]
         [SerializeField] private UnityEngine.UI.Button topModeTabButton;
@@ -58,18 +60,19 @@ namespace TrainIdle.Game.UI
         [SerializeField] private MapZoomState defaultZoomState = MapZoomState.Region;
         [Tooltip("If enabled, moving a city pin in the Scene View immediately overrides StationDef.MapPosition at runtime.")]
         [SerializeField] private bool preferScenePinPositions = true;
-        [SerializeField] private Color defaultTrackColor = new Color(0.32f, 0.27f, 0.24f, 1f);
-        [SerializeField] private Color scenicTrackColor = new Color(0.24f, 0.48f, 0.30f, 1f);
-        [SerializeField] private Color activeRouteHighlightColor = new Color(0.98f, 0.82f, 0.25f, 1f);
+        [Tooltip("Tints multiply the track sprites; white shows the sprite as drawn.")]
+        [SerializeField] private Color defaultTrackColor = Color.white;
+        [SerializeField] private Color scenicTrackColor = new Color(0.70f, 1.00f, 0.75f, 1f);
+        [SerializeField] private Color activeRouteHighlightColor = Color.white;
         [SerializeField] private float activeRouteThickness = 3f;
-        [SerializeField] private string collapsedTabText = "▲  MANAGE  ▲";
-        [SerializeField] private string expandedTabText = "▼  COMPACT  ▼";
 
         private readonly Dictionary<string, Vector2> stationScreenPositions = new Dictionary<string, Vector2>();
         private readonly Dictionary<string, MapStationPinView> stationPinsById = new Dictionary<string, MapStationPinView>();
+        private readonly Dictionary<TrackDef, UnityEngine.UI.Image> trackLineImages = new Dictionary<TrackDef, UnityEngine.UI.Image>();
+        [SerializeField] private Color lockedTrackColor = new Color(1f, 1f, 1f, 0.25f);
         private readonly List<GameObject> dynamicRouteLines = new List<GameObject>();
 
-        private Action onToggleManagement;
+        private Action onTabClicked;
         private Action<StationDef> onStationClicked;
         private MapZoomState zoomState = MapZoomState.Region;
         private bool callbacksWired;
@@ -127,9 +130,17 @@ namespace TrainIdle.Game.UI
             closeUpProgressBarFill = closeBarFill;
         }
 
-        public void BindRuntimeCallbacks(Action toggleManagementCallback, Action<StationDef> stationClickedCallback)
+        /// <summary>Sprites used for the track lines and the active route overlay (from UiTheme).</summary>
+        public void ConfigureLineSprites(Sprite track, Sprite routeHighlight)
         {
-            onToggleManagement = toggleManagementCallback;
+            lineSprite = track;
+            routeHighlightSprite = routeHighlight;
+        }
+
+        /// <summary>Hooks the top tab (money / profile) and station pin clicks up to the HUD.</summary>
+        public void BindRuntimeCallbacks(Action tabClickedCallback, Action<StationDef> stationClickedCallback)
+        {
+            onTabClicked = tabClickedCallback;
             onStationClicked = stationClickedCallback;
             WireButtonsOnce();
             PopulateOrBindNetworkGraph();
@@ -154,7 +165,7 @@ namespace TrainIdle.Game.UI
             if (topModeTabButton != null)
             {
                 topModeTabButton.onClick.RemoveAllListeners();
-                topModeTabButton.onClick.AddListener(() => onToggleManagement?.Invoke());
+                topModeTabButton.onClick.AddListener(() => onTabClicked?.Invoke());
             }
 
             if (zoomInButton != null)
@@ -178,10 +189,10 @@ namespace TrainIdle.Game.UI
             }
         }
 
-        public void SetManagementLabel(bool expanded)
+        /// <summary>Text on the device's top tab (the HUD shows money and income there).</summary>
+        public void SetTabText(string text)
         {
-            if (topTabLabel != null)
-                topTabLabel.text = expanded ? expandedTabText : collapsedTabText;
+            if (topTabLabel != null && topTabLabel.text != text) topTabLabel.text = text ?? "";
         }
 
         private void PopulateOrBindNetworkGraph()
@@ -232,6 +243,7 @@ namespace TrainIdle.Game.UI
                 stationScreenPositions[station.Id] = pos;
 
                 MapStationPinView pinView = SpawnPinView(station, pinParent, pos);
+                if (pinView == null) continue;
                 int lv = ctx.Development.GetStationLevel(station);
                 pinView.Bind(station, lv, st => onStationClicked?.Invoke(st));
                 stationPinsById[station.Id] = pinView;
@@ -241,6 +253,7 @@ namespace TrainIdle.Game.UI
             RectTransform trackParent = tracksContainer != null ? tracksContainer : regionLayer;
             for (int i = trackParent.childCount - 1; i >= 0; i--)
                 Destroy(trackParent.GetChild(i).gameObject);
+            trackLineImages.Clear();
 
             foreach (TrackDef t in ctx.Network.Tracks)
             {
@@ -252,16 +265,43 @@ namespace TrainIdle.Game.UI
                     ? t.CustomMapColor
                     : (t.Scenic ? scenicTrackColor : defaultTrackColor);
                 RectTransform line = UiBuilder.CreateLine($"Track_{t.Id}", trackParent, a, b, t.MapLineThickness, c);
-                if (lineSprite != null)
+                var img = line.GetComponent<UnityEngine.UI.Image>();
+                if (img != null)
                 {
-                    var img = line.GetComponent<UnityEngine.UI.Image>();
-                    if (img != null) img.sprite = lineSprite;
+                    if (lineSprite != null) img.sprite = lineSprite;
+                    trackLineImages[t] = img;
                 }
             }
 
             if (trainMarker != null) trainMarker.SetAsLastSibling();
             RebuildActiveRouteHighlight();
             RefreshStationLevelLabels();
+            RefreshLockVisuals();
+        }
+
+        /// <summary>Dims locked stations and tracks (Phase 4 unlock gates) and restores them once open.</summary>
+        private void RefreshLockVisuals()
+        {
+            GameContext ctx = GameContext.Current;
+            if (ctx == null || ctx.Access == null) return;
+
+            foreach (var kv in stationPinsById)
+            {
+                if (kv.Value == null) continue;
+                StationDef st = ctx.Network.GetStation(kv.Key);
+                string lockTag = ctx.Access.GetStationLockTag(st);
+                if (lockTag != null) { kv.Value.SetLocked(lockTag); continue; }
+                double bonus = ctx.NewLines != null ? ctx.NewLines.GetBonus(kv.Key) : 0d;
+                kv.Value.SetLocked(bonus > 0.005d ? $"NEW +{bonus * 100d:0}%" : null, dim: false);
+            }
+
+            foreach (var kv in trackLineImages)
+            {
+                TrackDef t = kv.Key;
+                if (kv.Value == null || t == null) continue;
+                Color open = t.CustomMapColor.a > 0.01f ? t.CustomMapColor : (t.Scenic ? scenicTrackColor : defaultTrackColor);
+                kv.Value.color = ctx.Access.IsTrackUnlocked(t) ? open : lockedTrackColor;
+            }
         }
 
         private MapStationPinView SpawnPinView(StationDef station, RectTransform parent, Vector2 pos)
@@ -274,23 +314,9 @@ namespace TrainIdle.Game.UI
                 return inst;
             }
 
-            UnityEngine.UI.Button pin = UiBuilder.CreateButton($"Pin_{station.Id}", parent, "", 10,
-                Color.white, Color.black, null, out _);
-            RectTransform pinRt = pin.GetComponent<RectTransform>();
-            pinRt.anchoredPosition = pos;
-            pinRt.sizeDelta = new Vector2(16f, 16f);
-
-            UnityEngine.UI.Text lbl = UiBuilder.CreateText("StationName", pinRt, station.DisplayName, 10,
-                new Color(0.11f, 0.15f, 0.09f), TextAnchor.UpperCenter, FontStyle.Bold);
-            lbl.rectTransform.anchorMin = new Vector2(0.5f, 0f);
-            lbl.rectTransform.anchorMax = new Vector2(0.5f, 0f);
-            lbl.rectTransform.pivot = new Vector2(0.5f, 1f);
-            lbl.rectTransform.anchoredPosition = new Vector2(0f, -2f);
-            lbl.rectTransform.sizeDelta = new Vector2(126f, 18f);
-
-            var view = pin.gameObject.AddComponent<MapStationPinView>();
-            view.ConfigureReferences(station, pinRt, pin, pin.GetComponent<UnityEngine.UI.Image>(), lbl);
-            return view;
+            // No code-drawn fallback: every pin comes from the sprite-based PF_MapStationPin prefab.
+            Debug.LogWarning($"[TrainIdle] MiniMap has no station pin prefab; '{station.Id}' is not shown. Run TrainIdle ▸ UI ▸ Rebuild Widget UI.");
+            return null;
         }
 
         public void SetZoomState(MapZoomState next)
@@ -338,6 +364,9 @@ namespace TrainIdle.Game.UI
             EventBus.Subscribe<FleetChanged>(OnFleetChanged);
             EventBus.Subscribe<TownLevelChanged>(OnTownChanged);
             EventBus.Subscribe<RegionWelfareChanged>(OnWelfareChanged);
+            EventBus.Subscribe<StationUnlocked>(OnNetworkUnlocked);
+            EventBus.Subscribe<TrackUnlocked>(OnTrackUnlocked);
+            EventBus.Subscribe<SelectedTrainChanged>(OnSelectedTrainChanged);
         }
 
         private void OnDisable()
@@ -345,11 +374,23 @@ namespace TrainIdle.Game.UI
             EventBus.Unsubscribe<FleetChanged>(OnFleetChanged);
             EventBus.Unsubscribe<TownLevelChanged>(OnTownChanged);
             EventBus.Unsubscribe<RegionWelfareChanged>(OnWelfareChanged);
+            EventBus.Unsubscribe<StationUnlocked>(OnNetworkUnlocked);
+            EventBus.Unsubscribe<TrackUnlocked>(OnTrackUnlocked);
+            EventBus.Unsubscribe<SelectedTrainChanged>(OnSelectedTrainChanged);
         }
+
+        private void OnSelectedTrainChanged(SelectedTrainChanged _) => RebuildActiveRouteHighlight();
+
+        private void OnNetworkUnlocked(StationUnlocked _) => RefreshLockVisuals();
+        private void OnTrackUnlocked(TrackUnlocked _) => RefreshLockVisuals();
 
         private void OnFleetChanged(FleetChanged _) => RebuildActiveRouteHighlight();
         private void OnTownChanged(TownLevelChanged _) => RefreshStationLevelLabels();
-        private void OnWelfareChanged(RegionWelfareChanged _) => RefreshZoomTitle();
+        private void OnWelfareChanged(RegionWelfareChanged _)
+        {
+            RefreshZoomTitle();
+            RefreshLockVisuals();
+        }
 
         private void RefreshStationLevelLabels()
         {
@@ -375,7 +416,7 @@ namespace TrainIdle.Game.UI
             GameContext ctx = GameContext.Current;
             if (ctx == null || ctx.Fleet.Trains.Count == 0 || routeHighlightLayer == null) return;
 
-            RouteData route = ctx.Fleet.Trains[0].route;
+            RouteData route = ctx.Fleet.GetSelectedTrain().route;
             if (route == null || route.stops.Count < 2) return;
 
             for (int i = 1; i < route.stops.Count; i++)
@@ -391,46 +432,43 @@ namespace TrainIdle.Game.UI
             if (!stationScreenPositions.TryGetValue(bId, out Vector2 b)) return;
             RectTransform line = UiBuilder.CreateLine("ActiveLeg", routeHighlightLayer, a, b,
                 activeRouteThickness, activeRouteHighlightColor);
-            if (lineSprite != null)
+            Sprite highlight = routeHighlightSprite != null ? routeHighlightSprite : lineSprite;
+            if (highlight != null)
             {
                 var img = line.GetComponent<UnityEngine.UI.Image>();
-                if (img != null) img.sprite = lineSprite;
+                if (img != null) img.sprite = highlight;
             }
             dynamicRouteLines.Add(line.gameObject);
         }
 
+        private float lockVisualTimer;
+
         private void Update()
         {
+            // New-station bonuses fade over time; refresh their pin labels every few seconds.
+            lockVisualTimer -= Time.unscaledDeltaTime;
+            if (lockVisualTimer <= 0f)
+            {
+                lockVisualTimer = 5f;
+                RefreshLockVisuals();
+            }
+
             GameContext ctx = GameContext.Current;
             if (ctx == null || ctx.Fleet.Trains.Count == 0) return;
 
-            TrainState train = ctx.Fleet.Trains[0];
+            TrainState train = ctx.Fleet.GetSelectedTrain();
 
-            if (zoomState == MapZoomState.Region && trainMarker != null && train.route.stops.Count > 0)
+            if (zoomState == MapZoomState.Region && trainMarker != null)
             {
-                string fromId = train.route.stops[Mathf.Clamp(train.stopIndex, 0, train.route.stops.Count - 1)];
-                if (train.docked || train.route.stops.Count < 2)
-                {
-                    if (stationScreenPositions.TryGetValue(fromId, out Vector2 p))
-                        trainMarker.anchoredPosition = p;
-                }
-                else
-                {
-                    string toId = train.route.stops[Mathf.Clamp(train.nextStopIndex, 0, train.route.stops.Count - 1)];
-                    if (stationScreenPositions.TryGetValue(fromId, out Vector2 a) &&
-                        stationScreenPositions.TryGetValue(toId, out Vector2 b))
-                    {
-                        trainMarker.anchoredPosition = Vector2.Lerp(a, b, ctx.Fleet.GetNormalizedProgress(train));
-                    }
-                }
+                if (TryGetMarkerPosition(ctx, train, out Vector2 pos)) trainMarker.anchoredPosition = pos;
+                UpdateOtherTrainMarkers(ctx, train);
             }
             else if (zoomState == MapZoomState.CloseUp && closeUpInfoText != null)
             {
                 TrainStats stats = ctx.Fleet.GetStats(train);
                 float p = train.docked ? 0f : ctx.Fleet.GetNormalizedProgress(train);
                 string status;
-                if (train.brokenDown) status = "BROKEN DOWN (0%)";
-                else if (train.docked && train.route.stops.Count > 0)
+                if (train.docked && train.route.stops.Count > 0)
                 {
                     string st = ctx.Network.Name(train.route.stops[Mathf.Clamp(train.stopIndex, 0, train.route.stops.Count - 1)]);
                     status = $"Docked at {st} ({train.dockRemaining:F1}s)";
@@ -439,7 +477,7 @@ namespace TrainIdle.Game.UI
                 {
                     string a = ctx.Network.Name(train.route.stops[train.stopIndex]).Split(' ')[0];
                     string b = ctx.Network.Name(train.route.stops[train.nextStopIndex]).Split(' ')[0];
-                    status = $"{a} → {b} ({p * 100f:0}%)";
+                    status = $"{a} → {b} ({p * 100f:0}%, {UiFormat.Duration(ctx.Fleet.GetSecondsToNextStop(train))} left)";
                 }
                 else status = "No route";
 
@@ -449,13 +487,54 @@ namespace TrainIdle.Game.UI
                 closeUpInfoText.text =
                     $"{train.name} — {status}\n" +
                     $"Speed: {ctx.Fleet.GetCurrentSpeed(train):F1} / {ctx.Fleet.GetEffectiveMaxSpeed(train, stats):F1} u/s\n" +
-                    $"Condition: {train.condition * 100d:0}%  (AutoRepair: {(train.autoRepair ? "ON" : "OFF")})\n" +
+                    $"Condition: {train.condition * 100d:0}% (-{ctx.Fleet.GetWearSlowdown(train) * 100f:0}% speed)  AutoRepair: {(!ctx.Fleet.AutoRepairUnlocked ? "Locked" : (train.autoRepair ? "ON" : "OFF"))}\n" +
                     $"Gross: +${grossMin}/m   Wear: -${wearMin}/m\n" +
                     $"Passengers: {stats.PassengerCapacity:0} (x{stats.Comfort:F2})   Cargo: {stats.CargoCapacity:0}";
 
                 if (closeUpProgressBarFill != null)
                     closeUpProgressBarFill.anchorMax = new Vector2(Mathf.Clamp01(p), 1f);
             }
+        }
+
+        private readonly List<RectTransform> otherTrainMarkers = new List<RectTransform>();
+
+        private bool TryGetMarkerPosition(GameContext ctx, TrainState train, out Vector2 pos)
+        {
+            pos = Vector2.zero;
+            if (train == null || train.route == null || train.route.stops.Count == 0) return false;
+            string fromId = train.route.stops[Mathf.Clamp(train.stopIndex, 0, train.route.stops.Count - 1)];
+            if (train.docked || train.route.stops.Count < 2)
+                return stationScreenPositions.TryGetValue(fromId, out pos);
+            string toId = train.route.stops[Mathf.Clamp(train.nextStopIndex, 0, train.route.stops.Count - 1)];
+            if (!stationScreenPositions.TryGetValue(fromId, out Vector2 a) ||
+                !stationScreenPositions.TryGetValue(toId, out Vector2 b)) return false;
+            pos = Vector2.Lerp(a, b, ctx.Fleet.GetNormalizedProgress(train));
+            return true;
+        }
+
+        /// <summary>Dimmed copies of the train marker sprite for every train that isn't selected.</summary>
+        private void UpdateOtherTrainMarkers(GameContext ctx, TrainState selected)
+        {
+            int used = 0;
+            foreach (TrainState t in ctx.Fleet.Trains)
+            {
+                if (t == selected) continue;
+                if (used >= otherTrainMarkers.Count)
+                {
+                    RectTransform clone = Instantiate(trainMarker, trainMarker.parent, false);
+                    clone.name = "OtherTrainMarker";
+                    var img = clone.GetComponent<UnityEngine.UI.Image>();
+                    if (img != null) img.color = new Color(1f, 1f, 1f, 0.55f);
+                    otherTrainMarkers.Add(clone);
+                }
+                RectTransform m = otherTrainMarkers[used++];
+                bool ok = TryGetMarkerPosition(ctx, t, out Vector2 p);
+                if (m.gameObject.activeSelf != ok) m.gameObject.SetActive(ok);
+                if (ok) m.anchoredPosition = p;
+            }
+            for (int i = used; i < otherTrainMarkers.Count; i++)
+                if (otherTrainMarkers[i].gameObject.activeSelf) otherTrainMarkers[i].gameObject.SetActive(false);
+            trainMarker.SetAsLastSibling();
         }
 
 #if UNITY_EDITOR

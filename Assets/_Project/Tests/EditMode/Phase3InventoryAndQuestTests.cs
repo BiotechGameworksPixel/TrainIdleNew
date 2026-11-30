@@ -103,7 +103,8 @@ namespace TrainIdle.Tests
                     baseMoney = 40d,
                     growth = 2d,
                     materials = new List<ResourceAmount> { new ResourceAmount { resource = Steel, amount = 2L } },
-                    materialGrowth = 1.5d
+                    materialGrowth = 1.5d,
+                    materialsFromLevel = 1
                 });
 
                 Coach = MakeDef<WagonDef>("coach");
@@ -456,10 +457,14 @@ namespace TrainIdle.Tests
             Assert.IsFalse(rig.Encounters.CurrentEvent.IsActive);
             Assert.AreEqual(moneyBeforeExpiry.ToDouble() + 12d, rig.Wallet.Money.ToDouble(), 1e-4d);
 
-            // 4. Offline salvage awards materials into Universal Storage on OfflineProgressApplied
+            // 4. Passive salvage: a running train collects materials into Universal Storage while travelling,
+            //    including during an offline fast-forward (coarse steps), which is summarised afterwards.
+            long before = rig.Inv.GetAmount("steel") + rig.Inv.GetAmount("gears");
+            rig.Encounters.Simulate(3600d);
             EventBus.Publish(new GameEvents.OfflineProgressApplied(3600d, 3600d));
-            long offlineSalvaged = rig.Inv.GetAmount("steel") + rig.Inv.GetAmount("gears");
+            long offlineSalvaged = rig.Inv.GetAmount("steel") + rig.Inv.GetAmount("gears") - before;
             Assert.Greater(offlineSalvaged, 0L);
+            StringAssert.Contains("+", rig.Encounters.LastOfflineSalvageSummary);
         }
 
         [Test]

@@ -17,15 +17,15 @@ MonoBehaviour:
   description: A veteran signalman waves a lantern, offering spare brass valve cogs.
   icon: {fileID: 21300000, guid: 55ed017a7417b72449bf4074341d2546, type: 3}
   selectionWeight: 1
-  choiceALabel: Buy Cogs (-$15)
-  choiceAMoneyCost: 15
+  choiceALabel: Buy Cogs (-$150)
+  choiceAMoneyCost: 150
   choiceAConditionCost: 0
   choiceAMoneyReward: 0
   choiceACargoRewards:
   - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
     amount: 2
   choiceAResultText: Bought precision Brass Gears from the signalman!
-  choiceBLabel: Wave & Pass (+$6)
-  choiceBMoneyReward: 6
+  choiceBLabel: Wave & Pass (+$60)
+  choiceBMoneyReward: 60
   choiceBCargoRewards: []
-  choiceBResultText: Exchanged line reports with the signalman (+$6).
+  choiceBResultText: Exchanged line reports with the signalman (+$60).

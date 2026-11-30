@@ -38,6 +38,18 @@ namespace TrainIdle.Data
         [Tooltip("Maximum Town Development Level this city can reach.")]
         [SerializeField, Min(1)] private int maxTownLevel = 10;
 
+        [Header("Unlocking (Phase 4)")]
+        [Tooltip("Region Welfare Level needed before trains can stop here (0 = open from the start).")]
+        [SerializeField, Min(0)] private int requiredWelfareLevel;
+        [Tooltip("Contracts that must be claimed before this station opens.")]
+        [SerializeField] private List<QuestDef> unlockQuests = new List<QuestDef>();
+
+        [Header("Passenger Mix")]
+        [Tooltip("Multiplier on seat volume for passengers arriving here (higher favours high-capacity Coaches).")]
+        [SerializeField, Min(0.1f)] private float passengerVolumeMultiplier = 1f;
+        [Tooltip("Multiplier on comfort above 1.0 for passengers arriving here (higher favours Luxury / Parlor wagons).")]
+        [SerializeField, Min(0.1f)] private float passengerLuxuryMultiplier = 1f;
+
         [Header("City Workshop Services")]
         [Tooltip("If true, new locomotives can be crafted here once regional welfare meets RequiredWelfareToCraft.")]
         [SerializeField] private bool canCraftLocomotives;
@@ -57,6 +69,10 @@ namespace TrainIdle.Data
         public double TownCargoPerLevel => townCargoPerLevel > 1d ? townCargoPerLevel : 120d;
         public float TownBonusPerLevel => townBonusPerLevel;
         public int MaxTownLevel => maxTownLevel;
+        public int RequiredWelfareLevel => requiredWelfareLevel;
+        public IReadOnlyList<QuestDef> UnlockQuests => unlockQuests;
+        public float PassengerVolumeMultiplier => passengerVolumeMultiplier > 0f ? passengerVolumeMultiplier : 1f;
+        public float PassengerLuxuryMultiplier => passengerLuxuryMultiplier > 0f ? passengerLuxuryMultiplier : 1f;
         public bool CanCraftLocomotives => canCraftLocomotives;
         public int RequiredWelfareToCraft => requiredWelfareToCraft;
 

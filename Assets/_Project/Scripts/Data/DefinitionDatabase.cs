@@ -62,6 +62,18 @@ namespace TrainIdle.Data
                 if (!seen.Add(d.Id)) errors.Add($"Duplicate id '{d.Id}' ('{d.name}').");
             }
 
+            // Tech trees: per-tree checks plus node ids unique across all trees (saves key on node id).
+            HashSet<string> nodeIds = new HashSet<string>();
+            foreach (GameDefinition d in definitions)
+            {
+                if (!(d is TechTreeDef tree)) continue;
+                errors.AddRange(tree.Validate());
+                HashSet<string> own = new HashSet<string>();
+                foreach (TechNode n in tree.Nodes)
+                    if (n != null && !string.IsNullOrEmpty(n.id) && own.Add(n.id) && !nodeIds.Add(n.id))
+                        errors.Add($"Tech node id '{n.id}' is used in more than one tree.");
+            }
+
             return errors;
         }
 

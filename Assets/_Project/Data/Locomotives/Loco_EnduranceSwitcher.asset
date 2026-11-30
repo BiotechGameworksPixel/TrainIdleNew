@@ -28,15 +28,25 @@ MonoBehaviour:
   baseSpeed: 13
   acceleration: 10
   wagonSlots: 3
+  passengerSlots: 2
+  cargoSlots: 1
   requiredRailLevel: 0
   supportedBiomes: 1
   craftMoney: 180
-  craftMaterials: []
+  craftMaterials:
+  - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+    amount: 4
+  - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+    amount: 4
   craftMinWelfare: 0
   upgradeCost:
     baseMoney: 50
     growth: 1.25
-    materials: []
-    materialGrowth: 1.2
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 2
+    materialGrowth: 1.3
+    materialsFromLevel: 3
   maintenanceRate: 0.4
+  conditionFloor: 0.6
   modifiers: []

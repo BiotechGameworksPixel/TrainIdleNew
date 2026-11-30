@@ -10,8 +10,9 @@ namespace TrainIdle.EditorTools
     /// <summary>
     /// Builds modular, pixel-art-ready Prefabs under Assets/_Project/Prefabs/ and populates
     /// WidgetCanvas in Bootstrap.unity with real Prefab instances and [SerializeField] references
-    /// so every train, wagon, city, trackside salvage crate, parallax layer, mini-map element,
-    /// cargo/storage row, quest row, and 2-tab UI drawer is visible and directly editable in Edit Mode.
+    /// so every train, wagon, city, trackside salvage crate, parallax layer and mini-map element
+    /// is visible and directly editable in Edit Mode. The HUD itself (rails, panels) comes from
+    /// <see cref="WidgetHudBuilder"/>.
     /// </summary>
     public static class WidgetPrefabAndSceneBuilder
     {
@@ -27,13 +28,6 @@ namespace TrainIdle.EditorTools
 
         public const string MapPinPrefabPath = UiPrefabDir + "/PF_MapStationPin.prefab";
         public const string MiniMapPrefabPath = UiPrefabDir + "/PF_MiniMapDevice.prefab";
-        public const string WagonRowPrefabPath = UiPrefabDir + "/PF_WagonListRow.prefab";
-        public const string ShopBtnPrefabPath = UiPrefabDir + "/PF_ShopWagonButton.prefab";
-        public const string RouteStopBtnPrefabPath = UiPrefabDir + "/PF_RouteStopButton.prefab";
-        public const string CargoRowPrefabPath = UiPrefabDir + "/PF_CargoStackRow.prefab";
-        public const string QuestRowPrefabPath = UiPrefabDir + "/PF_QuestRow.prefab";
-        public const string CompactPillPrefabPath = UiPrefabDir + "/PF_CompactHudPill.prefab";
-        public const string ManagementDrawerPrefabPath = UiPrefabDir + "/PF_FullManagementDrawer.prefab";
 
         public struct PrefabBundle
         {
@@ -45,13 +39,6 @@ namespace TrainIdle.EditorTools
 
             public MapStationPinView MapPinPrefab;
             public MiniMapWidgetView MiniMapPrefab;
-            public WagonRowItemView WagonRowPrefab;
-            public ActionButtonItemView ShopButtonPrefab;
-            public ActionButtonItemView RouteStopButtonPrefab;
-            public CargoStackRowView CargoRowPrefab;
-            public QuestRowItemView QuestRowPrefab;
-            public GameObject CompactPillPrefab;
-            public GameObject ManagementDrawerPrefab;
         }
 
         public static PrefabBundle BuildAllPrefabs(
@@ -69,24 +56,16 @@ namespace TrainIdle.EditorTools
             StationVisualView stationPf = CreateStationViewPrefab(sprites);
             GroundPickupVisualView pickupPf = CreateGroundPickupPrefab(sprites);
             MapStationPinView pinPf = CreateMapStationPinPrefab(sprites);
-            WagonRowItemView rowPf = CreateWagonRowPrefab(sprites);
-            CargoStackRowView cargoRowPf = CreateCargoRowPrefab(sprites);
-            QuestRowItemView questRowPf = CreateQuestRowPrefab(sprites);
-            ActionButtonItemView shopBtnPf = CreateActionButtonPrefab(
-                ShopBtnPrefabPath, "PF_ShopWagonButton", sprites.UiButton9Slice,
-                new Color(0.24f, 0.38f, 0.56f, 1f), includeIconSlot: true);
-            ActionButtonItemView stopBtnPf = CreateActionButtonPrefab(
-                RouteStopBtnPrefabPath, "PF_RouteStopButton", sprites.UiButton9Slice,
-                new Color(0.26f, 0.30f, 0.37f, 1f), includeIconSlot: false);
 
             // 2. Composite Prefabs (using nested leaf prefabs!)
             CreateBottomStripPrefab(sprites, locoPf, wagonPf, stationPf, pickupPf, balance);
             CreateMiniMapPrefab(sprites, pinPf, db);
-            CreateCompactPillPrefab(sprites);
-            CreateManagementDrawerPrefab(sprites, shopBtnPf, stopBtnPf, rowPf, cargoRowPf, questRowPf, db, balance);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
+
+            // 3. Widget HUD: UiTheme, rails, panels, list row; re-skins the strip and map with theme sprites.
+            WidgetHudBuilder.BuildAssets();
 
             return new PrefabBundle
             {
@@ -96,14 +75,7 @@ namespace TrainIdle.EditorTools
                 GroundPickupPrefab = AssetDatabase.LoadAssetAtPath<GroundPickupVisualView>(GroundPickupPrefabPath),
                 BottomStripPrefab = AssetDatabase.LoadAssetAtPath<BottomStripWorldView>(BottomStripPrefabPath),
                 MapPinPrefab = AssetDatabase.LoadAssetAtPath<MapStationPinView>(MapPinPrefabPath),
-                MiniMapPrefab = AssetDatabase.LoadAssetAtPath<MiniMapWidgetView>(MiniMapPrefabPath),
-                WagonRowPrefab = AssetDatabase.LoadAssetAtPath<WagonRowItemView>(WagonRowPrefabPath),
-                ShopButtonPrefab = AssetDatabase.LoadAssetAtPath<ActionButtonItemView>(ShopBtnPrefabPath),
-                RouteStopButtonPrefab = AssetDatabase.LoadAssetAtPath<ActionButtonItemView>(RouteStopBtnPrefabPath),
-                CargoRowPrefab = AssetDatabase.LoadAssetAtPath<CargoStackRowView>(CargoRowPrefabPath),
-                QuestRowPrefab = AssetDatabase.LoadAssetAtPath<QuestRowItemView>(QuestRowPrefabPath),
-                CompactPillPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(CompactPillPrefabPath),
-                ManagementDrawerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ManagementDrawerPrefabPath)
+                MiniMapPrefab = AssetDatabase.LoadAssetAtPath<MiniMapWidgetView>(MiniMapPrefabPath)
             };
         }
 
@@ -115,12 +87,10 @@ namespace TrainIdle.EditorTools
             Transform root = widgetCanvas.transform;
 
             // 1. Simulated Desktop Backdrop (in-Editor / windowed sky preview, hidden in transparent overlay mode)
-            GameObject backdropGo = BuildSimulatedDesktopBackdrop(root, sprites.UiWhitePixel);
+            BuildSimulatedDesktopBackdrop(root, sprites.UiWhitePixel);
 
             // Reload fresh asset handles right before scene instantiation so unloaded handles can never occur
             GameObject stripPfGo = AssetDatabase.LoadAssetAtPath<GameObject>(BottomStripPrefabPath);
-            GameObject pillPfGo = AssetDatabase.LoadAssetAtPath<GameObject>(CompactPillPrefabPath);
-            GameObject drawerPfGo = AssetDatabase.LoadAssetAtPath<GameObject>(ManagementDrawerPrefabPath);
             GameObject mapPfGo = AssetDatabase.LoadAssetAtPath<GameObject>(MiniMapPrefabPath);
 
             // 2. Bottom Train Strip (Prefab Instance)
@@ -128,135 +98,13 @@ namespace TrainIdle.EditorTools
                 .GetComponent<BottomStripWorldView>();
             stripInst.name = "BottomTrainStrip";
 
-            // 3. Compact HUD Pill (Prefab Instance)
-            GameObject pillInst = (GameObject)PrefabUtility.InstantiatePrefab(pillPfGo, root);
-            pillInst.name = "CompactHudPill";
-            RectTransform pillRt = pillInst.GetComponent<RectTransform>();
-
-            // 4. Full Management Drawer (Prefab Instance — inactive by default; toggle checkbox in Hierarchy to edit visually!)
-            GameObject drawerInst = (GameObject)PrefabUtility.InstantiatePrefab(drawerPfGo, root);
-            drawerInst.name = "FullManagementDrawer";
-            drawerInst.SetActive(false);
-
-            // 5. Bottom-Right Mini-Map Device (Prefab Instance)
+            // 3. Bottom-Right Mini-Map Device (Prefab Instance)
             MiniMapWidgetView mapInst = ((GameObject)PrefabUtility.InstantiatePrefab(mapPfGo, root))
                 .GetComponent<MiniMapWidgetView>();
             mapInst.name = "MiniMapDevice";
 
-            WagonRowItemView rowPf = AssetDatabase.LoadAssetAtPath<WagonRowItemView>(WagonRowPrefabPath);
-            ActionButtonItemView shopBtnPf = AssetDatabase.LoadAssetAtPath<ActionButtonItemView>(ShopBtnPrefabPath);
-            ActionButtonItemView stopBtnPf = AssetDatabase.LoadAssetAtPath<ActionButtonItemView>(RouteStopBtnPrefabPath);
-            CargoStackRowView cargoRowPf = AssetDatabase.LoadAssetAtPath<CargoStackRowView>(CargoRowPrefabPath);
-            QuestRowItemView questRowPf = AssetDatabase.LoadAssetAtPath<QuestRowItemView>(QuestRowPrefabPath);
-
-            // 6. Wire all serialized references on TrainWidgetHud from the live scene instances!
-            TrainWidgetHud hud = widgetCanvas.GetComponent<TrainWidgetHud>();
-            if (hud == null) hud = widgetCanvas.gameObject.AddComponent<TrainWidgetHud>();
-
-            Transform pillT = pillInst.transform;
-            Transform tabBar = drawerInst.transform.Find("TabBar");
-            Transform fleetTab = drawerInst.transform.Find("FleetTabContent");
-            Transform cargoTab = drawerInst.transform.Find("CargoQuestsTabContent");
-
-            Transform col1 = fleetTab != null ? fleetTab.Find("LocomotiveCard") : drawerInst.transform.Find("LocomotiveCard");
-            Transform col2 = fleetTab != null ? fleetTab.Find("WagonsCard") : drawerInst.transform.Find("WagonsCard");
-            Transform col3 = fleetTab != null ? fleetTab.Find("RouteAndDevCard") : drawerInst.transform.Find("RouteAndDevCard");
-
-            hud.ConfigureSceneReferences(
-                backdrop: backdropGo,
-                strip: stripInst,
-                map: mapInst,
-                rowPf: rowPf,
-                shopBtnPf: shopBtnPf,
-                stopBtnPf: stopBtnPf,
-                pillRt: pillRt,
-                cMoney: FindComp<UnityEngine.UI.Text>(pillT, "MoneyText"),
-                cStatus: FindComp<UnityEngine.UI.Text>(pillT, "StatusText"),
-                cCond: FindComp<UnityEngine.UI.Text>(pillT, "ConditionText"),
-                cQuickRepBtn: FindComp<UnityEngine.UI.Button>(pillT, "QuickRepairBtn"),
-                cQuickRepLbl: FindComp<UnityEngine.UI.Text>(pillT, "QuickRepairBtn/Label"),
-                cManageBtn: FindComp<UnityEngine.UI.Button>(pillT, "ToggleManageBtn"),
-                cManageLbl: FindComp<UnityEngine.UI.Text>(pillT, "ToggleManageBtn/Label"),
-                drawerGo: drawerInst,
-                lHdr: FindComp<UnityEngine.UI.Text>(col1, "Header"),
-                wallBg: FindComp<UnityEngine.UI.Image>(col1, "SetWallBanner"),
-                wallTxt: FindComp<UnityEngine.UI.Text>(col1, "SetWallBanner/Text"),
-                lStats: FindComp<UnityEngine.UI.Text>(col1, "Stats"),
-                condFillRt: FindComp<RectTransform>(col1, "ConditionBarBg/Fill"),
-                condFillImg: FindComp<UnityEngine.UI.Image>(col1, "ConditionBarBg/Fill"),
-                condTxt: FindComp<UnityEngine.UI.Text>(col1, "ConditionBarBg/Label"),
-                repBtn: FindComp<UnityEngine.UI.Button>(col1, "MaintRow/RepairBtn"),
-                repLbl: FindComp<UnityEngine.UI.Text>(col1, "MaintRow/RepairBtn/Label"),
-                ovBtn: FindComp<UnityEngine.UI.Button>(col1, "MaintRow/OverhaulBtn"),
-                ovLbl: FindComp<UnityEngine.UI.Text>(col1, "MaintRow/OverhaulBtn/Label"),
-                autoBtn: FindComp<UnityEngine.UI.Button>(col1, "MaintRow/AutoRepairBtn"),
-                autoLbl: FindComp<UnityEngine.UI.Text>(col1, "MaintRow/AutoRepairBtn/Label"),
-                upLocoBtn: FindComp<UnityEngine.UI.Button>(col1, "UpgradeLocoBtn"),
-                upLocoLbl: FindComp<UnityEngine.UI.Text>(col1, "UpgradeLocoBtn/Label"),
-                wHdr: FindComp<UnityEngine.UI.Text>(col2, "Header"),
-                wListRt: FindComp<RectTransform>(col2, "AttachedWagons"),
-                wShopRt: FindComp<RectTransform>(col2, "WagonShopRow"),
-                welfTxt: FindComp<UnityEngine.UI.Text>(col3, "WelfareStatus"),
-                actRouteTxt: FindComp<UnityEngine.UI.Text>(col3, "ActiveRoute"),
-                dftRouteTxt: FindComp<UnityEngine.UI.Text>(col3, "DraftRoute"),
-                stBtnsRt: FindComp<RectTransform>(col3, "StationButtons"),
-                mBtn: FindComp<UnityEngine.UI.Button>(col3, "RouteActions/ModeBtn"),
-                mLbl: FindComp<UnityEngine.UI.Text>(col3, "RouteActions/ModeBtn/Label"),
-                appBtn: FindComp<UnityEngine.UI.Button>(col3, "RouteActions/ApplyRouteBtn"),
-                clrBtn: FindComp<UnityEngine.UI.Button>(col3, "RouteActions/ClearRouteBtn"),
-                fbTxt: FindComp<UnityEngine.UI.Text>(col3, "Feedback"),
-                spdBtn: FindComp<UnityEngine.UI.Button>(col3, "DevRow/SpeedBtn"),
-                spdLbl: FindComp<UnityEngine.UI.Text>(col3, "DevRow/SpeedBtn/Label"),
-                offBtn: FindComp<UnityEngine.UI.Button>(col3, "DevRow/OfflineBtn"),
-                skyBtn: FindComp<UnityEngine.UI.Button>(col3, "DevRow/BgBtn"),
-                svBtn: FindComp<UnityEngine.UI.Button>(col3, "DevRow/SaveBtn"));
-
-            Transform cCol1 = cargoTab != null ? cargoTab.Find("TrainCargoCard") : null;
-            Transform cCol2 = cargoTab != null ? cargoTab.Find("UniversalStorageCard") : null;
-            Transform cCol3 = cargoTab != null ? cargoTab.Find("QuestsAndEventsCard") : null;
-            Transform evPanelT = cCol3 != null ? cCol3.Find("TravelEventPanel") : null;
-
-            hud.ConfigurePhase3References(
-                cargoRowPf: cargoRowPf,
-                questRowPf: questRowPf,
-                cCargoTxt: FindComp<UnityEngine.UI.Text>(pillT, "CargoText"),
-                cCargoAlertBtn: FindComp<UnityEngine.UI.Button>(pillT, "CargoOrAlertBtn"),
-                cCargoAlertLbl: FindComp<UnityEngine.UI.Text>(pillT, "CargoOrAlertBtn/Label"),
-                tabFleetBtn: FindComp<UnityEngine.UI.Button>(tabBar, "FleetTabBtn"),
-                tabFleetBg: FindComp<UnityEngine.UI.Image>(tabBar, "FleetTabBtn"),
-                tabCargoBtn: FindComp<UnityEngine.UI.Button>(tabBar, "CargoQuestsTabBtn"),
-                tabCargoBg: FindComp<UnityEngine.UI.Image>(tabBar, "CargoQuestsTabBtn"),
-                tabCargoLbl: FindComp<UnityEngine.UI.Text>(tabBar, "CargoQuestsTabBtn/Label"),
-                tabFleetGo: fleetTab != null ? fleetTab.gameObject : null,
-                tabCargoGo: cargoTab != null ? cargoTab.gameObject : null,
-                tCargoHdr: FindComp<UnityEngine.UI.Text>(cCol1, "Header"),
-                tDockBadge: FindComp<UnityEngine.UI.Text>(cCol1, "DockTransferBadge"),
-                delivFill: FindComp<RectTransform>(cCol1, "WeightBarBg/DeliveriesFill"),
-                matFill: FindComp<RectTransform>(cCol1, "WeightBarBg/MaterialsFill"),
-                ovFill: FindComp<RectTransform>(cCol1, "WeightBarBg/OverloadFill"),
-                weightLbl: FindComp<UnityEngine.UI.Text>(cCol1, "WeightBarBg/Label"),
-                tCargoList: FindComp<RectTransform>(cCol1, "TrainCargoRows"),
-                storeAllBtn: FindComp<UnityEngine.UI.Button>(cCol1, "CargoActionsRow/StoreAllMaterialsBtn"),
-                storeAllLbl: FindComp<UnityEngine.UI.Text>(cCol1, "CargoActionsRow/StoreAllMaterialsBtn/Label"),
-                autoStoreBtn: FindComp<UnityEngine.UI.Button>(cCol1, "CargoActionsRow/AutoStoreBtn"),
-                autoStoreLbl: FindComp<UnityEngine.UI.Text>(cCol1, "CargoActionsRow/AutoStoreBtn/Label"),
-                uHdr: FindComp<UnityEngine.UI.Text>(cCol2, "Header"),
-                uList: FindComp<RectTransform>(cCol2, "UniversalRows"),
-                uEmptyTxt: FindComp<UnityEngine.UI.Text>(cCol2, "EmptyHintText"),
-                grabBtn: FindComp<UnityEngine.UI.Button>(cCol2, "GrabTracksideBtn"),
-                grabLbl: FindComp<UnityEngine.UI.Text>(cCol2, "GrabTracksideBtn/Label"),
-                qHdr: FindComp<UnityEngine.UI.Text>(cCol3, "Header"),
-                evPanel: evPanelT != null ? evPanelT.gameObject : null,
-                evPrompt: FindComp<UnityEngine.UI.Text>(evPanelT, "PromptText"),
-                evABtn: FindComp<UnityEngine.UI.Button>(evPanelT, "ChoiceABtn"),
-                evALbl: FindComp<UnityEngine.UI.Text>(evPanelT, "ChoiceABtn/Label"),
-                evBBtn: FindComp<UnityEngine.UI.Button>(evPanelT, "ChoiceBBtn"),
-                evBLbl: FindComp<UnityEngine.UI.Text>(evPanelT, "ChoiceBBtn/Label"),
-                evClearTxt: FindComp<UnityEngine.UI.Text>(cCol3, "LineClearHint"),
-                qList: FindComp<RectTransform>(cCol3, "QuestRows"),
-                cargoFbTxt: FindComp<UnityEngine.UI.Text>(cCol3, "FeedbackText"));
-
-            EditorUtility.SetDirty(hud);
+            // 4. Widget HUD (rails, control panel, pop-up panels, toast) + theme sprites for backdrop / strip / map.
+            WidgetHudBuilder.InstallInScene(widgetCanvas);
         }
 
         // ---- Leaf Prefab Builders ----
@@ -412,189 +260,6 @@ namespace TrainIdle.EditorTools
             view.ConfigureReferences(null, rt, btn, icon, lbl);
 
             return SaveAndReloadPrefab<MapStationPinView>(go, MapPinPrefabPath);
-        }
-
-        private static WagonRowItemView CreateWagonRowPrefab(PlaceholderPixelArtGenerator.SpriteBundle sprites)
-        {
-            GameObject go = new GameObject("PF_WagonListRow", typeof(RectTransform));
-            RectTransform rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0f, 1f);
-            rt.anchorMax = new Vector2(1f, 1f);
-            rt.pivot = new Vector2(0.5f, 1f);
-            rt.sizeDelta = new Vector2(0f, 30f);
-
-            UnityEngine.UI.Image bg = go.AddComponent<UnityEngine.UI.Image>();
-            bg.sprite = sprites.UiCard9Slice;
-            bg.type = UnityEngine.UI.Image.Type.Sliced;
-            bg.color = new Color(0.21f, 0.25f, 0.31f, 1f);
-
-            UnityEngine.UI.Image preview = UiBuilder.CreatePanel("WagonSpritePreview", rt, Color.white,
-                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(6f, 0f),
-                new Vector2(36f, 20f), new Vector2(0f, 0.5f), raycastTarget: false, sprite: sprites.WagonCoach);
-            preview.preserveAspect = true;
-
-            UnityEngine.UI.Text lbl = UiBuilder.CreateText("InfoLabel", rt,
-                "1. Passenger Coach Lv.0/6 [14p x1.0]", 10, Color.white, TextAnchor.MiddleLeft);
-            lbl.rectTransform.offsetMin = new Vector2(46f, 0f);
-            lbl.rectTransform.offsetMax = new Vector2(-156f, 0f);
-
-            UnityEngine.UI.Button upBtn = UiBuilder.CreateButton("UpgradeBtn", rt, "Up $28", 10,
-                new Color(0.22f, 0.48f, 0.30f), Color.white, null, out UnityEngine.UI.Text upLbl,
-                bgSprite: sprites.UiButton9Slice, sliced: true);
-            RectTransform uRt = upBtn.GetComponent<RectTransform>();
-            uRt.anchorMin = new Vector2(1f, 0.5f);
-            uRt.anchorMax = new Vector2(1f, 0.5f);
-            uRt.pivot = new Vector2(1f, 0.5f);
-            uRt.anchoredPosition = new Vector2(-74f, 0f);
-            uRt.sizeDelta = new Vector2(76f, 24f);
-
-            UnityEngine.UI.Button sellBtn = UiBuilder.CreateButton("SellBtn", rt, "Sell +$20", 10,
-                new Color(0.50f, 0.25f, 0.24f), Color.white, null, out UnityEngine.UI.Text sellLbl,
-                bgSprite: sprites.UiButton9Slice, sliced: true);
-            RectTransform sRt = sellBtn.GetComponent<RectTransform>();
-            sRt.anchorMin = new Vector2(1f, 0.5f);
-            sRt.anchorMax = new Vector2(1f, 0.5f);
-            sRt.pivot = new Vector2(1f, 0.5f);
-            sRt.anchoredPosition = new Vector2(-4f, 0f);
-            sRt.sizeDelta = new Vector2(66f, 24f);
-
-            WagonRowItemView view = go.AddComponent<WagonRowItemView>();
-            view.ConfigureReferences(bg, preview, lbl, upBtn, upLbl, sellBtn, sellLbl);
-
-            return SaveAndReloadPrefab<WagonRowItemView>(go, WagonRowPrefabPath);
-        }
-
-        private static CargoStackRowView CreateCargoRowPrefab(PlaceholderPixelArtGenerator.SpriteBundle sprites)
-        {
-            GameObject go = new GameObject("PF_CargoStackRow", typeof(RectTransform));
-            RectTransform rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0f, 1f);
-            rt.anchorMax = new Vector2(1f, 1f);
-            rt.pivot = new Vector2(0.5f, 1f);
-            rt.sizeDelta = new Vector2(0f, 25f);
-
-            UnityEngine.UI.Image bg = go.AddComponent<UnityEngine.UI.Image>();
-            bg.sprite = sprites.UiCard9Slice;
-            bg.type = UnityEngine.UI.Image.Type.Sliced;
-            bg.color = new Color(0.19f, 0.25f, 0.31f, 0.96f);
-
-            UnityEngine.UI.Image icon = UiBuilder.CreatePanel("ItemIcon", rt, Color.white,
-                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(6f, 0f),
-                new Vector2(18f, 18f), new Vector2(0f, 0.5f), raycastTarget: false, sprite: sprites.ResResinLumber);
-            icon.preserveAspect = true;
-
-            UnityEngine.UI.Text info = UiBuilder.CreateText("InfoLabel", rt,
-                "Resin Lumber x16  [16 wt • Delivery]", 10, Color.white, TextAnchor.MiddleLeft);
-            info.rectTransform.offsetMin = new Vector2(28f, 0f);
-            info.rectTransform.offsetMax = new Vector2(-84f, 0f);
-
-            UnityEngine.UI.Button actBtn = UiBuilder.CreateButton("ActionBtn", rt, "Store →", 9,
-                new Color(0.24f, 0.44f, 0.58f), Color.white, null, out UnityEngine.UI.Text actLbl,
-                bgSprite: sprites.UiButton9Slice, sliced: true);
-            RectTransform aRt = actBtn.GetComponent<RectTransform>();
-            aRt.anchorMin = new Vector2(1f, 0.5f);
-            aRt.anchorMax = new Vector2(1f, 0.5f);
-            aRt.pivot = new Vector2(1f, 0.5f);
-            aRt.anchoredPosition = new Vector2(-4f, 0f);
-            aRt.sizeDelta = new Vector2(76f, 20f);
-
-            CargoStackRowView view = go.AddComponent<CargoStackRowView>();
-            view.ConfigureReferences(bg, icon, info, actBtn, actLbl);
-
-            return SaveAndReloadPrefab<CargoStackRowView>(go, CargoRowPrefabPath);
-        }
-
-        private static QuestRowItemView CreateQuestRowPrefab(PlaceholderPixelArtGenerator.SpriteBundle sprites)
-        {
-            GameObject go = new GameObject("PF_QuestRow", typeof(RectTransform));
-            RectTransform rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0f, 1f);
-            rt.anchorMax = new Vector2(1f, 1f);
-            rt.pivot = new Vector2(0.5f, 1f);
-            rt.sizeDelta = new Vector2(0f, 43f);
-
-            UnityEngine.UI.Image bg = go.AddComponent<UnityEngine.UI.Image>();
-            bg.sprite = sprites.UiCard9Slice;
-            bg.type = UnityEngine.UI.Image.Type.Sliced;
-            bg.color = new Color(0.19f, 0.22f, 0.28f, 0.96f);
-
-            UnityEngine.UI.Image icon = UiBuilder.CreatePanel("QuestIcon", rt, Color.white,
-                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(6f, 3f),
-                new Vector2(20f, 20f), new Vector2(0f, 0.5f), raycastTarget: false, sprite: sprites.ResGeneralCrates);
-            icon.preserveAspect = true;
-
-            UnityEngine.UI.Text title = UiBuilder.CreateText("TitleText", rt,
-                "Valley Supply Run", 10, new Color(0.98f, 0.88f, 0.46f), TextAnchor.UpperLeft, FontStyle.Bold);
-            title.rectTransform.offsetMin = new Vector2(30f, 22f);
-            title.rectTransform.offsetMax = new Vector2(-72f, -3f);
-
-            UnityEngine.UI.Text details = UiBuilder.CreateText("ObjectiveAndRewardText", rt,
-                "Deliveries: 0/32  |  Reward: $65 • 15 XP • +2 Scrap Steel", 9,
-                new Color(0.84f, 0.89f, 0.95f), TextAnchor.UpperLeft);
-            details.rectTransform.offsetMin = new Vector2(30f, 9f);
-            details.rectTransform.offsetMax = new Vector2(-72f, -18f);
-
-            UnityEngine.UI.Image barBg = UiBuilder.CreatePanel("ProgressBarBg", rt,
-                new Color(0.08f, 0.10f, 0.13f, 0.95f),
-                new Vector2(0f, 0f), new Vector2(1f, 0f), Vector2.zero, Vector2.zero,
-                new Vector2(0.5f, 0f), raycastTarget: false, sprite: sprites.UiWhitePixel);
-            barBg.rectTransform.offsetMin = new Vector2(8f, 3f);
-            barBg.rectTransform.offsetMax = new Vector2(-72f, 8f);
-
-            RectTransform barFill = UiBuilder.CreatePanel("Fill", barBg.transform,
-                new Color(0.28f, 0.72f, 0.42f, 1f),
-                new Vector2(0f, 0f), new Vector2(0.25f, 1f), Vector2.zero, Vector2.zero,
-                new Vector2(0f, 0.5f), raycastTarget: false, sprite: sprites.UiWhitePixel).rectTransform;
-
-            UnityEngine.UI.Button claimBtn = UiBuilder.CreateButton("ClaimBtn", rt, "0%", 10,
-                new Color(0.26f, 0.29f, 0.35f), Color.white, null, out UnityEngine.UI.Text claimLbl,
-                bgSprite: sprites.UiButton9Slice, sliced: true);
-            RectTransform cRt = claimBtn.GetComponent<RectTransform>();
-            cRt.anchorMin = new Vector2(1f, 0.5f);
-            cRt.anchorMax = new Vector2(1f, 0.5f);
-            cRt.pivot = new Vector2(1f, 0.5f);
-            cRt.anchoredPosition = new Vector2(-5f, 0f);
-            cRt.sizeDelta = new Vector2(62f, 31f);
-
-            QuestRowItemView view = go.AddComponent<QuestRowItemView>();
-            view.ConfigureReferences(bg, icon, title, details, barFill, claimBtn, claimLbl);
-
-            return SaveAndReloadPrefab<QuestRowItemView>(go, QuestRowPrefabPath);
-        }
-
-        private static ActionButtonItemView CreateActionButtonPrefab(
-            string path, string name, Sprite buttonSprite, Color bgColor, bool includeIconSlot)
-        {
-            GameObject go = new GameObject(name, typeof(RectTransform));
-            RectTransform rt = go.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(120f, 28f);
-
-            UnityEngine.UI.Image bg = go.AddComponent<UnityEngine.UI.Image>();
-            bg.sprite = buttonSprite;
-            bg.type = UnityEngine.UI.Image.Type.Sliced;
-            bg.color = bgColor;
-
-            UnityEngine.UI.Button btn = go.AddComponent<UnityEngine.UI.Button>();
-            btn.targetGraphic = bg;
-
-            UnityEngine.UI.Image icon = null;
-            if (includeIconSlot)
-            {
-                icon = UiBuilder.CreatePanel("Icon", rt, Color.white,
-                    new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(5f, 0f),
-                    new Vector2(24f, 14f), new Vector2(0f, 0.5f), raycastTarget: false);
-                icon.preserveAspect = true;
-            }
-
-            UnityEngine.UI.Text lbl = UiBuilder.CreateText("Label", rt, "Action", 10,
-                Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-            lbl.rectTransform.offsetMin = new Vector2(includeIconSlot ? 30f : 4f, 2f);
-            lbl.rectTransform.offsetMax = new Vector2(-4f, -2f);
-
-            ActionButtonItemView view = go.AddComponent<ActionButtonItemView>();
-            view.ConfigureReferences(btn, bg, icon, lbl);
-
-            return SaveAndReloadPrefab<ActionButtonItemView>(go, path);
         }
 
         // ---- Composite Prefab Builders ----
@@ -913,479 +578,6 @@ namespace TrainIdle.EditorTools
             return SaveAndReloadPrefab<MiniMapWidgetView>(go, MiniMapPrefabPath);
         }
 
-        private static GameObject CreateCompactPillPrefab(PlaceholderPixelArtGenerator.SpriteBundle sprites)
-        {
-            UnityEngine.UI.Image pill = UiBuilder.CreatePanel("PF_CompactHudPill", null,
-                new Color(0.14f, 0.16f, 0.21f, 0.95f),
-                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(12f, 236f),
-                new Vector2(960f, 34f), new Vector2(0f, 0f),
-                sprite: sprites.UiPanel9Slice, sliced: true);
-
-            UnityEngine.UI.Text moneyTxt = UiBuilder.CreateText("MoneyText", pill.transform, "$25.00  (+$180/m)", 13,
-                new Color(0.98f, 0.86f, 0.38f), TextAnchor.MiddleLeft, FontStyle.Bold);
-            moneyTxt.rectTransform.anchorMin = new Vector2(0f, 0f);
-            moneyTxt.rectTransform.anchorMax = new Vector2(0f, 1f);
-            moneyTxt.rectTransform.pivot = new Vector2(0f, 0.5f);
-            moneyTxt.rectTransform.anchoredPosition = new Vector2(12f, 0f);
-            moneyTxt.rectTransform.sizeDelta = new Vector2(190f, 0f);
-
-            UnityEngine.UI.Text statusTxt = UiBuilder.CreateText("StatusText", pill.transform,
-                "Oakridge → Lakeside • 14.0 u/s", 12, new Color(0.84f, 0.88f, 0.94f), TextAnchor.MiddleLeft);
-            statusTxt.rectTransform.anchorMin = new Vector2(0f, 0f);
-            statusTxt.rectTransform.anchorMax = new Vector2(1f, 1f);
-            statusTxt.rectTransform.offsetMin = new Vector2(206f, 0f);
-            statusTxt.rectTransform.offsetMax = new Vector2(-496f, 0f);
-
-            UnityEngine.UI.Text cargoTxt = UiBuilder.CreateText("CargoText", pill.transform, "Cargo 16/16", 11,
-                new Color(0.76f, 0.88f, 0.96f), TextAnchor.MiddleRight, FontStyle.Bold);
-            cargoTxt.rectTransform.anchorMin = new Vector2(1f, 0f);
-            cargoTxt.rectTransform.anchorMax = new Vector2(1f, 1f);
-            cargoTxt.rectTransform.pivot = new Vector2(1f, 0.5f);
-            cargoTxt.rectTransform.anchoredPosition = new Vector2(-390f, 0f);
-            cargoTxt.rectTransform.sizeDelta = new Vector2(102f, 0f);
-
-            UnityEngine.UI.Button cargoAlertBtn = UiBuilder.CreateButton("CargoOrAlertBtn", pill.transform,
-                "Cargo & Quests", 10, new Color(0.24f, 0.34f, 0.46f), Color.white, null, out _,
-                bgSprite: sprites.UiButton9Slice, sliced: true);
-            RectTransform caRt = cargoAlertBtn.GetComponent<RectTransform>();
-            caRt.anchorMin = new Vector2(1f, 0.5f);
-            caRt.anchorMax = new Vector2(1f, 0.5f);
-            caRt.pivot = new Vector2(1f, 0.5f);
-            caRt.anchoredPosition = new Vector2(-282f, 0f);
-            caRt.sizeDelta = new Vector2(104f, 24f);
-
-            UnityEngine.UI.Text condTxt = UiBuilder.CreateText("ConditionText", pill.transform, "Cond 100%", 11,
-                new Color(0.55f, 0.94f, 0.62f), TextAnchor.MiddleRight, FontStyle.Bold);
-            condTxt.rectTransform.anchorMin = new Vector2(1f, 0f);
-            condTxt.rectTransform.anchorMax = new Vector2(1f, 1f);
-            condTxt.rectTransform.pivot = new Vector2(1f, 0.5f);
-            condTxt.rectTransform.anchoredPosition = new Vector2(-192f, 0f);
-            condTxt.rectTransform.sizeDelta = new Vector2(86f, 0f);
-
-            UnityEngine.UI.Button qrBtn = UiBuilder.CreateButton("QuickRepairBtn", pill.transform,
-                "Fix $9", 10, new Color(0.72f, 0.36f, 0.16f), Color.white, null, out _,
-                bgSprite: sprites.UiButton9Slice, sliced: true);
-            RectTransform qrRt = qrBtn.GetComponent<RectTransform>();
-            qrRt.anchorMin = new Vector2(1f, 0.5f);
-            qrRt.anchorMax = new Vector2(1f, 0.5f);
-            qrRt.pivot = new Vector2(1f, 0.5f);
-            qrRt.anchoredPosition = new Vector2(-104f, 0f);
-            qrRt.sizeDelta = new Vector2(84f, 24f);
-
-            UnityEngine.UI.Button manageBtn = UiBuilder.CreateButton("ToggleManageBtn", pill.transform,
-                "▲ Manage", 11, new Color(0.24f, 0.42f, 0.62f), Color.white, null, out _,
-                bgSprite: sprites.UiButton9Slice, sliced: true);
-            RectTransform btnRt = manageBtn.GetComponent<RectTransform>();
-            btnRt.anchorMin = new Vector2(1f, 0.5f);
-            btnRt.anchorMax = new Vector2(1f, 0.5f);
-            btnRt.pivot = new Vector2(1f, 0.5f);
-            btnRt.anchoredPosition = new Vector2(-6f, 0f);
-            btnRt.sizeDelta = new Vector2(94f, 24f);
-
-            return SaveAndReloadPrefabObject(pill.gameObject, CompactPillPrefabPath);
-        }
-
-        private static GameObject CreateManagementDrawerPrefab(
-            PlaceholderPixelArtGenerator.SpriteBundle sprites,
-            ActionButtonItemView shopBtnPf,
-            ActionButtonItemView stopBtnPf,
-            WagonRowItemView rowPf,
-            CargoStackRowView cargoRowPf,
-            QuestRowItemView questRowPf,
-            DefinitionDatabase db,
-            GameBalance balance)
-        {
-            UnityEngine.UI.Image drawerBg = UiBuilder.CreatePanel("PF_FullManagementDrawer", null,
-                new Color(0.11f, 0.13f, 0.17f, 0.97f),
-                new Vector2(0f, 0f), new Vector2(0.77f, 0f), new Vector2(0f, 230f),
-                new Vector2(-8f, 282f), new Vector2(0f, 0f),
-                sprite: sprites.UiPanel9Slice, sliced: true);
-
-            // Top Tab Switcher Bar (24px tall)
-            RectTransform tabBar = UiBuilder.CreateRect("TabBar", drawerBg.transform,
-                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -5f),
-                new Vector2(-16f, 24f), new Vector2(0.5f, 1f));
-
-            PlaceRowButton(UiBuilder.CreateButton("FleetTabBtn", tabBar,
-                "1. FLEET, MAINTENANCE & ROUTES", 10,
-                new Color(0.24f, 0.46f, 0.64f, 1f), Color.white, null, out _,
-                bgSprite: sprites.UiButton9Slice, sliced: true), 0f, 0.495f);
-
-            PlaceRowButton(UiBuilder.CreateButton("CargoQuestsTabBtn", tabBar,
-                "2. CARGO, STORAGE & QUESTS", 10,
-                new Color(0.18f, 0.21f, 0.26f, 1f), Color.white, null, out _,
-                bgSprite: sprites.UiButton9Slice, sliced: true), 0.505f, 1f);
-
-            // =========================================================================
-            // TAB 1: FLEET, MAINTENANCE & ROUTES
-            // =========================================================================
-            RectTransform fleetTab = UiBuilder.CreateRect("FleetTabContent", drawerBg.transform,
-                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            fleetTab.offsetMin = new Vector2(0f, 0f);
-            fleetTab.offsetMax = new Vector2(0f, -30f);
-
-            // Column 1: Locomotive, Set Wall & Maintenance
-            RectTransform col1 = CreateDrawerCard("LocomotiveCard", fleetTab, 0.008f, 0.315f, sprites.UiCard9Slice);
-            UnityEngine.UI.Text lHdr = UiBuilder.CreateText("Header", col1, "TRAIN 1 — Red Tank Engine Lv.0/6", 12,
-                new Color(0.98f, 0.84f, 0.40f), TextAnchor.UpperLeft, FontStyle.Bold);
-            lHdr.rectTransform.offsetMin = new Vector2(10f, 10f);
-            lHdr.rectTransform.offsetMax = new Vector2(-10f, -6f);
-
-            UnityEngine.UI.Image wallBg = UiBuilder.CreatePanel("SetWallBanner", col1,
-                new Color(0.20f, 0.24f, 0.30f, 0.95f),
-                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -26f),
-                new Vector2(-16f, 28f), new Vector2(0.5f, 1f),
-                sprite: sprites.UiCard9Slice, sliced: true);
-            UnityEngine.UI.Text wallTxt = UiBuilder.CreateText("Text", wallBg.transform,
-                "Rusty Steam Set Tier 1 • Upgrade cap Lv.6", 10, new Color(0.86f, 0.92f, 0.98f), TextAnchor.MiddleLeft);
-            wallTxt.rectTransform.offsetMin = new Vector2(6f, 1f);
-            wallTxt.rectTransform.offsetMax = new Vector2(-6f, -1f);
-
-            UnityEngine.UI.Text lStats = UiBuilder.CreateText("Stats", col1,
-                "Speed: 14.0 u/s (base 14.0)  Trips: 0\nPassengers: 14 (x1.00)  Cargo: 16.0/16\nGross: +$180/m   Wear: -$8/m   Last: +$0",
-                11, new Color(0.86f, 0.90f, 0.95f), TextAnchor.UpperLeft);
-            lStats.rectTransform.offsetMin = new Vector2(10f, 94f);
-            lStats.rectTransform.offsetMax = new Vector2(-10f, -58f);
-
-            UnityEngine.UI.Image condBg = UiBuilder.CreatePanel("ConditionBarBg", col1,
-                new Color(0.09f, 0.11f, 0.14f),
-                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 70f),
-                new Vector2(-16f, 18f), new Vector2(0.5f, 0f), sprite: sprites.UiWhitePixel);
-            UiBuilder.CreatePanel("Fill", condBg.transform,
-                new Color(0.26f, 0.66f, 0.38f),
-                new Vector2(0f, 0f), new Vector2(1f, 1f), Vector2.zero, Vector2.zero, new Vector2(0f, 0.5f),
-                sprite: sprites.UiWhitePixel);
-            UiBuilder.CreateText("Label", condBg.transform, "Condition: 100%", 10,
-                Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-
-            RectTransform maintRow = UiBuilder.CreateRect("MaintRow", col1,
-                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 40f),
-                new Vector2(-16f, 26f), new Vector2(0.5f, 0f));
-
-            PlaceRowButton(UiBuilder.CreateButton("RepairBtn", maintRow, "Condition OK", 10,
-                new Color(0.62f, 0.34f, 0.16f), Color.white, null, out _, bgSprite: sprites.UiButton9Slice, sliced: true), 0f, 0.32f);
-            PlaceRowButton(UiBuilder.CreateButton("OverhaulBtn", maintRow, "Check-Up $34", 10,
-                new Color(0.24f, 0.44f, 0.58f), Color.white, null, out _, bgSprite: sprites.UiButton9Slice, sliced: true), 0.33f, 0.68f);
-            PlaceRowButton(UiBuilder.CreateButton("AutoRepairBtn", maintRow, "Auto @50%: OFF", 10,
-                new Color(0.28f, 0.31f, 0.38f), Color.white, null, out _, bgSprite: sprites.UiButton9Slice, sliced: true), 0.69f, 1f);
-
-            UnityEngine.UI.Button upLocoBtn = UiBuilder.CreateButton("UpgradeLocoBtn", col1, "Upgrade Locomotive ($45)", 11,
-                new Color(0.22f, 0.50f, 0.30f), Color.white, null, out _, bgSprite: sprites.UiButton9Slice, sliced: true);
-            RectTransform upRt = upLocoBtn.GetComponent<RectTransform>();
-            upRt.anchorMin = new Vector2(0f, 0f);
-            upRt.anchorMax = new Vector2(1f, 0f);
-            upRt.pivot = new Vector2(0.5f, 0f);
-            upRt.anchoredPosition = new Vector2(0f, 8f);
-            upRt.sizeDelta = new Vector2(-16f, 28f);
-
-            // Column 2: Wagons & Shop
-            RectTransform col2 = CreateDrawerCard("WagonsCard", fleetTab, 0.322f, 0.662f, sprites.UiCard9Slice);
-            UnityEngine.UI.Text wHdr = UiBuilder.CreateText("Header", col2, "WAGONS (2 / 4 SLOTS)", 12,
-                new Color(0.98f, 0.84f, 0.40f), TextAnchor.UpperLeft, FontStyle.Bold);
-            wHdr.rectTransform.offsetMin = new Vector2(10f, 10f);
-            wHdr.rectTransform.offsetMax = new Vector2(-10f, -6f);
-
-            RectTransform wList = UiBuilder.CreateRect("AttachedWagons", col2, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            wList.offsetMin = new Vector2(8f, 44f);
-            wList.offsetMax = new Vector2(-8f, -28f);
-
-            if (balance != null && balance.starterWagons != null && rowPf != null)
-            {
-                for (int i = 0; i < balance.starterWagons.Count; i++)
-                {
-                    WagonDef wd = balance.starterWagons[i];
-                    if (wd == null) continue;
-                    WagonRowItemView previewRow = InstantiatePrefabComponent(rowPf, wList);
-                    previewRow.name = $"PreviewWagonRow_{i}";
-                    previewRow.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -i * 34f);
-                    previewRow.Bind($"{i + 1}. {wd.DisplayName} Lv.0/6", wd.SideViewSprite, wd.VisualTint,
-                        $"Up ${wd.UpgradeCost.MoneyCostAt(0)}", true, null, $"Sell +${wd.CraftMoney * 0.5:0}", null);
-                }
-            }
-
-            RectTransform shopRow = UiBuilder.CreateRect("WagonShopRow", col2,
-                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 8f), new Vector2(-16f, 30f), new Vector2(0.5f, 0f));
-
-            if (db != null && shopBtnPf != null)
-            {
-                List<WagonDef> allWagons = new List<WagonDef>(db.All<WagonDef>());
-                float count = Mathf.Max(1, allWagons.Count);
-                for (int i = 0; i < allWagons.Count; i++)
-                {
-                    WagonDef wd = allWagons[i];
-                    ActionButtonItemView bInst = InstantiatePrefabComponent(shopBtnPf, shopRow);
-                    bInst.name = $"PreviewBuy_{wd.Id}";
-                    bInst.Bind($"+ {wd.DisplayName} (${wd.CraftMoney:0})", wd.SideViewSprite, null);
-                    RectTransform bRt = bInst.GetComponent<RectTransform>();
-                    bRt.anchorMin = new Vector2(i / count, 0f);
-                    bRt.anchorMax = new Vector2((i + 1) / count, 1f);
-                    bRt.offsetMin = new Vector2(2f, 0f);
-                    bRt.offsetMax = new Vector2(-2f, 0f);
-                }
-            }
-
-            // Column 3: Welfare, Route Editor & Dev Controls
-            RectTransform col3 = CreateDrawerCard("RouteAndDevCard", fleetTab, 0.669f, 0.992f, sprites.UiCard9Slice);
-            UnityEngine.UI.Text rHdr = UiBuilder.CreateText("Header", col3, "WELFARE, ROUTE & TEST", 12,
-                new Color(0.98f, 0.84f, 0.40f), TextAnchor.UpperLeft, FontStyle.Bold);
-            rHdr.rectTransform.offsetMin = new Vector2(10f, 10f);
-            rHdr.rectTransform.offsetMax = new Vector2(-10f, -6f);
-
-            UnityEngine.UI.Text welfTxt = UiBuilder.CreateText("WelfareStatus", col3,
-                "Pine Valley: Welfare Lv.0 (Rail Lv.0) • Cargo 0/200", 11,
-                new Color(0.62f, 0.88f, 1.0f), TextAnchor.UpperLeft, FontStyle.Bold);
-            welfTxt.rectTransform.offsetMin = new Vector2(10f, 10f);
-            welfTxt.rectTransform.offsetMax = new Vector2(-10f, -26f);
-
-            UnityEngine.UI.Text actTxt = UiBuilder.CreateText("ActiveRoute", col3, "Active: Oakridge ↔ Lakeside", 11,
-                new Color(0.78f, 0.94f, 0.80f), TextAnchor.UpperLeft);
-            actTxt.rectTransform.offsetMin = new Vector2(10f, 10f);
-            actTxt.rectTransform.offsetMax = new Vector2(-10f, -45f);
-
-            UnityEngine.UI.Text dftTxt = UiBuilder.CreateText("DraftRoute", col3, "Draft: (click map pins or +Station)", 11,
-                new Color(0.88f, 0.90f, 0.95f), TextAnchor.UpperLeft);
-            dftTxt.rectTransform.offsetMin = new Vector2(10f, 10f);
-            dftTxt.rectTransform.offsetMax = new Vector2(-10f, -63f);
-
-            RectTransform stRow = UiBuilder.CreateRect("StationButtons", col3,
-                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -84f), new Vector2(-16f, 25f), new Vector2(0.5f, 1f));
-            if (db != null && stopBtnPf != null)
-            {
-                List<StationDef> stations = new List<StationDef>(db.All<StationDef>());
-                float n = Mathf.Max(1, stations.Count);
-                for (int i = 0; i < stations.Count; i++)
-                {
-                    StationDef st = stations[i];
-                    ActionButtonItemView sInst = InstantiatePrefabComponent(stopBtnPf, stRow);
-                    sInst.name = $"PreviewStop_{st.Id}";
-                    sInst.Bind($"+{st.DisplayName.Split(' ')[0]}", null, null);
-                    RectTransform sRt = sInst.GetComponent<RectTransform>();
-                    sRt.anchorMin = new Vector2(i / n, 0f);
-                    sRt.anchorMax = new Vector2((i + 1) / n, 1f);
-                    sRt.offsetMin = new Vector2(2f, 0f);
-                    sRt.offsetMax = new Vector2(-2f, 0f);
-                }
-            }
-
-            RectTransform actRow = UiBuilder.CreateRect("RouteActions", col3,
-                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -113f), new Vector2(-16f, 25f), new Vector2(0.5f, 1f));
-            PlaceRowButton(UiBuilder.CreateButton("ModeBtn", actRow, "Mode: Ping-Pong ↔", 10,
-                new Color(0.32f, 0.34f, 0.44f), Color.white, null, out _, bgSprite: sprites.UiButton9Slice, sliced: true), 0f, 0.44f);
-            PlaceRowButton(UiBuilder.CreateButton("ApplyRouteBtn", actRow, "Apply Route", 10,
-                new Color(0.22f, 0.50f, 0.30f), Color.white, null, out _, bgSprite: sprites.UiButton9Slice, sliced: true), 0.45f, 0.78f);
-            PlaceRowButton(UiBuilder.CreateButton("ClearRouteBtn", actRow, "Clear", 10,
-                new Color(0.48f, 0.25f, 0.25f), Color.white, null, out _, bgSprite: sprites.UiButton9Slice, sliced: true), 0.79f, 1f);
-
-            UnityEngine.UI.Text fbTxt = UiBuilder.CreateText("Feedback", col3,
-                "Tip: Click trackside salvage crates on the rails! Store materials at stops.", 10,
-                new Color(0.95f, 0.78f, 0.42f), TextAnchor.MiddleLeft);
-            fbTxt.rectTransform.anchorMin = new Vector2(0f, 0f);
-            fbTxt.rectTransform.anchorMax = new Vector2(1f, 0f);
-            fbTxt.rectTransform.pivot = new Vector2(0.5f, 0f);
-            fbTxt.rectTransform.anchoredPosition = new Vector2(0f, 38f);
-            fbTxt.rectTransform.sizeDelta = new Vector2(-20f, 26f);
-
-            RectTransform devRow = UiBuilder.CreateRect("DevRow", col3,
-                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 8f), new Vector2(-16f, 26f), new Vector2(0.5f, 0f));
-            PlaceRowButton(UiBuilder.CreateButton("SpeedBtn", devRow, "Speed: 1x", 10,
-                new Color(0.28f, 0.32f, 0.40f), Color.white, null, out _, bgSprite: sprites.UiButton9Slice, sliced: true), 0f, 0.27f);
-            PlaceRowButton(UiBuilder.CreateButton("OfflineBtn", devRow, "+1h Offline", 10,
-                new Color(0.28f, 0.32f, 0.40f), Color.white, null, out _, bgSprite: sprites.UiButton9Slice, sliced: true), 0.28f, 0.55f);
-            PlaceRowButton(UiBuilder.CreateButton("BgBtn", devRow, "Sky / Alpha", 10,
-                new Color(0.28f, 0.32f, 0.40f), Color.white, null, out _, bgSprite: sprites.UiButton9Slice, sliced: true), 0.56f, 0.81f);
-            PlaceRowButton(UiBuilder.CreateButton("SaveBtn", devRow, "Save", 10,
-                new Color(0.28f, 0.32f, 0.40f), Color.white, null, out _, bgSprite: sprites.UiButton9Slice, sliced: true), 0.82f, 1f);
-
-            // =========================================================================
-            // TAB 2: CARGO HOLD (+OVERLOAD), UNIVERSAL STORAGE & CONTRACTS / QUESTS
-            // =========================================================================
-            RectTransform cargoTab = UiBuilder.CreateRect("CargoQuestsTabContent", drawerBg.transform,
-                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            cargoTab.offsetMin = new Vector2(0f, 0f);
-            cargoTab.offsetMax = new Vector2(0f, -30f);
-
-            // Tab 2 Column 1: Train Cargo Hold & +10% Overload Bar
-            RectTransform cCol1 = CreateDrawerCard("TrainCargoCard", cargoTab, 0.008f, 0.335f, sprites.UiCard9Slice);
-            UnityEngine.UI.Text tcHdr = UiBuilder.CreateText("Header", cCol1, "TRAIN 1 CARGO HOLD", 12,
-                new Color(0.98f, 0.84f, 0.40f), TextAnchor.UpperLeft, FontStyle.Bold);
-            tcHdr.rectTransform.offsetMin = new Vector2(10f, 10f);
-            tcHdr.rectTransform.offsetMax = new Vector2(-10f, -6f);
-
-            UnityEngine.UI.Text dockBadge = UiBuilder.CreateText("DockTransferBadge", cCol1,
-                "● DOCKED @ OAKRIDGE (Transfers Open)", 10,
-                new Color(0.55f, 0.94f, 0.62f), TextAnchor.UpperLeft, FontStyle.Bold);
-            dockBadge.rectTransform.offsetMin = new Vector2(10f, 10f);
-            dockBadge.rectTransform.offsetMax = new Vector2(-10f, -24f);
-
-            UnityEngine.UI.Image weightBarBg = UiBuilder.CreatePanel("WeightBarBg", cCol1,
-                new Color(0.08f, 0.10f, 0.13f, 0.98f),
-                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -41f),
-                new Vector2(-16f, 18f), new Vector2(0.5f, 1f), sprite: sprites.UiWhitePixel);
-
-            UiBuilder.CreatePanel("DeliveriesFill", weightBarBg.transform,
-                new Color(0.24f, 0.56f, 0.80f, 1f),
-                new Vector2(0f, 0f), new Vector2(0.909f, 1f), Vector2.zero, Vector2.zero,
-                new Vector2(0f, 0.5f), raycastTarget: false, sprite: sprites.UiWhitePixel);
-
-            UiBuilder.CreatePanel("MaterialsFill", weightBarBg.transform,
-                new Color(0.84f, 0.62f, 0.22f, 1f),
-                new Vector2(0.909f, 0f), new Vector2(0.909f, 1f), Vector2.zero, Vector2.zero,
-                new Vector2(0f, 0.5f), raycastTarget: false, sprite: sprites.UiWhitePixel);
-
-            UiBuilder.CreatePanel("OverloadFill", weightBarBg.transform,
-                new Color(0.88f, 0.30f, 0.20f, 1f),
-                new Vector2(0.909f, 0f), new Vector2(0.909f, 1f), Vector2.zero, Vector2.zero,
-                new Vector2(0f, 0.5f), raycastTarget: false, sprite: sprites.UiWhitePixel);
-
-            UiBuilder.CreatePanel("NormalCapTick", weightBarBg.transform,
-                new Color(0.95f, 0.95f, 0.98f, 0.85f),
-                new Vector2(0.909f, 0f), new Vector2(0.909f, 1f), Vector2.zero, new Vector2(2f, 0f),
-                new Vector2(0.5f, 0.5f), raycastTarget: false, sprite: sprites.UiWhitePixel);
-
-            UiBuilder.CreateText("Label", weightBarBg.transform,
-                "Weight: 16.0 / 16.0 (+10% max 17.6) • Deliv 16 / Mat 0", 9,
-                Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-
-            RectTransform trainCargoRows = UiBuilder.CreateRect("TrainCargoRows", cCol1,
-                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            trainCargoRows.offsetMin = new Vector2(8f, 38f);
-            trainCargoRows.offsetMax = new Vector2(-8f, -63f);
-
-            if (cargoRowPf != null)
-            {
-                CargoStackRowView previewCargo = InstantiatePrefabComponent(cargoRowPf, trainCargoRows);
-                previewCargo.name = "PreviewCargoRow_0";
-                previewCargo.GetComponent<RectTransform>().anchoredPosition = Vector2.zero;
-                previewCargo.Bind("Resin Lumber x16  [16 wt • Delivery]", sprites.ResResinLumber, Color.white,
-                    new Color(0.19f, 0.25f, 0.31f, 0.96f), showAction: false, actionText: "", actionInteractable: false, onAction: null);
-            }
-
-            RectTransform cargoActionsRow = UiBuilder.CreateRect("CargoActionsRow", cCol1,
-                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 7f),
-                new Vector2(-16f, 26f), new Vector2(0.5f, 0f));
-
-            PlaceRowButton(UiBuilder.CreateButton("StoreAllMaterialsBtn", cargoActionsRow, "Store Mats Now", 10,
-                new Color(0.24f, 0.44f, 0.58f), Color.white, null, out _,
-                bgSprite: sprites.UiButton9Slice, sliced: true), 0f, 0.49f);
-
-            PlaceRowButton(UiBuilder.CreateButton("AutoStoreBtn", cargoActionsRow, "Auto-Store: OFF", 10,
-                new Color(0.28f, 0.31f, 0.38f), Color.white, null, out _,
-                bgSprite: sprites.UiButton9Slice, sliced: true), 0.51f, 1f);
-
-            // Tab 2 Column 2: Station Universal Storage & Trackside Salvage Button
-            RectTransform cCol2 = CreateDrawerCard("UniversalStorageCard", cargoTab, 0.342f, 0.655f, sprites.UiCard9Slice);
-            UnityEngine.UI.Text uHdr = UiBuilder.CreateText("Header", cCol2, "UNIVERSAL STORAGE (AT STOPS)", 12,
-                new Color(0.98f, 0.84f, 0.40f), TextAnchor.UpperLeft, FontStyle.Bold);
-            uHdr.rectTransform.offsetMin = new Vector2(10f, 10f);
-            uHdr.rectTransform.offsetMax = new Vector2(-10f, -6f);
-
-            RectTransform univRows = UiBuilder.CreateRect("UniversalRows", cCol2,
-                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            univRows.offsetMin = new Vector2(8f, 38f);
-            univRows.offsetMax = new Vector2(-8f, -28f);
-
-            UnityEngine.UI.Text emptyHint = UiBuilder.CreateText("EmptyHintText", cCol2,
-                "Universal Storage is empty.\n\nSalvage Scrap Steel & Brass Gears from trackside crates, random travel events, or contracts, then Store them when docked to free delivery capacity!",
-                10, new Color(0.76f, 0.82f, 0.88f), TextAnchor.UpperLeft);
-            emptyHint.rectTransform.offsetMin = new Vector2(12f, 42f);
-            emptyHint.rectTransform.offsetMax = new Vector2(-12f, -32f);
-
-            UnityEngine.UI.Button grabBtn = UiBuilder.CreateButton("GrabTracksideBtn", cCol2,
-                "Scanning rails for trackside salvage crates...", 10,
-                new Color(0.22f, 0.25f, 0.30f), Color.white, null, out _,
-                bgSprite: sprites.UiButton9Slice, sliced: true);
-            RectTransform grabRt = grabBtn.GetComponent<RectTransform>();
-            grabRt.anchorMin = new Vector2(0f, 0f);
-            grabRt.anchorMax = new Vector2(1f, 0f);
-            grabRt.pivot = new Vector2(0.5f, 0f);
-            grabRt.anchoredPosition = new Vector2(0f, 7f);
-            grabRt.sizeDelta = new Vector2(-16f, 26f);
-
-            // Tab 2 Column 3: Active Contracts / Quests & Random Travel Events
-            RectTransform cCol3 = CreateDrawerCard("QuestsAndEventsCard", cargoTab, 0.662f, 0.992f, sprites.UiCard9Slice);
-            UnityEngine.UI.Text qHdr = UiBuilder.CreateText("Header", cCol3, "CONTRACTS & ENCOUNTERS  (XP: 0)", 12,
-                new Color(0.98f, 0.84f, 0.40f), TextAnchor.UpperLeft, FontStyle.Bold);
-            qHdr.rectTransform.offsetMin = new Vector2(10f, 10f);
-            qHdr.rectTransform.offsetMax = new Vector2(-10f, -6f);
-
-            UnityEngine.UI.Image evPanel = UiBuilder.CreatePanel("TravelEventPanel", cCol3,
-                new Color(0.28f, 0.21f, 0.12f, 0.97f),
-                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -25f),
-                new Vector2(-16f, 60f), new Vector2(0.5f, 1f),
-                sprite: sprites.UiCard9Slice, sliced: true);
-
-            UnityEngine.UI.Text evPrompt = UiBuilder.CreateText("PromptText", evPanel.transform,
-                "★ Abandoned Siding (30s): Rusted boiler plates beside the ballast.", 9,
-                new Color(1.00f, 0.92f, 0.72f), TextAnchor.UpperLeft, FontStyle.Bold);
-            evPrompt.rectTransform.offsetMin = new Vector2(6f, 27f);
-            evPrompt.rectTransform.offsetMax = new Vector2(-6f, -3f);
-
-            UnityEngine.UI.Button evABtn = UiBuilder.CreateButton("ChoiceABtn", evPanel.transform,
-                "Pry Loose Steel (-4% Cond)", 9,
-                new Color(0.68f, 0.42f, 0.14f), Color.white, null, out _,
-                bgSprite: sprites.UiButton9Slice, sliced: true);
-            RectTransform evARt = evABtn.GetComponent<RectTransform>();
-            evARt.anchorMin = new Vector2(0.02f, 0f);
-            evARt.anchorMax = new Vector2(0.53f, 0f);
-            evARt.pivot = new Vector2(0.5f, 0f);
-            evARt.anchoredPosition = new Vector2(0f, 4f);
-            evARt.sizeDelta = new Vector2(0f, 21f);
-
-            UnityEngine.UI.Button evBBtn = UiBuilder.CreateButton("ChoiceBBtn", evPanel.transform,
-                "Keep Rolling (+$8)", 9,
-                new Color(0.24f, 0.42f, 0.32f), Color.white, null, out _,
-                bgSprite: sprites.UiButton9Slice, sliced: true);
-            RectTransform evBRt = evBBtn.GetComponent<RectTransform>();
-            evBRt.anchorMin = new Vector2(0.55f, 0f);
-            evBRt.anchorMax = new Vector2(0.98f, 0f);
-            evBRt.pivot = new Vector2(0.5f, 0f);
-            evBRt.anchoredPosition = new Vector2(0f, 4f);
-            evBRt.sizeDelta = new Vector2(0f, 21f);
-            evPanel.gameObject.SetActive(false);
-
-            UnityEngine.UI.Text clearHint = UiBuilder.CreateText("LineClearHint", cCol3,
-                "Rails clear — random encounters appear while travelling.", 10,
-                new Color(0.70f, 0.84f, 0.76f), TextAnchor.MiddleLeft);
-            clearHint.rectTransform.anchorMin = new Vector2(0f, 1f);
-            clearHint.rectTransform.anchorMax = new Vector2(1f, 1f);
-            clearHint.rectTransform.pivot = new Vector2(0.5f, 1f);
-            clearHint.rectTransform.anchoredPosition = new Vector2(0f, -24f);
-            clearHint.rectTransform.sizeDelta = new Vector2(-20f, 18f);
-
-            RectTransform questRows = UiBuilder.CreateRect("QuestRows", cCol3,
-                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            questRows.offsetMin = new Vector2(8f, 26f);
-            questRows.offsetMax = new Vector2(-8f, -45f);
-
-            if (db != null && questRowPf != null)
-            {
-                int qIdx = 0;
-                foreach (QuestDef qd in db.All<QuestDef>())
-                {
-                    if (qd == null || qd.Prerequisites.Count > 0 || qIdx >= 2) continue;
-                    QuestRowItemView qPrev = InstantiatePrefabComponent(questRowPf, questRows);
-                    qPrev.name = $"PreviewQuest_{qd.Id}";
-                    qPrev.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -qIdx * 46f);
-                    qPrev.Bind(qd.DisplayName, qd.Description, qd.Icon, 0f, false, "0%",
-                        new Color(0.19f, 0.22f, 0.28f, 0.96f), new Color(0.26f, 0.29f, 0.35f, 1f), null);
-                    qIdx++;
-                }
-            }
-
-            UnityEngine.UI.Text cargoFb = UiBuilder.CreateText("FeedbackText", cCol3,
-                "Tip: Click trackside salvage on the rails! Overloading (+10%) tosses excess deliveries.", 9,
-                new Color(0.95f, 0.78f, 0.42f), TextAnchor.MiddleLeft);
-            cargoFb.rectTransform.anchorMin = new Vector2(0f, 0f);
-            cargoFb.rectTransform.anchorMax = new Vector2(1f, 0f);
-            cargoFb.rectTransform.pivot = new Vector2(0.5f, 0f);
-            cargoFb.rectTransform.anchoredPosition = new Vector2(0f, 5f);
-            cargoFb.rectTransform.sizeDelta = new Vector2(-18f, 20f);
-
-            cargoTab.gameObject.SetActive(false);
-
-            return SaveAndReloadPrefabObject(drawerBg.gameObject, ManagementDrawerPrefabPath);
-        }
-
         // ---- Helpers ----
 
         private static GameObject BuildSimulatedDesktopBackdrop(Transform parent, Sprite pixelSprite)
@@ -1415,32 +607,6 @@ namespace TrainIdle.EditorTools
             return backdrop.gameObject;
         }
 
-        private static RectTransform CreateDrawerCard(string name, Transform parent, float xMin, float xMax, Sprite cardSprite)
-        {
-            UnityEngine.UI.Image card = UiBuilder.CreatePanel(name, parent, new Color(0.16f, 0.19f, 0.24f, 0.97f),
-                new Vector2(xMin, 0f), new Vector2(xMax, 1f), Vector2.zero, Vector2.zero,
-                sprite: cardSprite, sliced: true);
-            card.rectTransform.offsetMin = new Vector2(0f, 6f);
-            card.rectTransform.offsetMax = new Vector2(0f, -6f);
-            return card.rectTransform;
-        }
-
-        private static void PlaceRowButton(UnityEngine.UI.Button btn, float x0, float x1)
-        {
-            RectTransform rt = btn.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(x0, 0f);
-            rt.anchorMax = new Vector2(x1, 1f);
-            rt.offsetMin = new Vector2(1f, 0f);
-            rt.offsetMax = new Vector2(-1f, 0f);
-        }
-
-        private static T FindComp<T>(Transform parent, string relativePath) where T : Component
-        {
-            if (parent == null) return null;
-            Transform child = parent.Find(relativePath);
-            return child != null ? child.GetComponent<T>() : null;
-        }
-
         private static T InstantiatePrefabComponent<T>(T prefabComp, Transform parent) where T : Component
         {
             GameObject instGo = (GameObject)PrefabUtility.InstantiatePrefab(prefabComp.gameObject, parent);
@@ -1452,13 +618,6 @@ namespace TrainIdle.EditorTools
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(tempRoot, path);
             Object.DestroyImmediate(tempRoot);
             return saved != null ? saved.GetComponent<T>() : AssetDatabase.LoadAssetAtPath<T>(path);
-        }
-
-        private static GameObject SaveAndReloadPrefabObject(GameObject tempRoot, string path)
-        {
-            GameObject saved = PrefabUtility.SaveAsPrefabAsset(tempRoot, path);
-            Object.DestroyImmediate(tempRoot);
-            return saved != null ? saved : AssetDatabase.LoadAssetAtPath<GameObject>(path);
         }
 
         private static void EnsureAssetFolder(string folderPath)

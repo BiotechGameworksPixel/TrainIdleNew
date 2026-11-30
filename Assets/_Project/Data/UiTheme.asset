@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb122e87ea81ff04a851984571252cef, type: 3}
+  m_Name: UiTheme
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTheme
+  panelFrame: {fileID: 21300000, guid: 0de4cf48395f6254cb3e19d93376289e, type: 3}
+  panelInset: {fileID: 21300000, guid: 845a79806d5d81d458af1bcf9cbec505, type: 3}
+  panelTitleTab: {fileID: 21300000, guid: 61542a7b13efdfd4aaa191745cd15c51, type: 3}
+  panelCloseButton: {fileID: 21300000, guid: cfc55f13cf34e804bab56902ba399324, type: 3}
+  toastBackground: {fileID: 21300000, guid: 9825d5afa4dba0747bc10a663cfb9aad, type: 3}
+  buttonPrimary: {fileID: 21300000, guid: 6e9fd8414c703384eb8220345cebf6f8, type: 3}
+  buttonSecondary: {fileID: 21300000, guid: 332ad0909a79c264995011ec0628a1da, type: 3}
+  buttonDanger: {fileID: 21300000, guid: a6127a1ed4e50e74ab126c4d1951da65, type: 3}
+  buttonAccent: {fileID: 21300000, guid: 755dcb03da9da6a48a95985dd64996b4, type: 3}
+  buttonDisabled: {fileID: 21300000, guid: 25cf51cab441fb44088a1755bbdcf6e0, type: 3}
+  railFrame: {fileID: 21300000, guid: cc93c32ce679e114bbb09ad88ae03340, type: 3}
+  railButton: {fileID: 21300000, guid: 957f62f7abbbc2d4e9400c0f59be6c56, type: 3}
+  railButtonActive: {fileID: 21300000, guid: 29908e79eb7524949a0a8d1266d625b4, type: 3}
+  iconProfile: {fileID: 21300000, guid: 3f4fd8cf47fdba44e8d3499e1aac9754, type: 3}
+  iconShop: {fileID: 21300000, guid: 74213a9d72dd20b4e9da6e2eb28ad325, type: 3}
+  iconQuests: {fileID: 21300000, guid: 62423e2f05cca0a4d9734d15877d9ced, type: 3}
+  iconSettings: {fileID: 21300000, guid: 8cc3cd7413680594796eac8d84a329d2, type: 3}
+  iconInventory: {fileID: 21300000, guid: 0cfc7a1742a5f7344874331c31ebf800, type: 3}
+  iconTrain: {fileID: 21300000, guid: 69d0753f8de2742489f9db893d4ab946, type: 3}
+  iconFreeSlot: {fileID: 21300000, guid: 8af9ffd63134600449d832a509f6d7e2, type: 3}
+  iconSwitchTrain: {fileID: 21300000, guid: 84f157781afc5ba4592dbc8b71280960, type: 3}
+  badge: {fileID: 21300000, guid: b135db2fe854692468609e9ab1d6df0e, type: 3}
+  listRow: {fileID: 21300000, guid: 4cfbe75ad6861e94e9b576e5fcefde06, type: 3}
+  listRowHighlight: {fileID: 21300000, guid: 92afc935ba6464f4895b478cf0da9683, type: 3}
+  itemSlot: {fileID: 21300000, guid: 50dd93269088f394c9dcd26d0f0418c0, type: 3}
+  barBackground: {fileID: 21300000, guid: b697dbdb26ca683488a580eb33b9f207, type: 3}
+  barFillCondition: {fileID: 21300000, guid: 3a980828414d03748a3ed565ac9f7543, type: 3}
+  barFillProgress: {fileID: 21300000, guid: 7a14bb52bc44feb4b81e0c5a097707e1, type: 3}
+  barFillDeliveries: {fileID: 21300000, guid: 3e741ff1db82ac042a8b27b42c33ae40, type: 3}
+  barFillMaterials: {fileID: 21300000, guid: c3cb8222a746acf4caa3b1a9ac9a32d9, type: 3}
+  barFillOverload: {fileID: 21300000, guid: ed0a411d6b01ac84ab1441af8867ca84, type: 3}
+  barMarker: {fileID: 21300000, guid: 965070e8d7fd54e459c452d3fbaeb2de, type: 3}
+  mapRouteIcon: {fileID: 21300000, guid: 062fda09ef407624cad19afbc1f27a3c, type: 3}
+  mapMoneyTab: {fileID: 21300000, guid: 7b36c9805930f7b4db08040ae7c651ed, type: 3}
+  mapScreen: {fileID: 21300000, guid: 9b37c0e273f70a2479ac2a0eb65c8e43, type: 3}
+  mapTrackLine: {fileID: 21300000, guid: d496be16f3f50154ab838961b5654324, type: 3}
+  mapRouteHighlight: {fileID: 21300000, guid: 60a230a5ff6fd494b8c1d35984131a94, type: 3}
+  controlPanelBody: {fileID: 21300000, guid: 6ba8a9c9fd0984a478286decc1f4b6e6, type: 3}
+  controlPanelSlider: {fileID: 21300000, guid: b421399dc1d88f241967b22fd8f3abfc, type: 3}
+  controlPanelLamp: {fileID: 21300000, guid: 6727a8caccd58e744974bdd904ccb226, type: 3}
+  controlPanelGauge: {fileID: 21300000, guid: 5813fa1a70380a7408782a183aaa215d, type: 3}
+  controlPanelLever: {fileID: 21300000, guid: 7f050ca2aca0f7141ae587c0e4c2977f, type: 3}
+  stripBottomBar: {fileID: 21300000, guid: 7d99adcede1fe3d49abfb1d6c2da6a2e, type: 3}
+  stripBallast: {fileID: 21300000, guid: ce7a0f61494b67f43a04a65d1f3f8466, type: 3}
+  skyStar: {fileID: 21300000, guid: fed36368c576985499a27e7bdff6e9d8, type: 3}
+  font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+  textMain: {r: 0.95, g: 0.93, b: 0.9, a: 1}
+  textMuted: {r: 0.81, g: 0.78, b: 0.85, a: 1}
+  textAccent: {r: 1, g: 0.76, b: 0.48, a: 1}
+  textGood: {r: 0.55, g: 0.86, b: 0.6, a: 1}
+  textBad: {r: 1, g: 0.6, b: 0.54, a: 1}

@@ -1,0 +1,152 @@
+# Train Idle – Game Design Document (GDD)
+
+## 1. High Concept & Platform
+- **Genre:** PC / Steam Bottom-of-Screen Desktop Widget Idle & Management Game (with *Dredge*-inspired cargo/resource management and *Dispatch*-inspired route/fleet management).
+- **Core Fantasy:** You play the conductor and manager of a growing railway network. You start with a single starter train (1 Locomotive, 1 Passenger Wagon, 1 Cargo Wagon) and expand into managing multiple trains, upgrading each independently, maintaining their condition, delivering goods, transporting passengers, and developing towns and regions.
+- **Desktop Widget Format:**
+  - Sits along the bottom strip of the player's Windows desktop (`WS_POPUP`, `WS_EX_TOPMOST`, DWM alpha click-through above the widget) so trains chug along the bottom of the screen while the player works or plays other games.
+  - Press `F11` (or click **Sky / Alpha**) to toggle between transparent desktop overlay mode and full sky-backdrop windowed mode.
+
+---
+
+## 2. Core Gameplay Loop
+1. **Acquire & Route:** Start with the first train (`1 Locomotive + 1 Passenger Wagon + 1 Cargo Wagon`). Set a route between stations (`Ping-Pong A ↔ B ↔ C` or `Loop A → B → C → A`).
+2. **Travel, Pickups & Events:** While travelling, the train accelerates, cruises, and brakes along track segments. The player can click trackside ground salvage crates or resolve 2-choice travel encounters—or leave the game idling (events safely auto-resolve Choice B when AFK, and offline catch-up rolls bounded salvage).
+3. **Dock & Earn:** At each station stop:
+   - **Passengers** disembark and pay money based on `Capacity × Distance × Comfort × Region Suitability × Town Development`.
+   - **Deliveries** unload for money (`+25%` bonus if matching the station's `Demands`) and build up **Town Development** and **Region Welfare**.
+   - **Universal Storage** becomes accessible while docked so the player can store gathered upgrade materials (`Scrap Steel`, `Brass Gears`) and free up cargo weight for new station deliveries.
+4. **Upgrade, Maintain & Expand:** Spend money and stored materials to upgrade locomotives/wagons, buy new wagons, repair wear or perform Check-Up Overhauls, complete contracts, raise Region Welfare (Railroad Level), and unlock new regions and locomotive sets.
+
+---
+
+## 3. UI & Map States
+The widget sits along the bottom of the desktop, left to right:
+1. **Left rail (global):** Profile (also lists your train lines), Shop (wagons for the selected train, locomotives that start new lines), Quests (badge for claimable contracts / events), Settings.
+2. **Bottom train strip:** the current train with parallax, stations and clickable trackside salvage.
+3. **Train rail (selected train):** Inventory (cargo hold + Universal Storage), Train & Tech Tree (level upgrades + tech tree branches, condition, maintenance, wagons), Switch Train (badge "2/3"), one free slot.
+4. **Control panel:** decoration for now (sliders, lamps, gauge, lever).
+5. **Map device (always open):** money and income tab on top (opens Profile), +/− zoom, and a route icon top-left that opens the Route builder; clicking a station pin adds it to the draft route.
+
+Buttons open one pop-up panel at a time above the strip. Every visual comes from a named sprite slot in `UiTheme`, so art can be swapped without code.
+   - **Map Zoom States:**
+     1. **Close-Up Train View** (telemetry)
+     2. **Main Region Map** (stations, tracks, welfare progress, live train marker)
+     3. **Zoomed-Out Global Map** (multi-region overview) — *later, once more regions exist (see §9)*
+
+---
+
+## 4. Trains & Wagons
+
+### 4.1 Locomotive
+- Determines base speed, acceleration, wagon slot capacity, **Condition Floor** (see §5), and biome compatibility (e.g., cold/hot regions require specific locomotives).
+- **Tech Trees (per tier):** every set has a tech tree with three branches — **Locomotive**, **Passenger**, **Cargo** — on top of the level upgrades, shown together in the Train tab. Nodes cost money and materials per rank and give stat effects. Some nodes form a **line**: pick one (e.g. Express Valves vs Sturdy Boiler vs Heavy Coupling). A **capstone** node unlocks the next tier's set. Trees are data assets (`TechTreeDef`) and fully editable.
+- **New locomotive = new train line:** crafting a locomotive starts its own train at the current station, with no wagons and no route yet. Running several lines is a core part of the game; it keeps later, slower tiers busy.
+- **Slots per category:** each locomotive has passenger slots and cargo slots (e.g. Red Tank 3 + 1, Iron Mare 3 + 2).
+- **Tier rule:** a locomotive can pull wagons of its own tier or older (older wagons stay capped at their old set limit), never newer. So the new tier's locomotive must come first.
+- **Crafting & Sets:**
+  - Crafted and upgraded using special resources (`Scrap Steel`, `Brass Gears`, etc.) and can only be crafted in cities that are developed enough—requiring trips back to major hubs.
+  - **Material costs:** upgrade levels 1–2 cost money only (easy start). From **Lv.3 upward**, every locomotive and wagon upgrade also costs materials, and **all crafting** (new wagons and locomotives) costs materials. This gives trackside pickups, events and Universal Storage a purpose from the first session.
+  - **Locomotive Sets & Upgrade Wall:** Upgrading all parts in a set hits the set's level cap (`Set Upgrade Wall`). Crafting the next set's locomotive unlocks the next tier of wagons.
+- **Locomotive Types (`LocomotiveRole`):**
+  - **Heavy Hauler:** Carries more cargo wagons, fewer passenger wagons.
+  - **Express:** Carries fewer wagons of each type, but runs much faster.
+  - **Long Runner:** Gains higher speed on long rides without stopping.
+  - **Rapid Transit:** Faster acceleration and much smaller penalty for frequent stops.
+  - **Self Sustaining:** Lower maintenance/wear rate (`-40%` wear — *current data uses -60%, settle in P3.5*), high Condition Floor, lower cargo capacity.
+
+### 4.2 Passenger Wagons
+- **Primary Purpose:** Generate money.
+- **Comfort vs. Capacity Split:** Standard coaches prioritize extra passenger count with lower comfort; Luxury parlors prioritize high comfort/luxury with fewer seats. Regions favor one or the other via suitability curves.
+- **Passenger Wagon Types:**
+  - **Sleeper:** Longer rides pay more money.
+  - **Dining Salon:** Adds no passenger capacity, but multiplies passenger revenue.
+  - **Tourist:** Earns bonus money on scenic routes.
+
+### 4.3 Cargo Wagons
+- **Primary Purpose:** Build Town Development & Region Welfare to unlock new routes/regions, while providing steady base delivery income.
+- **Shared Weight Capacity:** Cargo max weight is shared between:
+  - **Special Resources (`UpgradeMaterial`):** Upgrade and crafting materials (`Scrap Steel`, `Brass Gears`) gathered from trackside pickups, random events, and quests.
+  - **Deliveries (`Delivery`):** Commercial freight (`General Crates`, `Resin Lumber`) automatically restocked to fill remaining normal capacity when docked at a station.
+- **Overloading (`+5–10%` Buffer & Jettison):**
+  - While docked, the train auto-loads deliveries up to `100%` normal capacity.
+  - While travelling, picking up items from the ground can overload the cargo hold up to `+10%` (`110%` max weight).
+  - Beyond `+10%`, each additional pickup from the ground throws out carried `Deliveries` equal in weight to the excess.
+- **Cargo Wagon Types:**
+  - **Heavy Flatbed:** Higher weight capacity, lowers locomotive speed.
+  - **Liquid Tanker:** Carries specialized regional development resources.
+  - **Vault:** Carries high-value goods, mainly effective in developed regions.
+
+### 4.4 Special Wagons
+- **Primary Purpose:** Buff specific gameplay systems.
+- **Special Wagon Types:**
+  - **Caboose:** Grants bonus XP to the Manager (player).
+  - **Crafting Wagon:** Uses the train's momentum while moving to transform one material into another automatically.
+
+---
+
+## 5. Maintenance & Wear
+- Trains lose **Condition** per kilometer travelled, scaled by wagon count and locomotive role.
+- **Trains never break down or stop.** Instead, wear slows them down:
+  - Every **1% of condition lost = 0.5% slower** (100% condition = full speed, 80% = 10% slower, 60% = 20% slower).
+  - Condition can't drop below the locomotive's **Condition Floor** stat (between **30% and 60%** depending on the locomotive). At the floor the train keeps running at its slowest speed (35% slower at a 30% floor, 20% slower at a 60% floor).
+  - Sturdy locomotives (e.g. Self Sustaining) get a high floor; fast or fragile ones (e.g. Express) get a low floor.
+  - In later tiers, where trips take tens of minutes, a worn train visibly costs time on every delivery and adds latency to the whole line. That makes maintenance a choice about efficiency, not a chore.
+- **Maintenance Options:**
+  - **Field / Station Repair:** Restores condition to `100%` (cheaper when docked at a station vs. mid-track repair).
+  - **Auto-Repair (unlockable reward):** Not available at the start. Unlocked later by a **quest** (which quest is decided later). Once unlocked, it repairs automatically when the train docks below `85%` condition, at `50%` of the normal repair price.
+  - **Check-Up Overhaul:** Docked tune-up that restores `100%` condition and grants temporary `+Speed` and `0.5x` wear rate for the next several kilometers.
+
+---
+
+## 6. Regions, Welfare & Manager Progression
+- **Region Welfare & Railroad Level:**
+  - Delivering cargo increases the region's **Welfare Level**, which upgrades the **Railroad Level**.
+  - The Railroad Level gates which locomotive tiers are allowed on that region's tracks (preventing players from skipping progression with an endgame train on undeveloped rails).
+- **Manager (Conductor) Level:**
+  - Earned through contracts, deliveries, and Caboose bonuses.
+  - Unlocks the ability to control additional train lines simultaneously and gates new region expansions.
+- **Inventory & Universal Storage:**
+  - Each train has its own onboard storage limited by its cargo wagons.
+  - At station stops, the player can move excess upgrade materials into **Universal Storage** so they are safe and available for crafting/upgrades across all cities.
+- **Current scope:** the game launches development with **one region (Pine Valley)**. The world map and further regions come later (see §9).
+- **Unlocks inside a region:** stations open at a region **Welfare Level** or after claiming a **contract**; tracks also need the region's **Railroad Level**; locomotives need the Railroad Level and the right biome. Locked stations show on the map and route builder with what they need, and the game announces each new station.
+- **Pine Valley today:** Oakridge Depot, Lakeside Crossing, Millbrook Mill, Watchtower Pass (open), Cedar Falls (Welfare 1), Ironvale Quarry (contract "Survey the Quarry Line"), Summit Lodge (Welfare 2, reached by an 18-min scenic Rail Lv.2 track).
+- **Passenger mix per station:** each station favours seat volume (Coaches) or comfort (Parlors). Mill and quarry towns favour Coaches; Watchtower Pass and especially Summit Lodge favour Parlors. This gives different lines a different "best train".
+
+---
+
+## 7. Progression Pacing
+- **Tier 0 (tutorial set):** the player starts with a Tier 0 train in the tutorial, on a **short tutorial track**, and maxes it within **a couple of minutes**, learning the upgrade wall before moving to the real 5–10 minute legs.
+- **Tier 1:** easy, the exception to the curve.
+- **Tier 2:** at least **45 min**.
+- **Later tiers:** each tier takes more work, roughly **~1 h → ~2 h → ~3–4 h → …**, capping around **6–8 h per tier**.
+
+### Trip Lengths
+- Stations are **5–10 min apart** at base speed; longer tracks take up to **~20 min**.
+- Example: a ping-pong line visiting 5 stations takes **about 1 hour one way**.
+- Faster trains (upgrades, Express locomotives) shorten these times. Wear-slowdown lengthens them, which is why maintenance matters.
+- Trips are long, so pickups, travel events and the parallax view fill the time between stations.
+- The curve is slightly exponential, offset by the player running **more train lines** as they progress, so total progress speeds up even as each tier costs more.
+- Idle (AFK/offline) play should always make progress. Active play (pickups, events, contracts, manual repairs) should be faster but never required.
+- **Passive salvage:** every running train slowly collects upgrade materials while travelling (live and offline, currently 1 per 90 s of travel) straight into Universal Storage. Clicking trackside pickups is the faster, active way to get materials.
+
+---
+
+## 8. Platform & Business
+- **Paid premium game on Steam (PC / Windows).** No ads, no in-app purchases.
+- **Steam features for launch:** Achievements, Steam Cloud saves, Rich Presence (e.g. "Running 3 trains in Pine Valley").
+- **Desktop widget settings for launch:**
+  - Monitor selection, widget height/scale, DPI handling, and support for a taskbar on the left/right/top.
+  - Optional **Start with Windows** (launches minimised to the widget).
+  - **Auto-hide or click-through while a fullscreen app/game is running.**
+  - Audio volume per channel, mute when unfocused, and a toggle for toast notifications.
+
+---
+
+## 9. Maybe Later (ideas parked for future decisions)
+- **Track traffic:** at launch, trains run independently (no collisions, no signals, trains pass through each other). Options to revisit later:
+  - **Station queuing:** trains run freely but wait if a platform is busy. Light extra logic, small strategy layer.
+  - **Signals & blocks:** real track occupancy and signals. Much more work; turns routing into a Dispatch-style puzzle.
+- **World map & more regions:** the 3-state zoom (close-up → region → global), Regions 2+ and biome-locked locomotives.
+- **Endgame:** prestige reset vs. no prestige with content updates/DLC regions. Decide in P9.

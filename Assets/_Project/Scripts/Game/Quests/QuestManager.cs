@@ -171,6 +171,10 @@ namespace TrainIdle.Game
                 case ObjectiveType.UpgradeAnyTrain:
                     return Math.Min(target, Math.Max(recorded, GetTotalFleetUpgrades()));
 
+                case ObjectiveType.CraftLocomotive:
+                    // Every crafted locomotive is its own train line beyond the starter train.
+                    return Math.Min(target, Math.Max(recorded, fleet != null ? Math.Max(0, fleet.Trains.Count - 1) : 0));
+
                 default:
                     return Math.Min(target, recorded);
             }

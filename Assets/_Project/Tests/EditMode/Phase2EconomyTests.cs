@@ -147,11 +147,13 @@ namespace TrainIdle.Tests
                 Bal.wearPerDistanceUnit = wearRate;
                 Bal.wagonWearPerSlot = 0f; // simplify analytic checks unless specified
                 Bal.wornThreshold = 0.5f;
-                Bal.wornMinSpeedFactor = 0.5f;
+                Bal.speedLossPerConditionLost = 0.5f;
                 Bal.baseRepairFee = 10d;
                 Bal.repairCostPerInvestedMoney = 0.10f;
                 Bal.emergencyRepairMultiplier = 1.40f;
-                Bal.autoRepairCostMultiplier = 0.90f;
+                Bal.autoRepairCostMultiplier = 0.50f;
+                Bal.autoRepairTriggerCondition = 0.85f;
+                Bal.autoRepairUnlockedAtStart = true;
                 Bal.overhaulCostMultiplier = 1.50f;
                 Bal.overhaulBuffDistance = 200f;
                 Bal.overhaulSpeedBonus = 0.20f;
@@ -180,34 +182,48 @@ namespace TrainIdle.Tests
         }
 
         [Test]
-        public void Wear_SlowsWhenWorn_AndBreaksDownAtZeroHalt()
+        public void Wear_SlowsDownToConditionFloor_ButNeverStops()
         {
-            // wearRate = 0.004 => 1.0 condition lasts exactly 250 distance units (2.5 legs of 100u)
+            // wearRate = 0.004 => 60% condition is lost after 150 distance units; default floor is 40%.
             Rig rig = new Rig(wearRate: 0.004f);
             rig.Fleet.EnsureStarterFleet();
             TrainState train = rig.Fleet.Trains[0];
+            Assert.AreEqual(0.4f, rig.Fleet.GetConditionFloor(train), 1e-6f);
 
-            int breakdownEvents = 0;
-            EventBus.Subscribe<TrainBrokenDown>(_ => breakdownEvents++);
+            rig.Fleet.Simulate(300d);
 
-            rig.Fleet.Simulate(300d); // Plenty of time to travel >250u and break down
+            // Condition stops at the floor; every 1% lost = 0.5% slower => 60% lost = 30% slower.
+            Assert.AreEqual(0.4d, train.condition, 1e-6d);
+            Assert.AreEqual(0.30f, rig.Fleet.GetWearSlowdown(train), 1e-5f);
+            Assert.AreEqual(0.70f, rig.Fleet.EvaluateConditionSpeedFactor(train), 1e-5f);
 
-            Assert.IsTrue(train.brokenDown);
-            Assert.AreEqual(0f, train.condition, 1e-6f);
-            Assert.AreEqual(250d, train.odometer, 1e-4d);
-            Assert.AreEqual(2, train.tripsCompleted); // Completed 2x100u legs, broke down halfway through 3rd!
-            Assert.AreEqual(1, breakdownEvents);
-
-            // Once broken down, further time produces zero movement and zero passive income
-            double odometerAtBreak = train.odometer;
-            BigNumber moneyAtBreak = rig.Wallet.Money;
+            // The train keeps running and earning at its floor.
+            double odometer = train.odometer;
+            int trips = train.tripsCompleted;
+            double money = rig.Wallet.Money.ToDouble();
             rig.Fleet.Simulate(600d);
-            Assert.AreEqual(odometerAtBreak, train.odometer, 1e-12d);
-            Assert.AreEqual(moneyAtBreak.ToDouble(), rig.Wallet.Money.ToDouble(), 1e-9d);
+            Assert.Greater(train.odometer, odometer + 100d);
+            Assert.Greater(train.tripsCompleted, trips);
+            Assert.Greater(rig.Wallet.Money.ToDouble(), money);
+            Assert.AreEqual(0.4d, train.condition, 1e-6d);
         }
 
         [Test]
-        public void Breakdown_FineStepsAndCoarseOfflineJump_MatchExactly()
+        public void Wear_HigherConditionFloor_MeansSmallerMaxSlowdown()
+        {
+            Rig rig = new Rig(wearRate: 0.004f);
+            SetField(rig.StandardLoco, "conditionFloor", 0.6f);
+            rig.Fleet.EnsureStarterFleet();
+            TrainState train = rig.Fleet.Trains[0];
+
+            rig.Fleet.Simulate(300d);
+
+            Assert.AreEqual(0.6d, train.condition, 1e-6d);
+            Assert.AreEqual(0.20f, rig.Fleet.GetWearSlowdown(train), 1e-5f); // 60% condition => 20% slower
+        }
+
+        [Test]
+        public void Wear_FineStepsAndCoarseOfflineJump_MatchExactly()
         {
             Rig fine = new Rig(wearRate: 0.004f);
             fine.Fleet.EnsureStarterFleet();
@@ -220,39 +236,34 @@ namespace TrainIdle.Tests
             TrainState tf = fine.Fleet.Trains[0];
             TrainState tc = coarse.Fleet.Trains[0];
 
-            Assert.IsTrue(tf.brokenDown && tc.brokenDown);
+            Assert.AreEqual(tf.condition, tc.condition, 1e-9d);
             Assert.AreEqual(tf.odometer, tc.odometer, 1e-6d);
             Assert.AreEqual(tf.tripsCompleted, tc.tripsCompleted);
             Assert.AreEqual(fine.Wallet.Money.ToDouble(), coarse.Wallet.Money.ToDouble(), 1e-6d);
         }
 
         [Test]
-        public void Maintenance_ProactiveRepairCostsLessThanEmergency_AndResumesExactPosition()
+        public void Maintenance_RepairWhileTravellingCostsMoreThanDocked_AndResumesExactPosition()
         {
             Rig rig = new Rig(wearRate: 0.004f);
             rig.Fleet.EnsureStarterFleet(grantStartingMoney: true);
             rig.Wallet.Add(new BigNumber(500d));
             TrainState train = rig.Fleet.Trains[0];
 
-            // Let it break down at 250u (50u into leg 3 => normalized progress 0.50)
-            rig.Fleet.Simulate(200d);
-            Assert.IsTrue(train.brokenDown);
+            // Halfway along the first 100u leg (accel 0..2s covers 10u, then 40u of cruise by t=6s).
+            rig.Fleet.Simulate(6d);
+            Assert.IsFalse(train.docked);
             Assert.AreEqual(0.50f, rig.Fleet.GetNormalizedProgress(train), 1e-3f);
+            Assert.AreEqual(0.80d, train.condition, 1e-6d);
 
-            BigNumber emergencyCost = rig.Fleet.GetRepairCost(train);
+            BigNumber travellingCost = rig.Fleet.GetRepairCost(train);
+            train.docked = true;
+            BigNumber dockedCost = rig.Fleet.GetRepairCost(train);
+            train.docked = false;
+            Assert.Greater(travellingCost.ToDouble(), dockedCost.ToDouble() * 1.30d);
 
-            // Compare against a 1% condition train that hasn't broken down yet
-            train.brokenDown = false;
-            train.condition = 0.01f;
-            BigNumber proactiveCost = rig.Fleet.GetRepairCost(train);
-            Assert.Greater(emergencyCost.ToDouble(), proactiveCost.ToDouble() * 1.30d);
-
-            // Put back into broken state and repair: position on track (0.50) must be preserved!
-            train.brokenDown = true;
-            train.condition = 0f;
             Assert.IsTrue(rig.Fleet.TryRepairTrain(train.id, out string err), err);
-            Assert.IsFalse(train.brokenDown);
-            Assert.AreEqual(1f, train.condition, 1e-6f);
+            Assert.AreEqual(1d, train.condition, 1e-6d);
             Assert.AreEqual(0.50f, rig.Fleet.GetNormalizedProgress(train), 1e-3f);
         }
 
@@ -276,19 +287,69 @@ namespace TrainIdle.Tests
         }
 
         [Test]
-        public void Maintenance_AutoRepairPreventsBreakdownDuringLongIdleRun()
+        public void Maintenance_AutoRepairKeepsTrainAboveTriggerDuringLongIdleRun()
         {
             Rig rig = new Rig(wearRate: 0.003f);
             rig.Fleet.EnsureStarterFleet(grantStartingMoney: true);
             TrainState train = rig.Fleet.Trains[0];
-            rig.Fleet.SetAutoRepair(train.id, enabled: true, threshold: 0.5f);
+            Assert.IsTrue(rig.Fleet.SetAutoRepair(train.id, enabled: true));
 
             rig.Fleet.Simulate(3600d); // 1 full hour unattended
 
-            Assert.IsFalse(train.brokenDown);
-            Assert.AreEqual(0, train.breakdownCount);
             Assert.Greater(train.tripsCompleted, 100);
             Assert.Greater(train.lifetimeMaintenanceSpent.ToDouble(), 0d);
+            // One 100u leg wears 30%, so after any dock the train was repaired back up from <85%.
+            Assert.Greater(train.condition, 0.85d - 0.30d - 1e-6d);
+        }
+
+        [Test]
+        public void Maintenance_AutoRepairLockedUntilUnlocked_AndUnlockIsSaved()
+        {
+            Rig rig = new Rig(wearRate: 0.003f);
+            rig.Bal.autoRepairUnlockedAtStart = false;
+            FleetManager fleet = new FleetManager(rig.Db, rig.Bal, rig.Net, rig.Wallet, rig.Dev);
+            fleet.EnsureStarterFleet();
+            TrainState train = fleet.Trains[0];
+
+            Assert.IsFalse(fleet.AutoRepairUnlocked);
+            Assert.IsFalse(fleet.SetAutoRepair(train.id, enabled: true));
+            Assert.IsFalse(train.autoRepair);
+
+            fleet.UnlockAutoRepair();
+            Assert.IsTrue(fleet.SetAutoRepair(train.id, enabled: true));
+
+            FleetManager restored = new FleetManager(rig.Db, rig.Bal, rig.Net, rig.Wallet, rig.Dev);
+            restored.Restore(fleet.Capture());
+            Assert.IsTrue(restored.AutoRepairUnlocked);
+            Assert.IsTrue(restored.Trains[0].autoRepair);
+        }
+
+        [Test]
+        public void Maintenance_AutoRepairChargesHalfOfDockedRepair()
+        {
+            Rig rig = new Rig(wearRate: 0.004f);
+            rig.Fleet.EnsureStarterFleet();
+            TrainState train = rig.Fleet.Trains[0];
+            train.docked = true;
+            train.condition = 0.6d;
+
+            double normal = rig.Fleet.GetRepairCost(train).ToDouble();
+            double auto = rig.Fleet.GetRepairCost(train, isAutoStationRepair: true).ToDouble();
+            Assert.AreEqual(normal * 0.5d, auto, 1e-6d);
+        }
+
+        [Test]
+        public void Restore_OldBrokenDownSaveIsLiftedToConditionFloor()
+        {
+            Rig rig = new Rig(wearRate: 0.004f);
+            rig.Fleet.EnsureStarterFleet();
+            string json = System.Text.RegularExpressions.Regex.Replace(
+                rig.Fleet.Capture(), "\"condition\":[-0-9.eE+]+", "\"condition\":0.0");
+            StringAssert.Contains("\"condition\":0.0", json);
+
+            FleetManager restored = new FleetManager(rig.Db, rig.Bal, rig.Net, rig.Wallet, rig.Dev);
+            restored.Restore(json);
+            Assert.AreEqual(0.4d, restored.Trains[0].condition, 1e-6d);
         }
 
         [Test]

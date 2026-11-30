@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -20,10 +21,8 @@ namespace TrainIdle.Game
         public static DesktopWidgetWindow Instance { get; private set; }
 
         [Header("Desktop Widget Layout (Normalized Screen Height/Width)")]
-        [Tooltip("Height of the interactive bottom train strip as a fraction of screen height.")]
+        [Tooltip("Fallback only (used until the HUD registers its hit regions): height of the bottom strip as a fraction of screen height.")]
         [SerializeField, Range(0.10f, 0.60f)] private float stripHeightNormalized = 0.22f;
-        [Tooltip("Height when the Full Bottom Management Drawer is expanded.")]
-        [SerializeField, Range(0.20f, 0.75f)] private float expandedHeightNormalized = 0.44f;
         [Tooltip("Width of the bottom-right mini-map device as a fraction of screen width.")]
         [SerializeField, Range(0.12f, 0.40f)] private float mapWidthNormalized = 0.23f;
         [Tooltip("Height of the bottom-right mini-map device as a fraction of screen height.")]
@@ -36,7 +35,7 @@ namespace TrainIdle.Game
 
         private Camera targetCamera;
         private GameObject simulatedDesktopBackdrop;
-        private bool isManagementExpanded;
+        private readonly List<(RectTransform rect, Canvas canvas)> hitRegions = new List<(RectTransform, Canvas)>();
         private bool isOverlayActive;
         private bool currentlyClickThrough;
 
@@ -63,7 +62,21 @@ namespace TrainIdle.Game
             RefreshCameraAndBackdrop();
         }
 
-        public void SetManagementExpanded(bool expanded) => isManagementExpanded = expanded;
+        /// <summary>
+        /// Rects that take mouse input in the desktop overlay (rails, strip, map, pop-up panels).
+        /// Inactive rects are skipped, so closed panels stay click-through.
+        /// </summary>
+        public void SetHitRegions(IEnumerable<RectTransform> regions)
+        {
+            hitRegions.Clear();
+            if (regions == null) return;
+            foreach (RectTransform rt in regions)
+            {
+                if (rt == null) continue;
+                Canvas c = rt.GetComponentInParent<Canvas>();
+                hitRegions.Add((rt, c != null ? c.rootCanvas : null));
+            }
+        }
 
         private void Awake()
         {
@@ -128,8 +141,19 @@ namespace TrainIdle.Game
 
             if (nx < 0f || nx > 1f || ny < 0f || ny > 1f) return false;
 
-            float activeStripH = isManagementExpanded ? expandedHeightNormalized : stripHeightNormalized;
-            if (ny <= activeStripH) return true;
+            if (hitRegions.Count > 0)
+            {
+                for (int i = 0; i < hitRegions.Count; i++)
+                {
+                    (RectTransform rt, Canvas canvas) = hitRegions[i];
+                    if (rt == null || !rt.gameObject.activeInHierarchy) continue;
+                    Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+                    if (RectTransformUtility.RectangleContainsScreenPoint(rt, screenPos, cam)) return true;
+                }
+                return false;
+            }
+
+            if (ny <= stripHeightNormalized) return true;
 
             if (nx >= 1f - mapWidthNormalized && ny <= mapHeightNormalized) return true;
 

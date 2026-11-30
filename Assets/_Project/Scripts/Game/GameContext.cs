@@ -21,9 +21,12 @@ namespace TrainIdle.Game
         public DefinitionDatabase Definitions { get; }
         public GameBalance Balance { get; }
         public RailNetwork Network { get; }
+        public NetworkAccess Access { get; }
+        public NewLineBonus NewLines { get; }
         public DevelopmentManager Development { get; }
         public InventoryManager Inventory { get; }
         public FleetManager Fleet { get; }
+        public TechTreeManager Tech { get; }
         public QuestManager Quests { get; }
         public EncounterManager Encounters { get; }
 
@@ -44,24 +47,37 @@ namespace TrainIdle.Game
             Development = new DevelopmentManager();
             Inventory = new InventoryManager(definitions);
             Network = RailNetwork.FromDatabase(definitions);
+            Access = new NetworkAccess(Network, Development);
+            NewLines = new NewLineBonus(balance);
             Fleet = new FleetManager(definitions, balance, Network, Wallet, Development, Inventory);
+            Fleet.SetAccess(Access);
+            Fleet.SetNewLineBonus(NewLines);
+            Tech = new TechTreeManager(definitions, Wallet, Inventory, Development);
+            Tech.SetFleet(Fleet);
+            Fleet.SetTechTree(Tech);
             Quests = new QuestManager(definitions, Wallet, Inventory, Development, Fleet);
+            Access.SetQuestLookup(Quests.IsCompleted);
             Encounters = new EncounterManager(definitions, balance, Wallet, Inventory, Fleet);
 
             Saves.Register(Wallet);
             Saves.Register(Development);
             Saves.Register(Inventory);
             Saves.Register(Fleet);
+            Saves.Register(Tech); // after Fleet: restoring re-applies tech unlocks (e.g. Auto-Repair) to the fleet
             Saves.Register(Quests);
+            Saves.Register(NewLines);
 
             Ticks.Register(Fleet);
             Ticks.Register(Encounters);
+            Ticks.Register(NewLines);
         }
 
         public void Dispose()
         {
             Quests?.Dispose();
             Encounters?.Dispose();
+            Access?.Dispose();
+            NewLines?.Dispose();
         }
 
         public static GameContext Create(DefinitionDatabase definitions, GameBalance balance, ITimeProvider time, SaveSystem saveSystem)

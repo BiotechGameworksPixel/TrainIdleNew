@@ -1,12 +1,12 @@
-# Train Idle – Architecture (Phase 0, Phase 1, Phase 2, Phase 3 & Pixel-Art Scene/Prefab Pipeline)
+# Train Idle – Architecture (Phase 0–4, Widget HUD & Pixel-Art Scene/Prefab Pipeline)
 
 ## Platform Target: PC / Steam Bottom-of-Screen Desktop Widget
 
 - **Always ticking in background:** `PlayerSettings.runInBackground = true` and `Application.runInBackground = true` so trains run continuously while the player works in other desktop windows.
 - **Desktop Overlay Window (`DesktopWidgetWindow`):**
   - On Windows standalone (`UNITY_STANDALONE_WIN && !UNITY_EDITOR`), docks a borderless (`WS_POPUP`), always-on-top (`WS_EX_TOPMOST`), DWM-transparent (`DwmExtendFrameIntoClientArea`) window across the primary monitor's work area (`SPI_GETWORKAREA`, sitting right above the Windows taskbar).
-  - Dynamically toggles `WS_EX_TRANSPARENT` click-through whenever the cursor is above the bottom train strip / right mini-map / expanded management drawer, so clicking desktop icons above the train passes straight through to Windows.
-  - Press **F11** (or click **Sky / Alpha** in the management drawer) to switch between desktop overlay and standard windowed mode.
+  - Dynamically toggles `WS_EX_TRANSPARENT` click-through whenever the cursor is over a registered HUD rect (left rail, strip, train rail, control panel, map, open panel — `SetHitRegions`), so clicking desktop icons above the train passes straight through to Windows.
+  - Press **F11** (or **Settings ▸ Desktop preview / overlay**) to switch between desktop overlay and standard windowed mode.
   - Requires `PlayerSettings.preserveFramebufferAlpha = true`, `PlayerSettings.useFlipModelSwapchain = false`, `QualitySettings.antiAliasing = 0`, and `Camera.allowHDR = false` / `Camera.allowMSAA = false` (configured automatically by `TrainIdle ▸ Setup ▸ Configure PC Desktop Widget Settings`).
 
 ## Pixel-Art Asset, Prefab & Scene-First UI Pipeline
@@ -23,7 +23,7 @@
 - **Modular Prefabs (`Assets/_Project/Prefabs/...`) & Pre-Built Scene (`Bootstrap.unity`):**
   - `Prefabs/Trains/`: `PF_LocomotiveView.prefab` (`LocomotiveVisualView`), `PF_WagonView.prefab` (`WagonVisualView`).
   - `Prefabs/World/`: `PF_StationDepotView.prefab` (`StationVisualView`), `PF_GroundPickupView.prefab` (`GroundPickupVisualView`), `PF_BottomTrainStrip.prefab` (`BottomStripWorldView`).
-  - `Prefabs/UI/`: `PF_MapStationPin.prefab` (`MapStationPinView`), `PF_MiniMapDevice.prefab` (`MiniMapWidgetView`), `PF_CompactHudPill.prefab`, `PF_FullManagementDrawer.prefab` (2-tab Fleet/Routes & Cargo/Storage/Quests drawer), `PF_WagonListRow.prefab` (`WagonRowItemView`), `PF_ShopWagonButton.prefab` & `PF_RouteStopButton.prefab` (`ActionButtonItemView`), `PF_CargoStackRow.prefab` (`CargoStackRowView`), `PF_QuestRow.prefab` (`QuestRowItemView`).
+  - `Prefabs/UI/`: `PF_MapStationPin.prefab` (`MapStationPinView`), `PF_MiniMapDevice.prefab` (`MiniMapWidgetView`), plus `Prefabs/UI/Widget/`: `PF_UiListRow`, `PF_LeftRail`, `PF_TrainRail`, `PF_ControlPanel` and `PF_Panel_{Profile,Shop,Quests,Settings,Inventory,Train,Route}` (built by `WidgetHudBuilder`).
   - All composite and leaf prefabs are instantiated directly inside `WidgetCanvas` in `Assets/_Project/Scenes/Bootstrap.unity` with wired `[SerializeField]` Inspector slots — visible, selectable, and draggable in Edit Mode before pressing Play.
 
 ## Assemblies (`Assets/_Project/Scripts`)
@@ -35,7 +35,7 @@ TrainIdle.Data    ScriptableObject definitions with gameplay stats + pixel-art v
       ▲
 TrainIdle.Game    runtime simulation, desktop window controller, and [SerializeField] scene/prefab widget UI
       ▲
-TrainIdle.Editor  Content & UI Hub, pixel-art/prefab builders, setup & balance tools   TrainIdle.Tests.EditMode  unit tests (68 tests)
+TrainIdle.Editor  Content & UI Hub, pixel-art/prefab builders, setup & balance tools, headless test runner   TrainIdle.Tests.EditMode  unit + pacing tests (87 tests)
 ```
 
 ## Core, Phase 1, Phase 2 & Phase 3 Systems
@@ -48,14 +48,18 @@ TrainIdle.Editor  Content & UI Hub, pixel-art/prefab builders, setup & balance t
 | `SaveSystem` / `SaveManager` | Atomic JSON save with `.bak` fallback and per-module `ISaveable` snapshots. |
 | `TravelProfile` | Analytic accelerate → cruise → brake curve (`PositionAt`, `SpeedAt`, and exact inverse `TimeAtPosition`); step-size independent. |
 | `RailNetwork` | Station & track graph, `PingPong` (`A ↔ B ↔ C`) and `Loop` (`A → B → C → A`) route validation. |
-| `TrainStats` | Aggregates locomotive & wagon capacities, weighted comfort, level scaling, wear rate (`LocomotiveRole.SelfSustaining` & per-wagon slots), and `StatModifier`s. |
+| `TrainStats` | Aggregates locomotive & wagon capacities, weighted comfort, level scaling, wear rate (`LocomotiveRole.SelfSustaining` & per-wagon slots), the locomotive's `ConditionFloor`, and `StatModifier`s. |
+| `NetworkAccess` | Phase 4 unlock rules, derived from Welfare + claimed contracts (no save data): stations open at `StationDef.requiredWelfareLevel` and/or after `unlockQuests`; tracks need both stations open and `TrackDef.requiredRailLevel`; locomotives need `LocomotiveDef.RequiredRailLevel` and the region's biome. `ValidateRouteAccess` is enforced by `FleetManager.TrySetRoute`; `Get…LockReason` returns player-facing text; publishes `StationUnlocked` / `TrackUnlocked` (baseline reset after loading a save so only new unlocks are announced). |
 | `DevelopmentManager` | Persists cumulative cargo delivered per station (Town Development levels & payout multiplier) and per region (Welfare & Railroad levels), publishing `TownLevelChanged` and `RegionWelfareChanged`. |
 | `InventoryManager` | Persists global **Universal Storage** (`ISaveable`), enforces shared per-train cargo hold weight between `Delivery` and `UpgradeMaterial` stacks, supports `+10%` mid-route **Overloading** (`overloadBufferRatio`) with automatic lowest-value-per-weight `Delivery` jettison beyond max overload, handles docked Store/Withdraw transfers, and spends Universal Storage materials for crafting, upgrades, and contract turn-ins. |
-| `FleetManager` | Simulates trains across segments & docking, auto-restocks station `Supplies` (`Delivery` items) into free normal cargo weight, unloads `Delivery` stacks on arrival for money (including `+25%` `demandedDeliveryBonus` when matching `StationDef.Demands`) & Town/Region Welfare credit, processes `autoStoreMaterialsAtStop` / `storeMaterialsNextStop`, tracks exact `double` piecewise-linear distance wear & mid-leg breakdown halts, and enforces money + material costs on upgrades and wagon crafting. |
-| `EncounterManager` | Spawns clickable trackside salvage crates (`ActiveGroundPickup`) scrolling along the bottom rails, triggers data-driven 2-choice `TravelEventDef` encounters that never freeze an AFK desktop-widget train (auto-resolving safe Choice B on expiry), and rolls bounded offline salvage into Universal Storage on `OfflineProgressApplied`. |
+| `FleetManager` | Simulates trains across segments & docking, auto-restocks station `Supplies` (`Delivery` items) into free normal cargo weight, unloads `Delivery` stacks on arrival for money (including `+25%` `demandedDeliveryBonus` when matching `StationDef.Demands`) & Town/Region Welfare credit, processes `autoStoreMaterialsAtStop` / `storeMaterialsNextStop`, tracks exact `double` piecewise-linear distance wear, and enforces money + material costs on upgrades and wagon crafting. **Trains never break down:** every 1% condition lost = `speedLossPerConditionLost` (0.5%) slower, and condition can't drop below the locomotive's `conditionFloor` (30–60%). Repairing mid-route costs `emergencyRepairMultiplier` more than docked. Station **Auto-Repair** (below `autoRepairTriggerCondition`, at `autoRepairCostMultiplier` of the price) is gated by `AutoRepairUnlocked` / `UnlockAutoRepair()` (saved; `GameBalance.autoRepairUnlockedAtStart` until its quest exists). Old saves with broken-down trains are lifted to the floor on load. |
+| `EncounterManager` | Spawns clickable trackside salvage crates (`ActiveGroundPickup`) scrolling along the bottom rails, triggers data-driven 2-choice `TravelEventDef` encounters that never freeze an AFK desktop-widget train (auto-resolving safe Choice B on expiry), and gives every running train **passive salvage** (+1 upgrade material per `salvageTravelSecondsPerRoll` of travel, live and offline) into Universal Storage, summarised after an offline return. |
 | `QuestManager` | Persists active & completed `QuestDef` contracts (`DeliverResource`, `GatherResource` milestone & turn-in modes, `TransportPassengers`, `UpgradeAnyTrain`, `ReachWelfareLevel`), prerequisite chains, Conductor XP, and money + Universal Storage resource rewards. |
-| `TrainWidgetHud` / `BottomStripWorldView` / `MiniMapWidgetView` | `[SerializeField]` scene-and-prefab-driven widget controllers binding pre-built Scene UI, 2-tab Management Drawer (`Fleet, Maintenance & Routes` ↔ `Cargo, Storage & Quests`), trackside salvage pickups, train/wagon/depot visuals, parallax tiles, and draggable mini-map city pins without overriding Edit-Mode layout tweaks. |
-| `ContentAndUiHubWindow` | Centralized UI Toolkit EditorWindow (`TrainIdle ▸ Content & UI Hub`) for live Inspector editing & creation of all Trains, Wagons, Cities, Regions, Tracks, Sets, Resources, Quests, Travel Events, GameBalance, Scene UI & Drawer Tab preview toggling, Map Pin syncing, and bulk `.ttf`/`.otf` Pixel Font swapping. |
+| `WidgetHudController` | The HUD: left rail (Profile, Shop, Quests, Settings), train rail (Inventory, Locomotive & Wagons, 2 free slots), map money tab and route icon, one pop-up `WidgetPanel` at a time, rail badges, feedback toast, and the click-through hit regions. |
+| `WidgetPanel` + 7 panels | `InventoryPanel`, `TrainPanel`, `RoutePanel`, `QuestsPanel`, `ProfilePanel`, `ShopPanel`, `SettingsPanel`. Each has two `PanelColumn`s (header, info, `UiBar`, pooled `UiListRow`s, `UiButton` footer) and refreshes twice a second while open. Rows refill without hiding unchanged buttons so clicks are never cancelled. |
+| `UiTheme` (Data) | One asset with every HUD sprite slot (panels, buttons, rails, icons, bars, map, control panel, strip, stars) plus font and text colours. Each slot has its own PNG in `Art/UI/Theme/`; swap the PNG or point the slot at another sprite, then run `TrainIdle ▸ UI ▸ Rebuild Widget UI`. Theme PNGs are imported at 50 PPU (2× pixels) only the first time, so your own import settings stay. |
+| `BottomStripWorldView` / `MiniMapWidgetView` | Train strip (train, wagons, depot, parallax, trackside pickup, payout toast) and the map device (zoom states, pins, track lines from `UiTheme.mapTrackLine` / `mapRouteHighlight`). |
+| `ContentAndUiHubWindow` | Centralized UI Toolkit EditorWindow (`TrainIdle ▸ Content & UI Hub`) for live Inspector editing & creation of all Trains, Wagons, Cities, Regions, Tracks, Sets, Resources, Quests, Travel Events, GameBalance, pop-up panel preview, Rebuild Widget UI, Map Pin syncing, and bulk `.ttf`/`.otf` Pixel Font swapping. |
 | `EconomyBalanceWindow` | UI Toolkit EditorWindow (`TrainIdle ▸ Balance ▸ Economy & Curve Simulator`) evaluating per-level upgrade costs, gross/wear/net income per minute, payback time, headless playthrough-to-wall simulation, and CSV export. |
 
 ## Editor Menu (`TrainIdle`)
@@ -64,7 +68,16 @@ TrainIdle.Editor  Content & UI Hub, pixel-art/prefab builders, setup & balance t
 - `TrainIdle ▸ Balance ▸ Economy & Curve Simulator` – Economy curve evaluator, playthrough-to-wall simulator, and CSV exporter.
 - `TrainIdle ▸ Art & Prefabs ▸ Generate Missing Placeholder Pixel Art` – Generates any missing `.png` sprites under `Assets/_Project/Art/` without overwriting existing files.
 - `TrainIdle ▸ Art & Prefabs ▸ Rebuild UI & Train Prefabs` – Rebuilds modular `.prefab` assets under `Assets/_Project/Prefabs/`.
+- `TrainIdle ▸ UI ▸ Rebuild Widget UI` – Imports the theme sprites, fills `UiTheme`, rebuilds the HUD prefabs, re-skins the strip and map prefabs, and installs the HUD into `WidgetCanvas` in the open scene (removes any old pill/drawer).
+- `TrainIdle ▸ UI ▸ Select UI Theme` – Pings `Data/UiTheme.asset`.
 - `TrainIdle ▸ Setup ▸ Create Bootstrap Scene` – Configures PC widget settings, ensures starter data & sprites, rebuilds Prefabs & `DefinitionDatabase`, and populates `Scenes/Bootstrap.unity` with live Prefab instances.
 - `TrainIdle ▸ Setup ▸ Ensure Starter Content & Pixel Sprites` – Ensures starter assets & fallback sprites exist while preserving custom stats and custom sprites.
 - `TrainIdle ▸ Definitions ▸ Rebuild Database` – Scans all `GameDefinition` assets into `DefinitionDatabase.asset` and validates IDs.
 - `TrainIdle ▸ Save ▸ Delete Save File / Open Save Folder`
+- `TrainIdle ▸ Tests ▸ Run EditMode Tests (Headless)` – Runs all EditMode tests without the Test Runner window and writes `Temp/TrainIdleTestResults.txt` (tests using `LogAssert` are reported as skipped; run those in the Test Runner).
+
+## Pacing Tests
+`PacingRegressionTests` play the real content assets with bots and check the roadmap's pacing targets: legs take 5–20 min at base speed, a hands-off train keeps earning for 6 h, an active player reaches the Tier 0 wall in 10–60 min, an idle player checking in every 30 min reaches it within 30–180 min, and Lv.3+ upgrades need materials. Update these numbers together with `docs/ROADMAP.md` when re-balancing.
+
+## Debug Tools
+**Settings ▸ Developer** (time scale 1×/5×/20×/60×, simulate +1h offline, save now) only appears in the Editor and Development builds.

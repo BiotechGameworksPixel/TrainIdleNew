@@ -93,13 +93,17 @@ namespace TrainIdle.Data
             return Mathf.Clamp01((float)((totalCargoDelivered - prev) / span));
         }
 
-        /// <summary>Suitability multiplier applied to passenger comfort in this region.</summary>
-        public double EvaluateComfortSuitability(float comfort)
+        /// <summary>
+        /// Suitability multiplier applied to passenger fares in this region: the "volume" part (comfort up to 1.0)
+        /// scales with the volume weights, the "luxury" part (comfort above 1.0) with the luxury weights.
+        /// Optional station multipliers let each stop favour Coaches or Parlors.
+        /// </summary>
+        public double EvaluateComfortSuitability(float comfort, float stationVolumeMultiplier = 1f, float stationLuxuryMultiplier = 1f)
         {
             double clamped = Math.Max(0.25d, comfort);
-            double luxuryExtra = Math.Max(0d, clamped - 1d) * passengerLuxuryWeight;
-            double basePart = Math.Min(1d, clamped);
-            return passengerVolumeWeight * (basePart + luxuryExtra);
+            double basePart = Math.Min(1d, clamped) * passengerVolumeWeight * Math.Max(0.1f, stationVolumeMultiplier);
+            double luxuryExtra = Math.Max(0d, clamped - 1d) * passengerLuxuryWeight * Math.Max(0.1f, stationLuxuryMultiplier);
+            return basePart + luxuryExtra;
         }
     }
 }

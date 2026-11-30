@@ -55,11 +55,27 @@ namespace TrainIdle.Tests
         [Test]
         public void UpgradeCostCurve_GrowsGeometrically()
         {
-            UpgradeCostCurve curve = new UpgradeCostCurve { baseMoney = 100, growth = 2, materialGrowth = 2 };
+            UpgradeCostCurve curve = new UpgradeCostCurve { baseMoney = 100, growth = 2, materialGrowth = 2, materialsFromLevel = 1 };
 
             Assert.AreEqual(100, curve.MoneyCostAt(0).ToDouble(), 1e-6);
             Assert.AreEqual(400, curve.MoneyCostAt(2).ToDouble(), 1e-6);
             Assert.AreEqual(40, curve.MaterialCostAt(new ResourceAmount { amount = 10 }, 2));
+        }
+
+        [Test]
+        public void UpgradeCostCurve_MaterialsOnlyFromConfiguredLevel()
+        {
+            // Default: upgrading to Lv.1 and Lv.2 is money-only; Lv.3+ also costs materials.
+            UpgradeCostCurve curve = new UpgradeCostCurve { materialGrowth = 2 };
+            ResourceAmount steel = new ResourceAmount { amount = 5 };
+
+            Assert.AreEqual(3, curve.materialsFromLevel);
+            Assert.AreEqual(0, curve.MaterialCostAt(steel, 0)); // Lv0 -> Lv1
+            Assert.AreEqual(0, curve.MaterialCostAt(steel, 1)); // Lv1 -> Lv2
+            Assert.AreEqual(5, curve.MaterialCostAt(steel, 2)); // Lv2 -> Lv3 (first material level)
+            Assert.AreEqual(10, curve.MaterialCostAt(steel, 3)); // Lv3 -> Lv4
+            Assert.IsFalse(curve.RequiresMaterialsAt(1));
+            Assert.IsTrue(curve.RequiresMaterialsAt(2));
         }
 
         [Test]

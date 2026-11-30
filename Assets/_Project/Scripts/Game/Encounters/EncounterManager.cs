@@ -66,7 +66,7 @@ namespace TrainIdle.Game
 
     /// <summary>
     /// Spawns clickable trackside ground pickups along the bottom train strip and random 2-choice
-    /// <see cref="TravelEventDef"/> encounters while trains are moving, plus bounded offline salvage rolls.
+    /// <see cref="TravelEventDef"/> encounters while trains are moving, plus passive salvage that running trains collect while travelling (live and offline).
     /// Designed for an AFK desktop widget: trains never freeze when an event appears, and unclicked
     /// events safely auto-resolve Choice B upon expiry.
     /// </summary>
@@ -84,6 +84,12 @@ namespace TrainIdle.Game
         private double pickupSpawnTimer;
         private double eventSpawnTimer;
         private bool subscribed;
+
+        // Passive salvage: running trains slowly collect upgrade materials while travelling (live and offline).
+        private double salvageTravelSeconds;
+        private int salvageCursor;
+        private List<ResourceDef> salvageMaterials;
+        private readonly Dictionary<ResourceDef, long> salvageDuringFastForward = new Dictionary<ResourceDef, long>();
 
         public EncounterManager(
             DefinitionDatabase definitions,
@@ -133,8 +139,13 @@ namespace TrainIdle.Game
 
         public void Simulate(double deltaSeconds)
         {
+            if (deltaSeconds <= 0d) return;
+
+            bool coarseStep = deltaSeconds >= 2.0d;
+            AccumulatePassiveSalvage(deltaSeconds, coarseStep);
+
             // Skip ephemeral UI encounter spawning during coarse FastForward / offline steps
-            if (deltaSeconds <= 0d || deltaSeconds >= 2.0d) return;
+            if (coarseStep) return;
 
             TrainState movingTrain = FindMovingTrain();
             bool anyMoving = movingTrain != null;
@@ -196,7 +207,7 @@ namespace TrainIdle.Game
             for (int i = 0; i < fleet.Trains.Count; i++)
             {
                 TrainState t = fleet.Trains[i];
-                if (!t.docked && !t.brokenDown && t.route != null && t.route.stops.Count >= 2)
+                if (!t.docked && t.route != null && t.route.stops.Count >= 2)
                     return t;
             }
             return null;
@@ -339,10 +350,11 @@ namespace TrainIdle.Game
                     }
                 }
 
-                if (ev.ChoiceAConditionCost > 0f && !train.brokenDown)
+                if (ev.ChoiceAConditionCost > 0f)
                 {
-                    // Never drop below 5% condition from an optional event choice so it doesn't hard-halt immediately
-                    train.condition = Math.Max(0.05d, train.condition - ev.ChoiceAConditionCost);
+                    // Event wear respects the locomotive's Condition Floor, like normal wear.
+                    double floor = Math.Min(train.condition, fleet.GetConditionFloor(train));
+                    train.condition = Math.Max(floor, train.condition - ev.ChoiceAConditionCost);
                 }
             }
 
@@ -388,39 +400,52 @@ namespace TrainIdle.Game
             return true;
         }
 
+        private void AccumulatePassiveSalvage(double deltaSeconds, bool coarseStep)
+        {
+            int runningTrains = 0;
+            for (int i = 0; i < fleet.Trains.Count; i++)
+            {
+                TrainState t = fleet.Trains[i];
+                if (t.route != null && t.route.stops.Count >= 2) runningTrains++;
+            }
+            if (runningTrains == 0) return;
+
+            if (salvageMaterials == null)
+            {
+                salvageMaterials = new List<ResourceDef>();
+                if (definitions != null)
+                    foreach (ResourceDef r in definitions.All<ResourceDef>())
+                        if (r != null && r.Category == ResourceCategory.UpgradeMaterial)
+                            salvageMaterials.Add(r);
+            }
+            if (salvageMaterials.Count == 0) return;
+
+            double secPerRoll = balance != null ? Math.Max(10d, balance.salvageTravelSecondsPerRoll) : 90d;
+            salvageTravelSeconds += deltaSeconds * runningTrains;
+
+            while (salvageTravelSeconds >= secPerRoll)
+            {
+                salvageTravelSeconds -= secPerRoll;
+                ResourceDef mat = salvageMaterials[salvageCursor++ % salvageMaterials.Count];
+                inventory.Add(mat, 1L, countAsGathered: true);
+                if (coarseStep)
+                {
+                    salvageDuringFastForward.TryGetValue(mat, out long cur);
+                    salvageDuringFastForward[mat] = cur + 1L;
+                }
+            }
+        }
+
+        /// <summary>Summarises the passive salvage collected during the offline fast-forward that just finished.</summary>
         private void OnOfflineProgressApplied(GameEvents.OfflineProgressApplied e)
         {
-            LastOfflineSalvageSummary = "";
-            if (definitions == null || e.SimulatedSeconds <= 0d) return;
-
-            float secPerRoll = balance != null ? Mathf.Max(30f, balance.offlineSecondsPerSalvageRoll) : 120f;
-            int maxRolls = balance != null ? Mathf.Max(0, balance.maxOfflineSalvageRolls) : 20;
-            int rolls = Mathf.Clamp(Mathf.FloorToInt((float)(e.SimulatedSeconds / secPerRoll)), 0, maxRolls);
-            if (rolls <= 0) return;
-
-            List<ResourceDef> materials = new List<ResourceDef>();
-            foreach (ResourceDef r in definitions.All<ResourceDef>())
-                if (r != null && r.Category == ResourceCategory.UpgradeMaterial)
-                    materials.Add(r);
-
-            if (materials.Count == 0) return;
-
-            Dictionary<ResourceDef, long> awarded = new Dictionary<ResourceDef, long>();
-            for (int i = 0; i < rolls; i++)
-            {
-                ResourceDef mat = materials[i % materials.Count];
-                awarded.TryGetValue(mat, out long cur);
-                awarded[mat] = cur + 1L;
-            }
-
             StringBuilder sb = new StringBuilder();
-            foreach (var kv in awarded)
+            foreach (var kv in salvageDuringFastForward)
             {
-                inventory.Add(kv.Key, kv.Value, countAsGathered: true);
                 if (sb.Length > 0) sb.Append(", ");
                 sb.Append($"+{kv.Value} {kv.Key.DisplayName}");
             }
-
+            salvageDuringFastForward.Clear();
             LastOfflineSalvageSummary = sb.ToString();
         }
     }

@@ -97,7 +97,7 @@ namespace TrainIdle.EditorTools
             wagon3Field = MakeObjectField<WagonDef>("Wagon Slot 3 (Optional)", null);
             trackField = MakeObjectField<TrackDef>("Benchmark Track", defaultTrack);
 
-            autoRepairToggle = new Toggle("Auto-Repair @ 50% in Playthrough Sim") { value = true };
+            autoRepairToggle = new Toggle("Auto-Repair (unlocked) in Playthrough Sim") { value = true };
 
             configBox.Add(balanceField);
             configBox.Add(locoField);
@@ -371,7 +371,8 @@ namespace TrainIdle.EditorTools
 
             fleet.EnsureStarterFleet(grantStartingMoney: true);
             TrainState train = fleet.Trains[0];
-            fleet.SetAutoRepair(train.id, autoRepairToggle.value, 0.5f);
+            if (autoRepairToggle.value) fleet.UnlockAutoRepair();
+            fleet.SetAutoRepair(train.id, autoRepairToggle.value);
 
             const double dt = 2.0d;
             const double maxSimSeconds = 4d * 3600d;
@@ -382,7 +383,8 @@ namespace TrainIdle.EditorTools
                 fleet.Simulate(dt);
                 elapsed += dt;
 
-                if (train.brokenDown)
+                // Manual players repair when the train sits at its Condition Floor.
+                if (!autoRepairToggle.value && train.docked && train.condition <= fleet.GetConditionFloor(train) + 1e-3)
                     fleet.TryRepairTrain(train.id, out _);
 
                 // Greedy upgrader: buy cheapest available upgrade whenever we keep a small repair buffer
@@ -406,7 +408,7 @@ namespace TrainIdle.EditorTools
 
             simSummaryLabel.text =
                 $"[Playthrough Result] {(wall.IsEntireTrainAtCap ? "HIT SET UPGRADE WALL" : "Did not hit cap in 4h")} " +
-                $"at {elapsed / 60d:F1} min  •  Trips: {train.tripsCompleted}  •  Breakdowns: {train.breakdownCount}\n" +
+                $"at {elapsed / 60d:F1} min  •  Trips: {train.tripsCompleted}  •  Condition: {train.condition * 100d:0}%\n" +
                 $"Gross Earned: ${wallet.LifetimeEarned}  •  Maintenance Spent: ${train.lifetimeMaintenanceSpent} ({maintPct:F1}% of gross)  •  " +
                 $"Town Lv: {townBLv}  •  Region Welfare Lv: {welfareLv}";
         }

@@ -156,6 +156,7 @@ namespace TrainIdle.Game.UI
             EventBus.Subscribe<TownLevelChanged>(OnTownLevelChanged);
             EventBus.Subscribe<RegionWelfareChanged>(OnWelfareChanged);
             EventBus.Subscribe<GroundPickupCollected>(OnGroundPickupCollected);
+            EventBus.Subscribe<StationUnlocked>(OnStationUnlocked);
         }
 
         private void OnDisable()
@@ -164,17 +165,30 @@ namespace TrainIdle.Game.UI
             EventBus.Unsubscribe<TownLevelChanged>(OnTownLevelChanged);
             EventBus.Unsubscribe<RegionWelfareChanged>(OnWelfareChanged);
             EventBus.Unsubscribe<GroundPickupCollected>(OnGroundPickupCollected);
+            EventBus.Unsubscribe<StationUnlocked>(OnStationUnlocked);
         }
 
-        private void OnTrainArrived(TrainArrived e) => ShowToast($"+${e.Income}", incomeToastColor);
+        private void OnTrainArrived(TrainArrived e)
+        {
+            // The strip shows the selected train only.
+            if (GameContext.Current != null && e.TrainId != GameContext.Current.Fleet.SelectedTrainId) return;
+            ShowToast($"+${e.Income}", incomeToastColor);
+        }
 
         private void OnGroundPickupCollected(GroundPickupCollected e) => ShowToast(e.Summary, salvageToastColor);
+
+        private void OnStationUnlocked(StationUnlocked e)
+        {
+            GameContext ctx = GameContext.Current;
+            string name = ctx != null ? ctx.Network.Name(e.StationId) : e.StationId;
+            ShowToast($"New station: {name}!", welfareUpToastColor);
+        }
 
         private void OnClickGroundPickupInStrip()
         {
             GameContext ctx = GameContext.Current;
             if (ctx == null || ctx.Encounters == null || ctx.Fleet.Trains.Count == 0) return;
-            if (!ctx.Encounters.TryCollectGroundPickup(ctx.Fleet.Trains[0].id, out string reason))
+            if (!ctx.Encounters.TryCollectGroundPickup(ctx.Fleet.SelectedTrainId, out string reason))
                 ShowToast(reason, new Color(1f, 0.52f, 0.36f, 1f));
         }
 
@@ -204,12 +218,23 @@ namespace TrainIdle.Game.UI
             GameContext ctx = GameContext.Current;
             if (ctx == null || ctx.Fleet.Trains.Count == 0 || trainRoot == null) return;
 
-            TrainState train = ctx.Fleet.Trains[0];
+            TrainState train = ctx.Fleet.GetSelectedTrain();
             SyncRegionEnvironmentSprites(ctx, train);
             SyncTrainVisuals(ctx.Fleet, train);
 
-            if (breakdownBanner != null && breakdownBanner.activeSelf != train.brokenDown)
-                breakdownBanner.SetActive(train.brokenDown);
+            // The old breakdown banner now warns when wear is noticeably slowing the train.
+            float wornThreshold = ctx.Balance != null ? ctx.Balance.wornThreshold : 0.75f;
+            bool showWorn = train.condition < wornThreshold;
+            if (breakdownBanner != null)
+            {
+                if (breakdownBanner.activeSelf != showWorn) breakdownBanner.SetActive(showWorn);
+                if (showWorn)
+                {
+                    UnityEngine.UI.Text bannerText = breakdownBanner.GetComponentInChildren<UnityEngine.UI.Text>();
+                    if (bannerText != null)
+                        bannerText.text = $"WORN — {ctx.Fleet.GetWearSlowdown(train) * 100f:0}% slower";
+                }
+            }
 
             float dt = Time.unscaledDeltaTime;
             float simSpeed = (float)(ctx.Fleet.GetCurrentSpeed(train) * System.Math.Min(ctx.Ticks.TimeScale, 8d));
@@ -221,14 +246,14 @@ namespace TrainIdle.Game.UI
             WrapLayer(treeTiles, scrollDistance * treeParallax, treeTileStep);
             WrapLayer(sleeperTiles, scrollDistance, sleeperTileStep);
 
-            float wornThreshold = ctx.Balance != null ? ctx.Balance.wornThreshold : 0.5f;
-            Color smokeBase = train.brokenDown
+            bool atFloor = train.condition <= ctx.Fleet.GetConditionFloor(train) + 1e-3;
+            Color smokeBase = atFloor
                 ? brokenDownSmokeColor
                 : (train.condition < wornThreshold
                     ? wornSmokeColor
                     : (train.overhaulDistanceRemaining > 1.0 ? tunedOverhaulSmokeColor : healthySmokeColor));
 
-            bool isMoving = !train.docked && !train.brokenDown && simSpeed > 0.1f;
+            bool isMoving = !train.docked && simSpeed > 0.1f;
             if (isMoving)
             {
                 bobPhase += dt * Mathf.Clamp(simSpeed * 2.2f, 4f, 22f);
@@ -241,7 +266,7 @@ namespace TrainIdle.Game.UI
             }
 
             if (locomotiveView != null)
-                locomotiveView.AnimateSteam(Time.unscaledTime, isMoving, train.brokenDown, smokeBase);
+                locomotiveView.AnimateSteam(Time.unscaledTime, isMoving, false, smokeBase);
 
             UpdateStationPosition(ctx, train);
             UpdateGroundPickupPosition(ctx);

@@ -69,7 +69,11 @@ namespace TrainIdle.Data
         PlayerXp,
         MaintenanceRate,
         WelfareRate,
-        StopPenalty
+        StopPenalty,
+        // Phase 5 (append only: values are serialized by index)
+        PassengerSlots,
+        CargoSlots,
+        ConditionFloor
     }
 
     public enum ModifierOp

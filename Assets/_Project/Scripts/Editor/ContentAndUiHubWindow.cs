@@ -16,7 +16,7 @@ namespace TrainIdle.EditorTools
     /// Centralized Content, Pixel-Art &amp; Scene UI Hub (TrainIdle ▸ Content &amp; UI Hub).
     /// Provides one-click live Inspector editing &amp; creation for all Trains (Locomotives), Wagons,
     /// Cities/Stations, Regions, Tracks, Train Sets, Resources, and GameBalance, plus Scene UI
-    /// navigation, Edit-Mode Management Drawer preview toggle, Mini-Map Pin syncing, and bulk Pixel Font swapping.
+    /// navigation, Edit-Mode pop-up panel preview, Mini-Map Pin syncing, and bulk Pixel Font swapping.
     /// </summary>
     public sealed class ContentAndUiHubWindow : EditorWindow
     {
@@ -215,7 +215,7 @@ namespace TrainIdle.EditorTools
             AddSidebarTab("Wagons", HubSection.Wagons);
             AddSidebarTab("Cities / Stations", HubSection.Cities);
             AddSidebarTab("Regions & Tracks", HubSection.RegionsAndTracks);
-            AddSidebarTab("Sets & Resources", HubSection.SetsAndResources);
+            AddSidebarTab("Sets, Tech & Resources", HubSection.SetsAndResources);
             AddSidebarTab("Quests & Travel Events", HubSection.QuestsAndEvents);
 
             VisualElement spacer = new VisualElement { style = { height = 10 } };
@@ -319,7 +319,9 @@ namespace TrainIdle.EditorTools
                     listPaneContainer.Add(srCreateRow);
 
                     listScroll.Add(CreateSectionHeader("TRAIN SETS"));
-                    PopulateAssetButtons<TrainSetDef>(listScroll, s => $"Tier {s.Tier}: {s.DisplayName} (Max Lv.{s.UpgradeLimit})");
+                    PopulateAssetButtons<TrainSetDef>(listScroll, s => $"Tier {s.Tier}: {s.DisplayName} (Max Lv.{s.UpgradeLimit}){(s.UnlockedAtStart ? "" : " • locked")}");
+                    listScroll.Add(CreateSectionHeader("TECH TREES (edit nodes in the Inspector)"));
+                    PopulateAssetButtons<TechTreeDef>(listScroll, t => $"{t.DisplayName}  [{(t.Set != null ? $"Tier {t.Set.Tier}" : "no set")} • {t.Nodes.Count} nodes]");
                     listScroll.Add(CreateSectionHeader("RESOURCES & DELIVERIES"));
                     PopulateAssetButtons<ResourceDef>(listScroll, r => $"{r.DisplayName}  [{r.Category}]");
                     break;
@@ -447,33 +449,41 @@ namespace TrainIdle.EditorTools
             AddSceneSelectButton(selectRow1, "Select Train & Wagons", "WidgetCanvas/BottomTrainStrip/TrainVisual");
             AddSceneSelectButton(selectRow1, "Select Station Depot", "WidgetCanvas/BottomTrainStrip/StationDepot");
             AddSceneSelectButton(selectRow1, "Select Trackside Ground Pickup", "WidgetCanvas/BottomTrainStrip/GroundPickup");
-            AddSceneSelectButton(selectRow1, "Select Compact HUD Pill", "WidgetCanvas/CompactHudPill");
-            AddSceneSelectButton(selectRow1, "Select Management Drawer", "WidgetCanvas/FullManagementDrawer");
+            AddSceneSelectButton(selectRow1, "Select Widget HUD", "WidgetCanvas/WidgetHud");
+            AddSceneSelectButton(selectRow1, "Select Pop-up Panels", "WidgetCanvas/WidgetHud/Panels");
             AddSceneSelectButton(selectRow1, "Select Mini-Map Device", "WidgetCanvas/MiniMapDevice");
             AddSceneSelectButton(selectRow1, "Select Mini-Map City Pins", "WidgetCanvas/MiniMapDevice/DeviceFrame/MapScreen/RegionLayer/StationsContainer");
             sceneCard.Add(selectRow1);
 
             VisualElement sceneActionsRow = new VisualElement { style = { flexDirection = FlexDirection.Row, flexWrap = Wrap.Wrap, marginTop = 4 } };
 
-            Button toggleDrawerBtn = new Button(ToggleManagementDrawerEditModePreview)
+            Button cyclePanelBtn = new Button(CyclePanelEditModePreview)
             {
-                text = "Toggle Full Management Drawer Preview in Scene View"
+                text = "Preview Next Pop-up Panel in Scene View"
             };
-            toggleDrawerBtn.style.height = 28;
-            toggleDrawerBtn.style.backgroundColor = new Color(0.24f, 0.44f, 0.58f, 0.95f);
-            toggleDrawerBtn.style.unityFontStyleAndWeight = FontStyle.Bold;
-            toggleDrawerBtn.style.marginRight = 6;
-            sceneActionsRow.Add(toggleDrawerBtn);
+            cyclePanelBtn.style.height = 28;
+            cyclePanelBtn.style.backgroundColor = new Color(0.24f, 0.44f, 0.58f, 0.95f);
+            cyclePanelBtn.style.unityFontStyleAndWeight = FontStyle.Bold;
+            cyclePanelBtn.style.marginRight = 6;
+            sceneActionsRow.Add(cyclePanelBtn);
 
-            Button switchDrawerTabBtn = new Button(SwitchDrawerTabEditModePreview)
+            Button rebuildHudBtn = new Button(WidgetHudBuilder.RebuildFromMenu)
             {
-                text = "Switch Drawer Tab Preview (Fleet ↔ Cargo & Quests)"
+                text = "Rebuild Widget UI (Theme → Prefabs → Scene)"
             };
-            switchDrawerTabBtn.style.height = 28;
-            switchDrawerTabBtn.style.backgroundColor = new Color(0.26f, 0.40f, 0.32f, 0.95f);
-            switchDrawerTabBtn.style.unityFontStyleAndWeight = FontStyle.Bold;
-            switchDrawerTabBtn.style.marginRight = 6;
-            sceneActionsRow.Add(switchDrawerTabBtn);
+            rebuildHudBtn.style.height = 28;
+            rebuildHudBtn.style.backgroundColor = new Color(0.26f, 0.40f, 0.32f, 0.95f);
+            rebuildHudBtn.style.unityFontStyleAndWeight = FontStyle.Bold;
+            rebuildHudBtn.style.marginRight = 6;
+            sceneActionsRow.Add(rebuildHudBtn);
+
+            Button themeBtn = new Button(WidgetHudBuilder.SelectTheme)
+            {
+                text = "Select UI Theme (sprite slots)"
+            };
+            themeBtn.style.height = 28;
+            themeBtn.style.marginRight = 6;
+            sceneActionsRow.Add(themeBtn);
 
             Button syncPinsBtn = new Button(SyncScenePinsToAssets)
             {
@@ -517,13 +527,12 @@ namespace TrainIdle.EditorTools
             AddOpenPrefabButton(pfGrid, "PF_BottomTrainStrip", WidgetPrefabAndSceneBuilder.BottomStripPrefabPath);
             AddOpenPrefabButton(pfGrid, "PF_MiniMapDevice", WidgetPrefabAndSceneBuilder.MiniMapPrefabPath);
             AddOpenPrefabButton(pfGrid, "PF_MapStationPin", WidgetPrefabAndSceneBuilder.MapPinPrefabPath);
-            AddOpenPrefabButton(pfGrid, "PF_CompactHudPill", WidgetPrefabAndSceneBuilder.CompactPillPrefabPath);
-            AddOpenPrefabButton(pfGrid, "PF_FullManagementDrawer", WidgetPrefabAndSceneBuilder.ManagementDrawerPrefabPath);
-            AddOpenPrefabButton(pfGrid, "PF_WagonListRow", WidgetPrefabAndSceneBuilder.WagonRowPrefabPath);
-            AddOpenPrefabButton(pfGrid, "PF_ShopWagonButton", WidgetPrefabAndSceneBuilder.ShopBtnPrefabPath);
-            AddOpenPrefabButton(pfGrid, "PF_RouteStopButton", WidgetPrefabAndSceneBuilder.RouteStopBtnPrefabPath);
-            AddOpenPrefabButton(pfGrid, "PF_CargoStackRow", WidgetPrefabAndSceneBuilder.CargoRowPrefabPath);
-            AddOpenPrefabButton(pfGrid, "PF_QuestRow", WidgetPrefabAndSceneBuilder.QuestRowPrefabPath);
+            AddOpenPrefabButton(pfGrid, "PF_UiListRow", WidgetHudBuilder.RowPrefabPath);
+            AddOpenPrefabButton(pfGrid, "PF_LeftRail", WidgetHudBuilder.LeftRailPrefabPath);
+            AddOpenPrefabButton(pfGrid, "PF_TrainRail", WidgetHudBuilder.TrainRailPrefabPath);
+            AddOpenPrefabButton(pfGrid, "PF_ControlPanel", WidgetHudBuilder.ControlPanelPrefabPath);
+            foreach (string panelName in new[] { "Profile", "Shop", "Quests", "Settings", "Inventory", "Train", "Route" })
+                AddOpenPrefabButton(pfGrid, $"PF_Panel_{panelName}", WidgetHudBuilder.PanelPrefabPath(panelName));
             prefabCard.Add(pfGrid);
             inspectorScroll.Add(prefabCard);
 
@@ -561,96 +570,44 @@ namespace TrainIdle.EditorTools
             inspectorScroll.Add(fontCard);
         }
 
-        private void ToggleManagementDrawerEditModePreview()
+        /// <summary>Shows the pop-up panels one at a time in Edit Mode so they can be restyled; the last click hides them all.</summary>
+        private void CyclePanelEditModePreview()
         {
             GameObject canvasGo = GameObject.Find("WidgetCanvas");
-            if (canvasGo == null)
+            Transform panels = canvasGo != null ? canvasGo.transform.Find("WidgetHud/Panels") : null;
+            if (panels == null || panels.childCount == 0)
             {
-                SetStatus("Open Bootstrap.unity first (WidgetCanvas not found in active scene).");
+                SetStatus("WidgetCanvas/WidgetHud/Panels not found — open Bootstrap.unity and run TrainIdle ▸ UI ▸ Rebuild Widget UI.");
                 return;
             }
 
-            Transform drawerT = canvasGo.transform.Find("FullManagementDrawer");
-            Transform pillT = canvasGo.transform.Find("CompactHudPill");
-            if (drawerT == null)
+            int open = -1;
+            for (int i = 0; i < panels.childCount; i++)
+                if (panels.GetChild(i).gameObject.activeSelf) { open = i; break; }
+            int next = open + 1; // == childCount means "all hidden"
+
+            for (int i = 0; i < panels.childCount; i++)
             {
-                SetStatus("FullManagementDrawer not found under WidgetCanvas.");
-                return;
+                GameObject p = panels.GetChild(i).gameObject;
+                bool show = i == next;
+                if (p.activeSelf == show) continue;
+                Undo.RecordObject(p, "Preview Pop-up Panel");
+                p.SetActive(show);
             }
 
-            bool nextActive = !drawerT.gameObject.activeSelf;
-            Undo.RecordObject(drawerT.gameObject, "Toggle Management Drawer Preview");
-            drawerT.gameObject.SetActive(nextActive);
-
-            if (pillT != null)
-            {
-                RectTransform pillRt = pillT.GetComponent<RectTransform>();
-                if (pillRt != null)
-                {
-                    Undo.RecordObject(pillRt, "Move Compact Pill For Drawer Preview");
-                    Vector2 pos = pillRt.anchoredPosition;
-                    pillRt.anchoredPosition = new Vector2(pos.x, nextActive ? 518f : 236f);
-                }
-            }
-
-            Selection.activeGameObject = nextActive ? drawerT.gameObject : (pillT != null ? pillT.gameObject : canvasGo);
             if (!Application.isPlaying)
                 EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
 
-            SetStatus(nextActive
-                ? "FullManagementDrawer is now VISIBLE in Scene/Game View for visual editing! Click again to fold back to Compact Mode."
-                : "FullManagementDrawer hidden (Compact Mode default restored).");
-        }
-
-        private void SwitchDrawerTabEditModePreview()
-        {
-            GameObject canvasGo = GameObject.Find("WidgetCanvas");
-            if (canvasGo == null)
+            if (next < panels.childCount)
             {
-                SetStatus("Open Bootstrap.unity first (WidgetCanvas not found in active scene).");
-                return;
+                Selection.activeGameObject = panels.GetChild(next).gameObject;
+                SetStatus($"Previewing {panels.GetChild(next).name}. Click again for the next panel (they start hidden in Play Mode).");
             }
-
-            Transform drawerT = canvasGo.transform.Find("FullManagementDrawer");
-            Transform pillT = canvasGo.transform.Find("CompactHudPill");
-            if (drawerT == null)
+            else
             {
-                SetStatus("FullManagementDrawer not found under WidgetCanvas.");
-                return;
+                Selection.activeGameObject = panels.gameObject;
+                SetStatus("All pop-up panels hidden again.");
             }
-
-            if (!drawerT.gameObject.activeSelf)
-            {
-                Undo.RecordObject(drawerT.gameObject, "Show Management Drawer Preview");
-                drawerT.gameObject.SetActive(true);
-                if (pillT != null && pillT.TryGetComponent(out RectTransform pillRt))
-                {
-                    Undo.RecordObject(pillRt, "Move Compact Pill For Drawer Preview");
-                    pillRt.anchoredPosition = new Vector2(pillRt.anchoredPosition.x, 518f);
-                }
-            }
-
-            Transform fleetTab = drawerT.Find("FleetTabContent");
-            Transform cargoTab = drawerT.Find("CargoQuestsTabContent");
-            if (fleetTab == null || cargoTab == null)
-            {
-                SetStatus("Drawer tab containers not found — run TrainIdle ▸ Setup ▸ Create Bootstrap Scene.");
-                return;
-            }
-
-            bool showCargoNext = fleetTab.gameObject.activeSelf;
-            Undo.RecordObject(fleetTab.gameObject, "Switch Drawer Tab Preview");
-            Undo.RecordObject(cargoTab.gameObject, "Switch Drawer Tab Preview");
-            fleetTab.gameObject.SetActive(!showCargoNext);
-            cargoTab.gameObject.SetActive(showCargoNext);
-
-            Selection.activeGameObject = showCargoNext ? cargoTab.gameObject : fleetTab.gameObject;
-            if (!Application.isPlaying)
-                EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
-
-            SetStatus(showCargoNext
-                ? "Previewing Tab 2: [Cargo Hold (+Overload), Universal Storage & Quests] in Scene/Game View!"
-                : "Previewing Tab 1: [Fleet, Maintenance & Routes] in Scene/Game View!");
         }
 
         private void SyncScenePinsToAssets()
@@ -708,13 +665,17 @@ namespace TrainIdle.EditorTools
                 WidgetPrefabAndSceneBuilder.BottomStripPrefabPath,
                 WidgetPrefabAndSceneBuilder.MapPinPrefabPath,
                 WidgetPrefabAndSceneBuilder.MiniMapPrefabPath,
-                WidgetPrefabAndSceneBuilder.WagonRowPrefabPath,
-                WidgetPrefabAndSceneBuilder.ShopBtnPrefabPath,
-                WidgetPrefabAndSceneBuilder.RouteStopBtnPrefabPath,
-                WidgetPrefabAndSceneBuilder.CargoRowPrefabPath,
-                WidgetPrefabAndSceneBuilder.QuestRowPrefabPath,
-                WidgetPrefabAndSceneBuilder.CompactPillPrefabPath,
-                WidgetPrefabAndSceneBuilder.ManagementDrawerPrefabPath
+                WidgetHudBuilder.RowPrefabPath,
+                WidgetHudBuilder.LeftRailPrefabPath,
+                WidgetHudBuilder.TrainRailPrefabPath,
+                WidgetHudBuilder.ControlPanelPrefabPath,
+                WidgetHudBuilder.PanelPrefabPath("Profile"),
+                WidgetHudBuilder.PanelPrefabPath("Shop"),
+                WidgetHudBuilder.PanelPrefabPath("Quests"),
+                WidgetHudBuilder.PanelPrefabPath("Settings"),
+                WidgetHudBuilder.PanelPrefabPath("Inventory"),
+                WidgetHudBuilder.PanelPrefabPath("Train"),
+                WidgetHudBuilder.PanelPrefabPath("Route")
             };
 
             int prefabTexts = 0;

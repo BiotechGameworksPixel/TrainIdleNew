@@ -48,6 +48,8 @@ namespace TrainIdle.Game
             if (context.Saves.Load())
             {
                 context.Fleet.EnsureStarterFleet(grantStartingMoney: false);
+                // Stations already open in the save shouldn't be announced again; ones that open offline are.
+                context.Access.ResetBaseline();
                 ApplyOfflineProgress();
             }
             else

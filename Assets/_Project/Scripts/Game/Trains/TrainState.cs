@@ -32,14 +32,11 @@ namespace TrainIdle.Game
         public double segmentTime;
         public float legSpeedFactor = 1f;
 
-        // Wear & Maintenance
+        // Wear & Maintenance (trains never break down: wear only slows them, down to the Condition Floor)
         public double condition = 1d;
-        public bool brokenDown;
         public bool autoRepair;
-        public float autoRepairThreshold = 0.5f;
         public double overhaulDistanceRemaining;
         public BigNumber lifetimeMaintenanceSpent;
-        public int breakdownCount;
 
         // Cargo Hold & Station Transfer Rules
         public List<ResourceStack> cargo = new List<ResourceStack>();
@@ -104,11 +101,6 @@ namespace TrainIdle.Game
         }
     }
 
-    public readonly struct TrainBrokenDown
-    {
-        public readonly int TrainId;
-        public TrainBrokenDown(int trainId) { TrainId = trainId; }
-    }
 
     public readonly struct TrainRepaired
     {
@@ -127,6 +119,20 @@ namespace TrainIdle.Game
     }
 
     /// <summary>Composition, maintenance, route or train list changed (UI should rebuild).</summary>
+    /// <summary>The HUD's current train changed (strip, map and train panels follow it).</summary>
+    public readonly struct SelectedTrainChanged
+    {
+        public readonly int TrainId;
+        public SelectedTrainChanged(int trainId) { TrainId = trainId; }
+    }
+
+    /// <summary>A new train line started (a locomotive was crafted).</summary>
+    public readonly struct TrainCreated
+    {
+        public readonly int TrainId;
+        public TrainCreated(int trainId) { TrainId = trainId; }
+    }
+
     public readonly struct FleetChanged
     {
         public readonly int TrainId;

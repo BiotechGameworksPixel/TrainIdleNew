@@ -67,11 +67,11 @@ namespace TrainIdle.EditorTools
             // 1. Starter Train Set
             TrainSetDef starterSet = CreateOrUpdate<TrainSetDef>(
                 DataRoot + "/Sets/Set_StarterSteam.asset",
-                "starter_steam_set", "Rusty Steam Set", "Basic early-game steam set (Lv.6 upgrade wall).",
+                "starter_steam_set", "Rusty Steam Set", "Tier 0 tutorial steam set (Lv.6 upgrade wall).",
                 overwriteExistingStats,
                 configureStats: so =>
                 {
-                    so.FindProperty("tier").intValue = 1;
+                    so.FindProperty("tier").intValue = 0;
                     so.FindProperty("upgradeLimit").intValue = 6;
                 },
                 configureVisualFallbacks: null);
@@ -153,8 +153,15 @@ namespace TrainIdle.EditorTools
                     so.FindProperty("baseSpeed").floatValue = 14f;
                     so.FindProperty("acceleration").floatValue = 9f;
                     so.FindProperty("wagonSlots").intValue = 4;
+                    so.FindProperty("passengerSlots").intValue = 3;
+                    so.FindProperty("cargoSlots").intValue = 1;
+                    // Crafting another one starts a new Tier 0 line, so it can't be free.
+                    so.FindProperty("craftMoney").doubleValue = 150d;
+                    SetMaterials(so.FindProperty("craftMaterials"), (steel, 2L));
                     so.FindProperty("supportedBiomes").intValue = (int)Biome.Temperate;
+                    so.FindProperty("conditionFloor").floatValue = 0.40f;
                     SetCostCurve(so.FindProperty("upgradeCost"), 45d, 1.25d);
+                    SetMaterialCurve(so.FindProperty("upgradeCost"), 1.3d, 3, (steel, 2L));
                 },
                 configureVisualFallbacks: so =>
                 {
@@ -176,10 +183,15 @@ namespace TrainIdle.EditorTools
                     so.FindProperty("baseSpeed").floatValue = 13f;
                     so.FindProperty("acceleration").floatValue = 10f;
                     so.FindProperty("wagonSlots").intValue = 3;
+                    so.FindProperty("passengerSlots").intValue = 2;
+                    so.FindProperty("cargoSlots").intValue = 1;
                     so.FindProperty("maintenanceRate").floatValue = 0.40f;
                     so.FindProperty("craftMoney").doubleValue = 180d;
+                    SetMaterials(so.FindProperty("craftMaterials"), (steel, 4L), (gears, 4L));
                     so.FindProperty("supportedBiomes").intValue = (int)Biome.Temperate;
+                    so.FindProperty("conditionFloor").floatValue = 0.60f;
                     SetCostCurve(so.FindProperty("upgradeCost"), 50d, 1.25d);
+                    SetMaterialCurve(so.FindProperty("upgradeCost"), 1.3d, 3, (steel, 2L));
                 },
                 configureVisualFallbacks: so =>
                 {
@@ -203,7 +215,9 @@ namespace TrainIdle.EditorTools
                     so.FindProperty("capacity").floatValue = 14f;
                     so.FindProperty("comfort").floatValue = 1.0f;
                     so.FindProperty("craftMoney").doubleValue = 40d;
+                    SetMaterials(so.FindProperty("craftMaterials"), (gears, 1L));
                     SetCostCurve(so.FindProperty("upgradeCost"), 28d, 1.22d);
+                    SetMaterialCurve(so.FindProperty("upgradeCost"), 1.3d, 3, (gears, 1L));
                 },
                 configureVisualFallbacks: so =>
                 {
@@ -225,7 +239,9 @@ namespace TrainIdle.EditorTools
                     so.FindProperty("capacity").floatValue = 7f;
                     so.FindProperty("comfort").floatValue = 2.4f;
                     so.FindProperty("craftMoney").doubleValue = 95d;
+                    SetMaterials(so.FindProperty("craftMaterials"), (gears, 2L), (steel, 1L));
                     SetCostCurve(so.FindProperty("upgradeCost"), 55d, 1.25d);
+                    SetMaterialCurve(so.FindProperty("upgradeCost"), 1.3d, 3, (gears, 1L));
                 },
                 configureVisualFallbacks: so =>
                 {
@@ -247,7 +263,9 @@ namespace TrainIdle.EditorTools
                     so.FindProperty("capacity").floatValue = 16f;
                     so.FindProperty("passiveIncome").doubleValue = 0.25d;
                     so.FindProperty("craftMoney").doubleValue = 45d;
+                    SetMaterials(so.FindProperty("craftMaterials"), (steel, 1L));
                     SetCostCurve(so.FindProperty("upgradeCost"), 32d, 1.22d);
+                    SetMaterialCurve(so.FindProperty("upgradeCost"), 1.3d, 3, (steel, 1L));
                 },
                 configureVisualFallbacks: so =>
                 {
@@ -299,18 +317,18 @@ namespace TrainIdle.EditorTools
             StationDef millbrook = CreateOrUpdateStation(
                 "Station_Millbrook", "millbrook", "Millbrook Mill", "Windmill settlement on the eastern plains.",
                 pineValley, new Vector2(86f, -38f), canCraft: false, overwriteExistingStats, sprites,
-                defaultSupplies: new[] { crates }, defaultDemands: new[] { lumber });
+                defaultSupplies: new[] { crates }, defaultDemands: new[] { lumber }, passengerVolume: 1.2f);
 
             StationDef watchtower = CreateOrUpdateStation(
                 "Station_Watchtower", "watchtower", "Watchtower Pass", "Scenic northern ridge overlook.",
                 pineValley, new Vector2(74f, 44f), canCraft: false, overwriteExistingStats, sprites,
-                defaultSupplies: new[] { crates }, defaultDemands: new[] { crates, lumber });
+                defaultSupplies: new[] { crates }, defaultDemands: new[] { crates, lumber }, passengerLuxury: 1.3f);
 
             // 7. Tracks (3-station loop Oakridge-Lakeside-Millbrook + scenic branch to Watchtower)
-            CreateOrUpdateTrack("Track_Oakridge_Lakeside", "track_oakridge_lakeside", oakridge, lakeside, 60f, false, overwriteExistingStats);
-            CreateOrUpdateTrack("Track_Lakeside_Millbrook", "track_lakeside_millbrook", lakeside, millbrook, 75f, false, overwriteExistingStats);
-            CreateOrUpdateTrack("Track_Millbrook_Oakridge", "track_millbrook_oakridge", millbrook, oakridge, 90f, false, overwriteExistingStats);
-            CreateOrUpdateTrack("Track_Lakeside_Watchtower", "track_lakeside_watchtower", lakeside, watchtower, 55f, true, overwriteExistingStats);
+            CreateOrUpdateTrack("Track_Oakridge_Lakeside", "track_oakridge_lakeside", oakridge, lakeside, 5000f, false, overwriteExistingStats);
+            CreateOrUpdateTrack("Track_Lakeside_Millbrook", "track_lakeside_millbrook", lakeside, millbrook, 6400f, false, overwriteExistingStats);
+            CreateOrUpdateTrack("Track_Millbrook_Oakridge", "track_millbrook_oakridge", millbrook, oakridge, 8400f, false, overwriteExistingStats);
+            CreateOrUpdateTrack("Track_Lakeside_Watchtower", "track_lakeside_watchtower", lakeside, watchtower, 4400f, true, overwriteExistingStats);
 
             // 8. Starter Contracts / Quests
             QuestDef valleySupplyQuest = CreateOrUpdate<QuestDef>(
@@ -324,7 +342,7 @@ namespace TrainIdle.EditorTools
                     SerializedProperty objs = so.FindProperty("objectives");
                     objs.arraySize = 1;
                     SetQuestObjective(objs.GetArrayElementAtIndex(0), ObjectiveType.DeliverResource, null, 32L);
-                    so.FindProperty("rewardMoney").doubleValue = 65d;
+                    so.FindProperty("rewardMoney").doubleValue = 400d;
                     so.FindProperty("rewardXp").intValue = 15;
                     SerializedProperty rews = so.FindProperty("rewardResources");
                     rews.arraySize = 1;
@@ -343,7 +361,7 @@ namespace TrainIdle.EditorTools
                     SerializedProperty objs = so.FindProperty("objectives");
                     objs.arraySize = 1;
                     SetQuestObjective(objs.GetArrayElementAtIndex(0), ObjectiveType.GatherResource, steel, 3L);
-                    so.FindProperty("rewardMoney").doubleValue = 85d;
+                    so.FindProperty("rewardMoney").doubleValue = 300d;
                     so.FindProperty("rewardXp").intValue = 20;
                     SerializedProperty rews = so.FindProperty("rewardResources");
                     rews.arraySize = 1;
@@ -351,7 +369,7 @@ namespace TrainIdle.EditorTools
                 },
                 configureVisualFallbacks: so => SetSpriteIfEmpty(so, "icon", sprites.ResScrapSteel));
 
-            CreateOrUpdate<QuestDef>(
+            QuestDef timberBoomQuest = CreateOrUpdate<QuestDef>(
                 DataRoot + "/Quests/Quest_OakridgeTimberBoom.asset",
                 "oakridge_timber_boom", "Oakridge Timber Boom", "Deliver Resin Lumber and develop Pine Valley's railway to Welfare Lv.1.",
                 overwriteExistingStats,
@@ -365,7 +383,7 @@ namespace TrainIdle.EditorTools
                     objs.arraySize = 2;
                     SetQuestObjective(objs.GetArrayElementAtIndex(0), ObjectiveType.DeliverResource, lumber, 32L);
                     SetQuestObjective(objs.GetArrayElementAtIndex(1), ObjectiveType.ReachWelfareLevel, null, 1L);
-                    so.FindProperty("rewardMoney").doubleValue = 160d;
+                    so.FindProperty("rewardMoney").doubleValue = 1200d;
                     so.FindProperty("rewardXp").intValue = 35;
                     SerializedProperty rews = so.FindProperty("rewardResources");
                     rews.arraySize = 2;
@@ -373,6 +391,96 @@ namespace TrainIdle.EditorTools
                     SetResourceAmount(rews.GetArrayElementAtIndex(1), gears, 3L);
                 },
                 configureVisualFallbacks: so => SetSpriteIfEmpty(so, "icon", sprites.ResResinLumber));
+
+            // 8b. Phase 4 contracts, stations & tracks (unlock ladder)
+            QuestDef surveyQuest = CreateOrUpdate<QuestDef>(
+                DataRoot + "/Quests/Quest_SurveyQuarryLine.asset",
+                "survey_quarry_line", "Survey the Quarry Line", "Gather Scrap Steel for survey stakes and grow Pine Valley to Welfare Lv.1. Opens Ironvale Quarry.",
+                overwriteExistingStats,
+                configureStats: so =>
+                {
+                    SerializedProperty prereqs = so.FindProperty("prerequisites");
+                    prereqs.arraySize = 1;
+                    prereqs.GetArrayElementAtIndex(0).objectReferenceValue = valleySupplyQuest;
+                    so.FindProperty("consumeGatheredResourcesOnClaim").boolValue = false;
+                    SerializedProperty objs = so.FindProperty("objectives");
+                    objs.arraySize = 2;
+                    SetQuestObjective(objs.GetArrayElementAtIndex(0), ObjectiveType.GatherResource, steel, 10L);
+                    SetQuestObjective(objs.GetArrayElementAtIndex(1), ObjectiveType.ReachWelfareLevel, null, 1L);
+                    so.FindProperty("rewardMoney").doubleValue = 1500d;
+                    so.FindProperty("rewardXp").intValue = 40;
+                    SerializedProperty rews = so.FindProperty("rewardResources");
+                    rews.arraySize = 1;
+                    SetResourceAmount(rews.GetArrayElementAtIndex(0), gears, 4L);
+                },
+                configureVisualFallbacks: so => SetSpriteIfEmpty(so, "icon", sprites.ResScrapSteel));
+
+            CreateOrUpdate<QuestDef>(
+                DataRoot + "/Quests/Quest_CedarFallsOrders.asset",
+                "cedar_falls_orders", "Cedar Falls Sawmill Orders", "The sawmill at Cedar Falls is booming. Deliver 80 Resin Lumber across the valley.",
+                overwriteExistingStats,
+                configureStats: so =>
+                {
+                    SerializedProperty prereqs = so.FindProperty("prerequisites");
+                    prereqs.arraySize = 1;
+                    prereqs.GetArrayElementAtIndex(0).objectReferenceValue = timberBoomQuest;
+                    so.FindProperty("consumeGatheredResourcesOnClaim").boolValue = false;
+                    SerializedProperty objs = so.FindProperty("objectives");
+                    objs.arraySize = 1;
+                    SetQuestObjective(objs.GetArrayElementAtIndex(0), ObjectiveType.DeliverResource, lumber, 80L);
+                    so.FindProperty("rewardMoney").doubleValue = 3000d;
+                    so.FindProperty("rewardXp").intValue = 50;
+                    SerializedProperty rews = so.FindProperty("rewardResources");
+                    rews.arraySize = 2;
+                    SetResourceAmount(rews.GetArrayElementAtIndex(0), steel, 6L);
+                    SetResourceAmount(rews.GetArrayElementAtIndex(1), gears, 6L);
+                },
+                configureVisualFallbacks: so => SetSpriteIfEmpty(so, "icon", sprites.ResResinLumber));
+
+            CreateOrUpdate<QuestDef>(
+                DataRoot + "/Quests/Quest_SummitGrandOpening.asset",
+                "summit_grand_opening", "Summit Lodge Grand Opening", "Carry 250 passengers and raise Pine Valley to Welfare Lv.2 so Summit Lodge can open its doors.",
+                overwriteExistingStats,
+                configureStats: so =>
+                {
+                    SerializedProperty prereqs = so.FindProperty("prerequisites");
+                    prereqs.arraySize = 1;
+                    prereqs.GetArrayElementAtIndex(0).objectReferenceValue = surveyQuest;
+                    so.FindProperty("consumeGatheredResourcesOnClaim").boolValue = false;
+                    SerializedProperty objs = so.FindProperty("objectives");
+                    objs.arraySize = 2;
+                    SetQuestObjective(objs.GetArrayElementAtIndex(0), ObjectiveType.TransportPassengers, null, 250L);
+                    SetQuestObjective(objs.GetArrayElementAtIndex(1), ObjectiveType.ReachWelfareLevel, null, 2L);
+                    so.FindProperty("rewardMoney").doubleValue = 6000d;
+                    so.FindProperty("rewardXp").intValue = 80;
+                    SerializedProperty rews = so.FindProperty("rewardResources");
+                    rews.arraySize = 2;
+                    SetResourceAmount(rews.GetArrayElementAtIndex(0), steel, 10L);
+                    SetResourceAmount(rews.GetArrayElementAtIndex(1), gears, 10L);
+                },
+                configureVisualFallbacks: so => SetSpriteIfEmpty(so, "icon", sprites.ResGeneralCrates));
+
+            StationDef cedarFalls = CreateOrUpdateStation(
+                "Station_CedarFalls", "cedar_falls", "Cedar Falls", "Sawmill town at the foot of the falls. Lots of mill workers ride the train.",
+                pineValley, new Vector2(165f, -72f), canCraft: false, overwriteExistingStats, sprites,
+                defaultSupplies: new[] { lumber }, defaultDemands: new[] { crates },
+                requiredWelfare: 1, passengerVolume: 1.25f);
+
+            StationDef ironvale = CreateOrUpdateStation(
+                "Station_IronvaleQuarry", "ironvale_quarry", "Ironvale Quarry", "Granite quarry that ships crates out and needs timber for scaffolding.",
+                pineValley, new Vector2(-132f, -86f), canCraft: false, overwriteExistingStats, sprites,
+                defaultSupplies: new[] { crates }, defaultDemands: new[] { lumber },
+                unlockQuest: surveyQuest, passengerVolume: 1.3f, passengerLuxury: 0.8f);
+
+            StationDef summitLodge = CreateOrUpdateStation(
+                "Station_SummitLodge", "summit_lodge", "Summit Lodge", "Mountain resort high above the lake. Wealthy tourists pay well for comfort.",
+                pineValley, new Vector2(118f, 96f), canCraft: false, overwriteExistingStats, sprites,
+                defaultSupplies: new[] { crates }, defaultDemands: new[] { crates, lumber },
+                requiredWelfare: 2, passengerVolume: 0.8f, passengerLuxury: 1.6f);
+
+            CreateOrUpdateTrack("Track_Millbrook_CedarFalls", "track_millbrook_cedarfalls", millbrook, cedarFalls, 7400f, false, overwriteExistingStats);
+            CreateOrUpdateTrack("Track_Oakridge_Ironvale", "track_oakridge_ironvale", oakridge, ironvale, 6000f, false, overwriteExistingStats);
+            CreateOrUpdateTrack("Track_Watchtower_SummitLodge", "track_watchtower_summit", watchtower, summitLodge, 15400f, true, overwriteExistingStats, requiredRailLevel: 2);
 
             // 9. Random Trackside Travel Events
             CreateOrUpdate<TravelEventDef>(
@@ -391,10 +499,10 @@ namespace TrainIdle.EditorTools
                     SetResourceAmount(aRew.GetArrayElementAtIndex(0), steel, 2L);
                     so.FindProperty("choiceAResultText").stringValue = "Pried loose Scrap Steel plates aboard!";
 
-                    so.FindProperty("choiceBLabel").stringValue = "Keep Rolling (+$8)";
-                    so.FindProperty("choiceBMoneyReward").doubleValue = 8d;
+                    so.FindProperty("choiceBLabel").stringValue = "Keep Rolling (+$80)";
+                    so.FindProperty("choiceBMoneyReward").doubleValue = 80d;
                     so.FindProperty("choiceBCargoRewards").arraySize = 0;
-                    so.FindProperty("choiceBResultText").stringValue = "Kept rolling on schedule (+$8 bonus).";
+                    so.FindProperty("choiceBResultText").stringValue = "Kept rolling on schedule (+$80 bonus).";
                 },
                 configureVisualFallbacks: so => SetSpriteIfEmpty(so, "icon", sprites.ResScrapSteel));
 
@@ -405,8 +513,8 @@ namespace TrainIdle.EditorTools
                 configureStats: so =>
                 {
                     so.FindProperty("selectionWeight").floatValue = 1f;
-                    so.FindProperty("choiceALabel").stringValue = "Buy Cogs (-$15)";
-                    so.FindProperty("choiceAMoneyCost").doubleValue = 15d;
+                    so.FindProperty("choiceALabel").stringValue = "Buy Cogs (-$150)";
+                    so.FindProperty("choiceAMoneyCost").doubleValue = 150d;
                     so.FindProperty("choiceAConditionCost").floatValue = 0f;
                     so.FindProperty("choiceAMoneyReward").doubleValue = 0d;
                     SerializedProperty aRew = so.FindProperty("choiceACargoRewards");
@@ -414,10 +522,10 @@ namespace TrainIdle.EditorTools
                     SetResourceAmount(aRew.GetArrayElementAtIndex(0), gears, 2L);
                     so.FindProperty("choiceAResultText").stringValue = "Bought precision Brass Gears from the signalman!";
 
-                    so.FindProperty("choiceBLabel").stringValue = "Wave & Pass (+$6)";
-                    so.FindProperty("choiceBMoneyReward").doubleValue = 6d;
+                    so.FindProperty("choiceBLabel").stringValue = "Wave & Pass (+$60)";
+                    so.FindProperty("choiceBMoneyReward").doubleValue = 60d;
                     so.FindProperty("choiceBCargoRewards").arraySize = 0;
-                    so.FindProperty("choiceBResultText").stringValue = "Exchanged line reports with the signalman (+$6).";
+                    so.FindProperty("choiceBResultText").stringValue = "Exchanged line reports with the signalman (+$60).";
                 },
                 configureVisualFallbacks: so => SetSpriteIfEmpty(so, "icon", sprites.ResBrassGears));
 
@@ -438,10 +546,52 @@ namespace TrainIdle.EditorTools
                     SetResourceAmount(aRew.GetArrayElementAtIndex(1), steel, 1L);
                     so.FindProperty("choiceAResultText").stringValue = "Loaded Resin Lumber and Scrap Steel aboard!";
 
-                    so.FindProperty("choiceBLabel").stringValue = "Escort Fee (+$12)";
-                    so.FindProperty("choiceBMoneyReward").doubleValue = 12d;
+                    so.FindProperty("choiceBLabel").stringValue = "Escort Fee (+$120)";
+                    so.FindProperty("choiceBMoneyReward").doubleValue = 120d;
                     so.FindProperty("choiceBCargoRewards").arraySize = 0;
-                    so.FindProperty("choiceBResultText").stringValue = "Radioed the depot crew (+$12 fee).";
+                    so.FindProperty("choiceBResultText").stringValue = "Radioed the depot crew (+$120 fee).";
+                },
+                configureVisualFallbacks: so => SetSpriteIfEmpty(so, "icon", sprites.WorldGroundSalvage));
+
+            CreateOrUpdate<TravelEventDef>(
+                DataRoot + "/Events/Event_Rockslide.asset",
+                "rockslide_ahead", "Rockslide Ahead", "Loose rocks block the line, studded with old iron rail spikes.",
+                overwriteExistingStats,
+                configureStats: so =>
+                {
+                    so.FindProperty("selectionWeight").floatValue = 1f;
+                    so.FindProperty("choiceALabel").stringValue = "Clear It Ourselves (-6% Cond)";
+                    so.FindProperty("choiceAMoneyCost").doubleValue = 0d;
+                    so.FindProperty("choiceAConditionCost").floatValue = 0.06f;
+                    so.FindProperty("choiceAMoneyReward").doubleValue = 0d;
+                    SerializedProperty aRew = so.FindProperty("choiceACargoRewards");
+                    aRew.arraySize = 1;
+                    SetResourceAmount(aRew.GetArrayElementAtIndex(0), steel, 3L);
+                    so.FindProperty("choiceAResultText").stringValue = "Cleared the rocks and kept the iron spikes!";
+                    so.FindProperty("choiceBLabel").stringValue = "Wait for the Crew";
+                    so.FindProperty("choiceBMoneyReward").doubleValue = 0d;
+                    so.FindProperty("choiceBCargoRewards").arraySize = 0;
+                    so.FindProperty("choiceBResultText").stringValue = "Waited for the track crew to clear the line.";
+                },
+                configureVisualFallbacks: so => SetSpriteIfEmpty(so, "icon", sprites.ResScrapSteel));
+
+            CreateOrUpdate<TravelEventDef>(
+                DataRoot + "/Events/Event_StrandedHikers.asset",
+                "stranded_hikers", "Stranded Hikers", "A group of tired hikers waves from the trackside.",
+                overwriteExistingStats,
+                configureStats: so =>
+                {
+                    so.FindProperty("selectionWeight").floatValue = 1f;
+                    so.FindProperty("choiceALabel").stringValue = "Give Them a Lift (+$300)";
+                    so.FindProperty("choiceAMoneyCost").doubleValue = 0d;
+                    so.FindProperty("choiceAConditionCost").floatValue = 0.02f;
+                    so.FindProperty("choiceAMoneyReward").doubleValue = 300d;
+                    so.FindProperty("choiceACargoRewards").arraySize = 0;
+                    so.FindProperty("choiceAResultText").stringValue = "The hikers paid their fare (+$300).";
+                    so.FindProperty("choiceBLabel").stringValue = "Radio the Ranger (+$60)";
+                    so.FindProperty("choiceBMoneyReward").doubleValue = 60d;
+                    so.FindProperty("choiceBCargoRewards").arraySize = 0;
+                    so.FindProperty("choiceBResultText").stringValue = "The ranger thanked you with a tip (+$60).";
                 },
                 configureVisualFallbacks: so => SetSpriteIfEmpty(so, "icon", sprites.WorldGroundSalvage));
 
@@ -463,9 +613,24 @@ namespace TrainIdle.EditorTools
                 balance.starterRouteFrom = oakridge;
                 balance.starterRouteTo = lakeside;
                 balance.defaultDelivery = crates;
-                balance.passengerFarePerUnit = 0.025d;
-                balance.cargoRatePerUnit = 0.018d;
-                balance.dockSeconds = 3.5f;
+                // Phase 3.5 tuning: 5-10 min legs, slowdown-based wear, passive salvage.
+                balance.passengerFarePerUnit = 0.00625d;
+                balance.cargoRatePerUnit = 0.0045d;
+                balance.dockSeconds = 8f;
+                balance.wearPerDistanceUnit = 0.000011f;
+                balance.wornThreshold = 0.75f;
+                balance.speedLossPerConditionLost = 0.5f;
+                balance.autoRepairCostMultiplier = 0.5f;
+                balance.autoRepairTriggerCondition = 0.85f;
+                balance.autoRepairUnlockedAtStart = true;
+                balance.overhaulBuffDistance = 30000f;
+                balance.groundPickupIntervalSeconds = 40f;
+                balance.groundPickupLifetimeSeconds = 20f;
+                balance.travelEventIntervalSeconds = 150f;
+                balance.travelEventExpirySeconds = 60f;
+                balance.salvageTravelSecondsPerRoll = 90f;
+                balance.newLineBonusPeak = 1.0f;
+                balance.newLineBonusSeconds = 10800f;
                 balance.speedPerLevel = 0.10f;
                 balance.capacityPerLevel = 0.16f;
                 balance.sellRefund = 0.5f;
@@ -480,6 +645,10 @@ namespace TrainIdle.EditorTools
                 if (balance.defaultDelivery == null) balance.defaultDelivery = crates;
             }
             EditorUtility.SetDirty(balance);
+
+            // Phase 5: Tier 1 set + tech trees (assets saved first so the starter set/materials load by path).
+            AssetDatabase.SaveAssets();
+            Phase5Content.Ensure(overwriteExistingStats);
 
             RebuildDatabase();
             AssetDatabase.SaveAssets();
@@ -587,7 +756,6 @@ namespace TrainIdle.EditorTools
             scaler.matchWidthOrHeight = 0.5f;
 
             canvasGo.AddComponent<UnityEngine.UI.GraphicRaycaster>();
-            canvasGo.AddComponent<TrainWidgetHud>();
 
             // Instantiate real Prefab assets into WidgetCanvas and wire all [SerializeField] Inspector slots!
             WidgetPrefabAndSceneBuilder.PopulateWidgetCanvasInScene(canvas, sprites, prefabs);
@@ -619,7 +787,11 @@ namespace TrainIdle.EditorTools
             RegionDef region, Vector2 mapPos, bool canCraft, bool overwriteExistingStats,
             PlaceholderPixelArtGenerator.SpriteBundle sprites,
             ResourceDef[] defaultSupplies = null,
-            ResourceDef[] defaultDemands = null)
+            ResourceDef[] defaultDemands = null,
+            int requiredWelfare = 0,
+            QuestDef unlockQuest = null,
+            float passengerVolume = 1f,
+            float passengerLuxury = 1f)
         {
             return CreateOrUpdate<StationDef>(
                 $"{DataRoot}/Stations/{fileName}.asset",
@@ -632,6 +804,12 @@ namespace TrainIdle.EditorTools
                     so.FindProperty("canCraftLocomotives").boolValue = canCraft;
                     SetResourceArray(so.FindProperty("supplies"), defaultSupplies);
                     SetResourceArray(so.FindProperty("demands"), defaultDemands);
+                    so.FindProperty("requiredWelfareLevel").intValue = requiredWelfare;
+                    SerializedProperty uq = so.FindProperty("unlockQuests");
+                    uq.arraySize = unlockQuest != null ? 1 : 0;
+                    if (unlockQuest != null) uq.GetArrayElementAtIndex(0).objectReferenceValue = unlockQuest;
+                    so.FindProperty("passengerVolumeMultiplier").floatValue = passengerVolume;
+                    so.FindProperty("passengerLuxuryMultiplier").floatValue = passengerLuxury;
                 },
                 configureVisualFallbacks: so =>
                 {
@@ -675,7 +853,8 @@ namespace TrainIdle.EditorTools
         }
 
         private static TrackDef CreateOrUpdateTrack(
-            string fileName, string id, StationDef a, StationDef b, float length, bool scenic, bool overwriteExistingStats)
+            string fileName, string id, StationDef a, StationDef b, float length, bool scenic, bool overwriteExistingStats,
+            int requiredRailLevel = 0)
         {
             return CreateOrUpdate<TrackDef>(
                 $"{DataRoot}/Tracks/{fileName}.asset",
@@ -687,6 +866,7 @@ namespace TrainIdle.EditorTools
                     so.FindProperty("stationB").objectReferenceValue = b;
                     so.FindProperty("length").floatValue = length;
                     so.FindProperty("scenic").boolValue = scenic;
+                    so.FindProperty("requiredRailLevel").intValue = requiredRailLevel;
                 },
                 configureVisualFallbacks: so =>
                 {
@@ -756,6 +936,26 @@ namespace TrainIdle.EditorTools
         {
             prop.FindPropertyRelative("baseMoney").doubleValue = baseMoney;
             prop.FindPropertyRelative("growth").doubleValue = growth;
+        }
+
+        private static void SetMaterialCurve(SerializedProperty curve, double materialGrowth, int fromLevel,
+            params (ResourceDef res, long amount)[] materials)
+        {
+            SetMaterials(curve.FindPropertyRelative("materials"), materials);
+            curve.FindPropertyRelative("materialGrowth").doubleValue = materialGrowth;
+            curve.FindPropertyRelative("materialsFromLevel").intValue = fromLevel;
+        }
+
+        private static void SetMaterials(SerializedProperty list, params (ResourceDef res, long amount)[] materials)
+        {
+            if (list == null) return;
+            list.arraySize = materials.Length;
+            for (int i = 0; i < materials.Length; i++)
+            {
+                SerializedProperty e = list.GetArrayElementAtIndex(i);
+                e.FindPropertyRelative("resource").objectReferenceValue = materials[i].res;
+                e.FindPropertyRelative("amount").longValue = materials[i].amount;
+            }
         }
 
         private static void EnsureFolder(string folderPath)
