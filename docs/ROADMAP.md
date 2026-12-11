@@ -150,24 +150,45 @@ Original scope / still to do:
 
 ---
 
-## Phase 6 – Multi-Train & Manager (2–3 wks)
-- Manager (Conductor) level from XP; levels gate train count (`maxTrains`) and unlocks.
-- Fleet UI: train list, status, condition/slowdown, next stop, income per minute.
-- Per-train upgrades and routes.
-- **Traffic: trains run independently** (no collisions or signals). Queuing and signals are parked in the GDD under "Maybe Later".
-- "Needs attention" indicators (worn, full storage, idle).
+## Phase 6 – Multi-Train & Manager ✅ (2026-11-30, compiled, 120/120 EditMode tests pass)
+*Decided 2026-11-30:* Manager XP comes from trips, deliveries, contracts, research & crafting, and welfare level-ups. Levels use a **fixed unlock table** (one asset). The **Fleet** panel opens from the Switch Train button (a small arrow still cycles lines). Attention flags: worn, no route, overloaded / materials in hold, free wagon slot — also shown on the map.
+- `ManagerLevelsDef` (`Data/ManagerLevels.asset`, assigned in GameBalance ▸ Manager Levels): XP per source and 15 levels (titles, +train lines, +research slots, research speed, Auto-Repair at Lv.4, money). Train lines start at 1; `GameBalance.maxTrains` is only the fallback without a table. Research milestones still add lines on top.
+- `ManagerProgression` (save key `manager`): listens to the simulation's events (live and offline), grants each level once, toasts level-ups. **Old saves rebuild their XP** from contracts, trips, extra lines, research and town levels (no money / toasts for rebuilt levels).
+- New tech requirement **Manager level**.
+- `TrainAttentionRules` + `FleetPanel` + Fleet rail badge (`!N`) + pulsing map badges. Profile and Contracts show the Manager level.
+- Tools: `TrainIdle ▸ Setup ▸ Ensure Manager Levels` / `Reset Manager Levels (overwrite)`; also run by Ensure Starter Content.
+- Open Question 9 answered: **Auto-Repair unlocks at Manager Lv.4** (`autoRepairUnlockedAtStart` is now off; saves that already had it keep it).
+- Rough pacing on paper (needs a playtest): Lv.2 (2nd line) ≈ 20–30 min, 3 lines ≈ 2–3 h, 4 lines ≈ 5–6 h.
+
+Still to do for Phase 6: playtest the XP curve with 3–5 lines; per-line route templates / copy route; "auto-store materials" per line to reduce clicks; sort/filter in the Fleet list once there are many lines.
 
 **Exit:** managing 3–5 trains is smooth and uncluttered.
 
 ---
 
-## Phase 7 – Wagon Variety & Special Wagons (3 wks)
-- Cargo: Heavy Flatbed, Liquid Tanker, Vault.
-- Passenger: Sleeper, Dining Salon, Tourist (scenic tracks are already tagged).
-- Special: Caboose (XP), Crafting wagon.
-- Shared `WagonEffect` system so new wagons are data, not code.
+## Art tooling – Parallax Simulator ✅ (2026-11-30, compiled, 124/124 EditMode tests pass)
+- `ParallaxBackgroundDef` (layers: Tile / Stretch / Scatter, parallax, drift, Y, scale, gaps, flip, tint, in front of train) + `ParallaxBackgroundView` in the bottom strip; live reload while editing in Play mode.
+- `TrainIdle ▸ Art ▸ Parallax Simulator` with "Use in game" and "Drive game"; regions can override the background.
+- Placeholder content from the old TrainIdler project: AutumnForest layers (`Art/Parallax/AutumnForest`) and train/wagon sheets (`Art/Trains/TrainIdler`, simulator preview only — game defs untouched).
+- 2026-12-01: simulator redesign — logarithmic parallax slider (0.001→0.01 gets as much room as 0.1→1), nudges/presets, drag-to-move in the preview, depth map, checks, sort by depth, PNG export, shortcuts, Undo; 128/128 EditMode tests pass.
+- 2026-12-01 (later): several sprites per layer (weights, no-repeat, sequence, animation, sheet splitting), per-copy variation, Occasional layers (random times, groups, fades, own movement, presets, game trigger API), preview zoom/pan/pixel grid; AutumnForest got an example "Wildlife" layer (Animals.png split into 13 sprites); 134/134 EditMode tests pass.
+- Still to do: final parallax art per region; decide whether game trains move to 1:1 pixel scale with the parallax art (TrainIdler locos are ~96–117 px wide vs. the current 132 px train visual).
 
-**Exit:** at least 2 viable train builds in Pine Valley.
+---
+
+## Phase 7 – Wagon Variety & Special Wagons ✅ (2026-12-04, compiled, 150/150 EditMode tests pass)
+- Shared **`WagonEffect`** system (`WagonDef.effects`, data only): Passenger Income (Dining), Long Ride Fare (Sleeper), Scenic Fare (Tourist), Town Value Cargo (Vault), Development Boost (Tanker), Manager XP (Caboose), Convert Material (Crafting). Each effect has a value + value per wagon level, so upgrading a special wagon makes its effect stronger. Seat / cargo effects count for **that wagon's share** of the train's seats or cargo; Dining and Caboose are train-wide.
+- Cargo: Heavy Flatbeds now slow the train (Speed ×0.95 each); Tankers grow towns faster (+100–160% of their cargo); Vaults pay +10–18% per destination town level.
+- Passenger: Sleepers +50–80% on legs ≥ 7000; Dining +12–20% on every fare; Tourist +120–200% on scenic legs.
+- Special: **Brake Van** (Tier 0 caboose, Crew lane on the Cargo tab, any free slot): +50% Conductor XP per trip (+5%/level, own XP source "Caboose crews"), −10% wear. **Tinker Wagon** (Tier 1) and Workshop Car (Tier 3): turn Scrap Steel from Universal Storage into Brass Gears every 2500 distance travelled (live and offline; waits at 100% without steel).
+- New early wagons so Pine Valley has choices at Tier 1: **Picnic Coach** (Tourist), **Water Tanker**, **Tinker Wagon**; plus the Tier 0 Brake Van.
+- UI: Shop rows, Train rows (with crafting progress), the Train info ("Special wagons: …") and Research details describe the effects. `FleetManager.EstimateTownGrowthPerMinute` / `EstimateTripsPerMinute`.
+- Tools: `TrainIdle ▸ Setup ▸ Ensure Wagon Effects` / `Reset Wagon Effects (overwrite)`; also run by Ensure Starter Content and the example trees, which add the new slots to existing tabs without touching research progress.
+- Tests: `Phase7WagonTests` (8): share-weighted math, level scaling, descriptions, real content, Tinker conversion + stall, Brake Van XP, tanker growth, and the exit check.
+
+**Exit:** at least 2 viable train builds in Pine Valley — ✅ checked by `PineValley_HasAtLeastTwoViableTier1Builds` (Tier 1, Lv.0, 5 wagons): **four** different builds win at least one track — Luxury parlors (plain mid legs and the Summit line), Tourist Picnic Coaches (Lakeside ↔ Watchtower, scenic), Sleepers (Millbrook ↔ Cedar Falls / Oakridge, long), Commuter coaches (Oakridge ↔ Ironvale) — and the Water Tanker freight build grows towns ~20% faster than any other build while earning ~55% of the best line.
+
+Still to do for Phase 7: real sprites for the new wagons (they use tinted placeholders); playtest the effect values; toast or log for crafted parts (`WagonWorkDone` event is ready).
 
 ---
 
@@ -182,11 +203,10 @@ Original scope / still to do:
 ## Steam & Desktop Widget Track (parallel, start during P4)
 The widget is the game's hook, so verify it early instead of at the end.
 
-**Desktop widget (start now)**
-- Build and test the Windows overlay: transparency, click-through, always-on-top.
-- Multiple monitors, DPI scaling, taskbar on left/right/top, auto-hide taskbar.
-- Auto-hide or click-through while a fullscreen app/game runs.
-- Settings menu: monitor, widget height/scale, Start with Windows, audio per channel, mute when unfocused, notification toggle.
+**Desktop widget** ✅ code complete (2026-12-04; player scripts compile, 142/142 EditMode tests; needs a real Windows build test)
+- Done: widget / window modes, monitor choice + work-area tracking, DPI-aware scale with UI size and crisp snapping, width / alignment / lift, opacity + fade when idle, always on top, hide / show, lock (click-through), window buttons, tray icon + menu, taskbar button toggle, Start with Windows (+ start hidden), global hotkeys, idle frame rate, mute while hidden, Windows notifications while hidden, taskbar flash on attention, number format, autosave interval, backups, settings reset. Fullscreen apps: no auto-hide (player choice: always-on-top toggle + hide button).
+- To test on Windows builds: transparency on several GPUs, taskbar on left/right/top and auto-hide, mixed-DPI monitors, tray after Explorer restart, Start with Windows from a Steam install path.
+- Later: per-channel audio once audio exists, rebindable hotkeys, macOS.
 
 **Steam integration**
 - Steamworks SDK, Achievements, Steam Cloud saves (with conflict handling), Rich Presence.
@@ -238,7 +258,7 @@ Estimates assume a solo or very small team. Add about 30% buffer.
 | 6 | Prestige layer | Decide in P9 |
 | 7 | Platform and monetization | **Decided:** paid premium on Steam, PC |
 | 8 | Tier pacing | **Decided:** Tier 0 tutorial ~2 min, Tier 1 easy, Tier 2 ≥ 45 min, then growing to 6–8 h |
-| 9 | Which quest unlocks Auto-Repair? | Mechanic built in P3.5; the unlocking quest is decided later |
+| 9 | Which quest unlocks Auto-Repair? | **Decided (P6):** Manager Lv.4 unlocks it (tunable in ManagerLevels) |
 | 10 | Does the tutorial (Tier 0) need its own short track before the real 5–10 min legs? | **Decided:** yes, a short tutorial track (P8) |
 | 11 | Should repair costs scale with income so repairing stays a real decision later? | Open (P5) |
 | 12 | New stations don't raise income per minute. Should new lines pay a premium? | **Decided:** a temporary bonus. Deliveries to a newly opened station pay +100%, fading to +0% over 3 h of game time (`NewLineBonus`, tunable in GameBalance). |

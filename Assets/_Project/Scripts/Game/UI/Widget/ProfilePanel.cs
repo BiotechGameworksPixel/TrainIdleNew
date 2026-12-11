@@ -32,7 +32,7 @@ namespace TrainIdle.Game.UI
             }
             BigNumber net = gross > wear ? gross - wear : BigNumber.Zero;
 
-            left.SetHeader("Conductor");
+            left.SetHeader(ctx.Manager != null && ctx.Manager.HasLevelTable ? $"{ctx.Manager.Title} (Manager Lv.{ctx.Manager.Level})" : "Conductor");
             left.ShowBar(false);
             left.SetInfo(
                 $"Money ${ctx.Wallet.Money}\n" +
@@ -41,7 +41,7 @@ namespace TrainIdle.Game.UI
 
             left.BeginRows();
             left.AddRow().SetText($"Train lines {ctx.Fleet.Trains.Count}/{ctx.Fleet.MaxTrains}",
-                $"{trips} trips completed · Conductor XP {(ctx.Quests != null ? ctx.Quests.ClaimedConductorXp : 0)}");
+                $"{trips} trips completed · {ManagerLine(ctx)}");
             foreach (TrainState t in ctx.Fleet.Trains)
             {
                 TrainState line = t;
@@ -108,6 +108,14 @@ namespace TrainIdle.Game.UI
             }
             right.EndRows("No new-line bonuses active.");
             right.HideFootersFrom(0);
+        }
+    
+        private static string ManagerLine(GameContext ctx)
+        {
+            ManagerProgression m = ctx.Manager;
+            if (m == null || !m.HasLevelTable) return $"Conductor XP {(ctx.Quests != null ? ctx.Quests.ClaimedConductorXp : 0)}";
+            m.GetLevelProgress(out double into, out double needed);
+            return m.IsMaxLevel ? $"Manager Lv.{m.Level} (max)" : $"Manager Lv.{m.Level} · {into:0}/{needed:0} XP";
         }
     }
 }

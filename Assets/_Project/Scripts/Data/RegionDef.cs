@@ -40,6 +40,8 @@ namespace TrainIdle.Data
         [SerializeField] private Sprite treeSprite;
         [Tooltip("Foreground ground/grass strip sprite for this region's bottom strip.")]
         [SerializeField] private Sprite groundSprite;
+        [Tooltip("Layered parallax background for this region's strip (overrides the default). Edit it in TrainIdle ▸ Art ▸ Parallax Simulator.")]
+        [SerializeField] private ParallaxBackgroundDef parallaxBackground;
 
         [Header("Passenger Suitability")]
         [Tooltip("Multiplier on seat volume (higher favors high-capacity Coach wagons).")]
@@ -57,6 +59,7 @@ namespace TrainIdle.Data
         public Sprite CloudSprite => cloudSprite;
         public Sprite TreeSprite => treeSprite;
         public Sprite GroundSprite => groundSprite;
+        public ParallaxBackgroundDef ParallaxBackground => parallaxBackground;
         public float PassengerVolumeWeight => passengerVolumeWeight;
         public float PassengerLuxuryWeight => passengerLuxuryWeight;
 

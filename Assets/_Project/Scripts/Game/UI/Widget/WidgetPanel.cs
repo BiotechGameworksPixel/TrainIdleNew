@@ -13,7 +13,8 @@ namespace TrainIdle.Game.UI
         Inventory,
         Train,
         Route,
-        Research
+        Research,
+        Fleet
     }
 
     /// <summary>

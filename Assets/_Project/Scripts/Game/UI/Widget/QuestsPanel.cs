@@ -35,7 +35,9 @@ namespace TrainIdle.Game.UI
                 return;
             }
 
-            left.SetInfo($"Conductor XP {ctx.Quests.ClaimedConductorXp} • {ctx.Quests.CompletedQuestIds.Count} completed");
+            left.SetInfo(ctx.Manager != null && ctx.Manager.HasLevelTable
+                ? $"Manager Lv.{ctx.Manager.Level} • contracts give Manager XP • {ctx.Quests.CompletedQuestIds.Count} completed"
+                : $"Conductor XP {ctx.Quests.ClaimedConductorXp} • {ctx.Quests.CompletedQuestIds.Count} completed");
 
             left.BeginRows();
             List<QuestDef> quests = ctx.Quests.GetActiveAndClaimableQuests();

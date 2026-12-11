@@ -10,6 +10,8 @@ namespace TrainIdle.Game
     {
         public string defId;
         public int level;
+        /// <summary>Crafting wagons: distance travelled toward the next conversion.</summary>
+        public double workProgress;
     }
 
     /// <summary>Persisted state of one train (composition, route, motion, and maintenance).</summary>
@@ -70,6 +72,21 @@ namespace TrainIdle.Game
             WagonsAtCap = wagonsAtCap;
             TotalWagons = totalWagons;
             Message = message;
+        }
+    }
+
+    /// <summary>A crafting wagon finished conversions (output already in Universal Storage).</summary>
+    public readonly struct WagonWorkDone
+    {
+        public readonly int TrainId;
+        public readonly string ResourceId;
+        public readonly long Amount;
+
+        public WagonWorkDone(int trainId, string resourceId, long amount)
+        {
+            TrainId = trainId;
+            ResourceId = resourceId;
+            Amount = amount;
         }
     }
 

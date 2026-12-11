@@ -37,6 +37,7 @@ namespace TrainIdle.Game
 
             // Desktop widget must continue running while the player works in other apps.
             Application.runInBackground = true;
+            WidgetSettingsStore.Load(); // before anything formats numbers or sizes the widget
             Application.targetFrameRate = targetFrameRate;
 
             context = GameContext.Create(definitions, balance, new SystemTimeProvider(), new SaveSystem(SaveSystem.DefaultPath));
@@ -75,7 +76,8 @@ namespace TrainIdle.Game
             context.Ticks.Update(Time.unscaledDeltaTime);
 
             autosaveTimer += Time.unscaledDeltaTime;
-            if (autosaveTimer >= autosaveIntervalSeconds)
+            float interval = Mathf.Max(5f, WidgetSettingsStore.Current != null ? WidgetSettingsStore.Current.autosaveSeconds : autosaveIntervalSeconds);
+            if (autosaveTimer >= interval)
             {
                 autosaveTimer = 0f;
                 context.Saves.Save();

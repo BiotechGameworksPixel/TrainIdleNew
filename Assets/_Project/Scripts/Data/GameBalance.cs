@@ -36,8 +36,18 @@ namespace TrainIdle.Data
         [Min(1)] public int defaultUpgradeLimit = 6;
 
         [Header("Locomotive Crafting & Train Lines (Phase 5)")]
-        [Tooltip("Most trains the player can run. Phase 6 replaces this with Manager (Conductor) level limits.")]
+        [Tooltip("Fallback train-line limit, used only when Manager Levels (below) is empty.")]
         [Min(1)] public int maxTrains = 4;
+
+        [Header("Manager / Conductor (Phase 6)")]
+        [Tooltip("XP sources and the level table (train lines, research slots, Auto-Repair, …). Data/ManagerLevels.asset.")]
+        public ManagerLevelsDef managerLevels;
+
+        [Header("Fleet attention flags (Phase 6)")]
+        [Tooltip("Flag a line when its hold is more than this share full of upgrade materials (they could be stored).")]
+        [Range(0.05f, 1f)] public float attentionMaterialsShare = 0.25f;
+        [Tooltip("Flag lines that have a free wagon slot.")]
+        public bool attentionFreeWagonSlot = true;
 
         [Header("Research (Tech Tree)")]
         [Tooltip("How many research projects run at the same time. Milestones can add more.")]

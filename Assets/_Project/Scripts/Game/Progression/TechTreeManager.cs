@@ -81,6 +81,7 @@ namespace TrainIdle.Game
         private readonly DevelopmentManager development;
         private FleetManager fleet;
         private GameBalance balance;
+        private ManagerProgression manager;
         private Func<string, bool> questCompleted;
 
         private readonly HashSet<string> researchedSlots = new HashSet<string>();
@@ -107,6 +108,8 @@ namespace TrainIdle.Game
 
         public void SetFleet(FleetManager fleetManager) => fleet = fleetManager;
         public void SetBalance(GameBalance gameBalance) => balance = gameBalance;
+        /// <summary>Manager levels add research slots and research speed, and back the ManagerLevel requirement.</summary>
+        public void SetManager(ManagerProgression managerProgression) => manager = managerProgression;
         public void SetQuestLookup(Func<string, bool> isQuestCompleted) => questCompleted = isQuestCompleted;
 
         // ------------------------------------------------------------------ Lookup
@@ -256,7 +259,7 @@ namespace TrainIdle.Game
         {
             get
             {
-                int n = balance != null ? Math.Max(1, balance.researchSlots) : 2;
+                int n = (balance != null ? Math.Max(1, balance.researchSlots) : 2) + (manager != null ? manager.BonusResearchSlots : 0);
                 foreach (TechTreeDef t in Trees)
                     foreach (TechSlot s in t.Slots)
                         if (s != null && s.grantsResearchSlots > 0 && IsSlotResearched(s.id)) n += s.grantsResearchSlots;
@@ -351,7 +354,8 @@ namespace TrainIdle.Game
 
         public int TiersAhead(TechSlot slot) => slot != null ? Math.Max(0, slot.tier - (GetHighestRailLevel() + 1)) : 0;
 
-        private float ResearchSpeed => balance != null ? Mathf.Max(0.01f, balance.researchSpeed) : 1f;
+        private float ResearchSpeed =>
+            (balance != null ? Mathf.Max(0.01f, balance.researchSpeed) : 1f) * (1f + (manager != null ? manager.ResearchSpeedBonus : 0f));
 
         public bool CanAffordSlot(TechSlot slot, out string missing)
         {
@@ -595,6 +599,7 @@ namespace TrainIdle.Game
                 case TechRequirementType.LifetimeEarnings:
                     return wallet == null || wallet.LifetimeEarned >= new BigNumber(r.moneyValue);
                 case TechRequirementType.UpgradeResearched: return GetUpgradeRank(r.text) >= Math.Max(1, r.intValue);
+                case TechRequirementType.ManagerLevel: return manager == null || manager.Level >= r.intValue;
                 default: return true;
             }
         }
@@ -617,6 +622,7 @@ namespace TrainIdle.Game
                 case TechRequirementType.UpgradeResearched:
                     return TryFindUpgrade(r.text, out _, out _, out TechUpgrade u)
                         ? $"{u.displayName}{(r.intValue > 1 ? $" rank {r.intValue}" : "")}" : $"upgrade {r.text}";
+                case TechRequirementType.ManagerLevel: return $"Manager Lv.{r.intValue}";
                 default: return r.type.ToString();
             }
         }

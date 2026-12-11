@@ -50,6 +50,10 @@ namespace TrainIdle.Game.UI
         [SerializeField] private List<MapStationPinView> preplacedStationPins = new List<MapStationPinView>();
         [SerializeField] private RectTransform trainMarker;
         [SerializeField] private UnityEngine.UI.Image trainMarkerImage;
+        [Tooltip("Small badge drawn above trains that need attention (worn, no route, overloaded, …). UiTheme ▸ Badge.")]
+        [SerializeField] private Sprite attentionBadgeSprite;
+        [SerializeField] private Vector2 attentionBadgeOffset = new Vector2(9f, 11f);
+        [SerializeField] private float attentionBadgeSize = 13f;
 
         [Header("Zoom Layer 3 — Close-Up Telemetry")]
         [SerializeField] private GameObject closeUpLayer;
@@ -462,6 +466,7 @@ namespace TrainIdle.Game.UI
             {
                 if (TryGetMarkerPosition(ctx, train, out Vector2 pos)) trainMarker.anchoredPosition = pos;
                 UpdateOtherTrainMarkers(ctx, train);
+                UpdateAttentionBadges(ctx);
             }
             else if (zoomState == MapZoomState.CloseUp && closeUpInfoText != null)
             {
@@ -497,6 +502,47 @@ namespace TrainIdle.Game.UI
         }
 
         private readonly List<RectTransform> otherTrainMarkers = new List<RectTransform>();
+        private readonly List<UnityEngine.UI.Image> attentionBadges = new List<UnityEngine.UI.Image>();
+
+        /// <summary>Sprite for the "needs attention" badge over train markers (WidgetHudBuilder sets it from UiTheme).</summary>
+        public void ConfigureAttentionBadge(Sprite badge) => attentionBadgeSprite = badge;
+
+        /// <summary>Pulsing badge above every train line with an urgent attention flag (Phase 6).</summary>
+        private void UpdateAttentionBadges(GameContext ctx)
+        {
+            if (trainMarker == null) return;
+            int used = 0;
+            float pulse = 0.65f + 0.35f * Mathf.Sin(Time.unscaledTime * 5f);
+            foreach (TrainState t in ctx.Fleet.Trains)
+            {
+                if (!TrainAttentionRules.IsUrgent(TrainAttentionRules.Evaluate(ctx, t))) continue;
+                if (!TryGetMarkerPosition(ctx, t, out Vector2 p)) continue;
+                if (used >= attentionBadges.Count)
+                {
+                    GameObject go = new GameObject("AttentionBadge", typeof(RectTransform));
+                    RectTransform rt = (RectTransform)go.transform;
+                    rt.SetParent(trainMarker.parent, false);
+                    rt.anchorMin = trainMarker.anchorMin;
+                    rt.anchorMax = trainMarker.anchorMax;
+                    rt.pivot = new Vector2(0.5f, 0.5f);
+                    rt.sizeDelta = new Vector2(attentionBadgeSize, attentionBadgeSize);
+                    UnityEngine.UI.Image img = go.AddComponent<UnityEngine.UI.Image>();
+                    img.sprite = attentionBadgeSprite;
+                    img.raycastTarget = false;
+                    if (attentionBadgeSprite == null) img.color = new Color(1f, 0.45f, 0.3f, 1f);
+                    attentionBadges.Add(img);
+                }
+                UnityEngine.UI.Image badge = attentionBadges[used++];
+                if (!badge.gameObject.activeSelf) badge.gameObject.SetActive(true);
+                badge.rectTransform.anchoredPosition = p + attentionBadgeOffset;
+                Color c = badge.color;
+                c.a = pulse;
+                badge.color = c;
+                badge.rectTransform.SetAsLastSibling();
+            }
+            for (int i = used; i < attentionBadges.Count; i++)
+                if (attentionBadges[i].gameObject.activeSelf) attentionBadges[i].gameObject.SetActive(false);
+        }
 
         private bool TryGetMarkerPosition(GameContext ctx, TrainState train, out Vector2 pos)
         {

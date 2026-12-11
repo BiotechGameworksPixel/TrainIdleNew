@@ -102,6 +102,10 @@ namespace TrainIdle.EditorTools
             ("stripBallast", "Spr_Theme_StripBallast", 0),
             ("skyStar", "Spr_Theme_SkyStar", 0),
             ("iconResearch", "Spr_Theme_IconResearch", 0),
+            ("iconCycleTrain", "Spr_Theme_IconCycleTrain", 0),
+            ("iconHide", "Spr_Theme_IconHide", 0),
+            ("iconLock", "Spr_Theme_IconLock", 0),
+            ("iconPin", "Spr_Theme_IconPin", 0),
             ("techCardLocked", "Spr_Theme_TechCardLocked", 6),
             ("techCardAvailable", "Spr_Theme_TechCardAvailable", 6),
             ("techCardResearching", "Spr_Theme_TechCardResearching", 6),
@@ -130,6 +134,10 @@ namespace TrainIdle.EditorTools
             public bool RightSide;
             public ColumnSpec Left;
             public ColumnSpec Right;
+            /// <summary>Panel size; zero = <see cref="PanelSize"/>.</summary>
+            public Vector2 Size;
+            /// <summary>Width share of the left column (0 = equal columns).</summary>
+            public float LeftWeight;
         }
 
         private static readonly PanelSpec[] Panels =
@@ -141,13 +149,17 @@ namespace TrainIdle.EditorTools
             new PanelSpec { Name = "Quests", Component = typeof(QuestsPanel), RightSide = false,
                 Left = new ColumnSpec(BarKind.None, 0), Right = new ColumnSpec(BarKind.Progress, 2) },
             new PanelSpec { Name = "Settings", Component = typeof(SettingsPanel), RightSide = false,
-                Left = new ColumnSpec(BarKind.None, 0), Right = new ColumnSpec(BarKind.None, 0) },
+                Left = new ColumnSpec(BarKind.None, 0), Right = new ColumnSpec(BarKind.None, 0),
+                Size = new Vector2(940f, 500f), LeftWeight = 0.62f },
             new PanelSpec { Name = "Inventory", Component = typeof(InventoryPanel), RightSide = true,
                 Left = new ColumnSpec(BarKind.Cargo, 2), Right = new ColumnSpec(BarKind.None, 1) },
             new PanelSpec { Name = "Train", Component = typeof(TrainPanel), RightSide = true,
                 Left = new ColumnSpec(BarKind.None, 1), Right = new ColumnSpec(BarKind.Condition, 1) },
             new PanelSpec { Name = "Route", Component = typeof(RoutePanel), RightSide = true,
                 Left = new ColumnSpec(BarKind.None, 3), Right = new ColumnSpec(BarKind.None, 0) },
+            new PanelSpec { Name = "Fleet", Component = typeof(FleetPanel), RightSide = true,
+                Left = new ColumnSpec(BarKind.None, 1), Right = new ColumnSpec(BarKind.Progress, 0),
+                Size = new Vector2(980f, 440f), LeftWeight = 1.6f },
         };
 
         public static string PanelPrefabPath(string name) => $"{WidgetPrefabDir}/PF_Panel_{name}.prefab";
@@ -335,6 +347,7 @@ namespace TrainIdle.EditorTools
                 if (view != null)
                 {
                     view.ConfigureLineSprites(theme.mapTrackLine, theme.mapRouteHighlight);
+                    view.ConfigureAttentionBadge(theme.badge);
                     SerializedObject so = new SerializedObject(view);
                     SetColor(so, "defaultTrackColor", Color.white);
                     SetColor(so, "scenicTrackColor", new Color(0.70f, 1.00f, 0.75f, 1f));
@@ -470,15 +483,29 @@ namespace TrainIdle.EditorTools
             {
                 (WidgetPanelId.Inventory, theme.iconInventory, "InventoryButton"),
                 (WidgetPanelId.Train, theme.iconTrain, "TrainButton"),
-                (WidgetPanelId.None, theme.iconSwitchTrain, "SwitchTrainButton"),
+                (WidgetPanelId.Fleet, theme.iconSwitchTrain, "FleetButton"),
                 (WidgetPanelId.Research, theme.iconResearch != null ? theme.iconResearch : theme.iconFreeSlot, "ResearchButton"),
             };
             for (int i = 0; i < buttons.Length; i++)
             {
-                WidgetRailAction action = buttons[i].name == "SwitchTrainButton" ? WidgetRailAction.NextTrain : WidgetRailAction.OpenPanel;
-                WidgetRailButton b = MakeRailButton(buttons[i].name, rt, buttons[i].id, buttons[i].icon, new Vector2(40f, 40f), 26f, action);
+                WidgetRailButton b = MakeRailButton(buttons[i].name, rt, buttons[i].id, buttons[i].icon, new Vector2(40f, 40f), 26f);
                 Place((RectTransform)b.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                     new Vector2(0f, -10f - i * 52f), new Vector2(40f, 40f));
+                if (buttons[i].id == WidgetPanelId.Fleet)
+                {
+                    // Small arrow in the corner: next train line without opening the Fleet panel.
+                    Image arrow = MakeImage("NextLineButton", b.transform, theme.iconCycleTrain != null ? theme.iconCycleTrain : theme.buttonSecondary,
+                        false, raycast: true);
+                    Place(arrow.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0.5f, 0.5f),
+                        new Vector2(2f, 2f), new Vector2(18f, 18f));
+                    Button cycle = arrow.gameObject.AddComponent<Button>();
+                    cycle.targetGraphic = arrow;
+                    SetButtonColors(cycle);
+                    b.SetCycleButton(cycle);
+                    arrow.gameObject.SetActive(false);
+                    Transform badge = b.transform.Find("Badge");
+                    if (badge != null) ((RectTransform)badge).sizeDelta = new Vector2(26f, 18f);
+                }
             }
             SavePrefab<RectTransform>(go, TrainRailPrefabPath);
         }
@@ -521,9 +548,10 @@ namespace TrainIdle.EditorTools
             RectTransform rt = (RectTransform)go.transform;
             if (spec.RightSide)
                 Place(rt, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f),
-                    new Vector2(-(MapWidth + 8f), PanelBottom), PanelSize);
+                    new Vector2(-(MapWidth + 8f), PanelBottom), spec.Size.sqrMagnitude > 1f ? spec.Size : PanelSize);
             else
-                Place(rt, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(LeftRailWidth + 8f, PanelBottom), PanelSize);
+                Place(rt, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(LeftRailWidth + 8f, PanelBottom),
+                    spec.Size.sqrMagnitude > 1f ? spec.Size : PanelSize);
 
             Image frame = go.AddComponent<Image>();
             frame.sprite = theme.panelFrame;
@@ -552,6 +580,11 @@ namespace TrainIdle.EditorTools
             hl.childForceExpandHeight = true;
 
             PanelColumn left = MakeColumn("LeftColumn", body, spec.Left, rowPrefab);
+            if (spec.LeftWeight > 0f && left.TryGetComponent(out UnityEngine.UI.LayoutElement leftLe))
+            {
+                leftLe.flexibleWidth = spec.LeftWeight;
+                leftLe.preferredWidth = 100f * spec.LeftWeight;
+            }
             PanelColumn right = MakeColumn("RightColumn", body, spec.Right, rowPrefab);
 
             WidgetPanel panel = (WidgetPanel)go.AddComponent(spec.Component);
@@ -986,7 +1019,10 @@ namespace TrainIdle.EditorTools
             if (leftRail != null) rails.AddRange(leftRail.GetComponentsInChildren<WidgetRailButton>(true));
             if (trainRail != null) rails.AddRange(trainRail.GetComponentsInChildren<WidgetRailButton>(true));
 
+            WindowControls windowControls = BuildWindowControls(hud);
+
             List<RectTransform> regions = new List<RectTransform>();
+            if (windowControls != null) regions.Add(windowControls.Rect);
             if (leftRail != null) regions.Add(leftRail);
             if (strip != null) regions.Add((RectTransform)strip.transform);
             if (trainRail != null) regions.Add(trainRail);
@@ -997,9 +1033,44 @@ namespace TrainIdle.EditorTools
             controller.Configure(backdrop != null ? backdrop.gameObject : null, strip, map, rails, routeButton, panels,
                 toast.rectTransform, toastGroup, toastText, toastRest, regions);
 
+            // Scale / width / alignment / lift / opacity of the whole widget (Settings ▸ Size & position, Look).
+            UnityEngine.UI.CanvasScaler scaler = canvas.GetComponent<UnityEngine.UI.CanvasScaler>();
+            if (scaler != null) scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ConstantPixelSize;
+            if (canvas.GetComponent<WidgetLayoutController>() == null) canvas.gameObject.AddComponent<WidgetLayoutController>();
+
             ApplyFont(canvas.gameObject);
             EditorUtility.SetDirty(controller);
             EditorSceneManager.MarkSceneDirty(canvas.gameObject.scene);
+        }
+
+        /// <summary>Hide / lock / pin buttons just above the left rail (they stay clickable while the widget is locked).</summary>
+        private static WindowControls BuildWindowControls(RectTransform hud)
+        {
+            const float size = 22f, gap = 2f;
+            RectTransform bar = MakeRect("WindowControls", hud);
+            Place(bar, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(2f, StripHeight + 4f), new Vector2(size * 3f + gap * 2f + 2f, size));
+            CanvasGroup group = bar.gameObject.AddComponent<CanvasGroup>();
+
+            (Button button, Image bg) Make(string name, Sprite icon, int index, string tip)
+            {
+                Image bgImg = MakeImage(name, bar, theme.railButton, true, raycast: true);
+                Place(bgImg.rectTransform, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(index * (size + gap), 0f), new Vector2(size, size));
+                Button b = bgImg.gameObject.AddComponent<Button>();
+                b.targetGraphic = bgImg;
+                SetButtonColors(b);
+                Image ic = MakeImage("Icon", bgImg.rectTransform, icon != null ? icon : theme.buttonSecondary, false);
+                Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(16f, 16f));
+                ic.preserveAspect = true;
+                bgImg.gameObject.name = $"{name} ({tip})";
+                return (b, bgImg);
+            }
+
+            (Button hide, Image hideBg) = Make("Hide", theme.iconHide, 0, "Ctrl+Alt+W");
+            (Button lockB, Image lockBg) = Make("Lock", theme.iconLock, 1, "Ctrl+Alt+L");
+            (Button pin, Image pinBg) = Make("Pin", theme.iconPin, 2, "Ctrl+Alt+T");
+            WindowControls wc = bar.gameObject.AddComponent<WindowControls>();
+            wc.Configure(hide, lockB, pin, hideBg, lockBg, pinBg, theme.railButton, theme.railButtonActive, group);
+            return wc;
         }
 
         private static void ReskinBackdrop(Transform backdrop)

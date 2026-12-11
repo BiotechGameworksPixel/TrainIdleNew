@@ -113,6 +113,9 @@ namespace TrainIdle.EditorTools
                 "Boxcars, flatbeds, tankers, vaults and the crafting workshop wagon.",
                 TechTab.CargoWagons, 2, sets, CargoLanes(), WagonEras(), CargoSlots(models), overwrite);
 
+            EnsurePhase7Slots(models);
+            WagonContent.ApplyEffects(overwrite);
+
             RetireLegacyTrees();
             AssetDatabase.SaveAssets();
         }
@@ -145,7 +148,11 @@ namespace TrainIdle.EditorTools
             Lane("tanker", "Tanker", 2, new Color(0.55f, 0.75f, 0.95f), "Liquids for region development."),
             Lane("vault", "Vault", 3, new Color(1.00f, 0.85f, 0.40f), "Valuable goods, high passive income."),
             Lane("crafting", "Crafting (special)", 4, new Color(0.90f, 0.60f, 0.45f), "Special: turns resources into parts on the move."),
+            CrewLane(),
         };
+
+        private static TechLane CrewLane() =>
+            Lane("crew", "Crew (special)", 5, new Color(0.80f, 0.55f, 0.55f), "Special wagons for any train (cabooses): fit any free slot.");
 
         private static List<TechEra> LocomotiveEras() => new List<TechEra>
         {
@@ -351,10 +358,11 @@ namespace TrainIdle.EditorTools
             s.Add(dining);
             s.Add(Slot(m, "steel_sleeper", "sleeper", 2, 4500d, 3000f, Mats((steel, 6L), (gears, 8L)), P("night_sleeper")));
             TechSlot obs = Slot(m, "observation_car", "tourist", 2, 4200d, 3000f, Mats((gears, 6L), (lumber, 8L)), null);
-            obs.anyOfPrerequisites.AddRange(P("iron_coach", "iron_parlor"));
+            obs.anyOfPrerequisites.AddRange(P("iron_coach", "iron_parlor", "picnic_coach"));
             obs.requirements.Add(new TechRequirement { type = TechRequirementType.WelfareLevel, intValue = 2 });
             s.Add(obs);
 
+            s.AddRange(Phase7PassengerSlots(m));
             s.Add(Slot(m, "diesel_coach", "coach", 3, 15000d, 7200f, Mats((steel, 14L), (gears, 14L)), P("steel_commuter")));
             s.Add(Slot(m, "grand_parlor", "parlor", 3, 18000d, 7200f, Mats((gears, 20L), (lumber, 10L)), P("iron_parlor")));
             s.Add(Slot(m, "diesel_sleeper", "sleeper", 3, 17000d, 7200f, Mats((steel, 12L), (gears, 16L)), P("steel_sleeper")));
@@ -418,6 +426,7 @@ namespace TrainIdle.EditorTools
             strongbox.requirements.Add(new TechRequirement { type = TechRequirementType.LifetimeEarnings, moneyValue = 50000d });
             s.Add(strongbox);
 
+            s.AddRange(Phase7CargoSlots(m));
             s.Add(Slot(m, "diesel_boxcar", "boxcar", 3, 15000d, 7200f, Mats((steel, 30L)), P("steel_boxcar")));
             s.Add(Slot(m, "chem_tanker", "tanker", 3, 18000d, 7200f, Mats((steel, 26L), (gears, 12L)), P("oil_tanker")));
             s.Add(Slot(m, "armored_vault", "vault", 3, 22000d, 9000f, Mats((steel, 36L), (gears, 16L)), P("strongbox_car")));
@@ -432,6 +441,74 @@ namespace TrainIdle.EditorTools
             bullion.reveal = TechReveal.Silhouette;
             s.Add(bullion);
             return s;
+        }
+
+        // ------------------------------------------------------------------ Phase 7 slots
+
+        private static List<TechSlot> Phase7PassengerSlots(Dictionary<string, GameDefinition> m)
+        {
+            TechSlot picnic = Slot(m, "picnic_coach", "tourist", 1, 900d, 900f, Mats((gears, 4L)), P("passenger_coach"));
+            picnic.description = "Tourist coach: its seats earn much more on scenic legs (Lakeside ↔ Watchtower, the Summit line).";
+            return new List<TechSlot> { picnic };
+        }
+
+        private static List<TechSlot> Phase7CargoSlots(Dictionary<string, GameDefinition> m)
+        {
+            TechSlot brake = Slot(m, "brake_van", "crew", 0, 250d, 300f, Mats((steel, 2L)), P("timber_boxcar"));
+            brake.description = "Special: a caboose for any train. More Conductor XP per trip and a little less wear; uses any free slot.";
+            TechSlot water = Slot(m, "water_tanker", "tanker", 1, 1000d, 900f, Mats((steel, 4L)), P("timber_boxcar"));
+            water.description = "Tanker: its deliveries make towns grow (welfare) faster.";
+            TechSlot tinker = Slot(m, "tinker_wagon", "crafting", 1, 1200d, 1200f, Mats((steel, 6L), (gears, 2L)), P("timber_boxcar"));
+            tinker.description = "Special: turns Scrap Steel from Universal Storage into Brass Gears while the train travels.";
+            return new List<TechSlot> { brake, water, tinker };
+        }
+
+        /// <summary>
+        /// Adds the Phase 7 slots (and the Crew lane) to trees that were built before Phase 7. Idempotent; the
+        /// player's research progress is kept (slot ids are stable).
+        /// </summary>
+        private static void EnsurePhase7Slots(Dictionary<string, GameDefinition> m)
+        {
+            AddMissingSlots(PassengerTreePath, Phase7PassengerSlots(m), null);
+            AddMissingSlots(CargoTreePath, Phase7CargoSlots(m), CrewLane());
+
+            TechTreeDef passenger = AssetDatabase.LoadAssetAtPath<TechTreeDef>(PassengerTreePath);
+            if (passenger != null)
+                foreach (TechSlot slot in passenger.Slots)
+                    if (slot != null && slot.id == "observation_car" && !slot.anyOfPrerequisites.Contains("picnic_coach"))
+                    {
+                        slot.anyOfPrerequisites.Add("picnic_coach");
+                        EditorUtility.SetDirty(passenger);
+                    }
+        }
+
+        private static void AddMissingSlots(string treePath, List<TechSlot> slots, TechLane lane)
+        {
+            TechTreeDef tree = AssetDatabase.LoadAssetAtPath<TechTreeDef>(treePath);
+            if (tree == null || tree.IsLegacyFormat) return;
+            bool changed = false;
+            if (lane != null)
+            {
+                bool hasLane = false;
+                foreach (TechLane l in tree.Lanes) if (l != null && l.id == lane.id) hasLane = true;
+                if (!hasLane)
+                {
+                    List<TechLane> lanes = new List<TechLane>(tree.Lanes) { lane };
+                    tree.SetContent(tree.Tab, lanes, new List<TechTierRow>(tree.Tiers), new List<TechEra>(tree.Eras),
+                        new List<TechSlot>(tree.Slots), tree.TabOrder);
+                    changed = true;
+                }
+            }
+            foreach (TechSlot slot in slots)
+            {
+                if (slot == null || slot.item == null) continue;
+                bool exists = false;
+                foreach (TechSlot s in tree.Slots) if (s != null && s.id == slot.id) exists = true;
+                if (exists) continue;
+                tree.AddSlot(slot);
+                changed = true;
+            }
+            if (changed) EditorUtility.SetDirty(tree);
         }
 
         // ------------------------------------------------------------------ Models
@@ -531,6 +608,8 @@ namespace TrainIdle.EditorTools
                 W("Wagon_DiningCar", "dining_car", "Dining Car", 2, WagonCategory.Passenger, WagonKind.DiningSalon, 4f, 1.6f, 0d, 1200d, 2, 8, "Special for luxury lines: multiplies money per passenger.", SprParlor),
                 W("Wagon_SteelSleeper", "steel_sleeper", "Steel Sleeper", 2, WagonCategory.Passenger, WagonKind.Sleeper, 14f, 2.1f, 0d, 1100d, 3, 6, "Tier 2 sleeper.", SprParlor),
                 W("Wagon_ObservationCar", "observation_car", "Observation Car", 2, WagonCategory.Passenger, WagonKind.Tourist, 12f, 1.6f, 0d, 1000d, 2, 6, "Scenic routes pay more.", SprCoach),
+                W("Wagon_PicnicCoach", "picnic_coach", "Picnic Coach", 1, WagonCategory.Passenger, WagonKind.Tourist, 14f, 1.3f, 0d, 300d, 0, 3,
+                    "Open-sided tourist coach: scenic legs pay much more.", SprCoach),
                 W("Wagon_DieselCoach", "diesel_coach", "Diesel-Era Coach", 3, WagonCategory.Passenger, WagonKind.Coach, 36f, 1.0f, 0d, 3500d, 8, 8, "Tier 3 coach.", SprCoach),
                 W("Wagon_GrandParlor", "grand_parlor", "Grand Parlor", 3, WagonCategory.Passenger, WagonKind.Luxury, 12f, 3.2f, 0d, 4200d, 4, 14, "Tier 3 parlor.", SprParlor),
                 W("Wagon_DieselSleeper", "diesel_sleeper", "Couchette Sleeper", 3, WagonCategory.Passenger, WagonKind.Sleeper, 18f, 2.4f, 0d, 4000d, 6, 10, "Tier 3 sleeper.", SprParlor),
@@ -549,6 +628,13 @@ namespace TrainIdle.EditorTools
                 W("Wagon_ChemTanker", "chem_tanker", "Chemical Tanker", 3, WagonCategory.Cargo, WagonKind.LiquidTanker, 42f, 1f, 1.2d, 4200d, 16, 8, "Tier 3 tanker.", SprBoxcar),
                 W("Wagon_ArmoredVault", "armored_vault", "Armored Vault", 3, WagonCategory.Cargo, WagonKind.Vault, 24f, 1f, 3.5d, 5000d, 22, 10, "Tier 3 vault.", SprBoxcar),
                 W("Wagon_WorkshopCar", "workshop_car", "Workshop Car", 3, WagonCategory.Cargo, WagonKind.Crafting, 10f, 1f, 1.5d, 4500d, 14, 14, "Special: a rolling workshop.", SprBoxcar),
+                // Phase 7: early special wagons (Tier 0-1) so Pine Valley has more than one way to build a train.
+                W("Wagon_BrakeVan", "brake_van", "Brake Van", 0, WagonCategory.Special, WagonKind.Caboose, 0f, 1f, 0d, 180d, 1, 1,
+                    "Crew van (caboose): more Conductor XP per trip, a little less wear. Fits any free slot.", SprBoxcar),
+                W("Wagon_WaterTanker", "water_tanker", "Water Tanker", 1, WagonCategory.Cargo, WagonKind.LiquidTanker, 20f, 1f, 0.3d, 320d, 4, 1,
+                    "Fresh water for growing towns: its deliveries raise welfare faster.", SprBoxcar),
+                W("Wagon_TinkerWagon", "tinker_wagon", "Tinker Wagon", 1, WagonCategory.Cargo, WagonKind.Crafting, 8f, 1f, 0d, 420d, 4, 2,
+                    "A tinker's bench on rails: turns Scrap Steel into Brass Gears while travelling.", SprBoxcar),
                 W("Wagon_ElectricBoxcar", "electric_boxcar", "Electric-Era Boxcar", 4, WagonCategory.Cargo, WagonKind.Standard, 70f, 1f, 1.8d, 14000d, 36, 0, "Tier 4 boxcar.", SprBoxcar),
                 W("Wagon_MegaFlatbed", "mega_flatbed", "Mega Flatbed", 4, WagonCategory.Cargo, WagonKind.HeavyFlatbed, 90f, 1f, 0.8d, 15000d, 44, 0, "Tier 4 flatbed.", SprBoxcar),
                 W("Wagon_BullionVault", "bullion_vault", "Bullion Vault", 4, WagonCategory.Cargo, WagonKind.Vault, 34f, 1f, 6.0d, 18000d, 36, 24, "Tier 4 vault.", SprBoxcar),

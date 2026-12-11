@@ -1,0 +1,144 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d00a85c3635e5741b97e2c6c8e50155, type: 3}
+  m_Name: ManagerLevels
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.ManagerLevelsDef
+  xpPerTrip: 3
+  xpPerDelivery: 1
+  contractXpMultiplier: 1
+  xpPerResearchedModel: 10
+  xpPerResearchedUpgrade: 3
+  xpPerNewLine: 25
+  xpPerTownLevel: 5
+  xpPerRegionWelfareLevel: 40
+  baseTrainLines: 1
+  levels:
+  - totalXp: 0
+    title: Trainee Conductor
+    trainLines: 0
+    researchSlots: 0
+    researchSpeedBonus: 0
+    unlocksAutoRepair: 0
+    moneyReward: 0
+    note: 
+  - totalXp: 40
+    title: Conductor
+    trainLines: 1
+    researchSlots: 0
+    researchSpeedBonus: 0
+    unlocksAutoRepair: 0
+    moneyReward: 0
+    note: 
+  - totalXp: 110
+    title: 
+    trainLines: 0
+    researchSlots: 1
+    researchSpeedBonus: 0
+    unlocksAutoRepair: 0
+    moneyReward: 0
+    note: 
+  - totalXp: 220
+    title: Senior Conductor
+    trainLines: 1
+    researchSlots: 0
+    researchSpeedBonus: 0
+    unlocksAutoRepair: 1
+    moneyReward: 0
+    note: 
+  - totalXp: 380
+    title: 
+    trainLines: 0
+    researchSlots: 0
+    researchSpeedBonus: 0.1
+    unlocksAutoRepair: 0
+    moneyReward: 500
+    note: 
+  - totalXp: 600
+    title: Dispatcher
+    trainLines: 1
+    researchSlots: 0
+    researchSpeedBonus: 0
+    unlocksAutoRepair: 0
+    moneyReward: 0
+    note: 
+  - totalXp: 900
+    title: 
+    trainLines: 0
+    researchSlots: 1
+    researchSpeedBonus: 0
+    unlocksAutoRepair: 0
+    moneyReward: 0
+    note: 
+  - totalXp: 1300
+    title: Senior Dispatcher
+    trainLines: 1
+    researchSlots: 0
+    researchSpeedBonus: 0
+    unlocksAutoRepair: 0
+    moneyReward: 0
+    note: 
+  - totalXp: 1800
+    title: 
+    trainLines: 0
+    researchSlots: 0
+    researchSpeedBonus: 0.1
+    unlocksAutoRepair: 0
+    moneyReward: 5000
+    note: 
+  - totalXp: 2400
+    title: Line Manager
+    trainLines: 1
+    researchSlots: 0
+    researchSpeedBonus: 0
+    unlocksAutoRepair: 0
+    moneyReward: 0
+    note: 
+  - totalXp: 3200
+    title: 
+    trainLines: 0
+    researchSlots: 1
+    researchSpeedBonus: 0
+    unlocksAutoRepair: 0
+    moneyReward: 0
+    note: 
+  - totalXp: 4200
+    title: Network Manager
+    trainLines: 1
+    researchSlots: 0
+    researchSpeedBonus: 0
+    unlocksAutoRepair: 0
+    moneyReward: 0
+    note: 
+  - totalXp: 5500
+    title: 
+    trainLines: 0
+    researchSlots: 0
+    researchSpeedBonus: 0.15
+    unlocksAutoRepair: 0
+    moneyReward: 25000
+    note: 
+  - totalXp: 7000
+    title: Rail Baron
+    trainLines: 1
+    researchSlots: 0
+    researchSpeedBonus: 0
+    unlocksAutoRepair: 0
+    moneyReward: 0
+    note: 
+  - totalXp: 9000
+    title: Railway Tycoon
+    trainLines: 1
+    researchSlots: 1
+    researchSpeedBonus: 0
+    unlocksAutoRepair: 0
+    moneyReward: 0
+    note: 

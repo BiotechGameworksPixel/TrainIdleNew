@@ -1,0 +1,416 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace TrainIdle.Data
+{
+    /// <summary>How a parallax layer repeats.</summary>
+    public enum ParallaxLayerMode
+    {
+        /// <summary>The sprite repeats edge to edge (plus Gap) forever: mountains, forests, plains.</summary>
+        Tile,
+        /// <summary>The sprite fills the whole strip and does not scroll: sky gradients.</summary>
+        Stretch,
+        /// <summary>Single sprites at random distances between Gap and Gap Max (seeded): poles, animals, rocks.</summary>
+        Scatter,
+        /// <summary>Appears now and then at random times (every Interval Min–Max seconds): wildlife, birds, planes, balloons.</summary>
+        Occasional
+    }
+
+    /// <summary>Which of a layer's sprites each copy shows.</summary>
+    public enum ParallaxPickMode
+    {
+        /// <summary>Random, using each sprite's weight.</summary>
+        Random,
+        /// <summary>Random, but never the same sprite twice in a row.</summary>
+        NoRepeat,
+        /// <summary>In list order, looping.</summary>
+        Sequence,
+        /// <summary>The sprites are animation frames played at Frame Rate.</summary>
+        Animate
+    }
+
+    /// <summary>Where an Occasional sprite appears.</summary>
+    public enum ParallaxSpawnArea
+    {
+        /// <summary>Just off-screen, on the side it moves in from.</summary>
+        FromEdge,
+        /// <summary>Somewhere inside the strip (fades in and out in place).</summary>
+        InView
+    }
+
+    public enum ParallaxMoveDirection { Left, Right, Random }
+
+    /// <summary>One layer of a parallax background. Units are canvas pixels of the bottom strip (1264 × 230).</summary>
+    [Serializable]
+    public class ParallaxLayerDef
+    {
+        public string name = "Layer";
+        public bool enabled = true;
+        public ParallaxLayerMode mode = ParallaxLayerMode.Tile;
+        public Sprite sprite;
+        [Tooltip("More sprites for this layer. Each copy picks one (see Pick).")]
+        public List<Sprite> variants = new List<Sprite>();
+        [Tooltip("Chance of each sprite (main sprite first, then variants). Missing entries count as 1.")]
+        public List<float> weights = new List<float>();
+        [Tooltip("Random (weighted), No Repeat, Sequence (in order) or Animate (all sprites are frames).")]
+        public ParallaxPickMode pick = ParallaxPickMode.Random;
+        [Tooltip("Animate: frames per second.")]
+        [Min(0f)] public float frameRate = 8f;
+        [Tooltip("Animate: each copy starts on a random frame so they don't move in sync.")]
+        public bool randomPhase = true;
+
+        [Header("Motion")]
+        [Tooltip("How fast it scrolls compared to the rails: 0 = fixed (sky), 0.005 = far mountains, 1 = rails, >1 = foreground.")]
+        [ParallaxFactor] public float parallax = 0.5f;
+        [Tooltip("Extra movement in pixels per second even when the train is stopped (wind on clouds). Negative = drifts right.")]
+        public float drift;
+
+        [Header("Placement")]
+        [Tooltip("Bottom edge of the sprite, in pixels above the bottom of the strip (rails sit around 48–60).")]
+        public float y = 48f;
+        [Tooltip("Size multiplier on top of the background's Pixel Scale (1 = one source pixel per canvas pixel).")]
+        [Min(0.05f)] public float scale = 1f;
+        [Tooltip("Tile: space between repeats. Scatter: smallest distance between items (pixels).")]
+        public float gap;
+        [Tooltip("Scatter: largest distance between items (pixels).")]
+        public float gapMax = 400f;
+        [Tooltip("Shifts the whole layer sideways (pixels), so similar layers don't line up.")]
+        public float startOffset;
+        [Tooltip("Mirror every other repeat to hide the tiling.")]
+        public bool flipAlternate;
+        [Tooltip("Random seed for distances, sprite picks and variation.")]
+        public int seed = 1;
+
+        [Header("Variation (per copy)")]
+        [Tooltip("Random up/down shift of each copy, ± pixels.")]
+        [Min(0f)] public float yJitter;
+        [Tooltip("Random size change of each copy, ± fraction (0.2 = 80–120%). Non-whole sizes make pixels uneven.")]
+        [Range(0f, 0.9f)] public float scaleJitter;
+        [Tooltip("Mirror copies at random.")]
+        public bool randomFlip;
+        [Tooltip("Random brightness change of each copy, ± fraction.")]
+        [Range(0f, 0.8f)] public float shadeJitter;
+
+        [Header("Occasional (random times)")]
+        [Tooltip("Seconds between appearances: a random time between Min and Max.")]
+        [Min(0.05f)] public float intervalMin = 15f;
+        [Min(0.05f)] public float intervalMax = 45f;
+        [Tooltip("Seconds before the first appearance.")]
+        [Min(0f)] public float firstDelay = 3f;
+        [Tooltip("Off = only appears when the game triggers it (ParallaxBackgroundView.TriggerEvent).")]
+        public bool autoSpawn = true;
+        [Tooltip("The timer only runs while the train is moving (wildlife by the tracks).")]
+        public bool onlyWhenMoving;
+        [Tooltip("Most groups on screen at once; the timer waits while full.")]
+        [Min(1)] public int maxActive = 1;
+        [Tooltip("How many appear together (a flock of birds, a herd).")]
+        [Min(1)] public int groupMin = 1;
+        [Min(1)] public int groupMax = 1;
+        [Tooltip("Distance between members of a group (pixels).")]
+        [Min(0f)] public float groupSpacing = 24f;
+        public ParallaxSpawnArea spawnArea = ParallaxSpawnArea.FromEdge;
+        [Tooltip("Seconds it stays (random Min–Max). 0 = until it leaves the screen.")]
+        [Min(0f)] public float lifeMin;
+        [Min(0f)] public float lifeMax;
+        [Min(0f)] public float fadeIn = 0.3f;
+        [Min(0f)] public float fadeOut = 0.5f;
+        [Tooltip("Its own speed in pixels per second, on top of the parallax scroll (birds, planes).")]
+        [Min(0f)] public float moveSpeed;
+        public ParallaxMoveDirection moveDirection = ParallaxMoveDirection.Left;
+        [Tooltip("Mirror the sprite so it faces where it's going.")]
+        public bool faceMovement = true;
+        [Tooltip("The sprites are drawn facing right (used by Face Movement).")]
+        public bool spritesFaceRight = true;
+        [Tooltip("Up-down bobbing, ± pixels (birds, balloons).")]
+        [Min(0f)] public float bobAmplitude;
+        [Tooltip("Bobs per second.")]
+        [Min(0f)] public float bobFrequency = 1f;
+
+        [Header("Look")]
+        public Color tint = Color.white;
+        [Tooltip("Draw in front of the train and rails (foreground grass, bushes, poles).")]
+        public bool inFrontOfTrain;
+
+        /// <summary>Sprite by index (0 = main sprite, then variants). Falls back to the main sprite.</summary>
+        public Sprite GetSprite(int variant)
+        {
+            if (variant <= 0 || variants == null || variants.Count == 0) return sprite;
+            Sprite v = variants[(variant - 1) % variants.Count];
+            return v != null ? v : sprite;
+        }
+
+        public int VariantCount => 1 + (variants != null ? variants.Count : 0);
+
+        /// <summary>Weight of sprite <paramref name="index"/> (missing = 1, negative = 0; empty sprite slots = 0).</summary>
+        public float Weight(int index)
+        {
+            if (index > 0 && (variants == null || index - 1 >= variants.Count || variants[index - 1] == null)) return 0f;
+            if (index == 0 && sprite == null) return 0f;
+            if (weights == null || index >= weights.Count) return 1f;
+            return Mathf.Max(0f, weights[index]);
+        }
+
+        /// <summary>Weighted pick for a random number in [0, 1).</summary>
+        public int PickWeighted(double r)
+        {
+            int n = VariantCount;
+            if (n <= 1) return 0;
+            float total = 0f;
+            for (int i = 0; i < n; i++) total += Weight(i);
+            if (total <= 0f) return Mathf.Min(n - 1, (int)(r * n));
+            float target = (float)r * total;
+            for (int i = 0; i < n; i++)
+            {
+                target -= Weight(i);
+                if (target < 0f) return i;
+            }
+            return n - 1;
+        }
+
+        /// <summary>Animation frame for a time (seconds) and a per-copy phase (frames).</summary>
+        public int AnimFrame(float time, float phase)
+        {
+            int n = VariantCount;
+            if (n <= 1 || frameRate <= 0f) return 0;
+            int f = (int)Mathf.Floor(time * frameRate + phase);
+            return ((f % n) + n) % n;
+        }
+
+        /// <summary>True when copies differ from each other (needs the per-copy layout, not plain tiling).</summary>
+        public bool HasVariation =>
+            (VariantCount > 1 && pick != ParallaxPickMode.Animate) || yJitter > 0f || scaleJitter > 0f || randomFlip || shadeJitter > 0f;
+    }
+
+    /// <summary>Where one copy of a layer's sprite goes this frame (canvas pixels, x from the strip's left edge).</summary>
+    public struct ParallaxPlacement
+    {
+        public float X;
+        public float Y;
+        public float Width;
+        public float Height;
+        public bool Flip;
+        public int Variant;
+        /// <summary>Brightness change (-1..1, 0 = none).</summary>
+        public float Shade;
+        /// <summary>0 = fully visible, 1 = invisible (fade in / out).</summary>
+        public float Fade;
+
+        /// <summary>Final colour for this copy: the layer tint with Shade and Fade applied.</summary>
+        public Color ColorFor(Color tint)
+        {
+            float k = 1f + Shade;
+            return new Color(Mathf.Clamp01(tint.r * k), Mathf.Clamp01(tint.g * k), Mathf.Clamp01(tint.b * k), tint.a * Mathf.Clamp01(1f - Fade));
+        }
+    }
+
+    /// <summary>
+    /// A layered background for the bottom train strip (sky, clouds, mountains, forests, foreground props).
+    /// Edit it in TrainIdle ▸ Art ▸ Parallax Simulator; the game picks it up live (also in Play mode).
+    /// A region can override the default background (RegionDef ▸ Parallax Background).
+    /// </summary>
+    [CreateAssetMenu(menuName = "TrainIdle/Parallax Background", fileName = "Parallax_")]
+    public class ParallaxBackgroundDef : GameDefinition
+    {
+        [Tooltip("Canvas pixels per source pixel for every layer (1 = native pixel size in the 230-pixel strip).")]
+        [Min(0.1f)] public float pixelScale = 1f;
+        [Tooltip("Filled behind every layer (alpha 0 = transparent, the desktop shows through).")]
+        public Color backgroundColor = new Color(0f, 0f, 0f, 0f);
+        [Tooltip("Back to front. Layers marked 'In Front Of Train' are drawn over the train, in this order.")]
+        public List<ParallaxLayerDef> layers = new List<ParallaxLayerDef>();
+
+        [NonSerialized] private int version;
+
+        /// <summary>Bumped on every edit so running views rebuild (live editing in Play mode).</summary>
+        public int Version => version;
+        public void MarkChanged() => version++;
+
+#if UNITY_EDITOR
+        protected override void OnValidate()
+        {
+            base.OnValidate();
+            version++;
+        }
+#endif
+
+        // ------------------------------------------------------------------ Shared placement math
+
+        /// <summary>Size of one copy of the layer's sprite in canvas pixels.</summary>
+        public Vector2 SpriteSize(ParallaxLayerDef layer, int variant = 0)
+        {
+            Sprite s = layer?.GetSprite(variant);
+            if (s == null) return Vector2.zero;
+            float k = Mathf.Max(0.05f, pixelScale) * Mathf.Max(0.05f, layer.scale);
+            return new Vector2(s.rect.width * k, s.rect.height * k);
+        }
+
+        /// <summary>Horizontal scroll of a layer for a ground scroll distance and time (pixels).</summary>
+        public static float LayerScroll(ParallaxLayerDef layer, float groundScroll, float time) =>
+            groundScroll * layer.parallax + time * layer.drift + layer.startOffset;
+
+        /// <summary>
+        /// Fills <paramref name="results"/> with every copy of the layer visible in a view <paramref name="viewWidth"/>
+        /// wide. Used by the game view and the simulator, so both look the same. Occasional layers need a running
+        /// <see cref="ParallaxSimulation"/> (they have state), so they return nothing here.
+        /// </summary>
+        public void GetPlacements(ParallaxLayerDef layer, float groundScroll, float time, float viewWidth, float viewHeight,
+            List<ParallaxPlacement> results)
+        {
+            results.Clear();
+            if (layer == null || !layer.enabled || layer.sprite == null) return;
+            bool animate = layer.pick == ParallaxPickMode.Animate && layer.VariantCount > 1;
+
+            if (layer.mode == ParallaxLayerMode.Stretch)
+            {
+                results.Add(new ParallaxPlacement
+                {
+                    X = 0f, Y = layer.y, Width = viewWidth, Height = Mathf.Max(1f, viewHeight - layer.y),
+                    Variant = animate ? layer.AnimFrame(time, 0f) : 0,
+                });
+                return;
+            }
+            if (layer.mode == ParallaxLayerMode.Occasional) return;
+
+            float scroll = LayerScroll(layer, groundScroll, time);
+            if (layer.mode == ParallaxLayerMode.Tile && !layer.HasVariation)
+            {
+                Vector2 size = SpriteSize(layer);
+                float step = Mathf.Max(1f, size.x + layer.gap);
+                float first = Mathf.Floor(scroll / step);
+                float x = first * step - scroll;
+                int index = (int)first;
+                for (int guard = 0; x < viewWidth && guard < 512; guard++, index++, x += step)
+                    results.Add(new ParallaxPlacement
+                    {
+                        X = x, Y = layer.y, Width = size.x, Height = size.y,
+                        Flip = layer.flipAlternate && (index & 1) == 1,
+                        Variant = animate ? layer.AnimFrame(time, layer.randomPhase ? Hash01(layer.seed, index) * layer.VariantCount : 0f) : 0,
+                    });
+                return;
+            }
+
+            // Tile with variation, or Scatter: a seeded period of copies that repeats.
+            PeriodCache cache = GetPeriod(layer);
+            if (cache.Period <= 1f) return;
+            float cycle = Mathf.Floor(scroll / cache.Period);
+            for (int c = 0; c < 64; c++)
+            {
+                float cycleStart = (cycle + c) * cache.Period - scroll;
+                if (cycleStart > viewWidth) break;
+                for (int i = 0; i < cache.Count; i++)
+                {
+                    PeriodItem it = cache.Items[i];
+                    float x = cycleStart + it.Offset;
+                    if (x > viewWidth) break;
+                    if (x + it.Width < 0f) continue;
+                    results.Add(new ParallaxPlacement
+                    {
+                        X = x, Y = layer.y + it.YOffset, Width = it.Width, Height = it.Height,
+                        Flip = it.Flip, Shade = it.Shade,
+                        Variant = animate ? layer.AnimFrame(time, it.Phase) : it.Variant,
+                    });
+                }
+            }
+        }
+
+        /// <summary>Deterministic 0..1 value for a seed and an index.</summary>
+        public static float Hash01(int seed, int index)
+        {
+            unchecked
+            {
+                uint h = (uint)(seed * 73856093) ^ (uint)(index * 19349663) ^ 0x9E3779B9u;
+                h ^= h >> 16; h *= 0x7feb352d; h ^= h >> 15; h *= 0x846ca68b; h ^= h >> 16;
+                return (h & 0xFFFFFF) / (float)0x1000000;
+            }
+        }
+
+        private struct PeriodItem
+        {
+            public float Offset, Width, Height, YOffset, Shade, Phase;
+            public int Variant;
+            public bool Flip;
+        }
+
+        private sealed class PeriodCache
+        {
+            public int Version = -1;
+            public PeriodItem[] Items = new PeriodItem[0];
+            public int Count;
+            public float Period;
+        }
+
+        [NonSerialized] private Dictionary<ParallaxLayerDef, PeriodCache> periodCache = new Dictionary<ParallaxLayerDef, PeriodCache>();
+
+        private PeriodCache GetPeriod(ParallaxLayerDef layer)
+        {
+            if (periodCache == null) periodCache = new Dictionary<ParallaxLayerDef, PeriodCache>();
+            if (!periodCache.TryGetValue(layer, out PeriodCache cache))
+            {
+                cache = new PeriodCache();
+                periodCache[layer] = cache;
+            }
+            if (cache.Version == version) return cache;
+
+            cache.Version = version;
+            int variants = layer.VariantCount;
+            int baseCount = layer.mode == ParallaxLayerMode.Tile ? 32 : 16;
+            // Sequences repeat cleanly: make the period a multiple of the sprite count (and even, for alternating flips).
+            int count = layer.pick == ParallaxPickMode.Sequence && variants > 1 ? variants * Mathf.Max(1, Mathf.CeilToInt(baseCount / (float)variants)) : baseCount;
+            if ((count & 1) == 1) count *= 2;
+            if (cache.Items.Length < count) cache.Items = new PeriodItem[count];
+            cache.Count = count;
+
+            System.Random rng = new System.Random(layer.seed * 7919 + 17);
+            bool animate = layer.pick == ParallaxPickMode.Animate;
+            float minGap = layer.mode == ParallaxLayerMode.Tile ? layer.gap : Mathf.Max(1f, layer.gap);
+            float maxGap = layer.mode == ParallaxLayerMode.Tile ? layer.gap : Mathf.Max(minGap, layer.gapMax);
+            int last = -1;
+            float x = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                int v = animate ? 0 : PickStateless(layer, rng, i, last);
+                last = v;
+                float s = 1f + (layer.scaleJitter > 0f ? ((float)rng.NextDouble() * 2f - 1f) * layer.scaleJitter : 0f);
+                Vector2 size = SpriteSize(layer, v) * s;
+                cache.Items[i] = new PeriodItem
+                {
+                    Offset = x,
+                    Width = size.x,
+                    Height = size.y,
+                    Variant = v,
+                    YOffset = layer.yJitter > 0f ? Mathf.Round(((float)rng.NextDouble() * 2f - 1f) * layer.yJitter) : 0f,
+                    Shade = layer.shadeJitter > 0f ? ((float)rng.NextDouble() * 2f - 1f) * layer.shadeJitter : 0f,
+                    Flip = layer.randomFlip ? rng.NextDouble() < 0.5 : layer.flipAlternate && (i & 1) == 1,
+                    Phase = animate && layer.randomPhase ? (float)rng.NextDouble() * variants : 0f,
+                };
+                x += size.x + minGap + (float)rng.NextDouble() * (maxGap - minGap);
+            }
+            cache.Period = x;
+            return cache;
+        }
+
+        private static int PickStateless(ParallaxLayerDef layer, System.Random rng, int index, int last)
+        {
+            int n = layer.VariantCount;
+            if (n <= 1) return 0;
+            switch (layer.pick)
+            {
+                case ParallaxPickMode.Sequence:
+                    for (int k = 0; k < n; k++)
+                    {
+                        int v = (index + k) % n;
+                        if (layer.Weight(v) > 0f) return v;
+                    }
+                    return 0;
+                case ParallaxPickMode.NoRepeat:
+                {
+                    int v = layer.PickWeighted(rng.NextDouble());
+                    for (int tries = 0; v == last && tries < 6; tries++) v = layer.PickWeighted(rng.NextDouble());
+                    return v;
+                }
+                default:
+                    return layer.PickWeighted(rng.NextDouble());
+            }
+        }
+    }
+}

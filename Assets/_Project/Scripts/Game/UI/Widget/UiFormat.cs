@@ -63,6 +63,30 @@ namespace TrainIdle.Game.UI
             return $"{a} → {b} • {Duration(ctx.Fleet.GetSecondsToNextStop(train))} left";
         }
 
+        /// <summary>A wagon's special effects plus its train-wide stat changes, e.g. "Its seats earn +50% on legs of 7000+ · -5% Speed".</summary>
+        public static string WagonEffects(WagonDef def, int level)
+        {
+            if (def == null) return "";
+            string fx = def.DescribeEffects(level);
+            string mods = def.Modifiers != null && def.Modifiers.Count > 0 ? TechTreeManager.DescribeEffects(def.Modifiers) : "";
+            if (string.IsNullOrEmpty(fx)) return mods;
+            return string.IsNullOrEmpty(mods) ? fx : $"{fx} · {mods}";
+        }
+
+        /// <summary>Short summary of what a train's special wagons add ("" when none).</summary>
+        public static string TrainEffects(TrainStats s)
+        {
+            List<string> parts = new List<string>();
+            if (s.FareBonus > 0f) parts.Add($"fares +{s.FareBonus * 100f:0}%");
+            if (s.LongRideBonus > 0f) parts.Add($"long rides ({s.LongRideThreshold:0}+) +{s.LongRideBonus * 100f:0}%");
+            if (s.ScenicFareBonus > 0f) parts.Add($"scenic +{s.ScenicFareBonus * 100f:0}%");
+            if (s.TownValueBonus > 0f) parts.Add($"cargo +{s.TownValueBonus * 100f:0.#}%/town Lv");
+            if (s.DevelopmentBonus > 0f) parts.Add($"town growth +{s.DevelopmentBonus * 100f:0}%");
+            if (s.ManagerXpBonus > 0f) parts.Add($"XP +{s.ManagerXpBonus * 100f:0}%");
+            if (s.HasConverters) parts.Add("crafts on the move");
+            return string.Join(" · ", parts);
+        }
+
         /// <summary>True in the Editor and Development builds; debug tools are hidden otherwise.</summary>
         public static bool IsDevBuild => UnityEngine.Application.isEditor || UnityEngine.Debug.isDebugBuild;
     }

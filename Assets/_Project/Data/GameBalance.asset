@@ -29,6 +29,13 @@ MonoBehaviour:
   sellRefund: 0.5
   defaultUpgradeLimit: 10
   maxTrains: 4
+  managerLevels: {fileID: 11400000, guid: a6058901f36ee324fb792ed68ae12f43, type: 2}
+  attentionMaterialsShare: 0.25
+  attentionFreeWagonSlot: 1
+  researchSlots: 2
+  researchSpeed: 1
+  aheadOfTimePenaltyPerTier: 0.5
+  researchCancelRefund: 1
   wearPerDistanceUnit: 0.000011
   wagonWearPerSlot: 0.06
   speedLossPerConditionLost: 0.5
@@ -38,7 +45,7 @@ MonoBehaviour:
   emergencyRepairMultiplier: 1.35
   autoRepairCostMultiplier: 0.5
   autoRepairTriggerCondition: 0.85
-  autoRepairUnlockedAtStart: 1
+  autoRepairUnlockedAtStart: 0
   overhaulCostMultiplier: 1.55
   overhaulBuffDistance: 30000
   overhaulSpeedBonus: 0.12

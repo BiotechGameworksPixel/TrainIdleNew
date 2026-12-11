@@ -24,6 +24,35 @@ namespace TrainIdle.Game
         /// <summary>Lowest condition (0.3-0.6) the train can wear down to. Comes from the locomotive.</summary>
         public float ConditionFloor;
 
+        // ---- Phase 7 wagon effects (see WagonEffect). Seat / cargo shares are fractions of the train's total.
+        /// <summary>Dining: + on every passenger fare.</summary>
+        public float FareBonus;
+        /// <summary>Sleeper: + on fares for legs ≥ <see cref="LongRideThreshold"/>, weighted by the sleepers' seat share.</summary>
+        public float LongRideBonus;
+        public float LongRideThreshold;
+        /// <summary>Tourist: + on fares for scenic legs, weighted by seat share.</summary>
+        public float ScenicFareBonus;
+        /// <summary>Vault: + on cargo money per destination town level, weighted by cargo share.</summary>
+        public float TownValueBonus;
+        /// <summary>Tanker: + town growth from this train's deliveries, weighted by cargo share.</summary>
+        public float DevelopmentBonus;
+        /// <summary>Caboose: + Conductor XP per trip.</summary>
+        public float ManagerXpBonus;
+        /// <summary>True when a wagon converts materials while travelling.</summary>
+        public bool HasConverters;
+
+        /// <summary>Multiplier on passenger money for one leg.</summary>
+        public float PassengerFareMultiplier(float trackLength, bool scenic)
+        {
+            float m = 1f + FareBonus;
+            if (LongRideBonus > 0f && trackLength >= LongRideThreshold) m += LongRideBonus;
+            if (scenic) m += ScenicFareBonus;
+            return m;
+        }
+
+        /// <summary>Multiplier on cargo money delivered to a town of this level.</summary>
+        public float CargoValueMultiplier(int townLevel) => 1f + TownValueBonus * Mathf.Max(0, townLevel);
+
         public static TrainStats Calculate(LocomotiveDef loco, int locoLevel,
             IReadOnlyList<WagonDef> wagons, IReadOnlyList<WagonState> wagonStates, GameBalance balance)
             => Calculate(loco, locoLevel, wagons, wagonStates, balance, null);
@@ -58,12 +87,16 @@ namespace TrainIdle.Game
 
             float comfortWeighted = 0f;
             int activeWagons = 0;
+            float longRideSeats = 0f, scenicSeats = 0f, vaultCargo = 0f, devCargo = 0f;
+            float rawSeats = 0f, rawCargo = 0f;
+            float longThreshold = float.MaxValue;
             for (int i = 0; i < wagons.Count; i++)
             {
                 WagonDef w = wagons[i];
                 if (w == null) continue;
                 activeWagons++;
                 float levelMul = 1f + capPerLevel * wagonStates[i].level;
+                float wagonSeats = 0f, wagonCargo = 0f;
 
                 // Per-wagon tech effects (upgrades researched inside this wagon model's slot).
                 ModifierTotals wagonMods = null;
@@ -95,12 +128,39 @@ namespace TrainIdle.Game
                         }
                         s.PassengerCapacity += cap;
                         comfortWeighted += cap * comfort;
+                        wagonSeats = cap;
                         break;
                     case WagonCategory.Cargo:
                         float cargo = w.Capacity * levelMul;
                         if (wagonMods != null) cargo = wagonMods.Apply(StatType.CargoWeightCapacity, cargo);
                         s.CargoCapacity += cargo;
+                        wagonCargo = cargo;
                         break;
+                }
+                rawSeats += wagonSeats;
+                rawCargo += wagonCargo;
+
+                if (w.HasEffects)
+                {
+                    int lv = wagonStates[i].level;
+                    foreach (WagonEffect e in w.Effects)
+                    {
+                        if (e == null) continue;
+                        float v = e.ValueAt(lv);
+                        switch (e.type)
+                        {
+                            case WagonEffectType.PassengerIncome: s.FareBonus += v; break;
+                            case WagonEffectType.LongRideFare:
+                                longRideSeats += wagonSeats * v;
+                                if (wagonSeats > 0f) longThreshold = Mathf.Min(longThreshold, Mathf.Max(0f, e.threshold));
+                                break;
+                            case WagonEffectType.ScenicFare: scenicSeats += wagonSeats * v; break;
+                            case WagonEffectType.TownValueCargo: vaultCargo += wagonCargo * v; break;
+                            case WagonEffectType.DevelopmentBoost: devCargo += wagonCargo * v; break;
+                            case WagonEffectType.ManagerXp: s.ManagerXpBonus += v; break;
+                            case WagonEffectType.ConvertMaterial: if (e.IsValidConversion) s.HasConverters = true; break;
+                        }
+                    }
                 }
 
                 double passive = w.PassiveIncome * levelMul;
@@ -110,6 +170,17 @@ namespace TrainIdle.Game
             }
 
             s.Comfort = s.PassengerCapacity > 0f ? comfortWeighted / s.PassengerCapacity : 0f;
+            if (rawSeats > 0f)
+            {
+                s.LongRideBonus = longRideSeats / rawSeats;
+                s.ScenicFareBonus = scenicSeats / rawSeats;
+            }
+            if (rawCargo > 0f)
+            {
+                s.TownValueBonus = vaultCargo / rawCargo;
+                s.DevelopmentBonus = devCargo / rawCargo;
+            }
+            s.LongRideThreshold = s.LongRideBonus > 0f ? longThreshold : 0f;
             s.MaintenanceRate = loco.MaintenanceRate * (1f + wagonWearPerSlot * activeWagons);
 
             // Self-Sustaining role inherently halves wear if the asset left maintenanceRate at default 1.0

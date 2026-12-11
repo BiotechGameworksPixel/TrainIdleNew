@@ -24,7 +24,7 @@
 The widget sits along the bottom of the desktop, left to right:
 1. **Left rail (global):** Profile (also lists your train lines), Shop (wagons for the selected train, locomotives that start new lines), Quests (badge for claimable contracts / events), Settings.
 2. **Bottom train strip:** the current train with parallax, stations and clickable trackside salvage.
-3. **Train rail (selected train):** Inventory (cargo hold + Universal Storage), Train & Upgrades (level upgrades, condition, maintenance, wagons), Switch Train (badge "2/3"), **Research** (the tech tree window, see §4.5).
+3. **Train rail (selected train):** Inventory (cargo hold + Universal Storage), Train & Upgrades (level upgrades, condition, maintenance, wagons), **Fleet & Manager** (all lines + Manager level; small arrow = next line; badge "2/3" or "!N" lines needing attention), **Research** (the tech tree window, see §4.5).
 4. **Control panel:** decoration for now (sliders, lamps, gauge, lever).
 5. **Map device (always open):** money and income tab on top (opens Profile), +/− zoom, and a route icon top-left that opens the Route builder; clicking a station pin adds it to the draft route.
 
@@ -59,9 +59,10 @@ Buttons open one pop-up panel at a time above the strip. Every visual comes from
 - **Primary Purpose:** Generate money.
 - **Comfort vs. Capacity Split:** Standard coaches prioritize extra passenger count with lower comfort; Luxury parlors prioritize high comfort/luxury with fewer seats. Regions favor one or the other via suitability curves.
 - **Passenger Wagon Types:**
-  - **Sleeper:** Longer rides pay more money.
-  - **Dining Salon:** Adds no passenger capacity, but multiplies passenger revenue.
-  - **Tourist:** Earns bonus money on scenic routes.
+  - **Sleeper:** Its seats earn +50–80% on legs of 7000+ (Pine Valley: Millbrook ↔ Cedar Falls / Oakridge, the Summit line).
+  - **Dining Salon:** Few seats, but +12–20% on every fare of the train.
+  - **Tourist:** Its seats earn +120–200% on scenic legs (Picnic Coach at Tier 1, Observation Car, Panorama Dome, Skyline Tourist).
+  - Effects grow a little with each wagon level. Seat effects count for the wagon's share of the train's seats, so mixing changes the result.
 
 ### 4.3 Cargo Wagons
 - **Primary Purpose:** Build Town Development & Region Welfare to unlock new routes/regions, while providing steady base delivery income.
@@ -73,15 +74,16 @@ Buttons open one pop-up panel at a time above the strip. Every visual comes from
   - While travelling, picking up items from the ground can overload the cargo hold up to `+10%` (`110%` max weight).
   - Beyond `+10%`, each additional pickup from the ground throws out carried `Deliveries` equal in weight to the excess.
 - **Cargo Wagon Types:**
-  - **Heavy Flatbed:** Higher weight capacity, lowers locomotive speed.
-  - **Liquid Tanker:** Carries specialized regional development resources.
-  - **Vault:** Carries high-value goods, mainly effective in developed regions.
+  - **Heavy Flatbed:** Higher weight capacity, each one slows the train 5%.
+  - **Liquid Tanker:** Its cargo grows towns +100–160% faster (Water Tanker at Tier 1, Oil, Chemical).
+  - **Vault:** Its cargo earns +10–18% per town level of the destination, so it shines in developed regions.
 
 ### 4.4 Special Wagons
 - **Primary Purpose:** Buff specific gameplay systems.
 - **Special Wagon Types:**
-  - **Caboose:** Grants bonus XP to the Manager (player).
-  - **Crafting Wagon:** Uses the train's momentum while moving to transform one material into another automatically.
+  - **Caboose (Brake Van, Tier 0):** +50% Conductor XP per trip and a little less wear. Uses any free slot (passenger or cargo).
+  - **Crafting Wagon (Tinker Wagon T1, Workshop Car T3):** while the train travels, turns Scrap Steel from Universal Storage into Brass Gears (every 2500 distance; faster with levels). Without steel it waits.
+- **Builds (Pine Valley, Tier 1):** Luxury parlors for mid legs, Tourist coaches for the Lakeside ↔ Watchtower scenic line, Sleepers for the long Millbrook lines, Commuter coaches for Oakridge ↔ Ironvale, and a Water Tanker freight train that earns less but grows towns fastest.
 
 ---
 
@@ -113,9 +115,11 @@ Buttons open one pop-up panel at a time above the strip. Every visual comes from
 - **Region Welfare & Railroad Level:**
   - Delivering cargo increases the region's **Welfare Level**, which upgrades the **Railroad Level**.
   - The Railroad Level gates which locomotive tiers are allowed on that region's tracks (preventing players from skipping progression with an endgame train on undeveloped rails).
-- **Manager (Conductor) Level:**
-  - Earned through contracts, deliveries, and Caboose bonuses.
-  - Unlocks the ability to control additional train lines simultaneously and gates new region expansions.
+- **Manager (Conductor) Level** (Phase 6, `Data/ManagerLevels.asset`):
+  - **XP from:** every paid trip, every delivery, contracts, research (models count more in later tiers), crafting a new train line, town level-ups and region Welfare level-ups. Works offline too. (Caboose bonus later.)
+  - **15 levels with titles** (Trainee Conductor → Railway Tycoon). Each level has fixed rewards from one table: **+1 train line** (start with 1, about 9 at the top), **+1 research slot**, **research speed**, **Auto-Repair (Lv.4)** and money bonuses.
+  - Research boxes can require a Manager level. Region expansion gating comes with the world map.
+- **Fleet panel** (train rail, the Switch Train button; its small arrow still flips to the next line): every line with status, next stop, condition and slowdown, income per minute and **needs-attention flags** — *worn*, *no route*, *overloaded*, *materials in hold* (store them), *free wagon slot* (a hint only) — each with a one-click fix (Repair, Route, Hold, Wagon). The right side shows the Manager level, XP bar, the next levels' rewards and where XP came from. Lines that need attention also get a pulsing badge on the map and a "!" count on the rail button.
 - **Inventory & Universal Storage:**
   - Each train has its own onboard storage limited by its cargo wagons.
   - At station stops, the player can move excess upgrade materials into **Universal Storage** so they are safe and available for crafting/upgrades across all cities.

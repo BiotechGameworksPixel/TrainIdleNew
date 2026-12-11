@@ -49,6 +49,12 @@ MonoBehaviour:
     width: 1
     tint: {r: 0.9, g: 0.6, b: 0.45, a: 1}
     description: 'Special: turns resources into parts on the move.'
+  - id: crew
+    title: Crew (special)
+    column: 5
+    width: 1
+    tint: {r: 0.8, g: 0.55, b: 0.55, a: 1}
+    description: 'Special wagons for any train (cabooses): fit any free slot.'
   tiers:
   - tier: 0
     label: 'T0
@@ -674,6 +680,94 @@ MonoBehaviour:
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
       amount: 40
     researchSeconds: 18000
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: brake_van
+    kind: 0
+    item: {fileID: 11400000, guid: 9a706078b1500a84496f1d9d709fb481, type: 2}
+    displayName: 
+    description: 'Special: a caboose for any train. More Conductor XP per trip and
+      a little less wear; uses any free slot.'
+    icon: {fileID: 0}
+    laneId: crew
+    tier: 0
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - timber_boxcar
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 250
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 2
+    researchSeconds: 300
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: water_tanker
+    kind: 0
+    item: {fileID: 11400000, guid: 9f2bb6a3cf2a4444f99a542da9bbc7e1, type: 2}
+    displayName: 
+    description: 'Tanker: its deliveries make towns grow (welfare) faster.'
+    icon: {fileID: 0}
+    laneId: tanker
+    tier: 1
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - timber_boxcar
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 1000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 4
+    researchSeconds: 900
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: tinker_wagon
+    kind: 0
+    item: {fileID: 11400000, guid: e14ddec3e5b9e6d4bb2e5448a6cd838f, type: 2}
+    displayName: 
+    description: 'Special: turns Scrap Steel from Universal Storage into Brass Gears
+      while the train travels.'
+    icon: {fileID: 0}
+    laneId: crafting
+    tier: 1
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - timber_boxcar
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 1200
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 6
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 2
+    researchSeconds: 1200
     upgrades: []
     grantsResearchSlots: 0
     grantsTrainLines: 0

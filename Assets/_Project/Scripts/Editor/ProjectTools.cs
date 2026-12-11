@@ -34,6 +34,8 @@ namespace TrainIdle.EditorTools
             PlayerSettings.defaultScreenHeight = 1080;
             PlayerSettings.resizableWindow = true;
             PlayerSettings.allowFullscreenSwitch = false;
+            // A desktop companion runs once: a second launch (e.g. "Start with Windows" + a Steam click) focuses the first.
+            PlayerSettings.forceSingleInstance = true;
 
             // Disable MSAA so point-filtered pixel art and UI borders stay razor sharp.
             QualitySettings.antiAliasing = 0;
@@ -650,6 +652,7 @@ namespace TrainIdle.EditorTools
             // starter set/materials load by path). Also migrates the old Phase 5 trees.
             AssetDatabase.SaveAssets();
             TechTreeExamples.Ensure(overwriteExistingStats);
+            ManagerContent.Ensure(overwriteExistingStats);
 
             RebuildDatabase();
             AssetDatabase.SaveAssets();
@@ -751,7 +754,8 @@ namespace TrainIdle.EditorTools
             canvas.pixelPerfect = true;
 
             UnityEngine.UI.CanvasScaler scaler = canvasGo.AddComponent<UnityEngine.UI.CanvasScaler>();
-            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            // WidgetLayoutController sets the scale from Windows scaling and the player's UI size.
+            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ConstantPixelSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.screenMatchMode = UnityEngine.UI.CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0.5f;

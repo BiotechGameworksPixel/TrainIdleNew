@@ -44,3 +44,13 @@ MonoBehaviour:
     materialGrowth: 1.3
     materialsFromLevel: 3
   modifiers: []
+  effects:
+  - type: 1
+    value: 0.5
+    valuePerLevel: 0.03
+    threshold: 7000
+    input: {fileID: 0}
+    inputAmount: 2
+    output: {fileID: 0}
+    outputAmount: 1
+    distance: 3000

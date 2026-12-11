@@ -34,6 +34,14 @@ namespace TrainIdle.Data
         public Sprite iconQuests;
         public Sprite iconSettings;
 
+        [Header("Window controls (desktop widget)")]
+        [Tooltip("Hide the widget (to the tray / taskbar).")]
+        public Sprite iconHide;
+        [Tooltip("Lock: click-through everywhere except these buttons.")]
+        public Sprite iconLock;
+        [Tooltip("Pin: always on top.")]
+        public Sprite iconPin;
+
         [Header("Train rail (current train)")]
         public Sprite iconInventory;
         public Sprite iconTrain;
@@ -43,6 +51,8 @@ namespace TrainIdle.Data
 
         [Header("Research / tech tree")]
         public Sprite iconResearch;
+        [Tooltip("Small arrow on the Fleet rail button: cycles to the next train line.")]
+        public Sprite iconCycleTrain;
         [Tooltip("Box frame per state: locked (or silhouette), available, researching, researched.")]
         public Sprite techCardLocked;
         public Sprite techCardAvailable;

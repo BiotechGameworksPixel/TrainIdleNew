@@ -28,6 +28,7 @@ namespace TrainIdle.Game
         public FleetManager Fleet { get; }
         public TechTreeManager Tech { get; }
         public QuestManager Quests { get; }
+        public ManagerProgression Manager { get; }
         public EncounterManager Encounters { get; }
 
         public GameContext(DefinitionDatabase definitions, ITimeProvider time, SaveSystem saveSystem)
@@ -60,6 +61,10 @@ namespace TrainIdle.Game
             Access.SetQuestLookup(Quests.IsCompleted);
             Tech.SetQuestLookup(Quests.IsCompleted);
             Encounters = new EncounterManager(definitions, balance, Wallet, Inventory, Fleet);
+            Manager = new ManagerProgression(balance != null ? balance.managerLevels : null, definitions, Wallet, Fleet, Quests, Development);
+            Manager.SetTechTree(Tech);
+            Fleet.SetManager(Manager);
+            Tech.SetManager(Manager);
 
             Saves.Register(Wallet);
             Saves.Register(Development);
@@ -68,6 +73,7 @@ namespace TrainIdle.Game
             Saves.Register(Tech); // after Fleet: restoring re-applies tech unlocks (e.g. Auto-Repair) to the fleet
             Saves.Register(Quests);
             Saves.Register(NewLines);
+            Saves.Register(Manager); // last: old saves rebuild Manager XP from the restored fleet, research and contracts
 
             Ticks.Register(Fleet);
             Ticks.Register(Encounters);
@@ -77,6 +83,7 @@ namespace TrainIdle.Game
 
         public void Dispose()
         {
+            Manager?.Dispose();
             Quests?.Dispose();
             Encounters?.Dispose();
             Access?.Dispose();

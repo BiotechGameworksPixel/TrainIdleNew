@@ -39,6 +39,7 @@ namespace TrainIdle.Game
         private NetworkAccess access;
         private NewLineBonus newLineBonus;
         private TechTreeManager techTree;
+        private ManagerProgression manager;
         private int selectedTrainId;
 
         public FleetManager(DefinitionDatabase definitions, GameBalance balance, RailNetwork network, Wallet wallet)
@@ -90,6 +91,8 @@ namespace TrainIdle.Game
 
         public TechTreeManager TechTree => techTree;
         public void SetTechTree(TechTreeManager tree) => techTree = tree;
+        /// <summary>Manager (Conductor) levels decide how many train lines you can run.</summary>
+        public void SetManager(ManagerProgression managerProgression) => manager = managerProgression;
 
         // ---- Train selection (the HUD shows one train at a time) ----
 
@@ -120,7 +123,7 @@ namespace TrainIdle.Game
 
         public double DockDuration => balance != null ? Math.Max(0d, balance.dockSeconds) : 4d;
 
-        /// <summary>Whether the player has unlocked Station Auto-Repair (a quest reward; see GameBalance.autoRepairUnlockedAtStart).</summary>
+        /// <summary>Whether the player has unlocked Station Auto-Repair (Manager level reward, research milestone, or GameBalance.autoRepairUnlockedAtStart).</summary>
         public bool AutoRepairUnlocked => autoRepairUnlocked;
 
         /// <summary>Condition below which Auto-Repair fixes a train when it docks.</summary>
@@ -367,6 +370,7 @@ namespace TrainIdle.Game
                         double dist = Math.Max(0d, profile.PositionAt(train.segmentTime) - posBefore);
                         train.odometer += dist;
                         ConsumeWearForDistance(train, dist, wearBase, floor);
+                        if (stats.HasConverters) AdvanceWagonWork(train, dist);
                         CreditPassiveIncome(train, stats, remaining);
                         remaining = 0d;
                     }
@@ -374,6 +378,7 @@ namespace TrainIdle.Game
                     {
                         train.odometer += distToStation;
                         ConsumeWearForDistance(train, distToStation, wearBase, floor);
+                        if (stats.HasConverters) AdvanceWagonWork(train, distToStation);
                         CreditPassiveIncome(train, stats, timeLeft);
                         remaining -= timeLeft;
                         Arrive(train, track, stats);
@@ -439,7 +444,7 @@ namespace TrainIdle.Game
             }
 
             if (development != null && destStation != null && deliveredCargoWeight > 0d)
-                development.RecordCargoDelivery(destStation, deliveredCargoWeight * stats.WelfareRateMultiplier);
+                development.RecordCargoDelivery(destStation, deliveredCargoWeight * stats.WelfareRateMultiplier * (1d + stats.DevelopmentBonus));
 
             if (inventory != null && (train.autoStoreMaterialsAtStop || train.storeMaterialsNextStop))
             {
@@ -803,6 +808,7 @@ namespace TrainIdle.Game
                 }
             }
 
+            cargoMoney *= CargoEffectMultiplier(stats, destination);
             double townMul = GetDestinationPayoutMultiplier(destination);
 
             double total = (passengerMoney + cargoMoney) * townMul * Math.Max(0f, stats.MoneyMultiplier);
@@ -903,7 +909,73 @@ namespace TrainIdle.Game
                 comfortFactor *= 1d + (stats.Comfort - 1d) * scenicBonus;
             }
 
-            return stats.PassengerCapacity * trackLength * passengerFare * comfortFactor;
+            return stats.PassengerCapacity * trackLength * passengerFare * comfortFactor * stats.PassengerFareMultiplier(trackLength, scenicTrack);
+        }
+
+        /// <summary>Vault wagons: cargo pays more at bigger towns.</summary>
+        private double CargoEffectMultiplier(TrainStats stats, StationDef destination)
+        {
+            if (stats.TownValueBonus <= 0f || destination == null || development == null) return 1d;
+            return stats.CargoValueMultiplier(development.GetStationLevel(destination));
+        }
+
+        // ---- Phase 7: wagons that work while travelling (Crafting wagons) ----
+
+        /// <summary>
+        /// Crafting wagons: each wagon's first Convert Material effect turns input from Universal Storage into
+        /// output every N distance travelled (offline too, since it runs in the simulation). Without input the
+        /// wagon waits with a full progress bar.
+        /// </summary>
+        private void AdvanceWagonWork(TrainState train, double dist)
+        {
+            if (dist <= 0d || inventory == null || definitions == null) return;
+            for (int i = 0; i < train.wagons.Count; i++)
+            {
+                WagonState ws = train.wagons[i];
+                if (ws == null || string.IsNullOrEmpty(ws.defId) || !definitions.TryGet(ws.defId, out WagonDef def) || def == null) continue;
+                WagonEffect work = GetConversion(def);
+                if (work == null) continue;
+
+                double cycle = work.DistanceAt(ws.level);
+                ws.workProgress += dist;
+                long cycles = (long)Math.Floor(ws.workProgress / cycle);
+                if (cycles <= 0L) continue;
+
+                if (work.input != null && work.inputAmount > 0L)
+                {
+                    long affordable = inventory.GetAmount(work.input) / work.inputAmount;
+                    if (affordable < cycles) cycles = affordable;
+                    if (cycles <= 0L)
+                    {
+                        ws.workProgress = cycle; // stalled: ready as soon as input arrives
+                        continue;
+                    }
+                    inventory.TryConsume(work.input, work.inputAmount * cycles);
+                }
+                ws.workProgress = Math.Min(cycle, Math.Max(0d, ws.workProgress - cycles * cycle));
+                long made = work.outputAmount * cycles;
+                inventory.Add(work.output, made);
+                EventBus.Publish(new WagonWorkDone(train.id, work.output.Id, made));
+            }
+        }
+
+        public static WagonEffect GetConversion(WagonDef def)
+        {
+            if (def == null || !def.HasEffects) return null;
+            foreach (WagonEffect e in def.Effects)
+                if (e != null && e.IsValidConversion) return e;
+            return null;
+        }
+
+        /// <summary>0..1 progress of a crafting wagon's current conversion (-1 if it doesn't craft).</summary>
+        public float GetWagonWorkProgress(TrainState train, int wagonIndex)
+        {
+            if (train == null || wagonIndex < 0 || wagonIndex >= train.wagons.Count || definitions == null) return -1f;
+            WagonState ws = train.wagons[wagonIndex];
+            if (!definitions.TryGet(ws.defId, out WagonDef def)) return -1f;
+            WagonEffect work = GetConversion(def);
+            if (work == null) return -1f;
+            return Mathf.Clamp01((float)(ws.workProgress / work.DistanceAt(ws.level)));
         }
 
         public BigNumber CalculateTripIncome(TrainStats stats, float trackLength, StationDef destination = null, bool scenicTrack = false)
@@ -914,7 +986,7 @@ namespace TrainIdle.Game
                 : 1d;
 
             double passengerMoney = EvaluatePassengerMoney(stats, trackLength, destination, scenicTrack);
-            double cargoMoney = stats.CargoCapacity * trackLength * cargoRate * deliveryValue;
+            double cargoMoney = stats.CargoCapacity * trackLength * cargoRate * deliveryValue * CargoEffectMultiplier(stats, destination);
 
             double townMul = GetDestinationPayoutMultiplier(destination);
 
@@ -945,7 +1017,8 @@ namespace TrainIdle.Game
             double demandMul = IsDemandedByStation(destination, supply) ? demandBonus : 1d;
 
             double passengerMoney = EvaluatePassengerMoney(stats, trackLength, destination, scenicTrack);
-            double cargoMoney = delivWeight * trackLength * cargoRate * Math.Max(0.1d, supply.BaseValue) * demandMul;
+            double cargoMoney = delivWeight * trackLength * cargoRate * Math.Max(0.1d, supply.BaseValue) * demandMul
+                * CargoEffectMultiplier(stats, destination);
             double townMul = GetDestinationPayoutMultiplier(destination);
 
             double total = (passengerMoney + cargoMoney) * townMul * Math.Max(0f, stats.MoneyMultiplier);
@@ -988,6 +1061,38 @@ namespace TrainIdle.Game
             BigNumber tripRatePerMin = cyclePayout * new BigNumber(60d / cycleTime);
             BigNumber passivePerMin = new BigNumber(stats.PassiveIncomePerSecond * stats.MoneyMultiplier * 60d);
             return tripRatePerMin + passivePerMin;
+        }
+
+        /// <summary>Round trips (or loops) per minute at the current condition; 0 without a route.</summary>
+        public double EstimateTripsPerMinute(TrainState train)
+        {
+            if (train == null || train.route == null || train.route.stops.Count < 2) return 0d;
+            TrainStats stats = GetStats(train);
+            float effectiveSpeed = stats.MaxSpeed * Mathf.Max(0.1f, EvaluateConditionSpeedFactor(train));
+            if (effectiveSpeed <= 0f) return 0d;
+            int count = train.route.stops.Count;
+            int legs = train.route.mode == RouteMode.Loop ? count : 2 * (count - 1);
+            int idx = 0, dir = 1;
+            double cycleTime = 0d;
+            for (int i = 0; i < legs; i++)
+            {
+                int next = RailNetwork.NextStopIndex(train.route, idx, ref dir);
+                TrackDef track = network.FindTrack(train.route.stops[idx], train.route.stops[next]);
+                if (track == null) return 0d;
+                cycleTime += new TravelProfile(track.Length, effectiveSpeed, stats.Acceleration).TotalTime + DockDuration;
+                idx = next;
+            }
+            return cycleTime > 1e-6 ? legs * 60d / cycleTime : 0d;
+        }
+
+        /// <summary>
+        /// Town growth (welfare points of delivered cargo) per minute: cargo per trip × welfare rate × tanker bonus.
+        /// </summary>
+        public double EstimateTownGrowthPerMinute(TrainState train)
+        {
+            TrainStats stats = GetStats(train);
+            if (stats.CargoCapacity <= 0f) return 0d;
+            return EstimateTripsPerMinute(train) * stats.CargoCapacity * stats.WelfareRateMultiplier * (1d + stats.DevelopmentBonus);
         }
 
         public BigNumber EstimateMaintenanceCostPerMinute(TrainState train)
@@ -1304,7 +1409,12 @@ namespace TrainIdle.Game
 
         // ---- Locomotive crafting: every new locomotive starts its own train line ----
 
-        public int MaxTrains => (balance != null ? Math.Max(1, balance.maxTrains) : 4) + (techTree != null ? techTree.BonusTrainLines : 0);
+        /// <summary>
+        /// Train-line limit: Manager level lines (or GameBalance.maxTrains without a level table) plus research milestones.
+        /// </summary>
+        public int MaxTrains =>
+            (manager != null && manager.HasLevelTable ? manager.TrainLines : (balance != null ? Math.Max(1, balance.maxTrains) : 4))
+            + (techTree != null ? techTree.BonusTrainLines : 0);
 
         /// <summary>Why this locomotive can't be crafted now (ignoring cost), or null.</summary>
         public string GetLocomotiveCraftBlockReason(LocomotiveDef loco)
@@ -1314,7 +1424,7 @@ namespace TrainIdle.Game
                 return $"Research {loco.DisplayName} in the Tech Tree first.";
             if (techTree != null && techTree.IsItemObsolete(loco, out string newer))
                 return $"Replaced by {newer} — no longer built.";
-            if (trains.Count >= MaxTrains) return $"Train limit reached ({trains.Count}/{MaxTrains}).";
+            if (trains.Count >= MaxTrains) return $"Train-line limit reached ({trains.Count}/{MaxTrains}). Level up as Manager (Fleet panel) for more lines.";
             if (loco.CraftMinWelfare > 0 && GetHighestWelfare() < loco.CraftMinWelfare)
                 return $"Needs Welfare {loco.CraftMinWelfare} to build.";
             return null;

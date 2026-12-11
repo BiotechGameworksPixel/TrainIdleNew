@@ -7,7 +7,7 @@ namespace TrainIdle.Game.UI
 {
     /// <summary>
     /// Drives the widget HUD laid out as: left rail (Profile, Shop, Quests, Settings) | bottom train strip |
-    /// train rail (Inventory, Locomotive &amp; Wagons, two free slots) | control panel | always-open map device.
+    /// train rail (Inventory, Train &amp; Upgrades, Fleet (+ next-line arrow), Research) | control panel | always-open map device.
     /// Opens one pop-up panel at a time, shows the money tab on the map, rail badges and a feedback toast,
     /// and tells <see cref="DesktopWidgetWindow"/> which rects are clickable.
     /// Built by TrainIdle ▸ UI ▸ Rebuild Widget UI; every reference is editable in the Inspector.
@@ -64,6 +64,8 @@ namespace TrainIdle.Game.UI
                 List<RectTransform> regions = new List<RectTransform>(hitRegions);
                 foreach (WidgetPanel p in panels)
                     if (p != null) regions.Add(p.Rect);
+                WindowControls controls = GetComponentInChildren<WindowControls>(true);
+                if (controls != null) window.SetAlwaysInteractiveRegions(new[] { controls.Rect });
                 window.SetHitRegions(regions);
             }
 
@@ -79,6 +81,11 @@ namespace TrainIdle.Game.UI
                 if (rb == null || rb.Button == null) continue;
                 WidgetPanelId id = rb.Panel;
                 rb.Button.onClick.RemoveAllListeners();
+                if (rb.CycleButton != null)
+                {
+                    rb.CycleButton.onClick.RemoveAllListeners();
+                    rb.CycleButton.onClick.AddListener(() => GameContext.Current?.Fleet.SelectNextTrain());
+                }
                 if (rb.Action == WidgetRailAction.NextTrain)
                     rb.Button.onClick.AddListener(() => GameContext.Current?.Fleet.SelectNextTrain());
                 else if (id != WidgetPanelId.None)
@@ -116,6 +123,7 @@ namespace TrainIdle.Game.UI
             EventBus.Subscribe<TechResearched>(OnTechResearched);
             EventBus.Subscribe<TrainSetUnlocked>(OnSetUnlocked);
             EventBus.Subscribe<ResearchChanged>(OnResearchChanged);
+            EventBus.Subscribe<ManagerLevelUp>(OnManagerLevelUp);
         }
 
         private void OnDisable()
@@ -132,6 +140,13 @@ namespace TrainIdle.Game.UI
             EventBus.Unsubscribe<TechResearched>(OnTechResearched);
             EventBus.Unsubscribe<TrainSetUnlocked>(OnSetUnlocked);
             EventBus.Unsubscribe<ResearchChanged>(OnResearchChanged);
+            EventBus.Unsubscribe<ManagerLevelUp>(OnManagerLevelUp);
+        }
+
+        private void OnManagerLevelUp(ManagerLevelUp e)
+        {
+            ShowToast($"Manager Lv.{e.Level} — {e.Title}!{(string.IsNullOrEmpty(e.Rewards) ? "" : $" {e.Rewards}")}");
+            RefreshOpenPanel();
         }
 
         private void OnResearchChanged(ResearchChanged e)
@@ -198,6 +213,7 @@ namespace TrainIdle.Game.UI
         {
             WidgetPanel next = GetPanel(id);
             if (next == null) return;
+            DesktopWidgetWindow.Instance?.NoteActivity();
             if (openPanel != null && openPanel != next) openPanel.Close();
             openPanel = next;
             openPanel.transform.SetAsLastSibling();
@@ -238,9 +254,12 @@ namespace TrainIdle.Game.UI
 
         public void ShowToast(string message)
         {
-            if (string.IsNullOrEmpty(message) || toastText == null) return;
+            if (string.IsNullOrEmpty(message)) return;
+            DesktopWidgetWindow.Instance?.NotifyFromGame(message);
+            WidgetSettings settings = WidgetSettingsStore.Current;
+            if (!settings.toasts || toastText == null) return;
             toastText.text = message;
-            toastTimer = toastSeconds;
+            toastTimer = settings.toastSeconds > 0f ? settings.toastSeconds : toastSeconds;
             PlaceToast();
             SetToastVisible(true);
         }
@@ -273,6 +292,8 @@ namespace TrainIdle.Game.UI
 
         private void Update()
         {
+            // An open panel counts as "using the widget": full frame rate, no idle fade.
+            if (openPanel != null) DesktopWidgetWindow.Instance?.NoteActivity();
             if (toastTimer > 0f)
             {
                 toastTimer -= Time.unscaledDeltaTime;
@@ -330,6 +351,7 @@ namespace TrainIdle.Game.UI
                     if (rb.Button != null) rb.Button.interactable = trainCount > 1;
                     continue;
                 }
+                rb.ShowCycleButton(trainCount > 1);
                 switch (rb.Panel)
                 {
                     case WidgetPanelId.Quests:
@@ -344,6 +366,13 @@ namespace TrainIdle.Game.UI
                     case WidgetPanelId.Research:
                         rb.SetBadge(ResearchIdle(ctx) ? "!" : null);
                         break;
+                    case WidgetPanelId.Fleet:
+                    {
+                        int urgent = TrainAttentionRules.CountUrgent(ctx);
+                        DesktopWidgetWindow.Instance?.ReportAttention(urgent);
+                        rb.SetBadge(urgent > 0 ? $"!{urgent}" : (trainCount > 1 ? $"{trainIndex}/{trainCount}" : null));
+                        break;
+                    }
                     default:
                         rb.SetBadge(null);
                         break;

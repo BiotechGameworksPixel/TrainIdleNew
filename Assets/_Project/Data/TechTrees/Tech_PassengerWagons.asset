@@ -563,6 +563,7 @@ MonoBehaviour:
     anyOfPrerequisites:
     - iron_coach
     - iron_parlor
+    - picnic_coach
     exclusiveGroup: 
     requirements:
     - type: 0
@@ -798,6 +799,35 @@ MonoBehaviour:
     - resource: {fileID: 11400000, guid: 8688fddcad100e34abb15efdf9824d7a, type: 2}
       amount: 30
     researchSeconds: 14400
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: picnic_coach
+    kind: 0
+    item: {fileID: 11400000, guid: 7ae58ba73939be34aa337f4740cb14ed, type: 2}
+    displayName: 
+    description: "Tourist coach: its seats earn much more on scenic legs (Lakeside
+      \u2194 Watchtower, the Summit line)."
+    icon: {fileID: 0}
+    laneId: tourist
+    tier: 1
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - passenger_coach
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 900
+    materials:
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 4
+    researchSeconds: 900
     upgrades: []
     grantsResearchSlots: 0
     grantsTrainLines: 0

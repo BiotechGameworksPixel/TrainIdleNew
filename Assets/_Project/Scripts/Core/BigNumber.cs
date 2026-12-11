@@ -4,6 +4,9 @@ using UnityEngine;
 
 namespace TrainIdle.Core
 {
+    /// <summary>Number style for big values: 1.23M, 1.23e6, or engineering 1.23e6 (exponent a multiple of 3).</summary>
+    public enum NumberNotation { Suffixes, Scientific, Engineering }
+
     /// <summary>
     /// Large number for currencies and resources: mantissa in [1,10) (sign carried by the mantissa)
     /// times 10^exponent. Precision is 14 significant digits, which is plenty for an idle game.
@@ -168,7 +171,11 @@ namespace TrainIdle.Core
 
         public override string ToString() => ToString(2);
 
-        /// <summary>Formats as "1.23K", "4.5M", ... falling back to "1.23e45" past the suffix table.</summary>
+        /// <summary>How big numbers are written everywhere in the UI (Settings ▸ Game ▸ Number format).</summary>
+        public static NumberNotation Notation = NumberNotation.Suffixes;
+
+        /// <summary>Formats as "1.23K", "4.5M", ... falling back to "1.23e45" past the suffix table.
+        /// <see cref="Notation"/> switches to scientific ("1.23e6") or engineering ("1.23e6", exponents in steps of 3).</summary>
         public string ToString(int decimals)
         {
             if (mantissa == 0d) return "0";
@@ -177,6 +184,14 @@ namespace TrainIdle.Core
             CultureInfo culture = CultureInfo.InvariantCulture;
 
             if (exponent < 3) return ToDouble().ToString(format, culture);
+
+            if (Notation == NumberNotation.Scientific)
+                return mantissa.ToString(format, culture) + "e" + exponent.ToString(culture);
+            if (Notation == NumberNotation.Engineering)
+            {
+                int e3 = exponent - exponent % 3;
+                return (mantissa * Math.Pow(10d, exponent - e3)).ToString(format, culture) + "e" + e3.ToString(culture);
+            }
 
             int group = exponent / 3;
             if (group < Suffixes.Length)

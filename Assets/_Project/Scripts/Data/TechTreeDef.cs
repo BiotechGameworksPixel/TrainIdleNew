@@ -53,7 +53,9 @@ namespace TrainIdle.Data
         /// <summary>Lifetime earnings ≥ Money Value.</summary>
         LifetimeEarnings,
         /// <summary>The upgrade with id Text has rank ≥ Int Value (default 1).</summary>
-        UpgradeResearched
+        UpgradeResearched,
+        /// <summary>Manager (Conductor) level ≥ Int Value. (Append new types at the end: saved by index.)</summary>
+        ManagerLevel
     }
 
     [Serializable]

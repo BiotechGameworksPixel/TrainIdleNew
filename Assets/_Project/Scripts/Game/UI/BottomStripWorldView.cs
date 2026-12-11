@@ -36,6 +36,10 @@ namespace TrainIdle.Game.UI
         [SerializeField] private UnityEngine.UI.Image ballastImage;
         [SerializeField] private UnityEngine.UI.Image steelRailImage;
 
+        [Header("Layered parallax background (TrainIdle ▸ Art ▸ Parallax Simulator)")]
+        [Tooltip("Draws a ParallaxBackgroundDef. When it has a background, the simple mountain / cloud / tree tiles above are hidden.")]
+        [SerializeField] private ParallaxBackgroundView parallaxView;
+
         [Header("Parallax & Scroll Tuning")]
         [Tooltip("UI pixels scrolled per 1.0 simulation speed unit.")]
         [SerializeField] private float pixelsPerSimSpeed = 18f;
@@ -74,6 +78,8 @@ namespace TrainIdle.Game.UI
         private Vector2 toastBasePosition = new Vector2(560f, 148f);
         private float toastTimer;
         private float scrollDistance;
+        private float sceneryScroll;
+        private float sceneryTime;
         private float bobPhase;
 
         private string lastLocomotiveId;
@@ -239,11 +245,21 @@ namespace TrainIdle.Game.UI
             float dt = Time.unscaledDeltaTime;
             float simSpeed = (float)(ctx.Fleet.GetCurrentSpeed(train) * System.Math.Min(ctx.Ticks.TimeScale, 8d));
             float pixelSpeed = simSpeed * pixelsPerSimSpeed;
+            if (ParallaxPreview.GroundSpeedOverride.HasValue) pixelSpeed = ParallaxPreview.GroundSpeedOverride.Value;
             scrollDistance += pixelSpeed * dt;
 
-            WrapLayer(mountainTiles, scrollDistance * mountainParallax, mountainTileStep);
-            WrapLayer(cloudTiles, (scrollDistance * cloudParallax) + Time.unscaledTime * cloudAmbientDrift, cloudTileStep);
-            WrapLayer(treeTiles, scrollDistance * treeParallax, treeTileStep);
+            // Settings ▸ Look ▸ Scenery motion: the background can move slower or not at all (rails always move).
+            float motion = WidgetLayoutMath.MotionFactor(WidgetSettingsStore.Current.backgroundMotion);
+            sceneryScroll += pixelSpeed * dt * motion;
+            sceneryTime += dt * motion;
+
+            bool layered = parallaxView != null && parallaxView.HasBackground;
+            SetLegacySceneryVisible(!layered);
+            if (layered) parallaxView.Tick(sceneryScroll, sceneryTime);
+
+            WrapLayer(mountainTiles, sceneryScroll * mountainParallax, mountainTileStep);
+            WrapLayer(cloudTiles, (sceneryScroll * cloudParallax) + sceneryTime * cloudAmbientDrift, cloudTileStep);
+            WrapLayer(treeTiles, sceneryScroll * treeParallax, treeTileStep);
             WrapLayer(sleeperTiles, scrollDistance, sleeperTileStep);
 
             bool atFloor = train.condition <= ctx.Fleet.GetConditionFloor(train) + 1e-3;
@@ -293,11 +309,35 @@ namespace TrainIdle.Game.UI
         public void ApplyRegionSprites(RegionDef reg)
         {
             if (reg == null) return;
+            if (parallaxView != null) parallaxView.SetOverride(reg.ParallaxBackground);
             ApplySpriteToTiles(mountainTiles, reg.MountainSprite);
             ApplySpriteToTiles(cloudTiles, reg.CloudSprite);
             ApplySpriteToTiles(treeTiles, reg.TreeSprite);
             if (grassStripImage != null && reg.GroundSprite != null)
                 grassStripImage.sprite = reg.GroundSprite;
+        }
+
+        public ParallaxBackgroundView ParallaxView => parallaxView;
+        public void SetParallaxView(ParallaxBackgroundView view) => parallaxView = view;
+
+        private bool? legacySceneryVisible;
+
+        /// <summary>Shows or hides the simple mountain / cloud / tree tile layers (hidden under a layered background).</summary>
+        private void SetLegacySceneryVisible(bool visible)
+        {
+            if (legacySceneryVisible == visible) return;
+            legacySceneryVisible = visible;
+            SetParentActive(mountainTiles, visible);
+            SetParentActive(cloudTiles, visible);
+            SetParentActive(treeTiles, visible);
+        }
+
+        private void SetParentActive(List<RectTransform> tiles, bool active)
+        {
+            if (tiles == null || tiles.Count == 0 || tiles[0] == null) return;
+            Transform parent = tiles[0].parent;
+            if (parent != null && parent != transform) parent.gameObject.SetActive(active);
+            else foreach (RectTransform t in tiles) if (t != null) t.gameObject.SetActive(active);
         }
 
         private static void ApplySpriteToTiles(List<RectTransform> tiles, Sprite sprite)

@@ -289,6 +289,7 @@ namespace TrainIdle.Game.UI
                 string cap = w.Category == WagonCategory.Cargo ? $"{w.Capacity:0} cargo" : (w.Capacity > 0f ? $"{w.Capacity:0} seats · comfort x{w.Comfort:0.0#}" : $"comfort x{w.Comfort:0.0#}");
                 string passive = w.PassiveIncome > 0d ? $" · +${w.PassiveIncome:0.##}/s passive" : "";
                 string mods = w.Modifiers != null && w.Modifiers.Count > 0 ? $"\nTrain effect: {TechTreeManager.DescribeEffects(w.Modifiers)}" : "";
+                if (w.HasEffects) mods += $"\nSpecial: {w.DescribeEffects()}";
                 return $"Tier {(w.Set != null ? w.Set.Tier : 0)} {w.Category} · {w.Kind} · {cap}{passive}{mods}\n" +
                        $"Level cap {ctx.Fleet.GetUpgradeLimit(w)} · Build: ${new BigNumber(w.CraftMoney)}{MaterialsSuffix(w.CraftMaterials)}";
             }

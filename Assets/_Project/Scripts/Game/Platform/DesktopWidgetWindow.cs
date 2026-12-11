@@ -1,51 +1,81 @@
 using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace TrainIdle.Game
 {
     /// <summary>
-    /// Manages the PC / Steam bottom-of-screen desktop widget window.
-    /// - In Windows standalone builds (when <see cref="startAsDesktopOverlayInBuild"/> is enabled),
-    ///   turns the window into a borderless, always-on-top, DWM-transparent overlay docked to the
-    ///   monitor work area (above the taskbar) with automatic click-through above the bottom strip.
-    /// - Press F11 (or call <see cref="ToggleOverlayMode"/>) to switch between desktop overlay and
-    ///   standard windowed mode at any time.
-    /// - In the Unity Editor, renders either a simulated starry-desktop preview backdrop or transparent
-    ///   clear color so you can playtest the bottom widget layout safely inside the Game view.
+    /// Runs the game as a desktop companion (Windows players):
+    /// <list type="bullet">
+    /// <item>Desktop widget mode: borderless, DWM-transparent window over a monitor's work area (above the taskbar);
+    /// only the HUD takes clicks, everything else passes through to the desktop. Window mode: a normal window.</item>
+    /// <item>Always on top, taskbar button, tray icon (show / hide, lock, settings, quit), minimize / hide,
+    /// lock (fully click-through except the window controls), start with Windows (hidden at sign-in).</item>
+    /// <item>Global hotkeys: Ctrl+Alt+W show / hide, Ctrl+Alt+L lock, Ctrl+Alt+T always on top; F11 (focused) switches mode.</item>
+    /// <item>Frame rate drops when you're not using the widget; audio mutes while hidden; Windows notifications
+    /// and taskbar flashing while you're elsewhere.</item>
+    /// </list>
+    /// Settings live in <see cref="WidgetSettingsStore"/>; changing them re-applies everything here.
+    /// In the Editor nothing native happens: the Game view shows a starry stand-in desktop instead.
     /// </summary>
     public sealed class DesktopWidgetWindow : MonoBehaviour
     {
         public static DesktopWidgetWindow Instance { get; private set; }
 
-        [Header("Desktop Widget Layout (Normalized Screen Height/Width)")]
-        [Tooltip("Fallback only (used until the HUD registers its hit regions): height of the bottom strip as a fraction of screen height.")]
+        [Header("Fallback hit areas (before the HUD registers its rects)")]
         [SerializeField, Range(0.10f, 0.60f)] private float stripHeightNormalized = 0.22f;
-        [Tooltip("Width of the bottom-right mini-map device as a fraction of screen width.")]
         [SerializeField, Range(0.12f, 0.40f)] private float mapWidthNormalized = 0.23f;
-        [Tooltip("Height of the bottom-right mini-map device as a fraction of screen height.")]
         [SerializeField, Range(0.15f, 0.55f)] private float mapHeightNormalized = 0.30f;
 
-        [Header("Window Mode")]
+        [Header("Window")]
+        [Tooltip("Master switch: off = builds always start as a normal window, whatever the player's settings say.")]
         [SerializeField] private bool startAsDesktopOverlayInBuild = true;
         [SerializeField] private bool showSimulatedDesktopInEditor = true;
         [SerializeField] private Color simulatedDesktopColor = new Color(0.09f, 0.12f, 0.26f, 1f);
+        [Tooltip("Seconds of no mouse activity over the widget before it counts as idle (lower frame rate).")]
+        [SerializeField] private float activeGraceSeconds = 3f;
 
+        private const int MenuToggleVisible = 1, MenuLock = 2, MenuTopmost = 3, MenuWidgetMode = 4, MenuSettings = 5, MenuQuit = 9;
+        private const int VK_CONTROL = 0x11, VK_MENU = 0x12, VK_W = 0x57, VK_L = 0x4C, VK_T = 0x54;
+
+        private IWidgetWindowAdapter adapter;
+        private WidgetWindowSnapshot originalWindow;
         private Camera targetCamera;
         private GameObject simulatedDesktopBackdrop;
         private readonly List<(RectTransform rect, Canvas canvas)> hitRegions = new List<(RectTransform, Canvas)>();
-        private bool isOverlayActive;
-        private bool currentlyClickThrough;
+        private readonly List<(RectTransform rect, Canvas canvas)> alwaysRegions = new List<(RectTransform, Canvas)>();
 
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-        private IntPtr hwnd;
-        private uint originalStyle;
-        private uint originalExStyle;
-#endif
+        private bool nativeReady;
+        private bool isOverlayActive;
+        private bool hidden;
+        private bool trayReady;
+        private bool pointerOver;
+        private Vector2 lastPointer = new Vector2(-1f, -1f);
+        private float lastActivityTime;
+        private float monitorPollTimer;
+        private RectInt placedWorkArea;
+        private List<WidgetMonitor> monitors = new List<WidgetMonitor>();
+        private int lastUrgent;
+        private float lastNotificationTime = -999f;
+        private bool hotkeyW, hotkeyL, hotkeyT;
+        private string startupError;
+
+        /// <summary>Raised when hidden / locked / mode / topmost change (HUD buttons and Settings refresh).</summary>
+        public event Action StateChanged;
 
         public bool IsOverlayActive => isOverlayActive;
+        public bool IsHidden => hidden;
+        public bool IsLocked => WidgetSettingsStore.Current.locked;
+        public bool IsAlwaysOnTop => WidgetSettingsStore.Current.alwaysOnTop;
+        public bool HasNativeWindow => nativeReady;
+        public bool HasTrayIcon => trayReady;
+        public bool PointerOverWidget => pointerOver;
+        public float SecondsSinceActivity => Time.unscaledTime - lastActivityTime;
+        public IReadOnlyList<WidgetMonitor> Monitors => monitors;
+        public string StartupError => startupError;
+        public float Dpi => adapter != null ? adapter.GetDpi() : 96f;
+
         public bool ShowSimulatedDesktop
         {
             get => showSimulatedDesktopInEditor;
@@ -63,20 +93,27 @@ namespace TrainIdle.Game
         }
 
         /// <summary>
-        /// Rects that take mouse input in the desktop overlay (rails, strip, map, pop-up panels).
-        /// Inactive rects are skipped, so closed panels stay click-through.
+        /// Rects that take mouse input in desktop widget mode (rails, strip, map, pop-up panels). Inactive rects
+        /// are skipped, so closed panels stay click-through.
         /// </summary>
-        public void SetHitRegions(IEnumerable<RectTransform> regions)
+        public void SetHitRegions(IEnumerable<RectTransform> regions) => Fill(hitRegions, regions);
+
+        /// <summary>Rects that stay clickable even when the widget is locked or hidden in the Editor (window controls).</summary>
+        public void SetAlwaysInteractiveRegions(IEnumerable<RectTransform> regions) => Fill(alwaysRegions, regions);
+
+        private static void Fill(List<(RectTransform, Canvas)> list, IEnumerable<RectTransform> regions)
         {
-            hitRegions.Clear();
+            list.Clear();
             if (regions == null) return;
             foreach (RectTransform rt in regions)
             {
                 if (rt == null) continue;
-                Canvas c = rt.GetComponentInParent<Canvas>();
-                hitRegions.Add((rt, c != null ? c.rootCanvas : null));
+                Canvas c = rt.GetComponentInParent<Canvas>(true);
+                list.Add((rt, c != null ? c.rootCanvas : null));
             }
         }
+
+        // ================================================================== Lifecycle
 
         private void Awake()
         {
@@ -86,179 +123,435 @@ namespace TrainIdle.Game
                 return;
             }
             Instance = this;
+            Application.runInBackground = true;
+            QualitySettings.vSyncCount = 0; // targetFrameRate only works without vsync
+            lastActivityTime = Time.unscaledTime;
+
+            adapter = CreateAdapter();
             targetCamera = Camera.main;
             if (targetCamera != null)
             {
-                targetCamera.allowHDR = false; // Ensure RGBA8 framebuffer preserves alpha=0 for DWM
+                targetCamera.allowHDR = false; // RGBA8 framebuffer keeps alpha = 0 for DWM
                 targetCamera.clearFlags = CameraClearFlags.SolidColor;
             }
+            WidgetSettingsStore.Changed += OnSettingsChanged;
+        }
+
+        private static IWidgetWindowAdapter CreateAdapter()
+        {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            return new Win32WidgetWindow();
+#else
+            return new NullWidgetWindow();
+#endif
         }
 
         private void Start()
         {
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            hwnd = GetActiveWindow();
-            if (hwnd != IntPtr.Zero)
-            {
-                originalStyle = GetWindowLong(hwnd, GWL_STYLE);
-                originalExStyle = GetWindowLong(hwnd, GWL_EXSTYLE);
-                if (startAsDesktopOverlayInBuild)
-                    EnableWin32Overlay();
-            }
-#endif
             RefreshCameraAndBackdrop();
+            ApplyRuntimeSettings(WidgetSettingsStore.Current);
         }
+
+        private void OnDestroy()
+        {
+            WidgetSettingsStore.Changed -= OnSettingsChanged;
+            if (Instance == this) Instance = null;
+            DestroyTray();
+        }
+
+        private void OnApplicationQuit() => DestroyTray();
 
         private void Update()
         {
-            if (Keyboard.current != null && Keyboard.current.f11Key.wasPressedThisFrame)
-                ToggleOverlayMode();
+            WidgetSettings s = WidgetSettingsStore.Current;
+            if (!nativeReady && adapter.IsAvailable) InitializeNative(s);
 
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            if (isOverlayActive && hwnd != IntPtr.Zero)
-                UpdateClickThrough();
-#endif
+            HandleHotkeys(s);
+            HandleTray();
+            UpdatePointer();
+            UpdateFrameRate(s);
+
+            if (nativeReady && isOverlayActive)
+            {
+                adapter.SetClickThrough(hidden || !pointerOver);
+                monitorPollTimer -= Time.unscaledDeltaTime;
+                if (monitorPollTimer <= 0f)
+                {
+                    monitorPollTimer = 2f;
+                    PlaceOnMonitor(s, false);
+                }
+            }
+
+            // Restored from the taskbar (minimize without tray): count as shown again.
+            if (nativeReady && hidden && adapter.IsVisible && !adapter.IsMinimized && Time.frameCount % 15 == 0 && !(trayReady && s.minimizeToTray))
+                SetHidden(false);
         }
 
-        public void ToggleOverlayMode()
+        // ================================================================== Native window
+
+        private void InitializeNative(WidgetSettings s)
         {
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            if (isOverlayActive) DisableWin32Overlay();
-            else EnableWin32Overlay();
-#else
-            ShowSimulatedDesktop = !ShowSimulatedDesktop;
-#endif
+            nativeReady = true;
+            originalWindow = adapter.Capture();
+            monitors = adapter.GetMonitors();
+            ApplyWindowMode(s);
+            SyncTray(s);
+            SyncStartWithWindows(s, false);
+
+            bool autostart = Array.IndexOf(Environment.GetCommandLineArgs(), "--autostart") >= 0;
+            if (autostart && s.startHiddenOnLogin) SetHidden(true);
+        }
+
+        private bool WantsOverlay(WidgetSettings s) => startAsDesktopOverlayInBuild && s.displayMode == WidgetDisplayMode.DesktopWidget;
+
+        private void ApplyWindowMode(WidgetSettings s)
+        {
+            if (!nativeReady) return;
+            if (WantsOverlay(s))
+            {
+                adapter.EnableWidgetStyle();
+                adapter.SetAlwaysOnTop(s.alwaysOnTop);
+                adapter.SetShowInTaskbar(s.showInTaskbar || !trayReady);
+                isOverlayActive = true;
+                PlaceOnMonitor(s, true);
+                adapter.SetClickThrough(false);
+            }
+            else
+            {
+                if (isOverlayActive || originalWindow.IsValid) adapter.Restore(originalWindow);
+                adapter.SetShowInTaskbar(true);
+                adapter.SetAlwaysOnTop(s.alwaysOnTop);
+                adapter.SetClickThrough(false);
+                isOverlayActive = false;
+            }
             RefreshCameraAndBackdrop();
         }
 
-        /// <summary>True when a screen-space point (bottom-left origin, in pixels) is inside the widget area.</summary>
-        public bool IsPointInInteractiveWidget(Vector2 screenPos)
+        /// <summary>Puts the widget on the chosen monitor's work area (above the taskbar); follows resolution / taskbar changes.</summary>
+        private void PlaceOnMonitor(WidgetSettings s, bool force)
         {
-            float w = Mathf.Max(1f, Screen.width);
-            float h = Mathf.Max(1f, Screen.height);
-            float nx = screenPos.x / w;
-            float ny = screenPos.y / h;
+            if (!nativeReady || !isOverlayActive) return;
+            monitors = adapter.GetMonitors();
+            if (monitors.Count == 0) return;
+            WidgetMonitor m = SelectedMonitor(s);
+            if (!force && m.WorkArea.Equals(placedWorkArea)) return;
+            placedWorkArea = m.WorkArea;
+            adapter.SetBounds(m.WorkArea);
+        }
 
-            if (nx < 0f || nx > 1f || ny < 0f || ny > 1f) return false;
+        /// <summary>The monitor named in the settings, or the main one.</summary>
+        public WidgetMonitor SelectedMonitor(WidgetSettings s)
+        {
+            if (monitors.Count == 0) monitors = adapter.GetMonitors();
+            foreach (WidgetMonitor m in monitors)
+                if (!string.IsNullOrEmpty(s.monitorDevice) && m.Device == s.monitorDevice) return m;
+            foreach (WidgetMonitor m in monitors)
+                if (m.Primary) return m;
+            return monitors.Count > 0 ? monitors[0] : default;
+        }
 
-            if (hitRegions.Count > 0)
+        public int SelectedMonitorIndex(WidgetSettings s)
+        {
+            WidgetMonitor sel = SelectedMonitor(s);
+            for (int i = 0; i < monitors.Count; i++) if (monitors[i].Device == sel.Device) return i;
+            return 0;
+        }
+
+        /// <summary>Next / previous monitor (Settings ▸ Window ▸ Monitor).</summary>
+        public void CycleMonitor(int dir)
+        {
+            monitors = adapter.GetMonitors();
+            if (monitors.Count <= 1) return;
+            int i = SelectedMonitorIndex(WidgetSettingsStore.Current);
+            WidgetMonitor next = monitors[((i + dir) % monitors.Count + monitors.Count) % monitors.Count];
+            WidgetSettingsStore.Edit(st => st.monitorDevice = next.Primary ? "" : next.Device);
+        }
+
+        // ================================================================== Settings
+
+        private void OnSettingsChanged(WidgetSettings s)
+        {
+            if (nativeReady)
             {
-                for (int i = 0; i < hitRegions.Count; i++)
+                bool wantsOverlay = WantsOverlay(s);
+                if (wantsOverlay != isOverlayActive) ApplyWindowMode(s);
+                else if (isOverlayActive)
                 {
-                    (RectTransform rt, Canvas canvas) = hitRegions[i];
-                    if (rt == null || !rt.gameObject.activeInHierarchy) continue;
-                    Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-                    if (RectTransformUtility.RectangleContainsScreenPoint(rt, screenPos, cam)) return true;
+                    adapter.SetAlwaysOnTop(s.alwaysOnTop);
+                    PlaceOnMonitor(s, true);
                 }
-                return false;
+                else adapter.SetAlwaysOnTop(s.alwaysOnTop);
+
+                SyncTray(s);
+                if (isOverlayActive) adapter.SetShowInTaskbar(s.showInTaskbar || !trayReady);
+                SyncStartWithWindows(s, true);
+            }
+            ApplyRuntimeSettings(s);
+            StateChanged?.Invoke();
+        }
+
+        private void ApplyRuntimeSettings(WidgetSettings s)
+        {
+            AudioListener.volume = hidden && s.muteWhenHidden ? 0f : s.masterVolume / 100f;
+        }
+
+        private void SyncStartWithWindows(WidgetSettings s, bool userChanged)
+        {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            string exe = adapter.ExecutablePath;
+            bool registered = Win32Desktop.IsStartWithWindows(exe);
+            if (s.startWithWindows == registered) { startupError = null; return; }
+            if (!userChanged && !s.startWithWindows) return;
+            startupError = Win32Desktop.SetStartWithWindows(s.startWithWindows, exe) ? null : "Windows refused the change.";
+#endif
+        }
+
+        // ================================================================== Show / hide / lock / mode
+
+        /// <summary>Hides the widget (to the tray, or minimized to the taskbar without a tray icon). Ctrl+Alt+W brings it back.</summary>
+        public void Hide() => SetHidden(true);
+        public void Show() => SetHidden(false);
+        public void ToggleVisible() => SetHidden(!hidden);
+
+        private void SetHidden(bool value)
+        {
+            if (hidden == value) return;
+            hidden = value;
+            WidgetSettings s = WidgetSettingsStore.Current;
+            if (nativeReady)
+            {
+                if (hidden)
+                {
+                    if (trayReady && s.minimizeToTray) adapter.SetVisible(false);
+                    else adapter.Minimize();
+                }
+                else
+                {
+                    adapter.SetVisible(true);
+                    if (isOverlayActive) PlaceOnMonitor(s, true);
+                    else adapter.Activate();
+                }
+            }
+            lastActivityTime = Time.unscaledTime;
+            ApplyRuntimeSettings(s);
+            StateChanged?.Invoke();
+        }
+
+        public void SetLocked(bool value) => WidgetSettingsStore.Edit(s => s.locked = value);
+        public void ToggleLocked() => SetLocked(!IsLocked);
+        public void SetAlwaysOnTop(bool value) => WidgetSettingsStore.Edit(s => s.alwaysOnTop = value);
+        public void ToggleAlwaysOnTop() => SetAlwaysOnTop(!IsAlwaysOnTop);
+
+        /// <summary>F11 / Settings: desktop widget ↔ window (Editor: toggles the stand-in desktop).</summary>
+        public void ToggleOverlayMode()
+        {
+            if (!nativeReady)
+            {
+                ShowSimulatedDesktop = !ShowSimulatedDesktop;
+                StateChanged?.Invoke();
+                return;
+            }
+            WidgetSettingsStore.Edit(s => s.displayMode = s.displayMode == WidgetDisplayMode.DesktopWidget ? WidgetDisplayMode.Window : WidgetDisplayMode.DesktopWidget);
+        }
+
+        /// <summary>Call on any interaction with the HUD: keeps the frame rate up and the widget un-faded.</summary>
+        public void NoteActivity() => lastActivityTime = Time.unscaledTime;
+
+        // ================================================================== Notifications
+
+        /// <summary>
+        /// Game messages (toasts) also go to Windows notifications while the widget is hidden or minimized
+        /// (at most one every 15 s, so a busy network doesn't spam).
+        /// </summary>
+        public void NotifyFromGame(string message)
+        {
+            WidgetSettings s = WidgetSettingsStore.Current;
+            if (string.IsNullOrEmpty(message) || !s.windowsNotificationsWhenHidden) return;
+            bool away = hidden || (nativeReady && (adapter.IsMinimized || !adapter.IsVisible));
+            if (!away || Time.unscaledTime - lastNotificationTime < 15f) return;
+            lastNotificationTime = Time.unscaledTime;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if (trayReady) Win32TrayIcon.ShowNotification("Train Idle", message);
+#endif
+        }
+
+        /// <summary>Trains needing attention went up: flash the taskbar button (if you're in another app).</summary>
+        public void ReportAttention(int urgentCount)
+        {
+            bool rose = urgentCount > lastUrgent;
+            lastUrgent = urgentCount;
+            if (!rose) return;
+            WidgetSettings s = WidgetSettingsStore.Current;
+            if (s.flashTaskbarOnAttention && nativeReady && !adapter.IsForeground && (s.showInTaskbar || !isOverlayActive))
+                adapter.Flash(3);
+            if (hidden) NotifyFromGame(urgentCount == 1 ? "A train needs your attention." : $"{urgentCount} trains need your attention.");
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if (trayReady) Win32TrayIcon.SetTooltip(urgentCount > 0 ? $"Train Idle — {urgentCount} need attention" : "Train Idle");
+#endif
+        }
+
+        // ================================================================== Tray
+
+        private void SyncTray(WidgetSettings s)
+        {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if (s.trayIcon && !trayReady) trayReady = Win32TrayIcon.Create("Train Idle");
+            else if (!s.trayIcon && trayReady) DestroyTray();
+            // Never leave a hidden widget unreachable.
+            if (!trayReady && hidden) SetHidden(false);
+#endif
+        }
+
+        private void DestroyTray()
+        {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if (trayReady) Win32TrayIcon.Destroy();
+#endif
+            trayReady = false;
+        }
+
+        private void HandleTray()
+        {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if (!trayReady) return;
+            while (Win32TrayIcon.TryDequeue(out TrayEvent e))
+            {
+                if (e == TrayEvent.LeftClick || e == TrayEvent.DoubleClick) { ToggleVisible(); continue; }
+                WidgetSettings s = WidgetSettingsStore.Current;
+                int chosen = Win32TrayIcon.ShowMenu(new[]
+                {
+                    new TrayMenuItem { Id = MenuToggleVisible, Text = hidden ? "Show widget\tCtrl+Alt+W" : "Hide widget\tCtrl+Alt+W" },
+                    new TrayMenuItem { Id = MenuLock, Text = "Lock (click-through)\tCtrl+Alt+L", Checked = s.locked },
+                    new TrayMenuItem { Id = MenuTopmost, Text = "Always on top\tCtrl+Alt+T", Checked = s.alwaysOnTop },
+                    new TrayMenuItem { Id = MenuWidgetMode, Text = "Desktop widget mode", Checked = s.displayMode == WidgetDisplayMode.DesktopWidget },
+                    new TrayMenuItem { Id = MenuSettings, Text = "Settings…" },
+                    TrayMenuItem.Line,
+                    new TrayMenuItem { Id = MenuQuit, Text = "Quit Train Idle" },
+                });
+                RunMenuCommand(chosen);
+            }
+#endif
+        }
+
+        private void RunMenuCommand(int id)
+        {
+            switch (id)
+            {
+                case MenuToggleVisible: ToggleVisible(); break;
+                case MenuLock: ToggleLocked(); break;
+                case MenuTopmost: ToggleAlwaysOnTop(); break;
+                case MenuWidgetMode: ToggleOverlayMode(); break;
+                case MenuSettings:
+                    SetHidden(false);
+                    SetLocked(false);
+                    FindFirstObjectByType<UI.WidgetHudController>()?.OpenPanel(UI.WidgetPanelId.Settings);
+                    break;
+                case MenuQuit: Application.Quit(); break;
+            }
+        }
+
+        // ================================================================== Hotkeys
+
+        private void HandleHotkeys(WidgetSettings s)
+        {
+            Keyboard kb = Keyboard.current;
+            if (kb != null && kb.f11Key.wasPressedThisFrame) ToggleOverlayMode();
+            if (!s.globalHotkeys) return;
+
+            bool ctrlAlt, w, l, t;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            ctrlAlt = Win32Desktop.IsKeyDown(VK_CONTROL) && Win32Desktop.IsKeyDown(VK_MENU);
+            w = ctrlAlt && Win32Desktop.IsKeyDown(VK_W);
+            l = ctrlAlt && Win32Desktop.IsKeyDown(VK_L);
+            t = ctrlAlt && Win32Desktop.IsKeyDown(VK_T);
+#else
+            ctrlAlt = kb != null && kb.ctrlKey.isPressed && kb.altKey.isPressed;
+            w = ctrlAlt && kb.wKey.isPressed;
+            l = ctrlAlt && kb.lKey.isPressed;
+            t = ctrlAlt && kb.tKey.isPressed;
+#endif
+            if (w && !hotkeyW) ToggleVisible();
+            if (l && !hotkeyL) ToggleLocked();
+            if (t && !hotkeyT) ToggleAlwaysOnTop();
+            hotkeyW = w; hotkeyL = l; hotkeyT = t;
+        }
+
+        // ================================================================== Pointer, idle, frame rate
+
+        private void UpdatePointer()
+        {
+            Vector2 pos;
+            bool known;
+            if (nativeReady && adapter.TryGetCursorClientPoint(out Vector2 client))
+            {
+                pos = new Vector2(client.x, Screen.height - client.y); // Win32 client is top-left, Unity bottom-left
+                known = true;
+            }
+            else if (Mouse.current != null)
+            {
+                pos = Mouse.current.position.ReadValue();
+                known = true;
+            }
+            else
+            {
+                pos = default;
+                known = false;
             }
 
+            pointerOver = known && !hidden && IsPointInInteractiveWidget(pos);
+            if (known && pointerOver && (pos - lastPointer).sqrMagnitude > 0.5f) lastActivityTime = Time.unscaledTime;
+            if (pointerOver && Mouse.current != null && (Mouse.current.leftButton.isPressed || Mouse.current.rightButton.isPressed))
+                lastActivityTime = Time.unscaledTime;
+            lastPointer = pos;
+        }
+
+        private void UpdateFrameRate(WidgetSettings s)
+        {
+            bool active = !hidden && (pointerOver || SecondsSinceActivity < activeGraceSeconds || (!isOverlayActive && Application.isFocused));
+            int fps = active ? s.activeFps : s.idleFps;
+            if (hidden) fps = Mathf.Min(fps, 10);
+            if (fps <= 0) fps = Mathf.Max(30, Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value));
+            if (Application.targetFrameRate != fps) Application.targetFrameRate = fps;
+        }
+
+        // ================================================================== Hit testing
+
+        /// <summary>True when a screen point (bottom-left origin, pixels) is over something clickable.</summary>
+        public bool IsPointInInteractiveWidget(Vector2 screenPos)
+        {
+            if (screenPos.x < 0f || screenPos.y < 0f || screenPos.x > Screen.width || screenPos.y > Screen.height) return false;
+            if (Contains(alwaysRegions, screenPos)) return true;
+            if (hidden || IsLocked) return false;
+            if (hitRegions.Count > 0) return Contains(hitRegions, screenPos);
+
+            float nx = screenPos.x / Mathf.Max(1f, Screen.width);
+            float ny = screenPos.y / Mathf.Max(1f, Screen.height);
             if (ny <= stripHeightNormalized) return true;
+            return nx >= 1f - mapWidthNormalized && ny <= mapHeightNormalized;
+        }
 
-            if (nx >= 1f - mapWidthNormalized && ny <= mapHeightNormalized) return true;
-
+        private static bool Contains(List<(RectTransform rect, Canvas canvas)> list, Vector2 screenPos)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                (RectTransform rt, Canvas canvas) = list[i];
+                if (rt == null || !rt.gameObject.activeInHierarchy) continue;
+                Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+                if (RectTransformUtility.RectangleContainsScreenPoint(rt, screenPos, cam)) return true;
+            }
             return false;
         }
 
         private void RefreshCameraAndBackdrop()
         {
             if (targetCamera == null) targetCamera = Camera.main;
-
             bool transparentBg = isOverlayActive || !showSimulatedDesktopInEditor;
             if (targetCamera != null)
             {
                 targetCamera.clearFlags = CameraClearFlags.SolidColor;
                 targetCamera.backgroundColor = transparentBg ? new Color(0f, 0f, 0f, 0f) : simulatedDesktopColor;
             }
-
-            if (simulatedDesktopBackdrop != null)
-                simulatedDesktopBackdrop.SetActive(!transparentBg);
+            if (simulatedDesktopBackdrop != null) simulatedDesktopBackdrop.SetActive(!transparentBg);
         }
-
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-        private const int GWL_STYLE = -16;
-        private const int GWL_EXSTYLE = -20;
-        private const uint WS_POPUP = 0x80000000;
-        private const uint WS_VISIBLE = 0x10000000;
-        private const uint WS_EX_LAYERED = 0x00080000;
-        private const uint WS_EX_TRANSPARENT = 0x00000020;
-        private const uint WS_EX_TOPMOST = 0x00000008;
-        private const uint SWP_SHOWWINDOW = 0x0040;
-        private const uint SWP_FRAMECHANGED = 0x0020;
-        private const uint SPI_GETWORKAREA = 0x0030;
-        private static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
-        private static readonly IntPtr HWND_NOTOPMOST = new IntPtr(-2);
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct MARGINS { public int cxLeftWidth, cxRightWidth, cyTopHeight, cyBottomHeight; }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct RECT { public int Left, Top, Right, Bottom; }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct POINT { public int X, Y; }
-
-        [DllImport("user32.dll")] private static extern IntPtr GetActiveWindow();
-        [DllImport("user32.dll")] private static extern uint GetWindowLong(IntPtr hWnd, int nIndex);
-        [DllImport("user32.dll")] private static extern int SetWindowLong(IntPtr hWnd, int nIndex, uint dwNewLong);
-        [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
-        [DllImport("user32.dll")] private static extern bool SystemParametersInfo(uint uiAction, uint uiParam, out RECT pvParam, uint fWinIni);
-        [DllImport("user32.dll")] private static extern bool GetCursorPos(out POINT lpPoint);
-        [DllImport("user32.dll")] private static extern bool ScreenToClient(IntPtr hWnd, ref POINT lpPoint);
-        [DllImport("dwmapi.dll")] private static extern int DwmExtendFrameIntoClientArea(IntPtr hWnd, ref MARGINS margins);
-
-        private void EnableWin32Overlay()
-        {
-            if (hwnd == IntPtr.Zero) return;
-
-            SetWindowLong(hwnd, GWL_STYLE, WS_POPUP | WS_VISIBLE);
-            SetWindowLong(hwnd, GWL_EXSTYLE, originalExStyle | WS_EX_LAYERED | WS_EX_TOPMOST);
-
-            MARGINS margins = new MARGINS { cxLeftWidth = -1, cxRightWidth = -1, cyTopHeight = -1, cyBottomHeight = -1 };
-            DwmExtendFrameIntoClientArea(hwnd, ref margins);
-
-            if (SystemParametersInfo(SPI_GETWORKAREA, 0, out RECT workArea, 0))
-            {
-                int width = workArea.Right - workArea.Left;
-                int height = workArea.Bottom - workArea.Top;
-                SetWindowPos(hwnd, HWND_TOPMOST, workArea.Left, workArea.Top, width, height, SWP_FRAMECHANGED | SWP_SHOWWINDOW);
-            }
-
-            isOverlayActive = true;
-            currentlyClickThrough = false;
-        }
-
-        private void DisableWin32Overlay()
-        {
-            if (hwnd == IntPtr.Zero) return;
-
-            MARGINS margins = new MARGINS { cxLeftWidth = 0, cxRightWidth = 0, cyTopHeight = 0, cyBottomHeight = 0 };
-            DwmExtendFrameIntoClientArea(hwnd, ref margins);
-
-            SetWindowLong(hwnd, GWL_STYLE, originalStyle);
-            SetWindowLong(hwnd, GWL_EXSTYLE, originalExStyle);
-            SetWindowPos(hwnd, HWND_NOTOPMOST, 120, 120, 1600, 900, SWP_FRAMECHANGED | SWP_SHOWWINDOW);
-
-            isOverlayActive = false;
-            currentlyClickThrough = false;
-        }
-
-        private void UpdateClickThrough()
-        {
-            if (!GetCursorPos(out POINT pt)) return;
-            ScreenToClient(hwnd, ref pt);
-
-            // Win32 client origin is top-left; Unity Screen origin is bottom-left.
-            Vector2 unityScreenPos = new Vector2(pt.X, Screen.height - pt.Y);
-            bool shouldPassThrough = !IsPointInInteractiveWidget(unityScreenPos);
-
-            if (shouldPassThrough == currentlyClickThrough) return;
-            currentlyClickThrough = shouldPassThrough;
-
-            uint ex = originalExStyle | WS_EX_LAYERED | WS_EX_TOPMOST;
-            if (shouldPassThrough) ex |= WS_EX_TRANSPARENT;
-            SetWindowLong(hwnd, GWL_EXSTYLE, ex);
-        }
-#endif
     }
 }

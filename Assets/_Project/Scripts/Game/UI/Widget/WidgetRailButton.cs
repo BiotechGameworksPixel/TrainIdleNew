@@ -26,11 +26,20 @@ namespace TrainIdle.Game.UI
         [SerializeField] private Sprite activeSprite;
         [SerializeField] private GameObject badgeRoot;
         [SerializeField] private UnityEngine.UI.Text badgeText;
+        [Tooltip("Optional small button on this rail button that cycles to the next train line (Fleet button).")]
+        [SerializeField] private UnityEngine.UI.Button cycleButton;
 
         public WidgetPanelId Panel => panel;
         public WidgetRailAction Action => action;
         public void SetAction(WidgetRailAction railAction) => action = railAction;
         public UnityEngine.UI.Button Button => button;
+        public UnityEngine.UI.Button CycleButton => cycleButton;
+        public void SetCycleButton(UnityEngine.UI.Button cycle) => cycleButton = cycle;
+
+        public void ShowCycleButton(bool show)
+        {
+            if (cycleButton != null && cycleButton.gameObject.activeSelf != show) cycleButton.gameObject.SetActive(show);
+        }
 
         public void Configure(WidgetPanelId panelId, UnityEngine.UI.Button btn, UnityEngine.UI.Image bg,
             Sprite normal, Sprite active, GameObject badge, UnityEngine.UI.Text badgeLabel)

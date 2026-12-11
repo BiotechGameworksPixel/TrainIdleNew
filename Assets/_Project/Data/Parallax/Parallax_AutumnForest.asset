@@ -1,0 +1,667 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aed27541737c97e46a67b1f7eab53777, type: 3}
+  m_Name: Parallax_AutumnForest
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.ParallaxBackgroundDef
+  id: parallax_autumn_forest
+  displayName: Autumn Forest
+  description: Example background from the TrainIdler AutumnForest set.
+  icon: {fileID: 0}
+  pixelScale: 1
+  backgroundColor: {r: 0, g: 0, b: 0, a: 0}
+  layers:
+  - name: Sky
+    enabled: 1
+    mode: 1
+    sprite: {fileID: 21300000, guid: 8a39f349604f01145afa94d60de2db47, type: 3}
+    variants: []
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    parallax: 0
+    drift: 0
+    y: -5
+    scale: 1
+    gap: 0
+    gapMax: 400
+    startOffset: 0
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+  - name: Big clouds
+    enabled: 1
+    mode: 0
+    sprite: {fileID: 21300000, guid: 322b4d6682c117a4d8044b5967c37b23, type: 3}
+    variants: []
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    parallax: 0.004
+    drift: 6
+    y: 116
+    scale: 1
+    gap: 160
+    gapMax: 400
+    startOffset: -44
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+  - name: Back mountains
+    enabled: 1
+    mode: 0
+    sprite: {fileID: 21300000, guid: cded360d03695464f8c9ef730abf6d01, type: 3}
+    variants: []
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    parallax: 0.026
+    drift: 0
+    y: 58
+    scale: 1
+    gap: 40
+    gapMax: 400
+    startOffset: 2
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+  - name: Front mountains
+    enabled: 1
+    mode: 0
+    sprite: {fileID: 21300000, guid: fb8a17348f2125347b5581f2b806c969, type: 3}
+    variants: []
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    parallax: 0.08
+    drift: 0
+    y: 45
+    scale: 1
+    gap: 0
+    gapMax: 400
+    startOffset: 12
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+  - name: Front mountains 2
+    enabled: 1
+    mode: 0
+    sprite: {fileID: 21300000, guid: 0dc088e2b0f18c54a84846942efdc431, type: 3}
+    variants: []
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    parallax: 0.055
+    drift: 0
+    y: 56
+    scale: 1
+    gap: 30
+    gapMax: 400
+    startOffset: 200
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+  - name: Small clouds
+    enabled: 1
+    mode: 2
+    sprite: {fileID: 1055208432, guid: 872283ad43183c94d94d354eb11ff485, type: 3}
+    variants:
+    - {fileID: 454038207, guid: 872283ad43183c94d94d354eb11ff485, type: 3}
+    - {fileID: 1526138285, guid: 872283ad43183c94d94d354eb11ff485, type: 3}
+    - {fileID: -1411598689, guid: 872283ad43183c94d94d354eb11ff485, type: 3}
+    - {fileID: -781952723, guid: 872283ad43183c94d94d354eb11ff485, type: 3}
+    - {fileID: -693455636, guid: 872283ad43183c94d94d354eb11ff485, type: 3}
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    parallax: 0.141
+    drift: 3
+    y: 112.3
+    scale: 1
+    gap: 60
+    gapMax: 260
+    startOffset: 0
+    flipAlternate: 0
+    seed: 3
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+  - name: Plains
+    enabled: 1
+    mode: 0
+    sprite: {fileID: 21300000, guid: d271a4b87c7657b44b1fdc7bc688517d, type: 3}
+    variants: []
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    parallax: 0.5
+    drift: 0
+    y: 49
+    scale: 1
+    gap: 0
+    gapMax: 400
+    startOffset: 3
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+  - name: Forest far
+    enabled: 1
+    mode: 0
+    sprite: {fileID: 21300000, guid: 207ebddddb2ac2940aa5004fb3d53be9, type: 3}
+    variants: []
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    parallax: 0.2
+    drift: 0
+    y: 60
+    scale: 1
+    gap: 0
+    gapMax: 400
+    startOffset: 0
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+  - name: Forest mid
+    enabled: 0
+    mode: 0
+    sprite: {fileID: 21300000, guid: 15b279c0e70019e42952d8241841a23d, type: 3}
+    variants: []
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    parallax: 0.28
+    drift: 0
+    y: 47
+    scale: 1
+    gap: 0
+    gapMax: 400
+    startOffset: 1
+    flipAlternate: 1
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+  - name: Forest near
+    enabled: 1
+    mode: 0
+    sprite: {fileID: 21300000, guid: 2ed16bf2c230aab4aad0a7521df5be51, type: 3}
+    variants: []
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    parallax: 0.36
+    drift: 3
+    y: 45
+    scale: 1
+    gap: 0
+    gapMax: 400
+    startOffset: 9
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+  - name: Bushes
+    enabled: 1
+    mode: 0
+    sprite: {fileID: 21300000, guid: 974937f4df82cbe4f91b22ed7277b433, type: 3}
+    variants: []
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    parallax: 0.7
+    drift: 0
+    y: 41
+    scale: 1
+    gap: 120
+    gapMax: 400
+    startOffset: 9
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+  - name: Wildlife
+    enabled: 1
+    mode: 3
+    sprite: {fileID: 3139590038334684883, guid: 0c9bc91d8c083864db09eed61199c45a, type: 3}
+    variants:
+    - {fileID: 7980907516002592024, guid: 0c9bc91d8c083864db09eed61199c45a, type: 3}
+    - {fileID: -5338332612186525698, guid: 0c9bc91d8c083864db09eed61199c45a, type: 3}
+    - {fileID: -4015624487889484488, guid: 0c9bc91d8c083864db09eed61199c45a, type: 3}
+    - {fileID: 6388453771393081888, guid: 0c9bc91d8c083864db09eed61199c45a, type: 3}
+    - {fileID: -4654102829445103667, guid: 0c9bc91d8c083864db09eed61199c45a, type: 3}
+    - {fileID: 7208793168840343675, guid: 0c9bc91d8c083864db09eed61199c45a, type: 3}
+    - {fileID: -1443884807514508771, guid: 0c9bc91d8c083864db09eed61199c45a, type: 3}
+    - {fileID: 2942697829407079878, guid: 0c9bc91d8c083864db09eed61199c45a, type: 3}
+    - {fileID: 4017554563214845880, guid: 0c9bc91d8c083864db09eed61199c45a, type: 3}
+    - {fileID: -7553964819866616957, guid: 0c9bc91d8c083864db09eed61199c45a, type: 3}
+    - {fileID: 8340081187129261919, guid: 0c9bc91d8c083864db09eed61199c45a, type: 3}
+    - {fileID: 2520721209361043804, guid: 0c9bc91d8c083864db09eed61199c45a, type: 3}
+    weights:
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 0.5
+    - 0.5
+    - 0.5
+    - 0.5
+    - 0.5
+    pick: 1
+    frameRate: 8
+    randomPhase: 1
+    parallax: 0.857
+    drift: 0
+    y: 48
+    scale: 1
+    gap: 0
+    gapMax: 400
+    startOffset: 0
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 1
+    shadeJitter: 0
+    intervalMin: 12
+    intervalMax: 35
+    firstDelay: 4
+    autoSpawn: 1
+    onlyWhenMoving: 1
+    maxActive: 1
+    groupMin: 1
+    groupMax: 3
+    groupSpacing: 20
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+  - name: Telegraph poles
+    enabled: 0
+    mode: 0
+    sprite: {fileID: 21300000, guid: 8699b65d6e3ce6943886e12c27783035, type: 3}
+    variants: []
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    parallax: 0.9
+    drift: 0
+    y: 58
+    scale: 1
+    gap: 0
+    gapMax: 400
+    startOffset: 0
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+  - name: Foreground bushes
+    enabled: 0
+    mode: 0
+    sprite: {fileID: 21300000, guid: 974937f4df82cbe4f91b22ed7277b433, type: 3}
+    variants: []
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    parallax: 1.4
+    drift: 0
+    y: 2
+    scale: 1
+    gap: 520
+    gapMax: 400
+    startOffset: 0
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 1

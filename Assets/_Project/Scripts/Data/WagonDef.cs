@@ -51,6 +51,8 @@ namespace TrainIdle.Data
         [Header("Special Effects")]
         [Tooltip("Stat modifiers applied to the whole train when this wagon is attached.")]
         [SerializeField] private List<StatModifier> modifiers = new List<StatModifier>();
+        [Tooltip("Phase 7 wagon effects (dining, sleeper, tourist, vault, tanker, caboose, crafting). Data only: mix freely.")]
+        [SerializeField] private List<WagonEffect> effects = new List<WagonEffect>();
 
         public TrainSetDef Set => set;
         public WagonCategory Category => category;
@@ -69,5 +71,13 @@ namespace TrainIdle.Data
         public UpgradeCostCurve UpgradeCost => upgradeCost;
         public int LevelCapOverride => levelCapOverride;
         public IReadOnlyList<StatModifier> Modifiers => modifiers;
+        public IReadOnlyList<WagonEffect> Effects => effects;
+        public bool HasEffects => effects != null && effects.Count > 0;
+
+        /// <summary>Player-facing text of this wagon's effects at a level ("" when it has none).</summary>
+        public string DescribeEffects(int level = 0) => WagonEffect.DescribeAll(effects, level);
+
+        /// <summary>Editor / test helper.</summary>
+        public void SetEffects(List<WagonEffect> list) => effects = list ?? new List<WagonEffect>();
     }
 }

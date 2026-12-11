@@ -52,10 +52,15 @@ namespace TrainIdle.Game.UI
 
                 string kind = def.Category == WagonCategory.Passenger
                     ? $"{def.Capacity:0} seats · comfort x{def.Comfort:0.0}"
-                    : $"{def.Capacity:0} cargo";
+                    : def.Category == WagonCategory.Special && def.Capacity <= 0f ? "special (any slot)" : $"{def.Capacity:0} cargo";
                 string mats = FormatMaterials(ctx, def.CraftMaterials);
                 string sub = $"Tier {TierOf(def.Set)} · {kind}{(string.IsNullOrEmpty(mats) ? "" : $" · {mats}")}";
                 if (block != null) sub = $"{sub} — {block}";
+                else
+                {
+                    string fx = UiFormat.WagonEffects(def, 0);
+                    if (!string.IsNullOrEmpty(fx)) sub = $"{sub}\n{fx}";
+                }
 
                 left.AddRow()
                     .SetIcon(def.Icon != null ? def.Icon : def.SideViewSprite)

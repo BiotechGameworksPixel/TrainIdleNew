@@ -63,11 +63,17 @@ namespace TrainIdle.Game.UI
                 int maxLv = ctx.Fleet.GetWagonMaxLevel(def);
                 bool canUp = ws.level < maxLv;
                 BigNumber cost = ctx.Fleet.GetWagonUpgradeCost(train, index);
-                string what = def.Category == WagonCategory.Cargo ? "cargo" : "seats";
+                string what = def.Category == WagonCategory.Cargo ? "cargo" : (def.Category == WagonCategory.Special ? "effect" : "seats");
+                string sub = canUp ? MaterialHint(ctx, def.UpgradeCost, ws.level, what) : "At its cap.";
+                string fx = UiFormat.WagonEffects(def, ws.level);
+                if (!string.IsNullOrEmpty(fx))
+                {
+                    float work = ctx.Fleet.GetWagonWorkProgress(train, index);
+                    sub = $"{sub}\n{fx}{(work >= 0f ? $" · {work * 100f:0}%" : "")}";
+                }
                 left.AddRow()
                     .SetIcon(def.Icon != null ? def.Icon : def.SideViewSprite)
-                    .SetText($"{def.DisplayName}  Lv.{ws.level}/{maxLv}",
-                        canUp ? MaterialHint(ctx, def.UpgradeCost, ws.level, what) : "At its cap.")
+                    .SetText($"{def.DisplayName}  Lv.{ws.level}/{maxLv}", sub)
                     .SetBar(maxLv > 0 ? (float)ws.level / maxLv : -1f)
                     .SetButtonA(canUp ? $"Up ${cost}" : "Cap", () =>
                     {
@@ -100,7 +106,8 @@ namespace TrainIdle.Game.UI
             right.SetInfo(
                 $"{UiFormat.TrainStatus(ctx, train)}\n" +
                 $"Speed {ctx.Fleet.GetEffectiveMaxSpeed(train, stats):0.0} u/s · Seats {stats.PassengerCapacity:0} (x{stats.Comfort:0.00}) · Cargo {stats.CargoCapacity:0}\n" +
-                $"{slots} · +${gross}/m, wear -${wear}/m{(slow >= 0.005f ? $" · {slow * 100f:0}% slower" : "")}");
+                $"{slots} · +${gross}/m, wear -${wear}/m{(slow >= 0.005f ? $" · {slow * 100f:0}% slower" : "")}" +
+                (string.IsNullOrEmpty(UiFormat.TrainEffects(stats)) ? "" : $"\nSpecial wagons: {UiFormat.TrainEffects(stats)}"));
 
             right.ShowBar(true);
             if (right.Bar != null)
