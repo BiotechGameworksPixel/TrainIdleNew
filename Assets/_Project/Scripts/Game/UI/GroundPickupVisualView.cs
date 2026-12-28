@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using TrainIdle.Data;
 using UnityEngine;
 
@@ -16,12 +17,12 @@ namespace TrainIdle.Game.UI
         [SerializeField] private UnityEngine.UI.Image crateSpriteImage;
         [SerializeField] private UnityEngine.UI.Image itemIconOverlay;
         [SerializeField] private UnityEngine.UI.Image badgeBackground;
-        [SerializeField] private UnityEngine.UI.Text promptLabel;
+        [SerializeField] private TMP_Text promptLabel;
 
         public RectTransform RootRect => rootRect != null ? rootRect : (rootRect = GetComponent<RectTransform>());
         public UnityEngine.UI.Button PickupButton => pickupButton;
         public UnityEngine.UI.Image CrateSpriteImage => crateSpriteImage;
-        public UnityEngine.UI.Text PromptLabel => promptLabel;
+        public TMP_Text PromptLabel => promptLabel;
 
         public void ConfigureReferences(
             RectTransform root,
@@ -29,7 +30,7 @@ namespace TrainIdle.Game.UI
             UnityEngine.UI.Image crateImg,
             UnityEngine.UI.Image iconOverlay,
             UnityEngine.UI.Image badgeBg,
-            UnityEngine.UI.Text label)
+            TMP_Text label)
         {
             rootRect = root;
             pickupButton = button;

@@ -96,6 +96,11 @@ namespace TrainIdle.Game
         private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
         [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
         [DllImport("dwmapi.dll")] private static extern int DwmExtendFrameIntoClientArea(IntPtr hWnd, ref MARGINS margins);
+        [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hWnd, int attribute, ref int value, int size);
+        [DllImport("user32.dll")] private static extern bool SetLayeredWindowAttributes(IntPtr hWnd, uint colorKey, byte alpha, uint flags);
+        private const uint LWA_COLORKEY = 0x1;
+        private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+        private const int DWMWCP_DONOTROUND = 1;
         [DllImport("user32.dll", SetLastError = true)] private static extern bool GetCursorPos(out POINT point);
         [DllImport("user32.dll", SetLastError = true)] private static extern bool ScreenToClient(IntPtr hWnd, ref POINT point);
         [DllImport("user32.dll", SetLastError = true)] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
@@ -216,6 +221,12 @@ namespace TrainIdle.Game
             int hr = DwmExtendFrameIntoClientArea(hWnd, ref margins);
             if (hr < 0) Debug.LogWarning($"[TrainIdle] DwmExtendFrameIntoClientArea failed (hr=0x{hr:X8}); transparency may not render.");
             SetLong(hWnd, GWL_EXSTYLE, GetLong(hWnd, GWL_EXSTYLE) | WS_EX_LAYERED);
+            // From WidgetKit (shipped in PixelGarden): a layered window must get its attributes set or it may not show;
+            // the colour key is pure black (the camera clears to RGB 0), so empty areas are see-through and click-through.
+            SetLayeredWindowAttributes(hWnd, 0, 0, LWA_COLORKEY);
+            // Windows 11: square corners suit pixel art (ignored on Windows 10).
+            int corner = DWMWCP_DONOTROUND;
+            DwmSetWindowAttribute(hWnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref corner, sizeof(int));
         }
 
         public void SetClickThrough(bool clickThrough)

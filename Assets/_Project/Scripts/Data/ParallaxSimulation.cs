@@ -9,46 +9,75 @@ namespace TrainIdle.Data
     /// (what is on screen, when the next one comes), kept here in one <see cref="ParallaxEventRunner"/> per layer.
     /// The game view and the Parallax Simulator both use this, so events behave the same in both.
     /// </summary>
-    public sealed class ParallaxSimulation
+    public sealed class ParallaxSimulation : System.IDisposable
     {
         private readonly Dictionary<ParallaxLayerDef, ParallaxEventRunner> runners = new Dictionary<ParallaxLayerDef, ParallaxEventRunner>();
         private readonly List<ParallaxLayerDef> stale = new List<ParallaxLayerDef>();
         private ParallaxBackgroundDef lastDef;
-        private float lastScroll, lastTime;
+        private float lastScroll, lastTime, lastRail;
         private bool started;
+
+        /// <summary>
+        /// Extra canvas pixels beyond each side of the view that still count as "on screen" (the strip keeps a wider
+        /// area alive so you can drag to look around). 0 = exactly the view.
+        /// </summary>
+        public float Margin { get; set; }
 
         /// <summary>Clears every running event (restart).</summary>
         public void Reset()
         {
             runners.Clear();
             started = false;
+            townMemory.Clear();
+            streets.Clear();
         }
 
+        /// <summary>Frees the textures of the houses it made.</summary>
+        public void Dispose() => streets.Clear();
+
         /// <summary>Moves events on to a new scroll distance and time. Call once per frame before drawing.</summary>
-        public void Advance(ParallaxBackgroundDef def, float groundScroll, float time, float viewWidth, float viewHeight)
+        public void Advance(ParallaxBackgroundDef def, float groundScroll, float time, float viewWidth, float viewHeight) =>
+            Advance(def, groundScroll, time, viewWidth, viewHeight, groundScroll);
+
+        /// <summary>
+        /// Like <see cref="Advance(ParallaxBackgroundDef, float, float, float, float)"/>, with a separate scroll for
+        /// Ground layers (<paramref name="railScroll"/>: the rails always move, scenery can be slowed in Settings).
+        /// </summary>
+        public void Advance(ParallaxBackgroundDef def, float groundScroll, float time, float viewWidth, float viewHeight, float railScroll)
         {
             if (def != lastDef) { Reset(); lastDef = def; }
             if (def == null) return;
-            if (!started) { lastScroll = groundScroll; lastTime = time; started = true; }
+            if (!started) { lastScroll = groundScroll; lastRail = railScroll; lastTime = time; started = true; }
             float dt = Mathf.Clamp(time - lastTime, 0f, 0.25f);
             float ground = groundScroll - lastScroll;
+            float rail = railScroll - lastRail;
             lastScroll = groundScroll;
+            lastRail = railScroll;
             lastTime = time;
 
             foreach (ParallaxLayerDef layer in def.layers)
                 if (layer != null && layer.mode == ParallaxLayerMode.Occasional)
-                    Runner(layer).Update(def, layer, dt, ground, viewWidth, viewHeight);
+                    Runner(layer).Update(def, layer, dt, layer.isGround ? rail : ground, viewWidth, viewHeight, Margin);
 
             // Forget runners for layers that were deleted or changed mode.
             stale.Clear();
             foreach (KeyValuePair<ParallaxLayerDef, ParallaxEventRunner> kv in runners)
                 if (kv.Key.mode != ParallaxLayerMode.Occasional || !def.layers.Contains(kv.Key)) stale.Add(kv.Key);
             foreach (ParallaxLayerDef l in stale) runners.Remove(l);
+            streets.Keep(def);
         }
 
-        /// <summary>Like <see cref="ParallaxBackgroundDef.GetPlacements"/>, plus Occasional layers.</summary>
+        /// <summary>
+        /// Like <see cref="ParallaxBackgroundDef.GetPlacements"/>, plus Occasional layers, layers that thicken near towns
+        /// and the houses of building kits.
+        /// </summary>
         public void GetPlacements(ParallaxBackgroundDef def, ParallaxLayerDef layer, float groundScroll, float time,
-            float viewWidth, float viewHeight, List<ParallaxPlacement> results)
+            float viewWidth, float viewHeight, List<ParallaxPlacement> results) =>
+            GetPlacements(def, layer, groundScroll, time, 0f, viewWidth, viewHeight, results);
+
+        /// <summary>The same for the span <paramref name="xMin"/>..<paramref name="xMax"/> (Occasional layers have their own <see cref="Margin"/>).</summary>
+        public void GetPlacements(ParallaxBackgroundDef def, ParallaxLayerDef layer, float groundScroll, float time,
+            float xMin, float xMax, float viewHeight, List<ParallaxPlacement> results)
         {
             if (layer != null && layer.mode == ParallaxLayerMode.Occasional)
             {
@@ -56,8 +85,99 @@ namespace TrainIdle.Data
                 if (layer.enabled && layer.sprite != null && runners.TryGetValue(layer, out ParallaxEventRunner r)) r.GetPlacements(layer, results);
                 return;
             }
-            def.GetPlacements(layer, groundScroll, time, viewWidth, viewHeight, results);
+            if (layer != null && layer.buildings != null)
+            {
+                streets.GetPlacements(def, layer, groundScroll, time, xMin, xMax, previousTown, nextTown, dockX, motion, results);
+                return;
+            }
+            def.GetPlacements(layer, groundScroll, time, xMin, xMax, viewHeight, results);
+            ApplyTowns(layer, results);
         }
+
+        // ------------------------------------------------------------------ Towns
+
+        private const float TownBucket = 48f;
+        private const int TownSlots = 1024;
+
+        private sealed class TownMemory
+        {
+            public readonly long[] Keys = new long[TownSlots];   // bucket + 1 (0 = empty)
+            public readonly float[] Share = new float[TownSlots];
+            public int Settings;
+        }
+
+        private readonly Dictionary<ParallaxLayerDef, TownMemory> townMemory = new Dictionary<ParallaxLayerDef, TownMemory>();
+        private readonly TownStreets streets = new TownStreets();
+        private ParallaxTown previousTown = ParallaxTown.None, nextTown = ParallaxTown.None;
+        private float prevTownX = float.NaN, nextTownX = float.NaN;
+        private float dockX = 632f, motion = 1f;
+
+        /// <summary>
+        /// Where the stations are now, in view pixels (NaN = none): the one the train left (or is docked at) and the
+        /// next one. Layers with Towns ▸ More near towns thicken around these.
+        /// </summary>
+        public void SetTowns(float previousStationX, float nextStationX) =>
+            SetTowns(ParallaxTown.At(previousStationX), ParallaxTown.At(nextStationX), dockX, motion);
+
+        /// <summary>
+        /// The same with the stations themselves, so each town gets its own houses. <paramref name="dock"/> = where a station
+        /// is while the train stands at it; <paramref name="sceneryMotion"/> = Settings ▸ Scenery motion (1 = full).
+        /// </summary>
+        public void SetTowns(ParallaxTown previous, ParallaxTown next, float dock, float sceneryMotion = 1f)
+        {
+            previousTown = previous;
+            nextTown = next;
+            prevTownX = previous.X;
+            nextTownX = next.X;
+            dockX = dock;
+            motion = sceneryMotion;
+        }
+
+        /// <summary>0 = no station within <paramref name="range"/> of <paramref name="x"/>, 1 = right at one.</summary>
+        public float TownPresence(float x, float range)
+        {
+            float d = float.MaxValue;
+            if (!float.IsNaN(prevTownX)) d = Mathf.Min(d, Mathf.Abs(x - prevTownX));
+            if (!float.IsNaN(nextTownX)) d = Mathf.Min(d, Mathf.Abs(x - nextTownX));
+            return d == float.MaxValue ? 0f : 1f - Mathf.Clamp01(d / Mathf.Max(1f, range));
+        }
+
+        /// <summary>
+        /// Keeps the share of copies the town presence asks for. Each stretch of the layer (48 px) decides its share
+        /// the first time it is generated — off-screen — and keeps it, so copies never pop while you can see them;
+        /// the count rises as a town comes in and falls after it.
+        /// </summary>
+        public void ApplyTowns(ParallaxLayerDef layer, List<ParallaxPlacement> results)
+        {
+            if (layer == null || !layer.townDensity || results.Count == 0) return;
+            if (!townMemory.TryGetValue(layer, out TownMemory mem)) townMemory[layer] = mem = new TownMemory();
+            int settings = layer.seed ^ (layer.townInside.GetHashCode() * 31) ^ (layer.townOutside.GetHashCode() * 17) ^ layer.townRange.GetHashCode();
+            if (mem.Settings != settings)
+            {
+                System.Array.Clear(mem.Keys, 0, TownSlots); // edited in the simulator: decide again
+                mem.Settings = settings;
+            }
+            int write = 0;
+            for (int i = 0; i < results.Count; i++)
+            {
+                ParallaxPlacement p = results[i];
+                long bucket = (long)Mathf.Floor(p.LayerX / TownBucket);
+                int slot = (int)(((bucket % TownSlots) + TownSlots) % TownSlots);
+                float share;
+                if (mem.Keys[slot] == bucket + 1) share = mem.Share[slot];
+                else
+                {
+                    share = layer.TownShare(TownPresence(p.X + p.Width * 0.5f, layer.townRange));
+                    mem.Keys[slot] = bucket + 1;
+                    mem.Share[slot] = share;
+                }
+                if (ParallaxBackgroundDef.Hash01(layer.seed + 913, p.CopyId) < share) results[write++] = p;
+            }
+            if (write < results.Count) results.RemoveRange(write, results.Count - write);
+        }
+
+        /// <summary>Forget every town decision (all copies are decided again from where they are now).</summary>
+        public void ResetTowns() => townMemory.Clear();
 
         /// <summary>Spawns an Occasional layer's sprite(s) right now (ignores the timer and Max At Once).</summary>
         public void Trigger(ParallaxBackgroundDef def, ParallaxLayerDef layer, float viewWidth, float viewHeight)
@@ -91,7 +211,7 @@ namespace TrainIdle.Data
     {
         private struct Item
         {
-            public float X, BaseY, Width, Height, Age, Life, Vx, BobPhase, AnimPhase, Shade;
+            public float X, BaseY, Width, Height, Age, Life, Vx, Vy, BobPhase, AnimPhase, Shade, SpritePhase;
             public int Variant, Group;
             public bool Flip, Entered;
         }
@@ -123,7 +243,8 @@ namespace TrainIdle.Data
             return groups;
         }
 
-        public void Update(ParallaxBackgroundDef def, ParallaxLayerDef layer, float dt, float ground, float viewWidth, float viewHeight)
+        public void Update(ParallaxBackgroundDef def, ParallaxLayerDef layer, float dt, float ground, float viewWidth, float viewHeight,
+            float margin = 0f)
         {
             if (dt > 0f) speed = Mathf.Lerp(speed, ground / dt, 0.25f);
             bool moving = Mathf.Abs(speed) > 1f;
@@ -146,7 +267,8 @@ namespace TrainIdle.Data
                 Item it = items[i];
                 it.Age += dt;
                 it.X += scrollDx + it.Vx * dt;
-                bool inside = it.X < viewWidth && it.X + it.Width > 0f;
+                it.BaseY += it.Vy * dt;
+                bool inside = it.X < viewWidth + margin && it.X + it.Width > -margin && it.BaseY < viewHeight + 20f && it.BaseY + it.Height > -20f;
                 if (inside) it.Entered = true;
                 bool expired = it.Life > 0f && it.Age >= it.Life;
                 bool left = it.Entered && !inside;
@@ -172,17 +294,37 @@ namespace TrainIdle.Data
             SpawnCount++;
 
             float edgeX = 0f, prevWidth = 0f;
+            float climbLo = Mathf.Min(layer.climbMin, layer.climbMax), climbHi = Mathf.Max(layer.climbMin, layer.climbMax);
             for (int k = 0; k < count; k++)
             {
                 int v = Pick(layer);
                 float s = 1f + (layer.scaleJitter > 0f ? Range(-layer.scaleJitter, layer.scaleJitter) : 0f);
                 Vector2 size = def.SpriteSize(layer, layer.pick == ParallaxPickMode.Animate ? 0 : v) * s;
-                // Group members queue up one after another, Group Spacing (±25%) apart.
-                if (k > 0) edgeX += prevWidth + layer.groupSpacing * Range(0.75f, 1.25f);
+                float formY = 0f;
+                switch (layer.formation)
+                {
+                    case ParallaxFormation.V:
+                    {
+                        // Leader first, then pairs trailing behind on alternate sides.
+                        int row = (k + 1) / 2;
+                        float side = (k & 1) == 1 ? 1f : -1f;
+                        edgeX = row * (size.x * 0.5f + layer.groupSpacing);
+                        formY = k == 0 ? 0f : side * row * Mathf.Max(2f, layer.groupSpacing * 0.45f);
+                        break;
+                    }
+                    case ParallaxFormation.Cluster:
+                        edgeX = k == 0 ? 0f : Range(0f, Mathf.Max(1f, layer.groupSpacing) * Mathf.Sqrt(count) * 1.5f);
+                        formY = k == 0 ? 0f : Range(-layer.groupSpacing, layer.groupSpacing);
+                        break;
+                    default:
+                        // Group members queue up one after another, Group Spacing (±25%) apart.
+                        if (k > 0) edgeX += prevWidth + layer.groupSpacing * Range(0.75f, 1.25f);
+                        break;
+                }
                 prevWidth = size.x;
                 float x;
                 if (fromEdge) x = screenV < 0f ? viewWidth + edgeX : -size.x - edgeX; // moving left → enter on the right
-                else x = baseX + edgeX;
+                else x = baseX + (screenV > 0f && layer.formation == ParallaxFormation.V ? -edgeX : edgeX); // a V trails behind its leader
 
                 bool flip;
                 if (layer.faceMovement && Mathf.Abs(own) > 0.01f) flip = layer.spritesFaceRight ? own < 0f : own > 0f;
@@ -194,16 +336,18 @@ namespace TrainIdle.Data
                 items.Add(new Item
                 {
                     X = Mathf.Round(x),
-                    BaseY = layer.y + (layer.yJitter > 0f ? Mathf.Round(Range(-layer.yJitter, layer.yJitter)) : 0f),
+                    BaseY = layer.y + formY + (layer.yJitter > 0f ? Mathf.Round(Range(-layer.yJitter, layer.yJitter)) : 0f),
                     Width = size.x,
                     Height = size.y,
-                    Vx = own,
+                    Vx = own * (layer.speedJitter > 0f ? 1f + Range(-layer.speedJitter, layer.speedJitter) : 1f),
+                    Vy = climbHi > climbLo || climbLo != 0f ? Range(climbLo, climbHi) : 0f,
                     Life = life,
                     Variant = v,
                     Group = group,
                     Flip = flip,
                     BobPhase = Range(0f, Mathf.PI * 2f),
                     AnimPhase = layer.randomPhase ? Range(0f, layer.VariantCount) : 0f,
+                    SpritePhase = ParallaxBackgroundDef.Hash01(layer.seed + 303, SpawnCount * 16 + k),
                     Shade = layer.shadeJitter > 0f ? Range(-layer.shadeJitter, layer.shadeJitter) : 0f,
                 });
             }
@@ -251,9 +395,11 @@ namespace TrainIdle.Data
                 float bob = layer.bobAmplitude > 0f ? Mathf.Sin(it.BobPhase + it.Age * Mathf.PI * 2f * layer.bobFrequency) * layer.bobAmplitude : 0f;
                 results.Add(new ParallaxPlacement
                 {
-                    X = it.X, Y = Mathf.Round(it.BaseY + bob), Width = it.Width, Height = it.Height,
+                    X = it.X, Y = it.BaseY + bob, Width = it.Width, Height = it.Height,
                     Flip = it.Flip, Shade = it.Shade, Fade = 1f - Mathf.Clamp01(a),
                     Variant = animate ? layer.AnimFrame(it.Age, it.AnimPhase) : it.Variant,
+                    AnimTime = it.Age,
+                    AnimPhase = it.SpritePhase,
                 });
             }
         }

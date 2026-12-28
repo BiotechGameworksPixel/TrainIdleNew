@@ -22,6 +22,10 @@ namespace TrainIdle.Game.UI
         [SerializeField] private float idleRiseHeight = 34f;
 
         private LocomotiveDef boundDefinition;
+        private float animPhase;
+        private int shownFrame = -1;
+
+        public LocomotiveDef BoundDefinition => boundDefinition;
 
         public RectTransform RootRect => rootRect != null ? rootRect : (RectTransform)transform;
         public UnityEngine.UI.Image BodyImage => bodyImage;
@@ -55,6 +59,38 @@ namespace TrainIdle.Game.UI
 
             if (smokeEmitterAnchor != null)
                 smokeEmitterAnchor.anchoredPosition = def.SmokeEmitterOffset;
+            shownFrame = -1;
+        }
+
+        /// <summary>Size from the train layout; moves the smoke point to match (sprite-pixel smoke point when set).</summary>
+        public void ApplySize(Vector2 size, float pixelScale)
+        {
+            RectTransform rt = RootRect;
+            if (rt != null && rt.sizeDelta != size) rt.sizeDelta = size;
+            if (smokeEmitterAnchor == null || boundDefinition == null) return;
+            Vector2 p;
+            if (boundDefinition.HasSmokePoint) p = boundDefinition.SmokePointPx * pixelScale;
+            else
+            {
+                Vector2 legacy = boundDefinition.VisualSize;
+                Vector2 o = boundDefinition.SmokeEmitterOffset;
+                p = new Vector2(o.x / Mathf.Max(1f, legacy.x) * size.x, o.y / Mathf.Max(1f, legacy.y) * size.y);
+            }
+            smokeEmitterAnchor.anchoredPosition = p;
+        }
+
+        /// <summary>Plays the Look frames (wheels). <paramref name="groundSpritePxPerSec"/> = ground speed in sprite pixels per second.</summary>
+        public void TickAnimation(float dt, float groundSpritePxPerSec, bool moving)
+        {
+            if (boundDefinition == null || bodyImage == null) return;
+            TrainSpriteLook look = boundDefinition.Look;
+            if (look.FrameCount < 2) return;
+            animPhase += look.FramesPerSecond(groundSpritePxPerSec, moving) * dt;
+            if (animPhase > 1e6f) animPhase -= 1e6f;
+            int f = Mathf.FloorToInt(animPhase);
+            if (f == shownFrame) return;
+            shownFrame = f;
+            bodyImage.sprite = look.GetFrame(f, boundDefinition.SideViewSprite);
         }
 
         public void AnimateSteam(float unscaledTime, bool isMoving, bool isBrokenDown, Color smokeBaseColor)

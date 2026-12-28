@@ -1,44 +1,55 @@
 using System;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace TrainIdle.Game.UI
 {
     /// <summary>
-    /// One box in the research grid (PF_TechSlotCard): frame sprite per state, model icon, name, a cost / time /
-    /// status line and a progress bar while researching. Silhouette state shows a dark icon and "???".
+    /// One box in the research grid (PF_TechSlotCard): the metal plate, model icon, name, a cost / time / status line
+    /// and a progress bar while researching. States share the plate and differ by tint, or by their own sprite when one
+    /// is set here. The silhouette state shows a dark icon and "???". A white ring marks the picked box and the mouse.
     /// </summary>
     public sealed class TechSlotCard : MonoBehaviour
     {
-        [SerializeField] private UnityEngine.UI.Button button;
-        [SerializeField] private UnityEngine.UI.Image frame;
-        [SerializeField] private UnityEngine.UI.Image icon;
-        [SerializeField] private UnityEngine.UI.Image selectedOutline;
-        [SerializeField] private UnityEngine.UI.Text title;
-        [SerializeField] private UnityEngine.UI.Text status;
-        [SerializeField] private UiBar progressBar;
-        [SerializeField] private CanvasGroup group;
+        [Serializable]
+        public struct Look
+        {
+            [Tooltip("Own plate for this state. Empty = the prefab's plate.")]
+            public Sprite plate;
+            public Color tint;
+        }
 
-        [Header("Frame sprites per state")]
-        [SerializeField] private Sprite lockedSprite;
-        [SerializeField] private Sprite availableSprite;
-        [SerializeField] private Sprite researchingSprite;
-        [SerializeField] private Sprite researchedSprite;
+        [SerializeField] private Button button;
+        [SerializeField] private Image frame;
+        [SerializeField] private Image icon;
+        [SerializeField] private Image selectedOutline;
+        [SerializeField] private TMP_Text title;
+        [SerializeField] private TMP_Text status;
+        [SerializeField] private UiBar progressBar;
+        [SerializeField] private CanvasGroup content;
+
+        [Header("Plate per state")]
+        [SerializeField] private Look locked = new Look { tint = new Color(0.62f, 0.60f, 0.68f, 1f) };
+        [SerializeField] private Look available = new Look { tint = Color.white };
+        [SerializeField] private Look researching = new Look { tint = new Color(1f, 0.90f, 0.72f, 1f) };
+        [SerializeField] private Look researched = new Look { tint = new Color(0.74f, 0.98f, 0.76f, 1f) };
+        [Tooltip("How strong the icon and text of a locked model are.")]
+        [SerializeField, Range(0.2f, 1f)] private float lockedContentAlpha = 0.7f;
 
         [Header("Silhouette")]
         [SerializeField] private Color silhouetteColor = new Color(0.08f, 0.07f, 0.10f, 1f);
 
         private Action onClick;
         private bool wired;
+        private Sprite basePlate;
 
         public RectTransform Rect => (RectTransform)transform;
 
-        public void Configure(UnityEngine.UI.Button btn, UnityEngine.UI.Image frameImg, UnityEngine.UI.Image iconImg,
-            UnityEngine.UI.Image outline, UnityEngine.UI.Text titleText, UnityEngine.UI.Text statusText, UiBar bar,
-            CanvasGroup canvasGroup, Sprite locked, Sprite available, Sprite researching, Sprite researched)
+        public void Configure(Button btn, Image frameImg, Image iconImg, Image outline, TMP_Text titleText, TMP_Text statusText, UiBar bar, CanvasGroup contentGroup)
         {
             button = btn; frame = frameImg; icon = iconImg; selectedOutline = outline; title = titleText; status = statusText;
-            progressBar = bar; group = canvasGroup;
-            lockedSprite = locked; availableSprite = available; researchingSprite = researching; researchedSprite = researched;
+            progressBar = bar; content = contentGroup;
         }
 
         public void SetClick(Action click)
@@ -65,15 +76,11 @@ namespace TrainIdle.Game.UI
 
             if (frame != null)
             {
-                Sprite s;
-                switch (state)
-                {
-                    case TechSlotState.Researched: s = researchedSprite; break;
-                    case TechSlotState.Researching: s = researchingSprite; break;
-                    case TechSlotState.Available: s = availableSprite; break;
-                    default: s = lockedSprite; break;
-                }
+                if (basePlate == null) basePlate = frame.sprite;
+                Look l = LookFor(state);
+                Sprite s = l.plate != null ? l.plate : basePlate;
                 if (s != null && frame.sprite != s) frame.sprite = s;
+                if (frame.color != l.tint) frame.color = l.tint;
             }
 
             if (progressBar != null)
@@ -85,7 +92,18 @@ namespace TrainIdle.Game.UI
 
             if (selectedOutline != null && selectedOutline.gameObject.activeSelf != selected)
                 selectedOutline.gameObject.SetActive(selected);
-            if (group != null) group.alpha = state == TechSlotState.Locked ? 0.75f : 1f;
+            if (content != null) content.alpha = state == TechSlotState.Locked ? lockedContentAlpha : 1f;
+        }
+
+        private Look LookFor(TechSlotState state)
+        {
+            switch (state)
+            {
+                case TechSlotState.Researched: return researched;
+                case TechSlotState.Researching: return researching;
+                case TechSlotState.Available: return available;
+                default: return locked;
+            }
         }
     }
 }

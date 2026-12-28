@@ -1,0 +1,1709 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 372b69b2f08738041879d4cac5d4ea8e, type: 3}
+  m_Name: Tech_PassengerWagons
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.TechTreeDef
+  id: tech_passenger_wagons
+  displayName: Passenger Wagons
+  description: Coaches, parlors, sleepers, dining cars and tourist cars. Special
+    passenger wagons branch off the kind they serve.
+  icon: {fileID: 0}
+  tab: 1
+  tabOrder: 1
+  lanes:
+  - id: coach
+    title: Coach
+    column: 0
+    width: 1
+    tint: {r: 0.85, g: 0.8, b: 0.7, a: 1}
+    description: Many seats, low comfort.
+  - id: parlor
+    title: Parlor
+    column: 1
+    width: 1
+    tint: {r: 0.95, g: 0.65, b: 0.85, a: 1}
+    description: Few seats, high comfort.
+  - id: sleeper
+    title: Sleeper
+    column: 2
+    width: 1
+    tint: {r: 0.6, g: 0.7, b: 0.95, a: 1}
+    description: Long rides pay more.
+  - id: dining
+    title: Dining (special)
+    column: 3
+    width: 1
+    tint: {r: 1, g: 0.75, b: 0.45, a: 1}
+    description: 'Special wagons for luxury lines: boost the passengers of the whole
+      train.'
+  - id: tourist
+    title: Tourist
+    column: 4
+    width: 1
+    tint: {r: 0.6, g: 0.9, b: 0.7, a: 1}
+    description: More money on scenic routes.
+  tiers:
+  - tier: 0
+    label: 'T0
+
+      Rusty Steam'
+    set: {fileID: 11400000, guid: be7f0f21c0c8e734d8588b342dd662e5, type: 2}
+  - tier: 1
+    label: 'T1
+
+      Iron Works'
+    set: {fileID: 11400000, guid: 0325974c01a21e7429b9330fc8b7e78b, type: 2}
+  - tier: 2
+    label: 'T2
+
+      Steel Age'
+    set: {fileID: 11400000, guid: a282d82e424390b4c80b002a98e30da0, type: 2}
+  - tier: 3
+    label: 'T3
+
+      Diesel'
+    set: {fileID: 11400000, guid: 892e3b2dc82d5264e8c3d579c4d3c8d6, type: 2}
+  - tier: 4
+    label: 'T4
+
+      Electric'
+    set: {fileID: 11400000, guid: 34852ff0a671cc44d99ec1a5047ac8c8, type: 2}
+  eras:
+  - id: era_diesel_wagons
+    title: "Diesel Era \u2014 needs Diesel Engines (Locomotives tab)"
+    fromTier: 3
+    toTier: 3
+    gateSlotId: diesel_engines
+    tint: {r: 0.82, g: 0.42, b: 0.15, a: 1}
+  - id: era_electric_wagons
+    title: "Electric Era \u2014 needs Electrification (Locomotives tab)"
+    fromTier: 4
+    toTier: 4
+    gateSlotId: electrification
+    tint: {r: 0.35, g: 0.6, b: 1, a: 1}
+  slots:
+  - id: passenger_coach
+    kind: 0
+    item: {fileID: 11400000, guid: c95d8878a4c1df94a9a5974973ac40ea, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: coach
+    tier: 0
+    subColumn: 0
+    researchedAtStart: 1
+    prerequisites: []
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades:
+    - id: t0_seats
+      displayName: Fold-down Seats
+      description: More seats in every Tier 0 passenger wagon.
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 360
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 1
+      researchSeconds: 180
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: t0_benches
+      displayName: Commuter Benches
+      description: Lots more seats, a bit less comfort.
+      icon: {fileID: 0}
+      prerequisites:
+      - t0_seats
+      line: Passenger Service
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 1050
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 600
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      - stat: 4
+        op: 1
+        value: 0.92
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: t0_velvet
+      displayName: Velvet Upholstery
+      description: More comfort for luxury-loving towns.
+      icon: {fileID: 0}
+      prerequisites:
+      - t0_seats
+      line: Passenger Service
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 1050
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 600
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.15
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: t0_ticket_office
+      displayName: Ticket Office
+      description: +5% income for trains with Tier 0 passenger wagons.
+      icon: {fileID: 0}
+      prerequisites:
+      - line:Passenger Service
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 1800
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 3
+      researchSeconds: 900
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.05
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: luxury_parlor
+    kind: 0
+    item: {fileID: 11400000, guid: a5eb5a473b6dcaf418e886d26c994b1d, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: parlor
+    tier: 0
+    subColumn: 0
+    researchedAtStart: 1
+    prerequisites: []
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: iron_coach
+    kind: 0
+    item: {fileID: 11400000, guid: 273bc2ad9974f114ca0aaeba484db7a6, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: coach
+    tier: 1
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - passenger_coach
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements:
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: iron_mare
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 18000
+    materials:
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 5
+    researchSeconds: 1350
+    upgrades:
+    - id: t1_aisles
+      displayName: Wide Aisles
+      description: More seats in every Tier 1 passenger wagon.
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 14000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 1350
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: t1_sleepers
+      displayName: Sleeper Berths
+      description: Much more comfort.
+      icon: {fileID: 0}
+      prerequisites:
+      - t1_aisles
+      line: Iron Passenger Line
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 40000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 5
+      researchSeconds: 2700
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.25
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: t1_dining
+      displayName: Dining Salon Service
+      description: +8% income for trains with Tier 1 passenger wagons.
+      icon: {fileID: 0}
+      prerequisites:
+      - t1_aisles
+      line: Iron Passenger Line
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 40000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 5
+      researchSeconds: 2700
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds:
+    - t0_capstone
+    designerNotes: 
+  - id: iron_parlor
+    kind: 0
+    item: {fileID: 11400000, guid: 745c42e7e4bb6a34092af7d621e9e9c7, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: parlor
+    tier: 1
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - luxury_parlor
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements:
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: iron_mare
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 22000
+    materials:
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 7
+    researchSeconds: 1350
+    upgrades:
+    - id: iron_parlor_seats
+      displayName: Seat Layout
+      description: +8% seats per rank (Iron Parlor).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 6600
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 338
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: iron_parlor_comfort
+      displayName: Comfort Fit-out
+      description: +12% comfort. Excludes Ticket Deals.
+      icon: {fileID: 0}
+      prerequisites:
+      - iron_parlor_seats
+      line: Iron Parlor Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 17700
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 675
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: iron_parlor_tickets
+      displayName: Ticket Deals
+      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      icon: {fileID: 0}
+      prerequisites:
+      - iron_parlor_seats
+      line: Iron Parlor Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 17700
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 675
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.04
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: night_sleeper
+    kind: 0
+    item: {fileID: 11400000, guid: 9746df350dae93e4492fbdcdafebdaa8, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: sleeper
+    tier: 1
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - iron_coach
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 28000
+    materials:
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 12
+    researchSeconds: 1800
+    upgrades:
+    - id: night_sleeper_seats
+      displayName: Seat Layout
+      description: +8% seats per rank (Night Sleeper).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 8400
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 450
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: night_sleeper_comfort
+      displayName: Comfort Fit-out
+      description: +12% comfort. Excludes Ticket Deals.
+      icon: {fileID: 0}
+      prerequisites:
+      - night_sleeper_seats
+      line: Night Sleeper Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 22300
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 900
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: night_sleeper_tickets
+      displayName: Ticket Deals
+      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      icon: {fileID: 0}
+      prerequisites:
+      - night_sleeper_seats
+      line: Night Sleeper Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 22300
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 900
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.04
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: steel_commuter
+    kind: 0
+    item: {fileID: 11400000, guid: 959bb3266eacdc4479fcf4a761fd9ace, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: coach
+    tier: 2
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - iron_coach
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements:
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: steel_duke
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 240000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 9
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 12
+    researchSeconds: 9000
+    upgrades:
+    - id: steel_commuter_seats
+      displayName: Seat Layout
+      description: +8% seats per rank (Steel Commuter).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 72000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 2250
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: steel_commuter_comfort
+      displayName: Comfort Fit-out
+      description: +12% comfort. Excludes Ticket Deals.
+      icon: {fileID: 0}
+      prerequisites:
+      - steel_commuter_seats
+      line: Steel Commuter Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 192000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 4500
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: steel_commuter_tickets
+      displayName: Ticket Deals
+      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      icon: {fileID: 0}
+      prerequisites:
+      - steel_commuter_seats
+      line: Steel Commuter Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 192000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 4500
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.04
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: dining_car
+    kind: 0
+    item: {fileID: 11400000, guid: a6070c1ef011d9c4692ba6733d6766f7, type: 2}
+    displayName: 
+    description: 'Special: a diner for luxury lines. Few seats; its upgrades raise
+      the income of the whole train.'
+    icon: {fileID: 0}
+    laneId: dining
+    tier: 2
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites: []
+    anyOfPrerequisites:
+    - iron_parlor
+    - night_sleeper
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 300000
+    materials:
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 24
+    researchSeconds: 10800
+    upgrades:
+    - id: dc_chefs_menu
+      displayName: Chef's Menu
+      description: +4% income per rank for trains with a Dining Car.
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 180000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 4
+      researchSeconds: 7200
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.04
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: dc_wine_cellar
+      displayName: Wine Cellar
+      description: More comfort in the Dining Car. Needs one at Lv.5.
+      icon: {fileID: 0}
+      prerequisites:
+      - dc_chefs_menu
+      line: 
+      requiredModelLevel: 5
+      requirements: []
+      maxRank: 1
+      moneyCost: 360000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 12
+      researchSeconds: 10800
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.2
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: steel_sleeper
+    kind: 0
+    item: {fileID: 11400000, guid: b67fee3d9f4fbad48a30adda507ad712, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: sleeper
+    tier: 2
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - night_sleeper
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 270000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 9
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 12
+    researchSeconds: 9000
+    upgrades:
+    - id: steel_sleeper_seats
+      displayName: Seat Layout
+      description: +8% seats per rank (Steel Sleeper).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 81000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 2250
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: steel_sleeper_comfort
+      displayName: Comfort Fit-out
+      description: +12% comfort. Excludes Ticket Deals.
+      icon: {fileID: 0}
+      prerequisites:
+      - steel_sleeper_seats
+      line: Steel Sleeper Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 216000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 4500
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: steel_sleeper_tickets
+      displayName: Ticket Deals
+      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      icon: {fileID: 0}
+      prerequisites:
+      - steel_sleeper_seats
+      line: Steel Sleeper Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 216000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 4500
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.04
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: observation_car
+    kind: 0
+    item: {fileID: 11400000, guid: fba73346e660d7644bd570fc30831e30, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: tourist
+    tier: 2
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites: []
+    anyOfPrerequisites:
+    - iron_coach
+    - iron_parlor
+    - picnic_coach
+    exclusiveGroup: 
+    requirements:
+    - type: 0
+      intValue: 2
+      moneyValue: 0
+      text: 
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 252000
+    materials:
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 21
+    researchSeconds: 9000
+    upgrades:
+    - id: observation_car_seats
+      displayName: Seat Layout
+      description: +8% seats per rank (Observation Car).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 75600
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 2250
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: observation_car_comfort
+      displayName: Comfort Fit-out
+      description: +12% comfort. Excludes Ticket Deals.
+      icon: {fileID: 0}
+      prerequisites:
+      - observation_car_seats
+      line: Observation Car Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 202000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 4500
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: observation_car_tickets
+      displayName: Ticket Deals
+      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      icon: {fileID: 0}
+      prerequisites:
+      - observation_car_seats
+      line: Observation Car Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 202000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 4500
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.04
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: diesel_coach
+    kind: 0
+    item: {fileID: 11400000, guid: c9b01d22ffecc5f47ac8931668d3d9b3, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: coach
+    tier: 3
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - steel_commuter
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 2250000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 24
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 24
+    researchSeconds: 36000
+    upgrades:
+    - id: diesel_coach_seats
+      displayName: Seat Layout
+      description: +8% seats per rank (Diesel-Era Coach).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 675000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 9000
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_coach_comfort
+      displayName: Comfort Fit-out
+      description: +12% comfort. Excludes Ticket Deals.
+      icon: {fileID: 0}
+      prerequisites:
+      - diesel_coach_seats
+      line: Diesel-Era Coach Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 1800000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 18000
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_coach_tickets
+      displayName: Ticket Deals
+      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      icon: {fileID: 0}
+      prerequisites:
+      - diesel_coach_seats
+      line: Diesel-Era Coach Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 1800000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 18000
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.04
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: grand_parlor
+    kind: 0
+    item: {fileID: 11400000, guid: 40692028fd6945243aa70d9ce659e2bc, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: parlor
+    tier: 3
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - iron_parlor
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 2700000
+    materials:
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 52
+    researchSeconds: 36000
+    upgrades:
+    - id: grand_parlor_seats
+      displayName: Seat Layout
+      description: +8% seats per rank (Grand Parlor).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 810000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 9000
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: grand_parlor_comfort
+      displayName: Comfort Fit-out
+      description: +12% comfort. Excludes Ticket Deals.
+      icon: {fileID: 0}
+      prerequisites:
+      - grand_parlor_seats
+      line: Grand Parlor Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 2160000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 18000
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: grand_parlor_tickets
+      displayName: Ticket Deals
+      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      icon: {fileID: 0}
+      prerequisites:
+      - grand_parlor_seats
+      line: Grand Parlor Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 2160000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 18000
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.04
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: diesel_sleeper
+    kind: 0
+    item: {fileID: 11400000, guid: 74daa8a2cb4b8cf4ab05e42192a84f81, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: sleeper
+    tier: 3
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - steel_sleeper
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 2550000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 21
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 28
+    researchSeconds: 36000
+    upgrades:
+    - id: diesel_sleeper_seats
+      displayName: Seat Layout
+      description: +8% seats per rank (Couchette Sleeper).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 765000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 9000
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_sleeper_comfort
+      displayName: Comfort Fit-out
+      description: +12% comfort. Excludes Ticket Deals.
+      icon: {fileID: 0}
+      prerequisites:
+      - diesel_sleeper_seats
+      line: Couchette Sleeper Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 2040000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 18000
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_sleeper_tickets
+      displayName: Ticket Deals
+      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      icon: {fileID: 0}
+      prerequisites:
+      - diesel_sleeper_seats
+      line: Couchette Sleeper Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 2040000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 18000
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.04
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: panorama_dome
+    kind: 0
+    item: {fileID: 11400000, guid: 26dbae8f025cdca41ad6ffc3e139e13b, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: tourist
+    tier: 3
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - observation_car
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 1
+    moneyCost: 2400000
+    materials:
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 49
+    researchSeconds: 36000
+    upgrades:
+    - id: panorama_dome_seats
+      displayName: Seat Layout
+      description: +8% seats per rank (Panorama Dome).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 720000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 9000
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: panorama_dome_comfort
+      displayName: Comfort Fit-out
+      description: +12% comfort. Excludes Ticket Deals.
+      icon: {fileID: 0}
+      prerequisites:
+      - panorama_dome_seats
+      line: Panorama Dome Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 1930000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 18000
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: panorama_dome_tickets
+      displayName: Ticket Deals
+      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      icon: {fileID: 0}
+      prerequisites:
+      - panorama_dome_seats
+      line: Panorama Dome Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 1930000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 18000
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.04
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: electric_commuter
+    kind: 0
+    item: {fileID: 11400000, guid: a12058e695f8d2c43adee809acd22973, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: coach
+    tier: 4
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - diesel_coach
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 15000000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 60
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 60
+    researchSeconds: 57600
+    upgrades:
+    - id: electric_commuter_seats
+      displayName: Seat Layout
+      description: +8% seats per rank (Electric Commuter).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 4500000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 14400
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: electric_commuter_comfort
+      displayName: Comfort Fit-out
+      description: +12% comfort. Excludes Ticket Deals.
+      icon: {fileID: 0}
+      prerequisites:
+      - electric_commuter_seats
+      line: Electric Commuter Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 12000000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 28800
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: electric_commuter_tickets
+      displayName: Ticket Deals
+      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      icon: {fileID: 0}
+      prerequisites:
+      - electric_commuter_seats
+      line: Electric Commuter Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 12000000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 28800
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.04
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: royal_dining
+    kind: 0
+    item: {fileID: 11400000, guid: d4424adb5cc543f47bda922633440a2e, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: dining
+    tier: 4
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - dining_car
+    - grand_parlor
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements:
+    - type: 2
+      intValue: 1
+      moneyValue: 0
+      text: 
+      model: {fileID: 0}
+      quest: {fileID: 11400000, guid: f70c8980d14169142846cf8fb6d42f4b, type: 2}
+      customLabel: 
+    reveal: 1
+    moneyCost: 18700000
+    materials:
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 140
+    researchSeconds: 72000
+    upgrades:
+    - id: royal_dining_seats
+      displayName: Seat Layout
+      description: +8% seats per rank (Royal Dining Salon).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 5620000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 18000
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: royal_dining_comfort
+      displayName: Comfort Fit-out
+      description: +12% comfort. Excludes Ticket Deals.
+      icon: {fileID: 0}
+      prerequisites:
+      - royal_dining_seats
+      line: Royal Dining Salon Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 15000000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 36000
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: royal_dining_tickets
+      displayName: Ticket Deals
+      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      icon: {fileID: 0}
+      prerequisites:
+      - royal_dining_seats
+      line: Royal Dining Salon Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 15000000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 36000
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.04
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: skyline_tourist
+    kind: 0
+    item: {fileID: 11400000, guid: 92dc5986f7fb9ca4091b38ab3695fb27, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: tourist
+    tier: 4
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - panorama_dome
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 16300000
+    materials:
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 120
+    researchSeconds: 57600
+    upgrades:
+    - id: skyline_tourist_seats
+      displayName: Seat Layout
+      description: +8% seats per rank (Skyline Tourist).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 4880000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 14400
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: skyline_tourist_comfort
+      displayName: Comfort Fit-out
+      description: +12% comfort. Excludes Ticket Deals.
+      icon: {fileID: 0}
+      prerequisites:
+      - skyline_tourist_seats
+      line: Skyline Tourist Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 13000000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 28800
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: skyline_tourist_tickets
+      displayName: Ticket Deals
+      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      icon: {fileID: 0}
+      prerequisites:
+      - skyline_tourist_seats
+      line: Skyline Tourist Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 13000000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 28800
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.04
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: picnic_coach
+    kind: 0
+    item: {fileID: 11400000, guid: 7ae58ba73939be34aa337f4740cb14ed, type: 2}
+    displayName: 
+    description: "Tourist coach: its seats earn much more on scenic legs (Lakeside
+      \u2194 Watchtower, the Summit line)."
+    icon: {fileID: 0}
+    laneId: tourist
+    tier: 1
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - passenger_coach
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 0
+    moneyCost: 18000
+    materials:
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 5
+    researchSeconds: 1350
+    upgrades:
+    - id: picnic_coach_seats
+      displayName: Seat Layout
+      description: +8% seats per rank (Picnic Coach).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 5400
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 338
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: picnic_coach_comfort
+      displayName: Comfort Fit-out
+      description: +12% comfort. Excludes Ticket Deals.
+      icon: {fileID: 0}
+      prerequisites:
+      - picnic_coach_seats
+      line: Picnic Coach Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 14400
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 675
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: picnic_coach_tickets
+      displayName: Ticket Deals
+      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      icon: {fileID: 0}
+      prerequisites:
+      - picnic_coach_seats
+      line: Picnic Coach Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 14400
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 675
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.04
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  legacySet: {fileID: 0}
+  legacyNodes: []

@@ -12,10 +12,12 @@ namespace TrainIdle.Game.UI
     /// the biggest pop-up fit, optionally snapped to crisp pixel-art steps (<see cref="WidgetLayoutMath"/>).</item>
     /// <item>A "WidgetFrame" holding the strip, map and HUD: width %, left / center / right alignment, lift above the taskbar.</item>
     /// <item>Opacity and fade-when-idle (via a CanvasGroup); hidden in the Editor when minimized.</item>
-    /// <item>Pop-up panels that would stick out of the screen (narrow or off-center frame) are pushed back inside.</item>
+    /// <item>Pop-up panels are kept on screen by <see cref="WidgetHudController"/> (they are movable windows).</item>
     /// </list>
-    /// Everything follows <see cref="WidgetSettingsStore"/> live.
+    /// Everything follows <see cref="WidgetSettingsStore"/> live. Scale and frame also apply in Edit mode, so the
+    /// Scene / Game view shows the widget at the size the game will use.
     /// </summary>
+    [ExecuteAlways]
     [RequireComponent(typeof(Canvas))]
     public sealed class WidgetLayoutController : MonoBehaviour
     {
@@ -26,6 +28,14 @@ namespace TrainIdle.Game.UI
         [Tooltip("Seconds to fade between opacities.")]
         [SerializeField] private float fadeSeconds = 0.35f;
 
+        [Header("Written by the HUD builder")]
+        [Tooltip("Canvas units per art pixel of the UI kit (UiTheme ▸ Pixels Per Unit Multiplier). With Crisp pixels on, the scale is rounded so an art pixel is always a whole number of screen pixels.")]
+        [SerializeField] private float artPixel = 2f;
+        [Tooltip("Room the strip and the biggest window need. The UI gets smaller on screens that don't have it.")]
+        [SerializeField] private Vector2 requiredSize = new Vector2(WidgetLayoutMath.RequiredWidth, WidgetLayoutMath.RequiredHeight);
+        [Tooltip("Narrowest the widget gets: rails, console and a piece of the strip.")]
+        [SerializeField] private float minFrameWidth = WidgetLayoutMath.MinFrameWidth;
+
         private Canvas canvas;
         private CanvasScaler scaler;
         private RectTransform canvasRect;
@@ -33,9 +43,6 @@ namespace TrainIdle.Game.UI
         private float lastDpi;
         private int settingsVersion;
         private int appliedVersion = -1;
-        private readonly Dictionary<RectTransform, Vector2> panelBase = new Dictionary<RectTransform, Vector2>();
-        private readonly List<WidgetPanel> panels = new List<WidgetPanel>();
-        private readonly Vector3[] corners = new Vector3[4];
 
         /// <summary>Canvas scale factor in use (1 = design pixels).</summary>
         public float Scale { get; private set; } = 1f;
@@ -43,6 +50,16 @@ namespace TrainIdle.Game.UI
         public bool ScaleLimited { get; private set; }
         public Vector2 CanvasSize => canvasRect != null ? canvasRect.rect.size : Vector2.zero;
         public RectTransform Frame => frame;
+        public float ArtPixel => artPixel;
+
+        /// <summary>Pixel size of the kit and the room the HUD needs (HUD builder).</summary>
+        public void Configure(float unitsPerArtPixel, Vector2 required, float narrowestFrame)
+        {
+            artPixel = unitsPerArtPixel;
+            requiredSize = required;
+            minFrameWidth = narrowestFrame;
+            appliedVersion = -1;
+        }
 
         private void Awake()
         {
@@ -64,7 +81,10 @@ namespace TrainIdle.Game.UI
 
         private void OnSettingsChanged(WidgetSettings _) => settingsVersion++;
 
-        /// <summary>Puts the strip, map and HUD under one frame we can size and fade (the stand-in desktop stays outside).</summary>
+        /// <summary>
+        /// Puts the strip, map and HUD under one frame we can size and fade (the stand-in desktop stays outside).
+        /// The frame lives in the scene (TrainIdle ▸ Scene ▸ Sync Scene With Game); this only builds it for old scenes.
+        /// </summary>
         private void EnsureFrame()
         {
             if (frame == null)
@@ -91,8 +111,6 @@ namespace TrainIdle.Game.UI
             }
             if (frameGroup == null) frameGroup = frame.GetComponent<CanvasGroup>();
             if (frameGroup == null) frameGroup = frame.gameObject.AddComponent<CanvasGroup>();
-            panels.Clear();
-            panels.AddRange(frame.GetComponentsInChildren<WidgetPanel>(true));
         }
 
         private void LateUpdate()
@@ -100,33 +118,53 @@ namespace TrainIdle.Game.UI
             WidgetSettings s = WidgetSettingsStore.Current;
             DesktopWidgetWindow window = DesktopWidgetWindow.Instance;
             float dpi = window != null ? window.Dpi : (Screen.dpi > 1f ? Screen.dpi : 96f);
+#if UNITY_EDITOR
+            // Edit mode: Screen.dpi is the editor's 96; Windows display scaling is what the game will see.
+            if (!Application.isPlaying) dpi = 96f * UnityEditor.EditorGUIUtility.pixelsPerPoint;
+#endif
+            Vector2Int screen = ScreenSize();
+            if (screen.x <= 0 || screen.y <= 0) return;
 
-            if (Screen.width != lastScreenW || Screen.height != lastScreenH || !Mathf.Approximately(dpi, lastDpi) || appliedVersion != settingsVersion)
+            if (screen.x != lastScreenW || screen.y != lastScreenH || !Mathf.Approximately(dpi, lastDpi) || appliedVersion != settingsVersion)
             {
-                lastScreenW = Screen.width;
-                lastScreenH = Screen.height;
+                lastScreenW = screen.x;
+                lastScreenH = screen.y;
                 lastDpi = dpi;
                 appliedVersion = settingsVersion;
-                ApplyScale(s, dpi);
+                ApplyScale(s, dpi, screen);
             }
             ApplyFrame(s);
+            if (!Application.isPlaying) return;
             ApplyOpacity(s, window);
-            KeepPanelsOnScreen();
         }
 
-        private void ApplyScale(WidgetSettings s, float dpi)
+        /// <summary>The game's screen: in Edit mode the Game view (Screen.* can be the Scene view then).</summary>
+        private static Vector2Int ScreenSize()
         {
-            Scale = WidgetLayoutMath.ResolveScale(Screen.width, Screen.height, dpi, s, out bool limited);
+#if UNITY_EDITOR
+            if (!Application.isPlaying)
+            {
+                Vector2 g = UnityEditor.Handles.GetMainGameViewSize();
+                return new Vector2Int(Mathf.RoundToInt(g.x), Mathf.RoundToInt(g.y));
+            }
+#endif
+            return new Vector2Int(Screen.width, Screen.height);
+        }
+
+        private void ApplyScale(WidgetSettings s, float dpi, Vector2Int screen)
+        {
+            Scale = WidgetLayoutMath.ResolveScale(screen.x, screen.y, dpi, s, out bool limited, artPixel, requiredSize.x, requiredSize.y);
             ScaleLimited = limited;
             if (scaler != null && !Mathf.Approximately(scaler.scaleFactor, Scale)) scaler.scaleFactor = Scale;
+            PixelText.SetCanvasScale(Scale); // letters on whole screen pixels too
         }
 
         private void ApplyFrame(WidgetSettings s)
         {
             if (frame == null || canvasRect == null) return;
             Vector2 size = canvasRect.rect.size;
-            (float x, float w) = WidgetLayoutMath.FrameSpan(size.x, s.widthPercent, s.alignment);
-            float lift = WidgetLayoutMath.ClampLift(size.y, s.liftPixels);
+            (float x, float w) = WidgetLayoutMath.FrameSpan(size.x, s.widthPercent, s.alignment, minFrameWidth);
+            float lift = WidgetLayoutMath.ClampLift(size.y, s.liftPixels, requiredSize.y);
             Vector2 min = new Vector2(x, lift);
             Vector2 max = new Vector2(-(size.x - x - w), 0f);
             if (frame.offsetMin != min) frame.offsetMin = min;
@@ -147,40 +185,8 @@ namespace TrainIdle.Game.UI
             if (frameGroup.blocksRaycasts != interactable) frameGroup.blocksRaycasts = interactable;
         }
 
-        /// <summary>Open pop-ups are nudged back inside the canvas if a narrow / shifted frame pushes them out.</summary>
-        private void KeepPanelsOnScreen()
-        {
-            if (canvasRect == null) return;
-            Rect bounds = canvasRect.rect;
-            foreach (WidgetPanel p in panels)
-            {
-                if (p == null || !p.gameObject.activeSelf) continue;
-                RectTransform rt = p.Rect;
-                if (!panelBase.TryGetValue(rt, out Vector2 basePos))
-                {
-                    basePos = rt.anchoredPosition;
-                    panelBase[rt] = basePos;
-                }
-                if (rt.anchoredPosition != basePos) rt.anchoredPosition = basePos;
-                rt.GetWorldCorners(corners);
-                Vector2 lo = canvasRect.InverseTransformPoint(corners[0]);
-                Vector2 hi = canvasRect.InverseTransformPoint(corners[2]);
-                Vector2 shift = Vector2.zero;
-                if (hi.x > bounds.xMax) shift.x = bounds.xMax - hi.x;
-                if (lo.x + shift.x < bounds.xMin) shift.x = bounds.xMin - lo.x;
-                if (hi.y > bounds.yMax) shift.y = bounds.yMax - hi.y;
-                if (shift != Vector2.zero)
-                {
-                    // The panel's parent may be scaled differently from the canvas; convert the shift into its space.
-                    Vector3 worldShift = canvasRect.TransformVector(shift);
-                    Vector3 localShift = rt.parent != null ? rt.parent.InverseTransformVector(worldShift) : worldShift;
-                    rt.anchoredPosition = basePos + new Vector2(Mathf.Round(localShift.x), Mathf.Round(localShift.y));
-                }
-            }
-        }
-
-        /// <summary>Human-readable scale for Settings ("1.5× (150%)").</summary>
+        /// <summary>Human-readable scale for Settings ("1.2×, 3 screen pixels per art pixel").</summary>
         public string DescribeScale() =>
-            $"{Scale:0.##}× of the design size{(ScaleLimited ? " (reduced to fit the screen)" : "")}";
+            $"{Scale:0.##}× · {Scale * artPixel:0.#} screen pixels per art pixel{(ScaleLimited ? " (reduced to fit the screen)" : "")}";
     }
 }

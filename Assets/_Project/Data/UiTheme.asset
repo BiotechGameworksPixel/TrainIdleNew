@@ -12,69 +12,111 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb122e87ea81ff04a851984571252cef, type: 3}
   m_Name: UiTheme
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTheme
-  panelFrame: {fileID: 21300000, guid: 0de4cf48395f6254cb3e19d93376289e, type: 3}
-  panelInset: {fileID: 21300000, guid: 845a79806d5d81d458af1bcf9cbec505, type: 3}
-  panelTitleTab: {fileID: 21300000, guid: 61542a7b13efdfd4aaa191745cd15c51, type: 3}
-  panelCloseButton: {fileID: 21300000, guid: cfc55f13cf34e804bab56902ba399324, type: 3}
-  toastBackground: {fileID: 21300000, guid: 9825d5afa4dba0747bc10a663cfb9aad, type: 3}
-  buttonPrimary: {fileID: 21300000, guid: 6e9fd8414c703384eb8220345cebf6f8, type: 3}
-  buttonSecondary: {fileID: 21300000, guid: 332ad0909a79c264995011ec0628a1da, type: 3}
-  buttonDanger: {fileID: 21300000, guid: a6127a1ed4e50e74ab126c4d1951da65, type: 3}
-  buttonAccent: {fileID: 21300000, guid: 755dcb03da9da6a48a95985dd64996b4, type: 3}
-  buttonDisabled: {fileID: 21300000, guid: 25cf51cab441fb44088a1755bbdcf6e0, type: 3}
-  railFrame: {fileID: 21300000, guid: cc93c32ce679e114bbb09ad88ae03340, type: 3}
-  railButton: {fileID: 21300000, guid: 957f62f7abbbc2d4e9400c0f59be6c56, type: 3}
-  railButtonActive: {fileID: 21300000, guid: 29908e79eb7524949a0a8d1266d625b4, type: 3}
-  iconProfile: {fileID: 21300000, guid: 3f4fd8cf47fdba44e8d3499e1aac9754, type: 3}
-  iconShop: {fileID: 21300000, guid: 74213a9d72dd20b4e9da6e2eb28ad325, type: 3}
-  iconQuests: {fileID: 21300000, guid: 62423e2f05cca0a4d9734d15877d9ced, type: 3}
-  iconSettings: {fileID: 21300000, guid: 8cc3cd7413680594796eac8d84a329d2, type: 3}
-  iconHide: {fileID: 21300000, guid: d40017418ded3fe4295a0dd5bd883c14, type: 3}
-  iconLock: {fileID: 21300000, guid: a1d77ee560c083e4296409f2d86d556e, type: 3}
-  iconPin: {fileID: 21300000, guid: 40afea9ab61933d4bb5e0cee460d3e65, type: 3}
-  iconInventory: {fileID: 21300000, guid: 0cfc7a1742a5f7344874331c31ebf800, type: 3}
-  iconTrain: {fileID: 21300000, guid: 69d0753f8de2742489f9db893d4ab946, type: 3}
-  iconFreeSlot: {fileID: 21300000, guid: 8af9ffd63134600449d832a509f6d7e2, type: 3}
-  iconSwitchTrain: {fileID: 21300000, guid: 84f157781afc5ba4592dbc8b71280960, type: 3}
-  badge: {fileID: 21300000, guid: b135db2fe854692468609e9ab1d6df0e, type: 3}
-  iconResearch: {fileID: 21300000, guid: ae7fda68bca4d104d9feed3cea70fdfc, type: 3}
-  iconCycleTrain: {fileID: 21300000, guid: e64f8714868031c42b0576123c0d9d1b, type: 3}
-  techCardLocked: {fileID: 21300000, guid: ea60d9a89f44cf04f87a409db3747bb1, type: 3}
-  techCardAvailable: {fileID: 21300000, guid: 18fcd10c5ab53b34384191d64fe4674b, type: 3}
-  techCardResearching: {fileID: 21300000, guid: 3c9c8aeebf0741542a1e5e820d350f31, type: 3}
-  techCardResearched: {fileID: 21300000, guid: 795dfc20d80e36a41a2b36bd7a45123b, type: 3}
-  techCardSelected: {fileID: 21300000, guid: 73fed2068ebb8b8429d571090a516f83, type: 3}
-  techConnector: {fileID: 21300000, guid: a480bda3401640949a1106deb1b887f0, type: 3}
-  techConnectorActive: {fileID: 21300000, guid: 1493010c309f452478888cc67c5b6eb5, type: 3}
-  techConnectorAnyOf: {fileID: 21300000, guid: aaac90ea903a6cd47875011fc267e4a2, type: 3}
-  techEraFrame: {fileID: 21300000, guid: d2821f16998f8914089b9292517926ea, type: 3}
-  techLaneHeader: {fileID: 21300000, guid: 25cfa9fd2600dd44ca4d2f618ae2865f, type: 3}
-  listRow: {fileID: 21300000, guid: 4cfbe75ad6861e94e9b576e5fcefde06, type: 3}
-  listRowHighlight: {fileID: 21300000, guid: 92afc935ba6464f4895b478cf0da9683, type: 3}
-  itemSlot: {fileID: 21300000, guid: 50dd93269088f394c9dcd26d0f0418c0, type: 3}
-  barBackground: {fileID: 21300000, guid: b697dbdb26ca683488a580eb33b9f207, type: 3}
-  barFillCondition: {fileID: 21300000, guid: 3a980828414d03748a3ed565ac9f7543, type: 3}
-  barFillProgress: {fileID: 21300000, guid: 7a14bb52bc44feb4b81e0c5a097707e1, type: 3}
-  barFillDeliveries: {fileID: 21300000, guid: 3e741ff1db82ac042a8b27b42c33ae40, type: 3}
-  barFillMaterials: {fileID: 21300000, guid: c3cb8222a746acf4caa3b1a9ac9a32d9, type: 3}
-  barFillOverload: {fileID: 21300000, guid: ed0a411d6b01ac84ab1441af8867ca84, type: 3}
-  barMarker: {fileID: 21300000, guid: 965070e8d7fd54e459c452d3fbaeb2de, type: 3}
-  mapRouteIcon: {fileID: 21300000, guid: 062fda09ef407624cad19afbc1f27a3c, type: 3}
-  mapMoneyTab: {fileID: 21300000, guid: 7b36c9805930f7b4db08040ae7c651ed, type: 3}
-  mapScreen: {fileID: 21300000, guid: 9b37c0e273f70a2479ac2a0eb65c8e43, type: 3}
+  pixelsPerUnitMultiplier: 0.8
+  panelFrame: {fileID: 21300000, guid: 9ec09897d0bf56b45bb02800f9d5aa3a, type: 3}
+  closeButton:
+    normal: {fileID: -307192977, guid: bdec4edf9d2fb484785408f1b139692e, type: 3}
+    hover: {fileID: -1328130656, guid: bdec4edf9d2fb484785408f1b139692e, type: 3}
+    pressed: {fileID: -1877071848, guid: bdec4edf9d2fb484785408f1b139692e, type: 3}
+  namePlate: {fileID: -215225177, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+  buttonGo:
+    normal: {fileID: 1048853791, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    hover: {fileID: 1964125030, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    pressed: {fileID: -1812416593, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+  buttonNeutral:
+    normal: {fileID: -1872742380, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    hover: {fileID: 646667442, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    pressed: {fileID: -1303712088, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+  buttonOpen:
+    normal: {fileID: -1952440917, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    hover: {fileID: 144502798, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    pressed: {fileID: -862641873, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+  buttonDanger:
+    normal: {fileID: 1793552866, guid: c62fbd9176895284b9ac91f01ee07ede, type: 3}
+    hover: {fileID: -1272689208, guid: c62fbd9176895284b9ac91f01ee07ede, type: 3}
+    pressed: {fileID: 174702151, guid: c62fbd9176895284b9ac91f01ee07ede, type: 3}
+  buttonMain:
+    normal: {fileID: -456087424, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+    hover: {fileID: 865984621, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+    pressed: {fileID: 1639910590, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+  buttonOff: {fileID: 21300000, guid: e0a133b165e79ce419b8d0100e7e96fc, type: 3}
+  squareButton:
+    normal: {fileID: -1259096400, guid: a265473e99c650a4b9fb12d9d337e912, type: 3}
+    hover: {fileID: -1807960277, guid: a265473e99c650a4b9fb12d9d337e912, type: 3}
+    pressed: {fileID: -878901408, guid: a265473e99c650a4b9fb12d9d337e912, type: 3}
+  arrowLeft:
+    normal: {fileID: 506673591, guid: 21cabf59ee8f8f64d80c5771cc35a94b, type: 3}
+    hover: {fileID: 1924784565, guid: 21cabf59ee8f8f64d80c5771cc35a94b, type: 3}
+    pressed: {fileID: 703199841, guid: 21cabf59ee8f8f64d80c5771cc35a94b, type: 3}
+  arrowRight:
+    normal: {fileID: 1571155622, guid: 21cabf59ee8f8f64d80c5771cc35a94b, type: 3}
+    hover: {fileID: 112396486, guid: 21cabf59ee8f8f64d80c5771cc35a94b, type: 3}
+    pressed: {fileID: -1446522114, guid: 21cabf59ee8f8f64d80c5771cc35a94b, type: 3}
+  checkboxOff: {fileID: 967540310, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+  checkboxOn: {fileID: -573980792, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+  sliderKnob:
+    normal: {fileID: 1234302028, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+    hover: {fileID: -1138342342, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+    pressed: {fileID: -1138342342, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+  scrollTrack: {fileID: 241150721, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+  scrollHandle:
+    normal: {fileID: 1952848628, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+    hover: {fileID: 242845529, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+    pressed: {fileID: 242845529, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+  barEmpty: {fileID: 301630552, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+  barFill: {fileID: -604364473, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+  barFillGood: {fileID: 21300000, guid: 7b84eab018623ae4a8f51e34ea905600, type: 3}
+  barFillInfo: {fileID: 21300000, guid: 72b48c5bc315dfa4eb02e68a1eb31144, type: 3}
+  barFillBad: {fileID: 21300000, guid: eb5043e781a58ed4288f0f9a06d4b463, type: 3}
+  barTick: {fileID: 21300000, guid: 75f5a9a35589eec4da20a087c55755f8, type: 3}
+  row: {fileID: 21300000, guid: 51e515dd6f12d374f8cd0bffe8175274, type: 3}
+  rowHighlight: {fileID: 21300000, guid: c48e6386da6e53843b47f526c1dfdf29, type: 3}
+  iconPlate: {fileID: 21300000, guid: 6d6c9069f42a81b41aae01ab4e41686c, type: 3}
+  outline: {fileID: 21300000, guid: 6e5a3087cce71184a8dd4f07eb5ff3c0, type: 3}
+  badge: {fileID: 21300000, guid: bdbf80f48a771b9488bd4383752453de, type: 3}
+  badgeSmall: {fileID: 21300000, guid: c955c911341a84e4f92ae15641326b11, type: 3}
+  iconProfile: {fileID: 1746611013, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
+  iconShop: {fileID: -340637059, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
+  iconQuests: {fileID: -609528951, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
+  iconSettings: {fileID: 1372944373, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
+  iconMap: {fileID: -1378122274, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
+  iconLines: {fileID: -1545192193, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
+  iconInventory: {fileID: -775622054, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
+  iconResearch: {fileID: 103725138, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
+  signPlus: {fileID: -982951697, guid: 10717f94277c77349857e8ec0fe0fe91, type: 3}
+  signMinus: {fileID: -162976664, guid: 10717f94277c77349857e8ec0fe0fe91, type: 3}
+  signFit: {fileID: 1606982440, guid: 10717f94277c77349857e8ec0fe0fe91, type: 3}
+  signHide: {fileID: 1013807005, guid: 10717f94277c77349857e8ec0fe0fe91, type: 3}
+  signLock: {fileID: 294489379, guid: 10717f94277c77349857e8ec0fe0fe91, type: 3}
+  signPin: {fileID: -512865695, guid: 10717f94277c77349857e8ec0fe0fe91, type: 3}
+  consoleRail: {fileID: -358702981, guid: 1e06da1ab0029c24f83e9a55ed205eae, type: 3}
+  consoleControl: {fileID: -498286824, guid: 1e06da1ab0029c24f83e9a55ed205eae, type: 3}
+  consoleMap: {fileID: 828180288, guid: 1e06da1ab0029c24f83e9a55ed205eae, type: 3}
+  consoleMapRim: {fileID: 432865312, guid: 936f0544aa94e234eb3f3397b593b3ed, type: 3}
+  consoleScreen: {fileID: -1613889328, guid: 936f0544aa94e234eb3f3397b593b3ed, type: 3}
+  techPlate: {fileID: 21300000, guid: ee428121d2956d04f9197182ba5e5cf6, type: 3}
+  pipe: {fileID: 21300000, guid: b676af9f80cf67948bb548c75bdec4f6, type: 3}
+  pipeLit: {fileID: 21300000, guid: 163d741d9cbb6654e88184966df1a4de, type: 3}
+  pipeDotted: {fileID: 21300000, guid: c033a426329bbe349aa0733cbe8a3d88, type: 3}
+  eraFrame: {fileID: 21300000, guid: 0168cb6e999889f42a58a4eedb9bf8bf, type: 3}
   mapTrackLine: {fileID: 21300000, guid: d496be16f3f50154ab838961b5654324, type: 3}
   mapRouteHighlight: {fileID: 21300000, guid: 60a230a5ff6fd494b8c1d35984131a94, type: 3}
-  controlPanelBody: {fileID: 21300000, guid: 6ba8a9c9fd0984a478286decc1f4b6e6, type: 3}
-  controlPanelSlider: {fileID: 21300000, guid: b421399dc1d88f241967b22fd8f3abfc, type: 3}
-  controlPanelLamp: {fileID: 21300000, guid: 6727a8caccd58e744974bdd904ccb226, type: 3}
-  controlPanelGauge: {fileID: 21300000, guid: 5813fa1a70380a7408782a183aaa215d, type: 3}
-  controlPanelLever: {fileID: 21300000, guid: 7f050ca2aca0f7141ae587c0e4c2977f, type: 3}
   stripBottomBar: {fileID: 21300000, guid: 7d99adcede1fe3d49abfb1d6c2da6a2e, type: 3}
   stripBallast: {fileID: 21300000, guid: ce7a0f61494b67f43a04a65d1f3f8466, type: 3}
   skyStar: {fileID: 21300000, guid: fed36368c576985499a27e7bdff6e9d8, type: 3}
-  font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-  textMain: {r: 0.95, g: 0.93, b: 0.9, a: 1}
-  textMuted: {r: 0.81, g: 0.78, b: 0.85, a: 1}
-  textAccent: {r: 1, g: 0.76, b: 0.48, a: 1}
-  textGood: {r: 0.55, g: 0.86, b: 0.6, a: 1}
-  textBad: {r: 1, g: 0.6, b: 0.54, a: 1}
+  font: {fileID: 11400000, guid: e86ee8200f9ed054dba7532925679ae0, type: 2}
+  fontEdge: {fileID: 2100000, guid: 062e5a46b71ea794b977c4140d8c94fa, type: 2}
+  fontOutline: {fileID: 2100000, guid: 3c7482ed70599a34e8dd4765c9175b12, type: 2}
+  textFont: {fileID: 11400000, guid: 0c4b4f0805932d54b88b9c990e3eb56f, type: 2}
+  textFontEdge: {fileID: 2100000, guid: 1a5896a9998139a4fb0bb37b9f0b6953, type: 2}
+  textFontOutline: {fileID: 2100000, guid: 3e6b7c0fe0fed0646990f424913ce9b0, type: 2}
+  textPixel: 0.6666667
+  titlePixel: 1
+  textMain: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
+  textMuted: {r: 0.2509804, g: 0.1764706, b: 0.21568628, a: 1}
+  textAccent: {r: 0.41568628, g: 0.16470589, b: 0.07058824, a: 1}
+  textLight: {r: 1, g: 0.98039216, b: 0.9411765, a: 1}
+  textLightMuted: {r: 0.9019608, g: 0.8627451, b: 0.89411765, a: 1}
+  textEdge: {r: 0.14117648, g: 0.09411765, b: 0.14901961, a: 1}
+  textOff: {r: 0.37254903, g: 0.2901961, b: 0.28235295, a: 1}
+  textOnPlate: {r: 0.16470589, g: 0.07058824, b: 0.09411765, a: 1}

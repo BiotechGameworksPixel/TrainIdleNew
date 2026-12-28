@@ -15,8 +15,10 @@ namespace TrainIdle.Data
         [SerializeField] private WagonKind kind;
 
         [Header("Pixel Art & Scene Visuals")]
-        [Tooltip("Side-view pixel-art sprite rendered behind the locomotive in the bottom train strip.")]
+        [Tooltip("Side-view pixel-art sprite rendered behind the locomotive in the bottom train strip (the first animation frame when Look has frames).")]
         [SerializeField] private Sprite sideViewSprite;
+        [Tooltip("Frames (optional animated wheels), how they play, raise and join offset. Easiest: Tech Tree Designer ▸ select the box ▸ Look.")]
+        [SerializeField] private TrainSpriteLook look = new TrainSpriteLook();
         [Tooltip("Optional custom prefab override (must have WagonVisualView). Leave empty to use PF_WagonView.")]
         [SerializeField] private GameObject visualPrefabOverride;
         [Tooltip("On-screen size in reference UI pixels (1920x1080 canvas).")]
@@ -57,13 +59,27 @@ namespace TrainIdle.Data
         public TrainSetDef Set => set;
         public WagonCategory Category => category;
         public WagonKind Kind => kind;
-        public Sprite SideViewSprite => sideViewSprite;
+        /// <summary>Still sprite: the first animation frame, else the side-view sprite.</summary>
+        public Sprite SideViewSprite => look != null && look.FirstFrame != null ? look.FirstFrame : sideViewSprite;
+        public TrainSpriteLook Look => look ??= new TrainSpriteLook();
+
+        /// <summary>Editor helper: replace the frames (the first also becomes the side-view sprite).</summary>
+        public void SetFrames(IList<Sprite> frames)
+        {
+            Look.frames = frames != null ? new List<Sprite>(frames) : new List<Sprite>();
+            if (Look.FirstFrame != null) sideViewSprite = Look.FirstFrame;
+        }
         public GameObject VisualPrefabOverride => visualPrefabOverride;
         public Vector2 VisualSize => visualSize.sqrMagnitude > 1f ? visualSize : new Vector2(120f, 64f);
         public Color VisualTint => visualTint;
         public float CouplerGap => couplerGap;
         public float Capacity => capacity;
         public float Comfort => comfort;
+        /// <summary>
+        /// Cargo wagons: how gently they carry goods (1 = a plain boxcar, below 1 = rough flatbeds and hoppers,
+        /// above 1 = padded / insulated vans). Stored in the comfort field. Matters at towns that want careful cargo.
+        /// </summary>
+        public float Care => category == WagonCategory.Cargo ? (comfort > 0f ? comfort : 1f) : 1f;
         public double PassiveIncome => passiveIncome;
         public int RequiredRailLevel => requiredRailLevel;
         public double CraftMoney => craftMoney;

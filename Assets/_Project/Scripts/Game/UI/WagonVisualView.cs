@@ -18,6 +18,23 @@ namespace TrainIdle.Game.UI
         public UnityEngine.UI.Image BodyImage => bodyImage;
         public WagonDef PreviewDefinition => previewDefinition;
 
+        private float animPhase;
+        private int shownFrame = -1;
+
+        /// <summary>Plays the Look frames, if the wagon has more than one.</summary>
+        public void TickAnimation(float dt, float groundSpritePxPerSec, bool moving)
+        {
+            if (previewDefinition == null || bodyImage == null) return;
+            TrainSpriteLook look = previewDefinition.Look;
+            if (look.FrameCount < 2) return;
+            animPhase += look.FramesPerSecond(groundSpritePxPerSec, moving) * dt;
+            if (animPhase > 1e6f) animPhase -= 1e6f;
+            int f = Mathf.FloorToInt(animPhase);
+            if (f == shownFrame) return;
+            shownFrame = f;
+            bodyImage.sprite = look.GetFrame(f, previewDefinition.SideViewSprite);
+        }
+
         public void ConfigureReferences(RectTransform root, UnityEngine.UI.Image body)
         {
             rootRect = root;
@@ -39,6 +56,7 @@ namespace TrainIdle.Game.UI
                     bodyImage.sprite = def.SideViewSprite;
                 bodyImage.color = def.VisualTint;
             }
+            shownFrame = -1;
         }
     }
 }

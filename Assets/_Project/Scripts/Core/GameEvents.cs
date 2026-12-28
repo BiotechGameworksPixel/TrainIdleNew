@@ -7,15 +7,20 @@ namespace TrainIdle.Core
 
         public readonly struct GameSaved { }
 
+        /// <summary>The disk refused the save (full, write-protected). Published once until saving works again.</summary>
+        public readonly struct SaveFailed
+        {
+            public readonly string Reason;
+            public SaveFailed(string reason) { Reason = reason; }
+        }
+
         public readonly struct OfflineProgressApplied
         {
             /// <summary>Real seconds the player was away.</summary>
             public readonly double AwaySeconds;
 
-            /// <summary>Seconds that were actually simulated (away time clamped to the offline cap).</summary>
+            /// <summary>Seconds that were actually simulated (less than the time away, see <see cref="OfflineProgress"/>).</summary>
             public readonly double SimulatedSeconds;
-
-            public bool WasCapped => SimulatedSeconds < AwaySeconds;
 
             public OfflineProgressApplied(double awaySeconds, double simulatedSeconds)
             {

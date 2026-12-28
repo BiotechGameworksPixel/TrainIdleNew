@@ -60,6 +60,9 @@ namespace TrainIdle.EditorTools
         /// Pacing (legs ~6 min, ~10 trips per line per hour): Lv.2 (2nd line) after the first contracts (~20–30 min),
         /// a 3rd line around the Tier 1 research, 4–5 lines in the Tier 2–3 range, ~9 lines at the end of the table.
         /// </summary>
+        /// <summary>Total XP per level (2026-12 playtest: early lines stay quick, Lv.15 takes about a week of widget play).</summary>
+        public static readonly long[] FactoryXp = { 0, 40, 110, 220, 450, 900, 1600, 2600, 4000, 6000, 9000, 18000, 30000, 48000, 72000 };
+
         private static void Fill(ManagerLevelsDef t)
         {
             t.xpPerTrip = 3;
@@ -77,17 +80,17 @@ namespace TrainIdle.EditorTools
                 L(40, "Conductor", lines: 1),
                 L(110, null, slots: 1),
                 L(220, "Senior Conductor", lines: 1, autoRepair: true),
-                L(380, null, speed: 0.10f, money: 500d),
-                L(600, "Dispatcher", lines: 1),
-                L(900, null, slots: 1),
-                L(1300, "Senior Dispatcher", lines: 1),
-                L(1800, null, speed: 0.10f, money: 5000d),
-                L(2400, "Line Manager", lines: 1),
-                L(3200, null, slots: 1),
-                L(4200, "Network Manager", lines: 1),
-                L(5500, null, speed: 0.15f, money: 25000d),
-                L(7000, "Rail Baron", lines: 1),
-                L(9000, "Railway Tycoon", lines: 1, slots: 1),
+                L(450, null, speed: 0.10f, money: 3000d),
+                L(900, "Dispatcher", lines: 1),
+                L(1600, null, slots: 1),
+                L(2600, "Senior Dispatcher", lines: 1),
+                L(4000, null, speed: 0.10f, money: 150000d),
+                L(6000, "Line Manager", lines: 1),
+                L(9000, null, slots: 1),
+                L(18000, "Network Manager", lines: 1),
+                L(30000, null, speed: 0.15f, money: 3000000d),
+                L(48000, "Rail Baron", lines: 1),
+                L(72000, "Railway Tycoon", lines: 1, slots: 1),
             };
         }
 

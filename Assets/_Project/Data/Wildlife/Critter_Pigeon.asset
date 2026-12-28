@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 715e27d5b1da0804ea28fc0b4838d55c, type: 3}
+  m_Name: Critter_Pigeon
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.CritterDef
+  displayName: Pigeon
+  idle:
+    frames:
+    - {fileID: 21300000, guid: b218b24bae2fc94408cada6c6f27d66f, type: 3}
+    - {fileID: 21300000, guid: b218b24bae2fc94408cada6c6f27d66f, type: 3}
+    - {fileID: 21300000, guid: b218b24bae2fc94408cada6c6f27d66f, type: 3}
+    - {fileID: 21300000, guid: b218b24bae2fc94408cada6c6f27d66f, type: 3}
+    - {fileID: 21300000, guid: b218b24bae2fc94408cada6c6f27d66f, type: 3}
+    - {fileID: 21300000, guid: b218b24bae2fc94408cada6c6f27d66f, type: 3}
+    - {fileID: 21300000, guid: b218b24bae2fc94408cada6c6f27d66f, type: 3}
+    - {fileID: 21300000, guid: ad1f0f4e271234e41b714c7c18f2eea4, type: 3}
+    fps: 4
+    loop: 1
+  fidgets:
+  - frames:
+    - {fileID: 21300000, guid: 5a813b1e3b266624aae86d41c9e0a239, type: 3}
+    - {fileID: 21300000, guid: 8cf33a563ab544545a74052adfd5011e, type: 3}
+    - {fileID: 21300000, guid: 5a813b1e3b266624aae86d41c9e0a239, type: 3}
+    - {fileID: 21300000, guid: 8cf33a563ab544545a74052adfd5011e, type: 3}
+    - {fileID: 21300000, guid: 5a813b1e3b266624aae86d41c9e0a239, type: 3}
+    fps: 8
+    loop: 0
+  - frames:
+    - {fileID: 21300000, guid: a98479d570eda304898d47d14da445ab, type: 3}
+    - {fileID: 21300000, guid: a98479d570eda304898d47d14da445ab, type: 3}
+    - {fileID: 21300000, guid: a98479d570eda304898d47d14da445ab, type: 3}
+    - {fileID: 21300000, guid: a98479d570eda304898d47d14da445ab, type: 3}
+    - {fileID: 21300000, guid: a98479d570eda304898d47d14da445ab, type: 3}
+    - {fileID: 21300000, guid: a98479d570eda304898d47d14da445ab, type: 3}
+    fps: 4
+    loop: 0
+  fidgetEveryMin: 1.5
+  fidgetEveryMax: 5
+  fly:
+    frames:
+    - {fileID: 21300000, guid: 3ddd1420ba51fee4fb68ac37a139597d, type: 3}
+    - {fileID: 21300000, guid: 4046cd530f7a61f44a5ef25c7873c5f1, type: 3}
+    - {fileID: 21300000, guid: 97052d5402e830d42aa43a2b902b214c, type: 3}
+    - {fileID: 21300000, guid: 4046cd530f7a61f44a5ef25c7873c5f1, type: 3}
+    fps: 12
+    loop: 1
+  spritesFaceRight: 1
+  scale: 2
+  shadeJitter: 0.08
+  reactMin: 0.05
+  reactMax: 0.6
+  speedMin: 110
+  speedMax: 160
+  climb: 0.8
+  takeoffTime: 0.4
+  wobble: 3
+  wobbleRate: 2.2
+  landingSpeed: 85

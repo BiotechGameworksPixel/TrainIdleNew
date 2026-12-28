@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b601fc1485690c14682717e1c8aa5570, type: 3}
+  m_Name: Quest_DieselPioneers
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.QuestDef
+  id: diesel_pioneers
+  displayName: Diesel Pioneers
+  description: Deliver 400 Resin Lumber for the new diesel depot.
+  icon: {fileID: 21300000, guid: 0f17d87608a96774090a155a94acf63b, type: 3}
+  prerequisites:
+  - {fileID: 11400000, guid: ca027e8563122254b9a3779b6bb662b1, type: 2}
+  - {fileID: 11400000, guid: 58a2c28b9eddf134492deaaf3be45793, type: 2}
+  objectives:
+  - type: 0
+    resource: {fileID: 11400000, guid: 8688fddcad100e34abb15efdf9824d7a, type: 2}
+    amount: 1500
+  consumeGatheredResourcesOnClaim: 0
+  rewardMoney: 1500000
+  rewardXp: 150
+  rewardResources:
+  - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+    amount: 30
+  - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+    amount: 30

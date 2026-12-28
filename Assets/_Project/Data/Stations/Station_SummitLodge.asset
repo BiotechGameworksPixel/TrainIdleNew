@@ -25,6 +25,13 @@ MonoBehaviour:
   buildingPrefabOverride: {fileID: 0}
   buildingSize: {x: 248, y: 112}
   buildingTint: {r: 1, g: 1, b: 1, a: 1}
+  buildingKit: {fileID: 0}
+  buildingStyles:
+  - plaster
+  buildingSeed: 0
+  noBirds: 0
+  wildlifeOverride: {fileID: 0}
+  birdPerches: []
   supplies:
   - {fileID: 11400000, guid: 8b4a35c0477397545b01a8bf70ff2bca, type: 2}
   demands:
@@ -35,7 +42,13 @@ MonoBehaviour:
   maxTownLevel: 10
   requiredWelfareLevel: 2
   unlockQuests: []
-  passengerVolumeMultiplier: 0.8
-  passengerLuxuryMultiplier: 1.6
+  townTraits: 06000000
+  passengerLean: -0.7
+  cargoLean: -0.65
+  passengerDemand: 1
+  cargoDemand: 0.7
+  poshPerLevel: 0.03
+  passengerVolumeMultiplier: 1
+  passengerLuxuryMultiplier: 1
   canCraftLocomotives: 0
   requiredWelfareToCraft: 0

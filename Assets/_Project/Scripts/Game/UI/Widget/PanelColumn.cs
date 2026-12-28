@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 namespace TrainIdle.Game.UI
@@ -9,13 +10,13 @@ namespace TrainIdle.Game.UI
     /// </summary>
     public sealed class PanelColumn : MonoBehaviour
     {
-        [SerializeField] private UnityEngine.UI.Text header;
-        [SerializeField] private UnityEngine.UI.Text info;
+        [SerializeField] private TMP_Text header;
+        [SerializeField] private TMP_Text info;
         [SerializeField] private UiBar bar;
         [SerializeField] private GameObject listRoot;
         [SerializeField] private RectTransform rowsContent;
         [SerializeField] private UiListRow rowPrefab;
-        [SerializeField] private UnityEngine.UI.Text emptyHint;
+        [SerializeField] private TMP_Text emptyHint;
         [SerializeField] private GameObject footerRoot;
         [SerializeField] private UiButton[] footerButtons = new UiButton[0];
 
@@ -25,8 +26,8 @@ namespace TrainIdle.Game.UI
         public UiBar Bar => bar;
         public int FooterCount => footerButtons != null ? footerButtons.Length : 0;
 
-        public void Configure(UnityEngine.UI.Text headerText, UnityEngine.UI.Text infoText, UiBar columnBar,
-            GameObject list, RectTransform content, UiListRow prefab, UnityEngine.UI.Text empty,
+        public void Configure(TMP_Text headerText, TMP_Text infoText, UiBar columnBar,
+            GameObject list, RectTransform content, UiListRow prefab, TMP_Text empty,
             GameObject footer, UiButton[] buttons)
         {
             header = headerText; info = infoText; bar = columnBar; listRoot = list; rowsContent = content;

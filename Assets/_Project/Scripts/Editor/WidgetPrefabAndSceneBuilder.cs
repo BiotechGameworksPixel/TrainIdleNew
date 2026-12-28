@@ -180,8 +180,8 @@ namespace TrainIdle.EditorTools
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 54f),
                 new Vector2(196f, 22f), new Vector2(0.5f, 0f), raycastTarget: false,
                 sprite: sprites.UiPanel9Slice, sliced: true);
-            UnityEngine.UI.Text signTxt = UiBuilder.CreateText("SignLabel", signBg.transform, "OAKRIDGE DEPOT", 11,
-                new Color(0.96f, 0.93f, 0.82f), TextAnchor.MiddleCenter, FontStyle.Bold);
+            TMPro.TextMeshProUGUI signTxt = UiBuilder.CreateText("SignLabel", signBg.transform, "OAKRIDGE DEPOT", 11,
+                new Color(0.96f, 0.93f, 0.82f), TextAnchor.MiddleCenter);
 
             StationVisualView view = go.AddComponent<StationVisualView>();
             view.ConfigureReferences(rt, bldg, signBg, signTxt);
@@ -222,8 +222,8 @@ namespace TrainIdle.EditorTools
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero,
                 new Vector2(146f, 20f), new Vector2(0.5f, 1f), raycastTarget: false,
                 sprite: sprites.UiCard9Slice, sliced: true);
-            UnityEngine.UI.Text promptLbl = UiBuilder.CreateText("PromptLabel", badgeBg.transform, "★ 1x Scrap Steel", 10,
-                new Color(1.00f, 0.88f, 0.36f, 1f), TextAnchor.MiddleCenter, FontStyle.Bold);
+            TMPro.TextMeshProUGUI promptLbl = UiBuilder.CreateText("PromptLabel", badgeBg.transform, "★ 1x Scrap Steel", 10,
+                new Color(1.00f, 0.88f, 0.36f, 1f), TextAnchor.MiddleCenter);
 
             GroundPickupVisualView view = go.AddComponent<GroundPickupVisualView>();
             view.ConfigureReferences(rt, btn, crateImg, itemOverlay, badgeBg, promptLbl);
@@ -248,8 +248,8 @@ namespace TrainIdle.EditorTools
             UnityEngine.UI.Button btn = go.AddComponent<UnityEngine.UI.Button>();
             btn.targetGraphic = icon;
 
-            UnityEngine.UI.Text lbl = UiBuilder.CreateText("CityName", rt, "City Name", 10,
-                new Color(0.10f, 0.14f, 0.08f), TextAnchor.UpperCenter, FontStyle.Bold);
+            TMPro.TextMeshProUGUI lbl = UiBuilder.CreateText("CityName", rt, "City Name", 10,
+                new Color(0.10f, 0.14f, 0.08f), TextAnchor.UpperCenter);
             lbl.rectTransform.anchorMin = new Vector2(0.5f, 0f);
             lbl.rectTransform.anchorMax = new Vector2(0.5f, 0f);
             lbl.rectTransform.pivot = new Vector2(0.5f, 1f);
@@ -281,47 +281,11 @@ namespace TrainIdle.EditorTools
             root.sizeDelta = new Vector2(0f, 230f);
             go.AddComponent<UnityEngine.UI.RectMask2D>();
 
-            // 1. Far Mountains
-            RectTransform mountainLayer = UiBuilder.CreateRect("MountainLayer", root,
-                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 52f), new Vector2(0f, 150f), new Vector2(0f, 0f));
+            // Scenery: the layered parallax background (ParallaxBackgroundView, added by WidgetHudBuilder) — the old
+            // single-sprite mountain / cloud / tree layers are gone.
             List<RectTransform> mountains = new List<RectTransform>();
-            for (int i = 0; i < 9; i++)
-            {
-                float scale = 0.85f + (i * 19 % 35) / 100f;
-                Color tint = i % 2 == 0 ? Color.white : new Color(0.86f, 0.84f, 0.88f, 1f);
-                UnityEngine.UI.Image peak = UiBuilder.CreatePanel($"Mountain_{i}", mountainLayer, tint,
-                    new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(i * 240f, 0f),
-                    new Vector2(Mathf.Round(228f * scale), Mathf.Round(132f * scale)),
-                    new Vector2(0f, 0f), raycastTarget: false, sprite: sprites.BgMountain);
-                mountains.Add(peak.rectTransform);
-            }
-
-            // 2. Drifting Clouds
-            RectTransform cloudLayer = UiBuilder.CreateRect("CloudLayer", root,
-                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 132f), new Vector2(0f, 80f), new Vector2(0f, 0f));
             List<RectTransform> clouds = new List<RectTransform>();
-            for (int i = 0; i < 6; i++)
-            {
-                UnityEngine.UI.Image cloud = UiBuilder.CreatePanel($"Cloud_{i}", cloudLayer, Color.white,
-                    new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(i * 340f + 80f, (i % 2) * 18f),
-                    new Vector2(136f, 44f), new Vector2(0f, 0f), raycastTarget: false, sprite: sprites.BgCloud);
-                clouds.Add(cloud.rectTransform);
-            }
-
-            // 3. Pine Forest Layer
-            RectTransform treeLayer = UiBuilder.CreateRect("TreeLayer", root,
-                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 52f), new Vector2(0f, 90f), new Vector2(0f, 0f));
             List<RectTransform> trees = new List<RectTransform>();
-            for (int i = 0; i < 24; i++)
-            {
-                float hScale = 0.82f + (i * 13 % 34) / 100f;
-                Color tint = i % 3 == 0 ? new Color(0.86f, 0.92f, 0.86f, 1f) : Color.white;
-                UnityEngine.UI.Image tree = UiBuilder.CreatePanel($"PineTree_{i}", treeLayer, tint,
-                    new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(i * 76f, 0f),
-                    new Vector2(Mathf.Round(48f * hScale), Mathf.Round(82f * hScale)),
-                    new Vector2(0.5f, 0f), raycastTarget: false, sprite: sprites.BgPineTree);
-                trees.Add(tree.rectTransform);
-            }
 
             // 4. Station Depot (Nested Prefab Instance!)
             StationVisualView stationInst = InstantiatePrefabComponent(stationPf, root);
@@ -407,11 +371,11 @@ namespace TrainIdle.EditorTools
                 new Vector2(218f, 26f), new Vector2(0.5f, 0.5f), raycastTarget: false,
                 sprite: sprites.UiPanel9Slice, sliced: true);
             UiBuilder.CreateText("Label", bdBg.transform, "BROKEN DOWN — Repair Needed!", 11,
-                Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+                Color.white, TextAnchor.MiddleCenter);
             bdBg.gameObject.SetActive(false);
 
-            UnityEngine.UI.Text toastTxt = UiBuilder.CreateText("PayoutToast", root, "+$42.00", 17,
-                new Color(0.45f, 1f, 0.55f), TextAnchor.MiddleCenter, FontStyle.Bold);
+            TMPro.TextMeshProUGUI toastTxt = UiBuilder.CreateText("PayoutToast", root, "+$42.00", 17,
+                new Color(0.45f, 1f, 0.55f), TextAnchor.MiddleCenter);
             toastTxt.rectTransform.anchorMin = new Vector2(0f, 0f);
             toastTxt.rectTransform.anchorMax = new Vector2(0f, 0f);
             toastTxt.rectTransform.sizeDelta = new Vector2(360f, 32f);
@@ -441,7 +405,7 @@ namespace TrainIdle.EditorTools
 
             UnityEngine.UI.Button tabBtn = UiBuilder.CreateButton("TopModeTab", root, "▲  MANAGE  ▲", 12,
                 new Color(0.48f, 0.46f, 0.52f), new Color(0.96f, 0.96f, 0.98f),
-                null, out UnityEngine.UI.Text tabLbl, bgSprite: sprites.UiButton9Slice, sliced: true);
+                null, out TMPro.TextMeshProUGUI tabLbl, bgSprite: sprites.UiButton9Slice, sliced: true);
             RectTransform tabRt = tabBtn.GetComponent<RectTransform>();
             tabRt.anchorMin = new Vector2(0.5f, 1f);
             tabRt.anchorMax = new Vector2(0.5f, 1f);
@@ -527,7 +491,7 @@ namespace TrainIdle.EditorTools
             card.rectTransform.offsetMin = new Vector2(12f, 12f);
             card.rectTransform.offsetMax = new Vector2(-46f, -38f);
 
-            UnityEngine.UI.Text closeTxt = UiBuilder.CreateText("TelemetryText", card.transform,
+            TMPro.TextMeshProUGUI closeTxt = UiBuilder.CreateText("TelemetryText", card.transform,
                 "Train 1 — Live Telemetry", 11, new Color(0.92f, 0.97f, 0.88f), TextAnchor.UpperLeft);
             closeTxt.rectTransform.offsetMin = new Vector2(10f, 26f);
             closeTxt.rectTransform.offsetMax = new Vector2(-10f, -8f);
@@ -545,8 +509,8 @@ namespace TrainIdle.EditorTools
                 new Color(0.14f, 0.18f, 0.13f, 0.85f),
                 new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(8f, -8f), new Vector2(182f, 22f), new Vector2(0f, 1f),
                 sprite: sprites.UiCard9Slice, sliced: true);
-            UnityEngine.UI.Text zoomLbl = UiBuilder.CreateText("ZoomLabel", titleBadge.transform, "PINE VALLEY • W.LV 0 (2/3)", 11,
-                new Color(0.92f, 0.96f, 0.85f), TextAnchor.MiddleCenter, FontStyle.Bold);
+            TMPro.TextMeshProUGUI zoomLbl = UiBuilder.CreateText("ZoomLabel", titleBadge.transform, "PINE VALLEY • W.LV 0 (2/3)", 11,
+                new Color(0.92f, 0.96f, 0.85f), TextAnchor.MiddleCenter);
 
             UnityEngine.UI.Button plusBtn = UiBuilder.CreateButton("ZoomInButton", screen.transform, "+", 18,
                 new Color(0.22f, 0.28f, 0.18f, 0.94f), new Color(0.92f, 0.97f, 0.86f),
@@ -595,7 +559,7 @@ namespace TrainIdle.EditorTools
                     raycastTarget: false, sprite: pixelSprite);
             }
 
-            UnityEngine.UI.Text hint = UiBuilder.CreateText("DesktopPreviewHint", backdrop,
+            TMPro.TextMeshProUGUI hint = UiBuilder.CreateText("DesktopPreviewHint", backdrop,
                 "PC DESKTOP AREA (Transparent & click-through in Windows overlay build • Press F11 or [Sky / Alpha] to toggle preview)",
                 12, new Color(0.75f, 0.82f, 0.95f, 0.45f), TextAnchor.UpperCenter);
             hint.rectTransform.anchorMin = new Vector2(0f, 1f);

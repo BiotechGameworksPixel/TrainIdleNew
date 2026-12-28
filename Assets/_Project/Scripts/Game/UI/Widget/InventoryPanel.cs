@@ -93,7 +93,7 @@ namespace TrainIdle.Game.UI
             left.EndRows("Cargo hold is empty.");
 
             if (train.docked)
-                left.SetFooter(0, matW > 0.01f ? "Store all materials" : "No materials aboard", StoreAll, matW > 0.01f);
+                left.SetFooter(0, matW > 0.01f ? "Store all materials" : "No materials aboard", StoreAll, matW > 0.01f, UiButtonStyle.Main);
             else
                 left.SetFooter(0, train.storeMaterialsNextStop ? "Queued for next stop ✓" : "Store at next stop", StoreAll,
                     matW > 0.01f || train.storeMaterialsNextStop, UiButtonStyle.Secondary);
@@ -105,7 +105,7 @@ namespace TrainIdle.Game.UI
                     ? "Auto-store ON: materials unload to Universal Storage at every stop."
                     : "Auto-store OFF: materials stay on the train until you store them.");
                 RefreshNow();
-            }, true, train.autoStoreMaterialsAtStop ? UiButtonStyle.Accent : UiButtonStyle.Secondary);
+            }, true, train.autoStoreMaterialsAtStop ? UiButtonStyle.Primary : UiButtonStyle.Secondary);
             left.HideFootersFrom(2);
 
             void StoreAll()
@@ -153,7 +153,7 @@ namespace TrainIdle.Game.UI
                 if (ctx.Encounters != null && !ctx.Encounters.TryCollectGroundPickup(train.id, out string msg))
                     Toast(msg);
                 RefreshNow();
-            }, pickup.IsActive, UiButtonStyle.Accent);
+            }, pickup.IsActive, UiButtonStyle.Main);
             right.HideFootersFrom(1);
         }
     }

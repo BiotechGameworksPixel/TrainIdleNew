@@ -1,0 +1,127 @@
+{
+    "version": 3,
+    "displayMode": 0,
+    "alwaysOnTop": true,
+    "showInTaskbar": true,
+    "trayIcon": true,
+    "minimizeToTray": true,
+    "startWithWindows": false,
+    "startHiddenOnLogin": true,
+    "showWindowControls": true,
+    "monitorDevice": "",
+    "locked": false,
+    "quietWhenFullscreen": true,
+    "hideWhenFullscreen": false,
+    "allowMultiplePanels": true,
+    "rememberPanelPositions": true,
+    "snapPanels": true,
+    "closePanelsOnClickOutside": false,
+    "escClosesPanels": true,
+    "panelLayouts": [
+        {
+            "id": "Profile",
+            "x": 700.0,
+            "y": 250.0
+        },
+        {
+            "id": "Shop",
+            "x": 116.0,
+            "y": 415.0
+        },
+        {
+            "id": "Settings",
+            "x": 169.0,
+            "y": 434.0
+        },
+        {
+            "id": "Research",
+            "x": 277.0,
+            "y": 58.0
+        },
+        {
+            "id": "Map",
+            "x": 351.0,
+            "y": 413.0
+        },
+        {
+            "id": "Inventory",
+            "x": -140.0,
+            "y": 799.0
+        },
+        {
+            "id": "Fleet",
+            "x": -448.0,
+            "y": 448.0
+        },
+        {
+            "id": "Quests",
+            "x": 78.0,
+            "y": 364.0
+        }
+    ],
+    "scaleBasis": 0,
+    "uiSizePercent": 150,
+    "crispPixels": true,
+    "widthPercent": 100,
+    "alignment": 1,
+    "liftPixels": 0,
+    "opacityPercent": 100,
+    "fadeWhenIdle": false,
+    "idleOpacityPercent": 45,
+    "idleDelaySeconds": 10,
+    "backgroundMotion": 0,
+    "sceneZoomPercent": 0,
+    "reduceMotion": false,
+    "toasts": true,
+    "toastSeconds": 4.5,
+    "windowsNotificationsWhenHidden": true,
+    "flashTaskbarOnAttention": true,
+    "notifyArrivals": true,
+    "notifyResearch": true,
+    "notifyLevelUps": true,
+    "notifyContracts": true,
+    "notifySalvage": true,
+    "notifyAttention": true,
+    "notifyWorld": true,
+    "notifyWelcomeBack": true,
+    "quietHours": false,
+    "quietFrom": 22,
+    "quietTo": 8,
+    "activeFps": 60,
+    "idleFps": 30,
+    "batterySaver": true,
+    "masterVolume": 80,
+    "musicVolume": 70,
+    "effectsVolume": 80,
+    "muteWhenHidden": true,
+    "muteWhenFullscreen": true,
+    "muteInBackground": false,
+    "numberFormat": 0,
+    "autosaveSeconds": 30,
+    "globalHotkeys": true,
+    "hotkeyShowHide": {
+        "ctrl": true,
+        "alt": true,
+        "shift": false,
+        "key": "W"
+    },
+    "hotkeyLock": {
+        "ctrl": true,
+        "alt": true,
+        "shift": false,
+        "key": "L"
+    },
+    "hotkeyAlwaysOnTop": {
+        "ctrl": true,
+        "alt": true,
+        "shift": false,
+        "key": "T"
+    },
+    "hotkeyClosePanels": {
+        "ctrl": true,
+        "alt": true,
+        "shift": false,
+        "key": ""
+    },
+    "keyBindings": []
+}

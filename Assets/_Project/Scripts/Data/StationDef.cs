@@ -26,6 +26,22 @@ namespace TrainIdle.Data
         [Tooltip("Color tint multiplied over the building sprite (use White for pure pixel-art colors).")]
         [SerializeField] private Color buildingTint = Color.white;
 
+        [Header("Houses in the background (building kits)")]
+        [Tooltip("House parts for this town. Empty = the kit on the background's layer.")]
+        [SerializeField] private BuildingKitDef buildingKit;
+        [Tooltip("Only houses of these styles (names from the kit). Empty = all of them.")]
+        [SerializeField] private List<string> buildingStyles = new List<string>();
+        [Tooltip("Another number = another street. Easier in TrainIdle ▸ Art ▸ Building Maker ▸ Towns.")]
+        [SerializeField] private int buildingSeed;
+
+        [Header("Wildlife (birds on the building)")]
+        [Tooltip("No birds at this station.")]
+        [SerializeField] private bool noBirds;
+        [Tooltip("Own bird settings (species, how many, how skittish). Empty = the strip's default Station Wildlife.")]
+        [SerializeField] private StationWildlifeDef wildlifeOverride;
+        [Tooltip("Own perch spots on this building, 0..1 across its width and height. Empty = the default perches. Place them in TrainIdle ▸ Art ▸ Wildlife Editor.")]
+        [SerializeField] private List<Vector2> birdPerches = new List<Vector2>();
+
         [Header("Economy & Town Development")]
         [Tooltip("Resources this station sells/loads onto trains.")]
         [SerializeField] private List<ResourceDef> supplies = new List<ResourceDef>();
@@ -44,11 +60,22 @@ namespace TrainIdle.Data
         [Tooltip("Contracts that must be claimed before this station opens.")]
         [SerializeField] private List<QuestDef> unlockQuests = new List<QuestDef>();
 
-        [Header("Passenger Mix")]
-        [Tooltip("Multiplier on seat volume for passengers arriving here (higher favours high-capacity Coaches).")]
-        [SerializeField, Min(0.1f)] private float passengerVolumeMultiplier = 1f;
-        [Tooltip("Multiplier on comfort above 1.0 for passengers arriving here (higher favours Luxury / Parlor wagons).")]
-        [SerializeField, Min(0.1f)] private float passengerLuxuryMultiplier = 1f;
+        [Header("Town character (what this town pays for)")]
+        [Tooltip("Labels for the town (Trade hub, Artisan town, Commuter town…). Right-click the asset ▸ Apply Town Trait Presets " +
+                 "to set the sliders below from them. The sliders are what actually decide the pay.")]
+        [SerializeField] private List<TownTrait> townTraits = new List<TownTrait>();
+        [Tooltip("Passengers: left = they want comfort (parlors, sleepers pay), right = they want seats (crowds: coaches pay). Middle = balanced.")]
+        [SerializeField, LeanSlider("Comfort", "Crowds")] private float passengerLean;
+        [Tooltip("Cargo: left = delicate goods (careful vans pay, rough flatbeds break things), right = bulk (tonnes pay, rough is fine). Middle = balanced.")]
+        [SerializeField, LeanSlider("Careful", "Bulk")] private float cargoLean;
+        [Tooltip("How many travellers this town has (1 = normal, 0.5 = few, 1.5 = lots). Scales all passenger pay here.")]
+        [SerializeField, Range(0.2f, 2f)] private float passengerDemand = 1f;
+        [Tooltip("How much freight this town handles (1 = normal). Scales all cargo pay here.")]
+        [SerializeField, Range(0.2f, 2f)] private float cargoDemand = 1f;
+        [Tooltip("Per town level the passenger knob moves this far towards Comfort (the town gets posher as it grows). 0.03 = normal.")]
+        [SerializeField, Range(0f, 0.15f)] private float poshPerLevel = TownTraits.DefaultPoshPerLevel;
+        [HideInInspector, SerializeField, Min(0.1f)] private float passengerVolumeMultiplier = 1f; // old hand-set mix (kept for old data)
+        [HideInInspector, SerializeField, Min(0.1f)] private float passengerLuxuryMultiplier = 1f;
 
         [Header("City Workshop Services")]
         [Tooltip("If true, new locomotives can be crafted here once regional welfare meets RequiredWelfareToCraft.")]
@@ -64,6 +91,21 @@ namespace TrainIdle.Data
         public GameObject BuildingPrefabOverride => buildingPrefabOverride;
         public Vector2 BuildingSize => buildingSize.sqrMagnitude > 1f ? buildingSize : new Vector2(248f, 112f);
         public Color BuildingTint => buildingTint;
+        public BuildingKitDef BuildingKit => buildingKit;
+        public IReadOnlyList<string> BuildingStyles => buildingStyles;
+        public int BuildingSeed => buildingSeed;
+
+        /// <summary>This town's houses (Building Maker): its own kit or null, the styles it uses, and which street it has.</summary>
+        public void SetBuildings(BuildingKitDef kit, IEnumerable<string> styles, int seed)
+        {
+            buildingKit = kit;
+            buildingStyles = styles != null ? new List<string>(styles) : new List<string>();
+            buildingSeed = seed;
+        }
+
+        public bool NoBirds => noBirds;
+        public StationWildlifeDef WildlifeOverride => wildlifeOverride;
+        public List<Vector2> BirdPerches => birdPerches;
         public IReadOnlyList<ResourceDef> Supplies => supplies;
         public IReadOnlyList<ResourceDef> Demands => demands;
         public double TownCargoPerLevel => townCargoPerLevel > 1d ? townCargoPerLevel : 120d;
@@ -73,6 +115,71 @@ namespace TrainIdle.Data
         public IReadOnlyList<QuestDef> UnlockQuests => unlockQuests;
         public float PassengerVolumeMultiplier => passengerVolumeMultiplier > 0f ? passengerVolumeMultiplier : 1f;
         public float PassengerLuxuryMultiplier => passengerLuxuryMultiplier > 0f ? passengerLuxuryMultiplier : 1f;
+
+        // ---- Town character
+
+        public IReadOnlyList<TownTrait> TownTraitList => townTraits;
+        public bool HasTownTraits { get { foreach (TownTrait t in townTraits) if (t != TownTrait.None) return true; return false; } }
+
+        /// <summary>"Trade hub · Mining camp" (or "Ordinary town").</summary>
+        public string TownTraitNames
+        {
+            get
+            {
+                List<string> names = new List<string>();
+                foreach (TownTrait t in townTraits) if (t != TownTrait.None) names.Add(TownTraits.Name(t));
+                return names.Count > 0 ? string.Join(" · ", names) : "Ordinary town";
+            }
+        }
+
+        public void SetTownTraits(IEnumerable<TownTrait> traits)
+        {
+            townTraits = traits != null ? new List<TownTrait>(traits) : new List<TownTrait>();
+        }
+
+        public float PassengerLean => passengerLean;
+        public float CargoLean => cargoLean;
+        public float PassengerDemand => passengerDemand;
+        public float CargoDemand => cargoDemand;
+        public float PoshPerLevel => poshPerLevel;
+
+        /// <summary>The passenger knob at this town level: the set position, moved towards Comfort as the town grows.</summary>
+        public float PassengerLeanAt(int townLevel) => Mathf.Clamp(passengerLean - poshPerLevel * Mathf.Max(0, townLevel), -1f, 1f);
+
+        public void SetSliders(float passenger, float cargo, float passengerAmount, float cargoAmount, float posh)
+        {
+            passengerLean = Mathf.Clamp(passenger, -1f, 1f);
+            cargoLean = Mathf.Clamp(cargo, -1f, 1f);
+            passengerDemand = Mathf.Clamp(passengerAmount, 0.2f, 2f);
+            cargoDemand = Mathf.Clamp(cargoAmount, 0.2f, 2f);
+            poshPerLevel = Mathf.Clamp(posh, 0f, 0.15f);
+        }
+
+        /// <summary>Sets the sliders from the town traits (several traits: averaged).</summary>
+        [ContextMenu("Apply Town Trait Presets")]
+        public void ApplyTraitPresets()
+        {
+            if (!TownTraits.Preset(townTraits, out float p, out float c, out float pd, out float cd, out float posh)) return;
+            SetSliders(p, c, pd, cd, posh);
+#if UNITY_EDITOR
+            UnityEditor.EditorUtility.SetDirty(this);
+#endif
+        }
+
+        /// <summary>
+        /// What arriving trains are paid for at this town level: seat pay, comfort-above-1 pay, cargo pay per tonne and
+        /// how much careful handling matters — all from the two sliders and the demands.
+        /// </summary>
+        public void GetPayProfile(int townLevel, out float passengerVolume, out float passengerComfort, out float cargoVolume, out float careNeed)
+        {
+            TownTraits.PassengerPay(PassengerLeanAt(townLevel), passengerDemand, out passengerVolume, out passengerComfort);
+            passengerVolume *= PassengerVolumeMultiplier;
+            passengerComfort *= PassengerLuxuryMultiplier;
+            TownTraits.CargoPay(cargoLean, cargoDemand, out cargoVolume, out careNeed);
+        }
+
+        /// <summary>"lots of seats, bulk loads" for this town level.</summary>
+        public string Wants(int townLevel) => TownTraits.Wants(PassengerLeanAt(townLevel), cargoLean, passengerDemand, cargoDemand);
         public bool CanCraftLocomotives => canCraftLocomotives;
         public int RequiredWelfareToCraft => requiredWelfareToCraft;
 

@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Text;
+using TrainIdle.Core;
 using TrainIdle.Data;
+using UnityEngine;
 
 namespace TrainIdle.Game.UI
 {
@@ -18,6 +20,33 @@ namespace TrainIdle.Game.UI
         }
 
         /// <summary>First word of a station name ("Oakridge Depot" -> "Oakridge").</summary>
+        /// <summary>Cargo Care in words: "care x0.6 (rough)", "care x2.0 (gentle)".</summary>
+        public static string Care(float care) =>
+            $"care x{care:0.0#}{(care < 0.85f ? " (rough)" : care > 1.4f ? " (gentle)" : "")}";
+
+        /// <summary>"Commuter town · wants lots of seats, any cargo" for the station's current town level.</summary>
+        public static string Town(GameContext ctx, StationDef st)
+        {
+            if (st == null) return "";
+            int level = ctx != null && ctx.Development != null ? ctx.Development.GetStationLevel(st) : 0;
+            return $"{st.TownTraitNames} · wants {st.Wants(level)}";
+        }
+
+        /// <summary>"fits this train +24%" / "-30%" / "" (about the same).</summary>
+        public static string Fit(float fit)
+        {
+            float d = fit - 1f;
+            if (Mathf.Abs(d) < 0.05f) return "fits this train";
+            return d > 0f ? $"this train earns +{d * 100f:0}% here" : $"this train earns {d * 100f:0}% here";
+        }
+
+        /// <summary>"+24% for this train" / "-30% for this train" / "fits this train".</summary>
+        public static string FitShort(float fit)
+        {
+            float d = fit - 1f;
+            return Mathf.Abs(d) < 0.05f ? "fits this train" : $"{(d > 0f ? "+" : "")}{d * 100f:0}% for this train";
+        }
+
         public static string Short(string name) => string.IsNullOrEmpty(name) ? "" : name.Split(' ')[0];
 
         /// <summary>"Welfare 2" -> "W2", "Contract" -> "Quest" for narrow labels.</summary>
@@ -47,21 +76,87 @@ namespace TrainIdle.Game.UI
             return null;
         }
 
-        /// <summary>"Train → Millbrook • 6m 12s" or "Docked at Oakridge (4s)".</summary>
+        /// <summary>
+        /// "Oakridge → Millbrook • 6m 12s", "At Oakridge (4s)", "Resting at Oakridge • 6m 12s" or
+        /// "Empty to Oakridge • 12m 40s" (on the way to the first stop of a new route).
+        /// </summary>
         public static string TrainStatus(GameContext ctx, TrainState train)
         {
             if (ctx == null || train == null || train.route == null) return "";
             int n = train.route.stops.Count;
             if (n == 0) return "No route";
-            if (train.docked || n < 2)
-            {
-                string st = Short(ctx.Network.Name(train.route.stops[UnityEngine.Mathf.Clamp(train.stopIndex, 0, n - 1)]));
-                return $"Docked at {st} ({train.dockRemaining:0}s)";
-            }
-            string a = Short(ctx.Network.Name(train.route.stops[UnityEngine.Mathf.Clamp(train.stopIndex, 0, n - 1)]));
-            string b = Short(ctx.Network.Name(train.route.stops[UnityEngine.Mathf.Clamp(train.nextStopIndex, 0, n - 1)]));
-            return $"{a} → {b} • {Duration(ctx.Fleet.GetSecondsToNextStop(train))} left";
+            string At(int stop) => Short(ctx.Network.Name(train.route.stops[Mathf.Clamp(stop, 0, n - 1)]));
+            if (train.IsResting) return $"Resting at {At(train.stopIndex)} • {Duration(train.restRemaining)}";
+            if (train.toStart) return $"Empty to {At(n - 1)} • {Duration(ctx.Fleet.GetSecondsToStart(train))}";
+            if (n < 2) return $"Waits at {At(0)} for a route";
+            if (train.docked) return $"At {At(train.stopIndex)} ({train.dockRemaining:0}s)";
+            return $"{At(train.stopIndex)} → {At(train.nextStopIndex)} • {Duration(ctx.Fleet.GetSecondsToNextStop(train))}";
         }
+
+        /// <summary>After a route change: "Train 1 starts its new line." or that it has to get to the first stop before that.</summary>
+        public static string NewLine(GameContext ctx, TrainState train) => train.toStart
+            ? $"{train.name} drives to {ctx.Network.Name(train.nextRoute.stops[0])} first, the new line starts there in {Duration(ctx.Fleet.GetSecondsToStart(train))}."
+            : $"{train.name} starts its new line.";
+
+        /// <summary>"Round 41m 20s · rests 12% · 4 stations +35%".</summary>
+        public static string Line(LineEstimate line)
+        {
+            if (!line.IsValid) return "";
+            StringBuilder sb = new StringBuilder($"Round {Duration(line.RoundSeconds)}");
+            if (line.RestShare >= 0.005d) sb.Append($" · rests {line.RestShare * 100d:0}%");
+            sb.Append($" · {line.Stations} stations");
+            if (line.StationBonus >= 0.005d) sb.Append($" +{line.StationBonus * 100d:0}%");
+            return sb.ToString();
+        }
+
+        /// <summary>"rests 18 min": a new locomotive that comes in as worn as it can get.</summary>
+        public static string LongestRest(GameContext ctx, LocomotiveDef loco)
+        {
+            TrainStats stats = TrainStats.Calculate(loco, 0, System.Array.Empty<WagonDef>(), System.Array.Empty<WagonState>(), ctx.Balance,
+                ctx.Tech != null ? ctx.Tech.GetModifiers : (System.Func<GameDefinition, IReadOnlyList<StatModifier>>)null);
+            double seconds = ctx.Fleet.GetRestSeconds(stats, stats.ConditionFloor, false);
+            return seconds < 600d ? $"rests {Duration(seconds)}" : $"rests {seconds / 60d:0} min";
+        }
+
+        /// <summary>"+$120/min" / "-$35/min" / "about the same".</summary>
+        public static string Change(BigNumber now, BigNumber then)
+        {
+            BigNumber more = then - now;
+            BigNumber size = more.IsNegative ? BigNumber.Zero - more : more;
+            if (size.ToDouble() < 0.5d || size < now * new BigNumber(0.002d)) return "about the same money";
+            return $"{(more.IsNegative ? "-" : "+")}${size}/min";
+        }
+
+        /// <summary>"SelfSustaining" → "Self Sustaining".</summary>
+        public static string Words(string name)
+        {
+            StringBuilder sb = new StringBuilder();
+            foreach (char c in name)
+            {
+                if (char.IsUpper(c) && sb.Length > 0) sb.Append(' ');
+                sb.Append(c);
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>"2 Scrap Steel (have 35), 1 Brass Gears (have 4)".</summary>
+        public static string Materials(GameContext ctx, IReadOnlyList<ResourceAmount> list)
+        {
+            if (list == null) return "";
+            StringBuilder sb = new StringBuilder();
+            foreach (ResourceAmount m in list)
+            {
+                if (m.resource == null || m.amount <= 0) continue;
+                if (sb.Length > 0) sb.Append(", ");
+                long have = ctx?.Inventory != null ? ctx.Inventory.GetAmount(m.resource) : 0L;
+                sb.Append($"{m.amount} {m.resource.DisplayName} (have {Count(have)})");
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>"24,546"; from a million on like money ("1.2M").</summary>
+        public static string Count(double amount) =>
+            amount < 1e6 ? amount.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture) : new BigNumber(amount).ToString();
 
         /// <summary>A wagon's special effects plus its train-wide stat changes, e.g. "Its seats earn +50% on legs of 7000+ · -5% Speed".</summary>
         public static string WagonEffects(WagonDef def, int level)

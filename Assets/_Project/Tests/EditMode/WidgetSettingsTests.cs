@@ -73,13 +73,58 @@ namespace TrainIdle.Tests
         }
 
         [Test]
-        public void SnapCrisp_UsesHalfStepsFromOne()
+        public void SnapCrisp_PicksTheNearestWholePixelSize()
         {
-            Assert.AreEqual(1f, WidgetLayoutMath.SnapCrisp(1.37f));
+            // Kit drawn at 2 units per art pixel (multiplier 1).
+            Assert.AreEqual(1.5f, WidgetLayoutMath.SnapCrisp(1.37f));
             Assert.AreEqual(1.5f, WidgetLayoutMath.SnapCrisp(1.6f));
             Assert.AreEqual(2f, WidgetLayoutMath.SnapCrisp(2.2f));
             Assert.AreEqual(0.75f, WidgetLayoutMath.SnapCrisp(0.81f));
             Assert.AreEqual(0.25f, WidgetLayoutMath.SnapCrisp(0.1f));
+
+            // Multiplier 0.8: 2.5 units per art pixel.
+            const float art = 2f / 0.8f;
+            Assert.AreEqual(0.8f, WidgetLayoutMath.SnapCrisp(0.75f, art), 1e-4f, "75 %: 2 pixels");
+            Assert.AreEqual(0.8f, WidgetLayoutMath.SnapCrisp(1f, art), 1e-4f, "100 %: 2 pixels (2.5 is in between: the smaller)");
+            Assert.AreEqual(1.2f, WidgetLayoutMath.SnapCrisp(1.25f, art), 1e-4f, "125 %: 3 pixels");
+            Assert.AreEqual(1.6f, WidgetLayoutMath.SnapCrisp(1.5f, art), 1e-4f, "150 %: 4 pixels");
+            Assert.AreEqual(2f, WidgetLayoutMath.SnapCrisp(2f, art), 1e-4f, "200 %: 5 pixels");
+            Assert.AreEqual(1.2f, WidgetLayoutMath.SnapCrisp(1.5f, art, 1.45f), 1e-4f, "never bigger than what fits");
+        }
+
+        [Test]
+        public void ResolveScale_WithTheKitsPixelSize_FitsCommonScreens()
+        {
+            // The numbers WidgetHudBuilder works out for a multiplier of 0.8.
+            const float art = 2f / 0.8f, needWidth = 639f * art, needHeight = 240f + 250f * art;
+            WidgetSettings s = new WidgetSettings();
+            float At(float w, float h, float dpi) => WidgetLayoutMath.ResolveScale(w, h, dpi, s, out _, art, needWidth, needHeight);
+            Assert.AreEqual(0.8f, At(1920, 1040, 96), 1e-4f, "1080p with a taskbar: 2 screen pixels per art pixel");
+            Assert.AreEqual(1.2f, At(2560, 1400, 120), 1e-4f, "1440p at 125 %: 3");
+            Assert.AreEqual(1.6f, At(3840, 2110, 144), 1e-4f, "4K at 150 %: 4");
+            Assert.AreEqual(0.8f, At(1366, 728, 96), 1e-4f, "768p: 2");
+            s.uiSizePercent = 150;
+            Assert.AreEqual(1.2f, At(1920, 1040, 96), 1e-4f, "1080p with a taskbar still has room for 3");
+        }
+
+        [Test]
+        public void NameShift_KeepsAStationNameInsideTheMapWithoutLeavingItsPin()
+        {
+            Assert.AreEqual(0f, WidgetLayoutMath.NameShift(0f, 60f, -400f, 400f), "room on both sides");
+            Assert.AreEqual(20f, WidgetLayoutMath.NameShift(-360f, 60f, -400f, 400f), "left edge");
+            Assert.AreEqual(-10f, WidgetLayoutMath.NameShift(350f, 60f, -400f, 400f), "right edge");
+            Assert.AreEqual(60f, WidgetLayoutMath.NameShift(-500f, 60f, -400f, 400f), "pin out of view: the name goes with it");
+            Assert.AreEqual(-60f, WidgetLayoutMath.NameShift(500f, 60f, -400f, 400f), "same on the right");
+        }
+
+        [Test]
+        public void MoveOff_TakesTheShortestWayThatStaysOnScreen()
+        {
+            Rect screen = new Rect(0f, 0f, 1000f, 600f), console = new Rect(700f, 0f, 300f, 200f);
+            Assert.AreEqual(Vector2.zero, WidgetLayoutMath.MoveOff(new Rect(100f, 100f, 300f, 200f), console, screen, 5f), "not in the way");
+            Assert.AreEqual(new Vector2(0f, 105f), WidgetLayoutMath.MoveOff(new Rect(500f, 100f, 400f, 200f), console, screen, 5f), "up");
+            Assert.AreEqual(new Vector2(-25f, 0f), WidgetLayoutMath.MoveOff(new Rect(320f, 100f, 400f, 200f), console, screen, 5f), "sideways is shorter");
+            Assert.AreEqual(new Vector2(0f, 50f), WidgetLayoutMath.MoveOff(new Rect(0f, 50f, 1000f, 500f), console, screen, 5f), "no room to clear it: up to the top");
         }
 
         [Test]

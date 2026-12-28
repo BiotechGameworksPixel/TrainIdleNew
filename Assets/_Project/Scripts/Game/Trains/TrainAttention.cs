@@ -10,8 +10,8 @@ namespace TrainIdle.Game
     public enum TrainAttention
     {
         None = 0,
-        /// <summary>Condition below GameBalance.wornThreshold: noticeably slower, repair it.</summary>
-        Worn = 1 << 0,
+        /// <summary>The line is so long that the locomotive is worn out before it gets to rest: a hint, it still earns.</summary>
+        LineTooLong = 1 << 0,
         /// <summary>No route (fewer than two stops): the line earns nothing.</summary>
         NoRoute = 1 << 1,
         /// <summary>A wagon slot is free (GameBalance.attentionFreeWagonSlot).</summary>
@@ -33,10 +33,8 @@ namespace TrainIdle.Game
             if (fleet == null || train == null) return TrainAttention.None;
             TrainAttention flags = TrainAttention.None;
 
-            float worn = bal != null ? bal.wornThreshold : 0.75f;
-            if (train.condition < worn) flags |= TrainAttention.Worn;
-
-            if (train.route == null || train.route.stops == null || train.route.stops.Count < 2) flags |= TrainAttention.NoRoute;
+            if (!FleetManager.HasLine(train)) flags |= TrainAttention.NoRoute;
+            else if (fleet.EstimateLine(train).WornOut) flags |= TrainAttention.LineTooLong;
 
             TrainStats stats = fleet.GetStats(train);
             if ((bal == null || bal.attentionFreeWagonSlot) && train.wagons.Count < stats.WagonSlots) flags |= TrainAttention.FreeWagonSlot;
@@ -54,14 +52,14 @@ namespace TrainIdle.Game
 
         /// <summary>Flags that should light the rail badge / map marker (free wagon slots are only a hint).</summary>
         public static bool IsUrgent(TrainAttention flags) =>
-            (flags & (TrainAttention.Worn | TrainAttention.NoRoute | TrainAttention.Overloaded | TrainAttention.HoldClogged)) != 0;
+            (flags & (TrainAttention.NoRoute | TrainAttention.Overloaded | TrainAttention.HoldClogged)) != 0;
 
         public static string Describe(TrainAttention flags)
         {
             if (flags == TrainAttention.None) return "";
             List<string> parts = new List<string>();
             if ((flags & TrainAttention.NoRoute) != 0) parts.Add("no route");
-            if ((flags & TrainAttention.Worn) != 0) parts.Add("worn");
+            if ((flags & TrainAttention.LineTooLong) != 0) parts.Add("worn out before it can rest");
             if ((flags & TrainAttention.Overloaded) != 0) parts.Add("overloaded");
             if ((flags & TrainAttention.HoldClogged) != 0) parts.Add("materials in hold");
             if ((flags & TrainAttention.FreeWagonSlot) != 0) parts.Add("free wagon slot");

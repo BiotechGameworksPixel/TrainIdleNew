@@ -1,9 +1,18 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
 namespace TrainIdle.Data
 {
+    /// <summary>After this many hours away the trains work at this share of their normal pace.</summary>
+    [Serializable]
+    public struct AwayPoint
+    {
+        [Min(0f)] public float hours;
+        [Range(0f, 1f)] public float pace;
+    }
+
     /// <summary>Global tuning numbers. One asset, referenced by the GameBootstrap.</summary>
     [CreateAssetMenu(menuName = "TrainIdle/Game Balance", fileName = "GameBalance")]
     public class GameBalance : ScriptableObject
@@ -14,6 +23,10 @@ namespace TrainIdle.Data
         public List<WagonDef> starterWagons = new List<WagonDef>();
         public StationDef starterRouteFrom;
         public StationDef starterRouteTo;
+
+        [Header("Train look (pixel scale, snug cars, vibration)")]
+        [Tooltip("Shared look of every train in the strip. Empty = built-in defaults (pixel scale 2, snug, default vibration).")]
+        public TrainLookDef trainLook;
 
         [Header("Income")]
         [Tooltip("Money per passenger per distance unit, multiplied by comfort & region suitability.")]
@@ -27,6 +40,8 @@ namespace TrainIdle.Data
 
         [Header("Trains & Upgrades")]
         [Min(0f)] public float dockSeconds = 3.5f;
+        [Tooltip("Trains ease into stations: braking from top speed to a stop takes this many seconds (never harsher than the locomotive's acceleration). 0 = brake as hard as they accelerate (old behaviour). Adds about half this time to each trip.")]
+        [Min(0f)] public float arrivalBrakeSeconds;
         [Tooltip("+X max speed per locomotive level.")]
         public float speedPerLevel = 0.10f;
         [Tooltip("+X capacity / passive income per wagon level.")]
@@ -66,27 +81,36 @@ namespace TrainIdle.Data
         [Min(0f)] public float wagonWearPerSlot = 0.06f;
         [Tooltip("Speed lost per point of condition lost (0.5 = every 1% condition lost makes the train 0.5% slower). Trains never stop; condition can't drop below the locomotive's Condition Floor.")]
         [Range(0f, 1f)] public float speedLossPerConditionLost = 0.5f;
-        [Tooltip("UI only: below this condition the train is shown as 'worn' (warning colours, quick-repair button).")]
+        [Tooltip("UI only: below this condition a train is shown as 'worn' (warning colours).")]
         [Range(0.05f, 0.99f)] public float wornThreshold = 0.75f;
-        [Tooltip("Flat base fee for a full 0→100% repair.")]
-        public double baseRepairFee = 12d;
-        [Tooltip("Fraction of the train's total invested money charged for a full 0→100% repair.")]
-        [Range(0f, 1f)] public float repairCostPerInvestedMoney = 0.12f;
-        [Tooltip("Cost multiplier for repairing while the train is travelling between stations (repairing while docked avoids this).")]
-        [Min(1f)] public float emergencyRepairMultiplier = 1.35f;
-        [Tooltip("Cost multiplier for Station Auto-Repair (0.5 = half price).")]
-        [Range(0.1f, 1.5f)] public float autoRepairCostMultiplier = 0.50f;
-        [Tooltip("Auto-Repair triggers when a train docks below this condition.")]
-        [Range(0.1f, 0.99f)] public float autoRepairTriggerCondition = 0.85f;
-        [Tooltip("TEMPORARY: Auto-Repair is unlocked from the start until its unlocking quest exists. Set false once the quest grants it.")]
-        public bool autoRepairUnlockedAtStart = true;
-        [Tooltip("Cost multiplier (relative to a full repair) for a Station Check-Up / Overhaul.")]
-        [Min(1f)] public float overhaulCostMultiplier = 1.55f;
-        [Tooltip("Distance units for which a Check-Up Overhaul buff lasts.")]
-        [Min(0f)] public float overhaulBuffDistance = 600f;
-        [Tooltip("Bonus speed multiplier while Check-Up Overhaul is active (+0.12 = +12% speed).")]
+
+        [Header("Rest at the end of the line")]
+        [Tooltip("Minutes a locomotive rests when it arrives at 40% condition. Twice as worn = four times as long, so 70% needs a quarter of this. " +
+                 "Locomotives with their own Rest Minutes use those. 0 = no resting, a worn train stays worn.")]
+        [Min(0f)] public float restMinutes = 20f;
+        [Tooltip("Price for ending a rest at once: this share of what the train would earn in the time saved.")]
+        [Min(0f)] public float finishRestPrice = 0.8f;
+        [Tooltip("With Auto-Repair a rest takes this share of its normal time.")]
+        [Range(0f, 1f)] public float autoRepairRestTime = 0.5f;
+        [Tooltip("What Auto-Repair charges per rest: this share of what the train earns in the time saved.")]
+        [Range(0f, 1f)] public float autoRepairPrice = 0.4f;
+        [Tooltip("Auto-Repair from the start instead of as a Manager level reward (for testing).")]
+        public bool autoRepairUnlockedAtStart = false;
+
+        [Header("Lines")]
+        [Tooltip("The most a line can earn extra for connecting many stations (0.6 = +60%).")]
+        [Min(0f)] public float stationBonusMax = 0.6f;
+        [Tooltip("How much of what is still missing to that each station after the second adds (0.35: 3 stations +21%, 4 +35%, 5 +44%).")]
+        [Range(0f, 1f)] public float stationBonusStep = 0.35f;
+
+        [Header("Check-Up (a paid boost)")]
+        [Tooltip("Minutes of driving a check-up lasts.")]
+        [Min(0f)] public float overhaulMinutes = 30f;
+        [Tooltip("Price: this many minutes of the line's income.")]
+        [Min(0f)] public float overhaulPriceMinutes = 5f;
+        [Tooltip("Bonus speed multiplier after a Check-Up (+0.12 = +12% speed).")]
         [Range(0f, 1f)] public float overhaulSpeedBonus = 0.12f;
-        [Tooltip("Wear rate multiplier while Check-Up Overhaul is active (0.5 = half wear).")]
+        [Tooltip("Wear rate multiplier after a Check-Up (0.5 = half wear).")]
         [Range(0.05f, 1f)] public float overhaulWearMultiplier = 0.50f;
 
         [Header("Cargo, Overloading & Encounters")]
@@ -105,6 +129,31 @@ namespace TrainIdle.Data
         [Tooltip("Seconds of travel (per running train, live or offline) per passive salvage roll: +1 upgrade material into Universal Storage. Keeps idle players progressing; clicking trackside pickups is the faster, active way.")]
         [FormerlySerializedAs("offlineSecondsPerSalvageRoll")]
         [Min(10f)] public float salvageTravelSecondsPerRoll = 90f;
+
+        [Header("Preview / testing")]
+        [Tooltip("Every station and track is open from the start (ignores Welfare and contract unlocks). " +
+                 "For building and testing the map and train lines; switch off for the real progression.")]
+        public bool previewUnlockAll;
+
+        [Header("Away rewards (game closed, or the PC asleep)")]
+        [Tooltip("How fast the trains still work after being away this long. Straight lines in between; after the last point nothing is added. " +
+                 "Research keeps its full speed until the last point.")]
+        public List<AwayPoint> awayRewards = new List<AwayPoint>
+        {
+            new AwayPoint { hours = 0f, pace = 1f },
+            new AwayPoint { hours = 2f, pace = 1f },
+            new AwayPoint { hours = 8f, pace = 0.5f },
+            new AwayPoint { hours = 24f, pace = 0f },
+        };
+
+        /// <summary><see cref="awayRewards"/> in seconds.</summary>
+        public List<(double seconds, double rate)> AwayCurve()
+        {
+            List<(double seconds, double rate)> curve = new List<(double seconds, double rate)>();
+            if (awayRewards != null)
+                foreach (AwayPoint p in awayRewards) curve.Add((p.hours * 3600d, p.pace));
+            return curve;
+        }
 
         [Header("Network Expansion")]
         [Tooltip("Extra payout for deliveries to a newly opened station (1.0 = +100%), fading to 0 over newLineBonusSeconds.")]

@@ -124,7 +124,7 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 150
+      moneyCost: 450
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
@@ -147,7 +147,7 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 400
+      moneyCost: 1200
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
@@ -180,7 +180,7 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 400
+      moneyCost: 1200
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
@@ -209,7 +209,7 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 400
+      moneyCost: 1200
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
@@ -260,7 +260,7 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 200
+      moneyCost: 600
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
@@ -303,13 +303,13 @@ MonoBehaviour:
       quest: {fileID: 0}
       customLabel: Red Tank Engine at its Lv.6 cap
     reveal: 0
-    moneyCost: 1500
+    moneyCost: 30000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 6
+      amount: 7
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 4
-    researchSeconds: 1200
+      amount: 5
+    researchSeconds: 1800
     upgrades:
     - id: t1_superheater
       displayName: Superheater
@@ -320,12 +320,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 900
+      moneyCost: 18000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
         amount: 2
-      researchSeconds: 900
+      researchSeconds: 1350
       researchGrowth: 1.3
       effects:
       - stat: 0
@@ -343,14 +343,14 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 2500
+      moneyCost: 50000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
+        amount: 5
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
-      researchSeconds: 1800
+      researchSeconds: 2700
       researchGrowth: 1.3
       effects:
       - stat: 0
@@ -372,12 +372,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 2500
+      moneyCost: 50000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 6
-      researchSeconds: 1800
+        amount: 7
+      researchSeconds: 2700
       researchGrowth: 1.3
       effects:
       - stat: 13
@@ -399,14 +399,14 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 2500
+      moneyCost: 50000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
         amount: 3
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 3
-      researchSeconds: 1800
+      researchSeconds: 2700
       researchGrowth: 1.3
       effects:
       - stat: 1
@@ -437,14 +437,109 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 0
-    moneyCost: 2200
+    moneyCost: 44000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 8
+      amount: 10
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 6
-    researchSeconds: 1500
-    upgrades: []
+      amount: 7
+    researchSeconds: 2250
+    upgrades:
+    - id: iron_comet_tune
+      displayName: Streamlined Valves
+      description: +6% speed per rank. (Iron Comet)
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 15400
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 562
+      researchGrowth: 1.3
+      effects:
+      - stat: 0
+        op: 1
+        value: 1.06
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: iron_comet_coupling
+      displayName: Extra Coupling
+      description: +1 passenger slot. Excludes Revenue Tuning.
+      icon: {fileID: 0}
+      prerequisites:
+      - iron_comet_tune
+      line: Iron Comet Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 39700
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 1125
+      researchGrowth: 1.3
+      effects:
+      - stat: 12
+        op: 0
+        value: 1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: iron_comet_revenue
+      displayName: Revenue Tuning
+      description: +8% income for trains with this locomotive. Excludes Extra Coupling.
+      icon: {fileID: 0}
+      prerequisites:
+      - iron_comet_tune
+      line: Iron Comet Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 39700
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 1125
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: iron_comet_frame
+      displayName: Overhauled Frame
+      description: Condition floor +5%, -10% wear. Needs a Iron Comet at Lv.4.
+      icon: {fileID: 0}
+      prerequisites:
+      - line:Iron Comet Layout
+      line: 
+      requiredModelLevel: 4
+      requirements: []
+      maxRank: 1
+      moneyCost: 61700
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 1350
+      researchGrowth: 1.3
+      effects:
+      - stat: 14
+        op: 0
+        value: 0.05
+        appliesToResource: {fileID: 0}
+      - stat: 9
+        op: 1
+        value: 0.9
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     unlocksAutoRepair: 0
@@ -467,12 +562,107 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 0
-    moneyCost: 2200
+    moneyCost: 44000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 12
-    researchSeconds: 1500
-    upgrades: []
+      amount: 15
+    researchSeconds: 2250
+    upgrades:
+    - id: iron_ox_tune
+      displayName: Reinforced Frame
+      description: +8% cargo per rank. (Iron Ox)
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 15400
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 562
+      researchGrowth: 1.3
+      effects:
+      - stat: 5
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: iron_ox_coupling
+      displayName: Extra Coupling
+      description: +1 cargo slot. Excludes Revenue Tuning.
+      icon: {fileID: 0}
+      prerequisites:
+      - iron_ox_tune
+      line: Iron Ox Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 39700
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 1125
+      researchGrowth: 1.3
+      effects:
+      - stat: 13
+        op: 0
+        value: 1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: iron_ox_revenue
+      displayName: Revenue Tuning
+      description: +8% income for trains with this locomotive. Excludes Extra Coupling.
+      icon: {fileID: 0}
+      prerequisites:
+      - iron_ox_tune
+      line: Iron Ox Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 39700
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 1125
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: iron_ox_frame
+      displayName: Overhauled Frame
+      description: Condition floor +5%, -10% wear. Needs a Iron Ox at Lv.4.
+      icon: {fileID: 0}
+      prerequisites:
+      - line:Iron Ox Layout
+      line: 
+      requiredModelLevel: 4
+      requirements: []
+      maxRank: 1
+      moneyCost: 61700
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 1350
+      researchGrowth: 1.3
+      effects:
+      - stat: 14
+        op: 0
+        value: 0.05
+        appliesToResource: {fileID: 0}
+      - stat: 9
+        op: 1
+        value: 0.9
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     unlocksAutoRepair: 0
@@ -496,11 +686,11 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 0
-    moneyCost: 3000
+    moneyCost: 60000
     materials:
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 8
-    researchSeconds: 2400
+      amount: 10
+    researchSeconds: 3600
     upgrades: []
     grantsResearchSlots: 1
     grantsTrainLines: 0
@@ -524,14 +714,109 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 0
-    moneyCost: 6000
+    moneyCost: 360000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 18
+      amount: 27
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 10
-    researchSeconds: 3600
-    upgrades: []
+      amount: 15
+    researchSeconds: 10800
+    upgrades:
+    - id: steel_duke_tune
+      displayName: Tuned Cylinders
+      description: +5% speed per rank. (Steel Duke)
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 126000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 2700
+      researchGrowth: 1.3
+      effects:
+      - stat: 0
+        op: 1
+        value: 1.05
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: steel_duke_coupling
+      displayName: Extra Coupling
+      description: +1 passenger slot. Excludes Revenue Tuning.
+      icon: {fileID: 0}
+      prerequisites:
+      - steel_duke_tune
+      line: Steel Duke Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 324000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 5400
+      researchGrowth: 1.3
+      effects:
+      - stat: 12
+        op: 0
+        value: 1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: steel_duke_revenue
+      displayName: Revenue Tuning
+      description: +8% income for trains with this locomotive. Excludes Extra Coupling.
+      icon: {fileID: 0}
+      prerequisites:
+      - steel_duke_tune
+      line: Steel Duke Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 324000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 5400
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: steel_duke_frame
+      displayName: Overhauled Frame
+      description: Condition floor +5%, -10% wear. Needs a Steel Duke at Lv.5.
+      icon: {fileID: 0}
+      prerequisites:
+      - line:Steel Duke Layout
+      line: 
+      requiredModelLevel: 5
+      requirements: []
+      maxRank: 1
+      moneyCost: 504000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 6480
+      researchGrowth: 1.3
+      effects:
+      - stat: 14
+        op: 0
+        value: 0.05
+        appliesToResource: {fileID: 0}
+      - stat: 9
+        op: 1
+        value: 0.9
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     unlocksAutoRepair: 0
@@ -562,13 +847,13 @@ MonoBehaviour:
       quest: {fileID: 0}
       customLabel: 
     reveal: 0
-    moneyCost: 8000
+    moneyCost: 480000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 16
+      amount: 24
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 14
-    researchSeconds: 4200
+      amount: 21
+    researchSeconds: 12600
     upgrades:
     - id: sa_streamlining
       displayName: Streamlined Shell
@@ -579,12 +864,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 4000
+      moneyCost: 240000
       moneyGrowth: 1.5
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 2400
+        amount: 6
+      researchSeconds: 7200
       researchGrowth: 1.3
       effects:
       - stat: 0
@@ -621,12 +906,107 @@ MonoBehaviour:
       quest: {fileID: 0}
       customLabel: 
     reveal: 0
-    moneyCost: 8000
+    moneyCost: 480000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 26
-    researchSeconds: 4200
-    upgrades: []
+      amount: 39
+    researchSeconds: 12600
+    upgrades:
+    - id: steel_titan_tune
+      displayName: Reinforced Frame
+      description: +8% cargo per rank. (Steel Titan)
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 168000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 3150
+      researchGrowth: 1.3
+      effects:
+      - stat: 5
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: steel_titan_coupling
+      displayName: Extra Coupling
+      description: +1 cargo slot. Excludes Revenue Tuning.
+      icon: {fileID: 0}
+      prerequisites:
+      - steel_titan_tune
+      line: Steel Titan Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 432000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 6300
+      researchGrowth: 1.3
+      effects:
+      - stat: 13
+        op: 0
+        value: 1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: steel_titan_revenue
+      displayName: Revenue Tuning
+      description: +8% income for trains with this locomotive. Excludes Extra Coupling.
+      icon: {fileID: 0}
+      prerequisites:
+      - steel_titan_tune
+      line: Steel Titan Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 432000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 6300
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: steel_titan_frame
+      displayName: Overhauled Frame
+      description: Condition floor +5%, -10% wear. Needs a Steel Titan at Lv.5.
+      icon: {fileID: 0}
+      prerequisites:
+      - line:Steel Titan Layout
+      line: 
+      requiredModelLevel: 5
+      requirements: []
+      maxRank: 1
+      moneyCost: 672000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 7560
+      researchGrowth: 1.3
+      effects:
+      - stat: 14
+        op: 0
+        value: 0.05
+        appliesToResource: {fileID: 0}
+      - stat: 9
+        op: 1
+        value: 0.9
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     unlocksAutoRepair: 0
@@ -651,13 +1031,13 @@ MonoBehaviour:
     exclusiveGroup: steel_doctrine
     requirements: []
     reveal: 0
-    moneyCost: 7500
+    moneyCost: 450000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 18
+      amount: 27
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 12
-    researchSeconds: 4200
+      amount: 18
+    researchSeconds: 12600
     upgrades:
     - id: sp_long_tender
       displayName: Long-Haul Tender
@@ -668,12 +1048,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 3500
+      moneyCost: 210000
       moneyGrowth: 1.6
       materials:
-      - resource: {fileID: 11400000, guid: 8688fddcad100e34abb15efdf9824d7a, type: 2}
-        amount: 4
-      researchSeconds: 2400
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 6
+      researchSeconds: 7200
       researchGrowth: 1.3
       effects:
       - stat: 0
@@ -709,14 +1089,109 @@ MonoBehaviour:
     exclusiveGroup: steel_doctrine
     requirements: []
     reveal: 1
-    moneyCost: 7500
+    moneyCost: 450000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 14
+      amount: 21
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 16
-    researchSeconds: 4200
-    upgrades: []
+      amount: 24
+    researchSeconds: 12600
+    upgrades:
+    - id: steel_sprinter_tune
+      displayName: Quick-Start Gearing
+      description: +15% acceleration per rank. (Steel Sprinter)
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 157000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 3150
+      researchGrowth: 1.3
+      effects:
+      - stat: 1
+        op: 1
+        value: 1.15
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: steel_sprinter_coupling
+      displayName: Extra Coupling
+      description: +1 passenger slot. Excludes Revenue Tuning.
+      icon: {fileID: 0}
+      prerequisites:
+      - steel_sprinter_tune
+      line: Steel Sprinter Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 406000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 6300
+      researchGrowth: 1.3
+      effects:
+      - stat: 12
+        op: 0
+        value: 1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: steel_sprinter_revenue
+      displayName: Revenue Tuning
+      description: +8% income for trains with this locomotive. Excludes Extra Coupling.
+      icon: {fileID: 0}
+      prerequisites:
+      - steel_sprinter_tune
+      line: Steel Sprinter Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 406000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 6300
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: steel_sprinter_frame
+      displayName: Overhauled Frame
+      description: Condition floor +5%, -10% wear. Needs a Steel Sprinter at Lv.5.
+      icon: {fileID: 0}
+      prerequisites:
+      - line:Steel Sprinter Layout
+      line: 
+      requiredModelLevel: 5
+      requirements: []
+      maxRank: 1
+      moneyCost: 630000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      researchSeconds: 7560
+      researchGrowth: 1.3
+      effects:
+      - stat: 14
+        op: 0
+        value: 0.05
+        appliesToResource: {fileID: 0}
+      - stat: 9
+        op: 1
+        value: 0.9
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     unlocksAutoRepair: 0
@@ -746,13 +1221,13 @@ MonoBehaviour:
       quest: {fileID: 0}
       customLabel: 
     reveal: 0
-    moneyCost: 25000
+    moneyCost: 3750000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 30
+      amount: 52
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 24
-    researchSeconds: 7200
+      amount: 42
+    researchSeconds: 36000
     upgrades: []
     grantsResearchSlots: 1
     grantsTrainLines: 0
@@ -776,13 +1251,13 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 0
-    moneyCost: 20000
+    moneyCost: 3000000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 30
+      amount: 52
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 20
-    researchSeconds: 7200
+      amount: 35
+    researchSeconds: 36000
     upgrades:
     - id: dw_turbo
       displayName: Turbocharger
@@ -793,12 +1268,12 @@ MonoBehaviour:
       requiredModelLevel: 4
       requirements: []
       maxRank: 3
-      moneyCost: 9000
+      moneyCost: 1350000
       moneyGrowth: 1.5
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
-      researchSeconds: 3600
+        amount: 10
+      researchSeconds: 18000
       researchGrowth: 1.3
       effects:
       - stat: 0
@@ -816,14 +1291,14 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 12000
+      moneyCost: 1800000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 8
+        amount: 14
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 8
-      researchSeconds: 5400
+        amount: 14
+      researchSeconds: 27000
       researchGrowth: 1.3
       effects:
       - stat: 9
@@ -841,12 +1316,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 12000
+      moneyCost: 1800000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 14
-      researchSeconds: 5400
+        amount: 24
+      researchSeconds: 27000
       researchGrowth: 1.3
       effects:
       - stat: 12
@@ -880,14 +1355,109 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 0
-    moneyCost: 26000
+    moneyCost: 3900000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 26
+      amount: 45
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 30
-    researchSeconds: 9000
-    upgrades: []
+      amount: 52
+    researchSeconds: 45000
+    upgrades:
+    - id: diesel_bullet_tune
+      displayName: Streamlined Valves
+      description: +6% speed per rank. (Diesel Bullet)
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 1360000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 11250
+      researchGrowth: 1.3
+      effects:
+      - stat: 0
+        op: 1
+        value: 1.06
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_bullet_coupling
+      displayName: Extra Coupling
+      description: +1 passenger slot. Excludes Revenue Tuning.
+      icon: {fileID: 0}
+      prerequisites:
+      - diesel_bullet_tune
+      line: Diesel Bullet Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 3510000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 22500
+      researchGrowth: 1.3
+      effects:
+      - stat: 12
+        op: 0
+        value: 1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_bullet_revenue
+      displayName: Revenue Tuning
+      description: +8% income for trains with this locomotive. Excludes Extra Coupling.
+      icon: {fileID: 0}
+      prerequisites:
+      - diesel_bullet_tune
+      line: Diesel Bullet Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 3510000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 22500
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_bullet_frame
+      displayName: Overhauled Frame
+      description: Condition floor +5%, -10% wear. Needs a Diesel Bullet at Lv.6.
+      icon: {fileID: 0}
+      prerequisites:
+      - line:Diesel Bullet Layout
+      line: 
+      requiredModelLevel: 6
+      requirements: []
+      maxRank: 1
+      moneyCost: 5460000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 27000
+      researchGrowth: 1.3
+      effects:
+      - stat: 14
+        op: 0
+        value: 0.05
+        appliesToResource: {fileID: 0}
+      - stat: 9
+        op: 1
+        value: 0.9
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     unlocksAutoRepair: 0
@@ -910,12 +1480,107 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 0
-    moneyCost: 26000
+    moneyCost: 3900000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 44
-    researchSeconds: 9000
-    upgrades: []
+      amount: 77
+    researchSeconds: 45000
+    upgrades:
+    - id: diesel_mule_tune
+      displayName: Reinforced Frame
+      description: +8% cargo per rank. (Diesel Mule)
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 1360000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 11250
+      researchGrowth: 1.3
+      effects:
+      - stat: 5
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_mule_coupling
+      displayName: Extra Coupling
+      description: +1 cargo slot. Excludes Revenue Tuning.
+      icon: {fileID: 0}
+      prerequisites:
+      - diesel_mule_tune
+      line: Diesel Mule Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 3510000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 22500
+      researchGrowth: 1.3
+      effects:
+      - stat: 13
+        op: 0
+        value: 1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_mule_revenue
+      displayName: Revenue Tuning
+      description: +8% income for trains with this locomotive. Excludes Extra Coupling.
+      icon: {fileID: 0}
+      prerequisites:
+      - diesel_mule_tune
+      line: Diesel Mule Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 3510000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 22500
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_mule_frame
+      displayName: Overhauled Frame
+      description: Condition floor +5%, -10% wear. Needs a Diesel Mule at Lv.6.
+      icon: {fileID: 0}
+      prerequisites:
+      - line:Diesel Mule Layout
+      line: 
+      requiredModelLevel: 6
+      requirements: []
+      maxRank: 1
+      moneyCost: 5460000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 27000
+      researchGrowth: 1.3
+      effects:
+      - stat: 14
+        op: 0
+        value: 0.05
+        appliesToResource: {fileID: 0}
+      - stat: 9
+        op: 1
+        value: 0.9
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     unlocksAutoRepair: 0
@@ -939,14 +1604,109 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 0
-    moneyCost: 24000
+    moneyCost: 3600000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 30
+      amount: 52
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 24
-    researchSeconds: 9000
-    upgrades: []
+      amount: 42
+    researchSeconds: 45000
+    upgrades:
+    - id: diesel_ranger_tune
+      displayName: Long-Haul Boiler
+      description: +5% speed per rank. (Diesel Ranger)
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 1260000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 11250
+      researchGrowth: 1.3
+      effects:
+      - stat: 0
+        op: 1
+        value: 1.05
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_ranger_coupling
+      displayName: Extra Coupling
+      description: +1 passenger slot. Excludes Revenue Tuning.
+      icon: {fileID: 0}
+      prerequisites:
+      - diesel_ranger_tune
+      line: Diesel Ranger Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 3240000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 22500
+      researchGrowth: 1.3
+      effects:
+      - stat: 12
+        op: 0
+        value: 1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_ranger_revenue
+      displayName: Revenue Tuning
+      description: +8% income for trains with this locomotive. Excludes Extra Coupling.
+      icon: {fileID: 0}
+      prerequisites:
+      - diesel_ranger_tune
+      line: Diesel Ranger Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 3240000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 22500
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_ranger_frame
+      displayName: Overhauled Frame
+      description: Condition floor +5%, -10% wear. Needs a Diesel Ranger at Lv.6.
+      icon: {fileID: 0}
+      prerequisites:
+      - line:Diesel Ranger Layout
+      line: 
+      requiredModelLevel: 6
+      requirements: []
+      maxRank: 1
+      moneyCost: 5040000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 27000
+      researchGrowth: 1.3
+      effects:
+      - stat: 14
+        op: 0
+        value: 0.05
+        appliesToResource: {fileID: 0}
+      - stat: 9
+        op: 1
+        value: 0.9
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     unlocksAutoRepair: 0
@@ -969,14 +1729,109 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 1
-    moneyCost: 18000
+    moneyCost: 2700000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 20
-    - resource: {fileID: 11400000, guid: 8688fddcad100e34abb15efdf9824d7a, type: 2}
-      amount: 12
-    researchSeconds: 7200
-    upgrades: []
+      amount: 35
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 21
+    researchSeconds: 36000
+    upgrades:
+    - id: eco_shunter_tune
+      displayName: Low-Friction Bearings
+      description: -10% wear per rank. (Eco Shunter)
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 945000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 9000
+      researchGrowth: 1.3
+      effects:
+      - stat: 9
+        op: 1
+        value: 0.9
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: eco_shunter_coupling
+      displayName: Extra Coupling
+      description: +1 passenger slot. Excludes Revenue Tuning.
+      icon: {fileID: 0}
+      prerequisites:
+      - eco_shunter_tune
+      line: Eco Shunter Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 2420000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 18000
+      researchGrowth: 1.3
+      effects:
+      - stat: 12
+        op: 0
+        value: 1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: eco_shunter_revenue
+      displayName: Revenue Tuning
+      description: +8% income for trains with this locomotive. Excludes Extra Coupling.
+      icon: {fileID: 0}
+      prerequisites:
+      - eco_shunter_tune
+      line: Eco Shunter Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 2420000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 18000
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: eco_shunter_frame
+      displayName: Overhauled Frame
+      description: Condition floor +5%, -10% wear. Needs a Eco Shunter at Lv.6.
+      icon: {fileID: 0}
+      prerequisites:
+      - line:Eco Shunter Layout
+      line: 
+      requiredModelLevel: 6
+      requirements: []
+      maxRank: 1
+      moneyCost: 3770000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
+      researchSeconds: 21600
+      researchGrowth: 1.3
+      effects:
+      - stat: 14
+        op: 0
+        value: 0.05
+        appliesToResource: {fileID: 0}
+      - stat: 9
+        op: 1
+        value: 0.9
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     unlocksAutoRepair: 0
@@ -1000,7 +1855,7 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements:
     - type: 1
-      intValue: 3
+      intValue: 4
       moneyValue: 0
       text: 
       model: {fileID: 0}
@@ -1021,13 +1876,13 @@ MonoBehaviour:
       quest: {fileID: 0}
       customLabel: 
     reveal: 0
-    moneyCost: 120000
+    moneyCost: 30000000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 80
+      amount: 160
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 60
-    researchSeconds: 21600
+      amount: 120
+    researchSeconds: 86400
     upgrades: []
     grantsResearchSlots: 0
     grantsTrainLines: 1
@@ -1052,14 +1907,109 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 0
-    moneyCost: 90000
+    moneyCost: 22500000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 50
+      amount: 100
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 60
-    researchSeconds: 21600
-    upgrades: []
+      amount: 120
+    researchSeconds: 86400
+    upgrades:
+    - id: electric_express_tune
+      displayName: Streamlined Valves
+      description: +6% speed per rank. (Electric Express)
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 7880000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 21600
+      researchGrowth: 1.3
+      effects:
+      - stat: 0
+        op: 1
+        value: 1.06
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: electric_express_coupling
+      displayName: Extra Coupling
+      description: +1 passenger slot. Excludes Revenue Tuning.
+      icon: {fileID: 0}
+      prerequisites:
+      - electric_express_tune
+      line: Electric Express Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 20300000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 43200
+      researchGrowth: 1.3
+      effects:
+      - stat: 12
+        op: 0
+        value: 1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: electric_express_revenue
+      displayName: Revenue Tuning
+      description: +8% income for trains with this locomotive. Excludes Extra Coupling.
+      icon: {fileID: 0}
+      prerequisites:
+      - electric_express_tune
+      line: Electric Express Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 20300000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 43200
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: electric_express_frame
+      displayName: Overhauled Frame
+      description: Condition floor +5%, -10% wear. Needs a Electric Express at Lv.7.
+      icon: {fileID: 0}
+      prerequisites:
+      - line:Electric Express Layout
+      line: 
+      requiredModelLevel: 7
+      requirements: []
+      maxRank: 1
+      moneyCost: 31200000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 51840
+      researchGrowth: 1.3
+      effects:
+      - stat: 14
+        op: 0
+        value: 0.05
+        appliesToResource: {fileID: 0}
+      - stat: 9
+        op: 1
+        value: 0.9
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     unlocksAutoRepair: 0
@@ -1083,12 +2033,108 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 0
-    moneyCost: 90000
+    moneyCost: 22500000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 90
-    researchSeconds: 21600
-    upgrades: []
+      amount: 180
+    researchSeconds: 86400
+    upgrades:
+    - id: electric_freighter_tune
+      displayName: Reinforced Frame
+      description: +8% cargo per rank. (Electric Freighter)
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 7880000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 21600
+      researchGrowth: 1.3
+      effects:
+      - stat: 5
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: electric_freighter_coupling
+      displayName: Extra Coupling
+      description: +1 cargo slot. Excludes Revenue Tuning.
+      icon: {fileID: 0}
+      prerequisites:
+      - electric_freighter_tune
+      line: Electric Freighter Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 20300000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 43200
+      researchGrowth: 1.3
+      effects:
+      - stat: 13
+        op: 0
+        value: 1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: electric_freighter_revenue
+      displayName: Revenue Tuning
+      description: +8% income for trains with this locomotive. Excludes Extra Coupling.
+      icon: {fileID: 0}
+      prerequisites:
+      - electric_freighter_tune
+      line: Electric Freighter Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 20300000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 43200
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: electric_freighter_frame
+      displayName: Overhauled Frame
+      description: Condition floor +5%, -10% wear. Needs a Electric Freighter at
+        Lv.7.
+      icon: {fileID: 0}
+      prerequisites:
+      - line:Electric Freighter Layout
+      line: 
+      requiredModelLevel: 7
+      requirements: []
+      maxRank: 1
+      moneyCost: 31200000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 51840
+      researchGrowth: 1.3
+      effects:
+      - stat: 14
+        op: 0
+        value: 0.05
+        appliesToResource: {fileID: 0}
+      - stat: 9
+        op: 1
+        value: 0.9
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     unlocksAutoRepair: 0
@@ -1112,14 +2158,109 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 0
-    moneyCost: 80000
+    moneyCost: 20000000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 40
+      amount: 80
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 50
-    researchSeconds: 18000
-    upgrades: []
+      amount: 100
+    researchSeconds: 72000
+    upgrades:
+    - id: metro_sprinter_tune
+      displayName: Quick-Start Gearing
+      description: +15% acceleration per rank. (Metro Sprinter)
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 7000000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 18000
+      researchGrowth: 1.3
+      effects:
+      - stat: 1
+        op: 1
+        value: 1.15
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: metro_sprinter_coupling
+      displayName: Extra Coupling
+      description: +1 passenger slot. Excludes Revenue Tuning.
+      icon: {fileID: 0}
+      prerequisites:
+      - metro_sprinter_tune
+      line: Metro Sprinter Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 18000000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 36000
+      researchGrowth: 1.3
+      effects:
+      - stat: 12
+        op: 0
+        value: 1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: metro_sprinter_revenue
+      displayName: Revenue Tuning
+      description: +8% income for trains with this locomotive. Excludes Extra Coupling.
+      icon: {fileID: 0}
+      prerequisites:
+      - metro_sprinter_tune
+      line: Metro Sprinter Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 18000000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 36000
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: metro_sprinter_frame
+      displayName: Overhauled Frame
+      description: Condition floor +5%, -10% wear. Needs a Metro Sprinter at Lv.7.
+      icon: {fileID: 0}
+      prerequisites:
+      - line:Metro Sprinter Layout
+      line: 
+      requiredModelLevel: 7
+      requirements: []
+      maxRank: 1
+      moneyCost: 28100000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 43200
+      researchGrowth: 1.3
+      effects:
+      - stat: 14
+        op: 0
+        value: 0.05
+        appliesToResource: {fileID: 0}
+      - stat: 9
+        op: 1
+        value: 0.9
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     unlocksAutoRepair: 0
@@ -1142,14 +2283,109 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 2
-    moneyCost: 70000
+    moneyCost: 17500000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 40
-    - resource: {fileID: 11400000, guid: 8688fddcad100e34abb15efdf9824d7a, type: 2}
-      amount: 30
-    researchSeconds: 18000
-    upgrades: []
+      amount: 80
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 60
+    researchSeconds: 72000
+    upgrades:
+    - id: solar_runner_tune
+      displayName: Low-Friction Bearings
+      description: -10% wear per rank. (Solar Runner)
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 6120000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 18000
+      researchGrowth: 1.3
+      effects:
+      - stat: 9
+        op: 1
+        value: 0.9
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: solar_runner_coupling
+      displayName: Extra Coupling
+      description: +1 passenger slot. Excludes Revenue Tuning.
+      icon: {fileID: 0}
+      prerequisites:
+      - solar_runner_tune
+      line: Solar Runner Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 15700000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 36000
+      researchGrowth: 1.3
+      effects:
+      - stat: 12
+        op: 0
+        value: 1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: solar_runner_revenue
+      displayName: Revenue Tuning
+      description: +8% income for trains with this locomotive. Excludes Extra Coupling.
+      icon: {fileID: 0}
+      prerequisites:
+      - solar_runner_tune
+      line: Solar Runner Layout
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 15700000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 36000
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: solar_runner_frame
+      displayName: Overhauled Frame
+      description: Condition floor +5%, -10% wear. Needs a Solar Runner at Lv.7.
+      icon: {fileID: 0}
+      prerequisites:
+      - line:Solar Runner Layout
+      line: 
+      requiredModelLevel: 7
+      requirements: []
+      maxRank: 1
+      moneyCost: 24500000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 10
+      researchSeconds: 43200
+      researchGrowth: 1.3
+      effects:
+      - stat: 14
+        op: 0
+        value: 0.05
+        appliesToResource: {fileID: 0}
+      - stat: 9
+        op: 1
+        value: 0.9
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     unlocksAutoRepair: 0

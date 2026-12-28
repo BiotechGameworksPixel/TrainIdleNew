@@ -52,10 +52,10 @@ namespace TrainIdle.Game.UI
         private void RefreshDraft(GameContext ctx, TrainState train)
         {
             if (left == null) return;
-            left.SetHeader($"{train.name} — Active & Draft Route");
+            left.SetHeader($"{train.name} — Active and draft route");
             left.ShowBar(false);
             left.SetInfo(
-                $"Active: {UiFormat.Route(ctx.Network, train.route.stops, train.route.mode)}\n" +
+                $"Active: {UiFormat.Route(ctx.Network, FleetManager.LineOf(train).stops, FleetManager.LineOf(train).mode)}\n" +
                 $"{UiFormat.TrainStatus(ctx, train)}\n" +
                 (draftStops.Count == 0
                     ? "Draft: add stations from the list or click pins on the map."
@@ -77,7 +77,7 @@ namespace TrainIdle.Game.UI
             }
             left.EndRows("No draft stops yet.");
 
-            left.SetFooter(0, draftMode == RouteMode.PingPong ? "Mode: Ping-Pong ↔" : "Mode: Loop ↻", () =>
+            left.SetFooter(0, draftMode == RouteMode.PingPong ? "Ping-Pong" : "Loop", () =>
             {
                 draftMode = draftMode == RouteMode.PingPong ? RouteMode.Loop : RouteMode.PingPong;
                 RefreshNow();
@@ -96,11 +96,16 @@ namespace TrainIdle.Game.UI
                     return;
                 }
                 draftStops.Clear();
-                Toast("New route assigned!");
+                Toast(UiFormat.NewLine(ctx, train));
                 RefreshNow();
-            }, draftStops.Count >= 2);
+            }, draftStops.Count >= 2, UiButtonStyle.Main);
             left.HideFootersFrom(3);
+
+            // The map outlines the draft with marching ants while it's being planned.
+            RoutePlanPreview.Set(draftStops, draftMode);
         }
+
+        protected override void OnClosed() => RoutePlanPreview.Clear();
 
         private void RefreshStations(GameContext ctx, TrainState train)
         {
@@ -122,16 +127,18 @@ namespace TrainIdle.Game.UI
                 int level = ctx.Development.GetStationLevel(st);
 
                 string sub;
+                string town = UiFormat.Town(ctx, st);
                 if (lockReason != null) sub = lockReason;
                 else if (bonus > 0.005d) sub = $"Town Lv.{level} • NEW line +{bonus * 100d:0}% for {UiFormat.Duration(ctx.NewLines.GetRemainingSeconds(st.Id))}";
                 else sub = $"Town Lv.{level}";
+                sub = $"{sub}\n{town}";
 
                 right.AddRow()
                     .SetIcon(st.Icon)
                     .SetText(st.DisplayName, sub)
                     .SetBar(lockReason == null ? ctx.Development.GetStationProgress01(st) : -1f)
                     .SetButtonA(lockTag == null ? "+ Add" : UiFormat.ShortLockTag(lockTag), () => AddDraftStop(station),
-                        lockTag == null, UiButtonStyle.Secondary)
+                        lockTag == null)
                     .SetState(lockTag == null && bonus > 0.005d, lockTag != null);
             }
             right.EndRows("No stations.");

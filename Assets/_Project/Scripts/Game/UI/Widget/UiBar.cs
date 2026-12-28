@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 namespace TrainIdle.Game.UI
@@ -10,11 +11,11 @@ namespace TrainIdle.Game.UI
     {
         [SerializeField] private RectTransform[] fills = new RectTransform[0];
         [SerializeField] private RectTransform[] markers = new RectTransform[0];
-        [SerializeField] private UnityEngine.UI.Text label;
+        [SerializeField] private TMP_Text label;
 
-        public UnityEngine.UI.Text Label => label;
+        public TMP_Text Label => label;
 
-        public void Configure(RectTransform[] fillRects, RectTransform[] markerRects, UnityEngine.UI.Text text)
+        public void Configure(RectTransform[] fillRects, RectTransform[] markerRects, TMP_Text text)
         {
             fills = fillRects ?? new RectTransform[0];
             markers = markerRects ?? new RectTransform[0];

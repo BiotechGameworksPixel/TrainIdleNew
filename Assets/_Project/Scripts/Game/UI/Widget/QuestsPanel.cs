@@ -13,7 +13,7 @@ namespace TrainIdle.Game.UI
     public sealed class QuestsPanel : WidgetPanel
     {
         public override WidgetPanelId Id => WidgetPanelId.Quests;
-        public override string Title => "Contracts & Events";
+        public override string Title => "Contracts and Events";
 
         protected override void Refresh(GameContext ctx, TrainState train)
         {
@@ -48,12 +48,13 @@ namespace TrainIdle.Game.UI
                 float prog = ctx.Quests.GetQuestProgress01(q);
 
                 StringBuilder sb = new StringBuilder();
+                if (!string.IsNullOrEmpty(q.Description)) sb.Append(q.Description).Append('\n');
                 for (int o = 0; o < q.Objectives.Count; o++)
                 {
-                    if (o > 0) sb.Append(" • ");
+                    if (o > 0) sb.Append('\n');
                     sb.Append(ctx.Quests.FormatObjectiveLine(q, o));
                 }
-                sb.Append("  |  ").Append(QuestManager.FormatRewardShort(q));
+                sb.Append("\nPays ").Append(QuestManager.FormatRewardShort(q));
 
                 Sprite icon = q.Icon;
                 if (icon == null && q.Objectives.Count > 0 && q.Objectives[0].resource != null)
@@ -69,11 +70,19 @@ namespace TrainIdle.Game.UI
                         ctx.Quests.TryClaim(quest, out string msg);
                         Toast(msg);
                         RefreshNow();
-                    }, claimable, claimable ? UiButtonStyle.Accent : UiButtonStyle.Secondary)
+                    }, claimable)
                     .SetState(claimable);
             }
             left.EndRows("No open contracts right now.");
-            left.HideFootersFrom(0);
+            int ready = ctx.Quests.CountClaimableQuests();
+            if (ready > 1)
+                left.SetFooter(0, $"Claim all {ready}", () =>
+                {
+                    ctx.Quests.ClaimAll(out string all);
+                    Toast(all);
+                    RefreshNow();
+                }, true, UiButtonStyle.Main);
+            left.HideFootersFrom(ready > 1 ? 1 : 0);
         }
 
         private void RefreshEvent(GameContext ctx, TrainState train)
@@ -105,7 +114,7 @@ namespace TrainIdle.Game.UI
 
             string costTag = def.ChoiceAMoneyCost > 0d && !def.ChoiceALabel.Contains("$") ? $" (-${def.ChoiceAMoneyCost:0})" : "";
             bool canA = def.ChoiceAMoneyCost <= 0d || ctx.Wallet.CanAfford(new BigNumber(def.ChoiceAMoneyCost));
-            right.SetFooter(0, def.ChoiceALabel + costTag, () => Resolve(ctx, train, true), canA);
+            right.SetFooter(0, def.ChoiceALabel + costTag, () => Resolve(ctx, train, true), canA, UiButtonStyle.Main);
             right.SetFooter(1, def.ChoiceBLabel, () => Resolve(ctx, train, false), true, UiButtonStyle.Secondary);
             right.HideFootersFrom(2);
         }

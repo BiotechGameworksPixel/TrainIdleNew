@@ -43,7 +43,10 @@ namespace TrainIdle.Data
 
         // Special
         Caboose,      // more player XP
-        Crafting      // transforms resources using the train's momentum
+        Crafting,     // transforms resources using the train's momentum
+
+        // Cargo (appended: kinds are saved by number)
+        CarefulVan    // little room, high Care: delicate goods for Artisan towns, Upscale cities, Resorts
     }
 
     public enum LocomotiveRole
@@ -73,7 +76,9 @@ namespace TrainIdle.Data
         // Phase 5 (append only: values are serialized by index)
         PassengerSlots,
         CargoSlots,
-        ConditionFloor
+        ConditionFloor,
+        /// <summary>How long a locomotive rests at the end of its line (x0.9 = 10% shorter).</summary>
+        RestTime
     }
 
     public enum ModifierOp

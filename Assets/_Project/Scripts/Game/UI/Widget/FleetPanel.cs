@@ -6,15 +6,15 @@ using UnityEngine;
 namespace TrainIdle.Game.UI
 {
     /// <summary>
-    /// Fleet (train rail ▸ Switch Train button; its small arrow still cycles lines).
-    /// - Left: every train line — status, next stop, condition / slowdown, income per minute and "needs attention"
-    ///   flags with a one-click fix (Route, Repair, Hold, Shop). "Show" makes it the selected train.
+    /// Fleet (train rail ▸ Train lines button; the arrows on the control panel switch between lines).
+    /// - Left: every train line — status, next stop, income per minute, share of time resting and "needs attention"
+    ///   flags with a one-click fix (Route, Hold, Wagon). "Show" makes it the selected train.
     /// - Right: the Manager (Conductor) — level, title, XP bar, what the next levels unlock, and where XP came from.
     /// </summary>
     public sealed class FleetPanel : WidgetPanel
     {
         public override WidgetPanelId Id => WidgetPanelId.Fleet;
-        public override string Title => "Fleet & Manager";
+        public override string Title => "Fleet and Manager";
 
         protected override void Refresh(GameContext ctx, TrainState train)
         {
@@ -29,14 +29,14 @@ namespace TrainIdle.Game.UI
             if (left == null) return;
             FleetManager fleet = ctx.Fleet;
             BigNumber total = BigNumber.Zero;
-            foreach (TrainState t in fleet.Trains) total += fleet.EstimateIncomePerMinute(t);
+            foreach (TrainState t in fleet.Trains) total += fleet.EstimateLine(t).NetPerMinute;
             int urgent = TrainAttentionRules.CountUrgent(ctx);
 
             left.SetHeader($"Train lines {fleet.Trains.Count}/{fleet.MaxTrains}");
             left.ShowBar(false);
             left.SetInfo(urgent > 0
-                ? $"{urgent} line{(urgent > 1 ? "s need" : " needs")} attention · fleet +${total}/m gross"
-                : $"All lines running · fleet +${total}/m gross");
+                ? $"{urgent} line{(urgent > 1 ? "s need" : " needs")} attention · all lines +${total}/min"
+                : $"All lines running · +${total}/min");
 
             left.BeginRows();
             for (int i = 0; i < fleet.Trains.Count; i++)
@@ -46,58 +46,54 @@ namespace TrainIdle.Game.UI
                 LocomotiveDef loco = fleet.GetLocomotive(t);
                 TrainAttention flags = TrainAttentionRules.Evaluate(ctx, t);
                 bool isSelected = t == selected;
-                float slow = fleet.GetWearSlowdown(t);
+                LineEstimate e = fleet.EstimateLine(t);
 
                 StringBuilder sub = new StringBuilder();
                 if (flags != TrainAttention.None) sub.Append($"Needs: {TrainAttentionRules.Describe(flags)}\n");
-                sub.Append(t.route != null && t.route.stops.Count >= 2 ? UiFormat.TrainStatus(ctx, t) : "No route");
-                sub.Append($" · {t.condition * 100d:0}%");
-                if (slow >= 0.005f) sub.Append($" (-{slow * 100f:0}% speed)");
-                sub.Append($" · +${fleet.EstimateIncomePerMinute(t)}/m");
-                sub.Append($" · {t.wagons.Count} wagons");
+                sub.Append(e.IsValid ? $"{UiFormat.TrainStatus(ctx, t)}\n+${e.NetPerMinute}/min · rests {e.RestShare * 100d:0}% · {e.Stations} stations" : "No route");
                 string title = $"{t.name} · {(loco != null ? loco.DisplayName : "?")} Lv.{t.locomotiveLevel}";
 
                 UiListRow row = left.AddRow()
                     .SetIcon(loco != null ? (loco.Icon != null ? loco.Icon : loco.SideViewSprite) : null)
                     .SetText(title, sub.ToString())
-                    .SetButtonA(isSelected ? null : "Show", isSelected ? null : (System.Action)(() => { fleet.SelectTrain(line.id); RefreshNow(); }), true, UiButtonStyle.Secondary)
+                    .SetButtonA("Upgrades", () => { fleet.SelectTrain(line.id); Hud?.OpenPanel(WidgetPanelId.Train); }, true, UiButtonStyle.Accent)
                     .SetState(isSelected || TrainAttentionRules.IsUrgent(flags));
-                SetFixButton(ctx, row, line, flags);
+                if (!SetFixButton(ctx, row, line, flags) && !isSelected)
+                    row.SetButtonB("Show", () => { fleet.SelectTrain(line.id); RefreshNow(); }, true, UiButtonStyle.Secondary);
             }
             left.EndRows("No train lines.");
 
             bool canCraft = fleet.Trains.Count < fleet.MaxTrains;
             left.SetFooter(0, canCraft ? "Start a new line (Shop ▸ Locomotives)" : "Line limit reached — level up for more",
-                () => Hud?.OpenPanel(WidgetPanelId.Shop), canCraft, canCraft ? UiButtonStyle.Accent : UiButtonStyle.Secondary);
+                () => Hud?.OpenPanel(WidgetPanelId.Shop), canCraft, UiButtonStyle.Main);
             left.HideFootersFrom(1);
         }
 
-        /// <summary>Button B: the most useful fix for the line's most urgent flag.</summary>
-        private void SetFixButton(GameContext ctx, UiListRow row, TrainState line, TrainAttention flags)
+        /// <summary>Button B: the most useful fix for the line's most urgent flag. False when there's nothing to fix.</summary>
+        private bool SetFixButton(GameContext ctx, UiListRow row, TrainState line, TrainAttention flags)
         {
             FleetManager fleet = ctx.Fleet;
             if ((flags & TrainAttention.NoRoute) != 0)
             {
-                row.SetButtonB("Route", () => { fleet.SelectTrain(line.id); Hud?.OpenPanel(WidgetPanelId.Route); }, true, UiButtonStyle.Accent);
-                return;
-            }
-            if ((flags & TrainAttention.Worn) != 0)
-            {
-                BigNumber cost = fleet.GetRepairCost(line);
-                row.SetButtonB($"Repair ${cost}", () =>
-                {
-                    Toast(fleet.TryRepairTrain(line.id, out string r) ? $"{line.name} repaired to 100%!" : r);
-                    RefreshNow();
-                }, ctx.Wallet.CanAfford(cost), UiButtonStyle.Primary);
-                return;
+                row.SetButtonB("Route", () => { fleet.SelectTrain(line.id); Hud?.OpenRoutePlanner(); }, true, UiButtonStyle.Accent);
+                return true;
             }
             if ((flags & (TrainAttention.Overloaded | TrainAttention.HoldClogged)) != 0)
             {
-                row.SetButtonB("Hold", () => { fleet.SelectTrain(line.id); Hud?.OpenPanel(WidgetPanelId.Inventory); }, true, UiButtonStyle.Primary);
-                return;
+                row.SetButtonB("Hold", () => { fleet.SelectTrain(line.id); Hud?.OpenPanel(WidgetPanelId.Inventory); }, true, UiButtonStyle.Accent);
+                return true;
             }
             if ((flags & TrainAttention.FreeWagonSlot) != 0)
-                row.SetButtonB("Wagon", () => { fleet.SelectTrain(line.id); Hud?.OpenPanel(WidgetPanelId.Shop); }, true, UiButtonStyle.Secondary);
+            {
+                row.SetButtonB("Wagon", () => { fleet.SelectTrain(line.id); Hud?.OpenPanel(WidgetPanelId.Shop); }, true, UiButtonStyle.Accent);
+                return true;
+            }
+            if ((flags & TrainAttention.LineTooLong) != 0)
+            {
+                row.SetButtonB("Route", () => { fleet.SelectTrain(line.id); Hud?.OpenRoutePlanner(); }, true, UiButtonStyle.Accent);
+                return true;
+            }
+            return false;
         }
 
         // ------------------------------------------------------------------ Right: manager
@@ -130,7 +126,7 @@ namespace TrainIdle.Game.UI
                 m.GetLevelProgress(out double into, out double needed);
                 right.Bar.SetValue(m.Progress01);
                 right.Bar.SetMarker(0, -1f);
-                right.Bar.SetText(m.IsMaxLevel ? $"Max level · {m.Xp:0} XP" : $"{into:0} / {needed:0} XP to Lv.{m.Level + 1}");
+                right.Bar.SetText(m.IsMaxLevel ? $"Max level · {m.Xp:0} XP" : $"{UiFormat.Count(into)} / {UiFormat.Count(needed)} XP to Lv.{m.Level + 1}");
             }
 
             right.BeginRows();
@@ -141,7 +137,7 @@ namespace TrainIdle.Game.UI
                 string rewards = table.DescribeRewards(lv);
                 right.AddRow()
                     .SetText($"Lv.{lv}{(l != null && !string.IsNullOrEmpty(l.title) ? $" — {l.title}" : "")}",
-                        $"{(string.IsNullOrEmpty(rewards) ? "—" : rewards)} · at {table.XpForLevel(lv)} XP")
+                        $"{(string.IsNullOrEmpty(rewards) ? "—" : rewards)} · at {UiFormat.Count(table.XpForLevel(lv))} XP")
                     .SetState(shown == 0, shown > 0);
             }
             if (m.IsMaxLevel) right.AddRow().SetText("Top of the table", "Every level reward is yours.").SetState(true);
@@ -152,9 +148,9 @@ namespace TrainIdle.Game.UI
                 foreach (var kv in m.XpBySource)
                 {
                     if (sb.Length > 0) sb.Append(" · ");
-                    sb.Append($"{kv.Key} {kv.Value:0}");
+                    sb.Append($"{kv.Key} {UiFormat.Count(kv.Value)}");
                 }
-                right.AddRow().SetText($"Total {m.Xp:0} XP", sb.ToString());
+                right.AddRow().SetText($"Total {UiFormat.Count(m.Xp)} XP", sb.ToString());
             }
             right.EndRows();
             right.HideFootersFrom(0);

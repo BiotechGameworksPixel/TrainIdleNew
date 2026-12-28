@@ -101,6 +101,7 @@ namespace TrainIdle.Tests
                 Balance.starterRouteFrom = StA;
                 Balance.starterRouteTo = StB;
                 Balance.dockSeconds = 2f;
+                Balance.restMinutes = 5f;
                 Balance.passengerFarePerUnit = 0.05d;
                 Balance.cargoRatePerUnit = 0.02d;
                 Balance.sellRefund = 0.5f;

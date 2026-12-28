@@ -115,6 +115,10 @@ namespace TrainIdle.EditorTools
 
             EnsurePhase7Slots(models);
             WagonContent.ApplyEffects(overwrite);
+            RestContent.Apply(); // how long each locomotive rests at the end of its line
+            ProgressionContent.Ensure();
+            EconomyContent.EnsureAndApply(modelsWereReset: overwrite);
+            TownContent.Ensure(); // town characteristics, cargo Care, Careful Vans
 
             RetireLegacyTrees();
             AssetDatabase.SaveAssets();

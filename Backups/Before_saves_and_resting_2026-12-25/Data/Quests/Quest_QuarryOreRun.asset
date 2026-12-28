@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b601fc1485690c14682717e1c8aa5570, type: 3}
+  m_Name: Quest_QuarryOreRun
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.QuestDef
+  id: quarry_ore_run
+  displayName: Quarry Ore Run
+  description: Deliver 150 freight of any kind now that Ironvale Quarry is open.
+  icon: {fileID: 21300000, guid: 0f17d87608a96774090a155a94acf63b, type: 3}
+  prerequisites:
+  - {fileID: 11400000, guid: 3ea665bcded833c48b5b58b7284110f3, type: 2}
+  objectives:
+  - type: 0
+    resource: {fileID: 0}
+    amount: 250
+  consumeGatheredResourcesOnClaim: 0
+  rewardMoney: 20000
+  rewardXp: 40
+  rewardResources:
+  - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+    amount: 10

@@ -36,12 +36,12 @@ namespace TrainIdle.Game.UI
             left.ShowBar(false);
             left.SetInfo(
                 $"Money ${ctx.Wallet.Money}\n" +
-                $"Income +${net}/m net (gross +${gross}/m, wear -${wear}/m)\n" +
+                $"Income +${net}/min net (trains +${gross}/min, Auto-Repair -${wear}/min)\n" +
                 $"Lifetime earned ${ctx.Wallet.LifetimeEarned}");
 
             left.BeginRows();
             left.AddRow().SetText($"Train lines {ctx.Fleet.Trains.Count}/{ctx.Fleet.MaxTrains}",
-                $"{trips} trips completed · {ManagerLine(ctx)}");
+                $"{UiFormat.Count(trips)} trips completed · {ManagerLine(ctx)}");
             foreach (TrainState t in ctx.Fleet.Trains)
             {
                 TrainState line = t;
@@ -50,7 +50,7 @@ namespace TrainIdle.Game.UI
                 left.AddRow()
                     .SetIcon(loco != null ? (loco.Icon != null ? loco.Icon : loco.SideViewSprite) : null)
                     .SetText($"{t.name} — {(loco != null ? loco.DisplayName : "?")}",
-                        $"{UiFormat.TrainStatus(ctx, t)} · +${ctx.Fleet.EstimateIncomePerMinute(t)}/m")
+                        $"{UiFormat.TrainStatus(ctx, t)}\n+${ctx.Fleet.EstimateLine(t).NetPerMinute}/min")
                     .SetButtonA(selected ? "Shown" : "Show", () => ctx.Fleet.SelectTrain(line.id), !selected, UiButtonStyle.Secondary)
                     .SetState(selected);
             }
@@ -88,7 +88,7 @@ namespace TrainIdle.Game.UI
             {
                 right.Bar.SetValue(ctx.Development.GetRegionWelfareProgress01(region));
                 right.Bar.SetMarker(0, -1f);
-                right.Bar.SetText($"Cargo {delivered:0} / {target:0}");
+                right.Bar.SetText($"Freight {UiFormat.Count(delivered)} / {UiFormat.Count(target)}");
             }
 
             right.BeginRows();
@@ -115,7 +115,7 @@ namespace TrainIdle.Game.UI
             ManagerProgression m = ctx.Manager;
             if (m == null || !m.HasLevelTable) return $"Conductor XP {(ctx.Quests != null ? ctx.Quests.ClaimedConductorXp : 0)}";
             m.GetLevelProgress(out double into, out double needed);
-            return m.IsMaxLevel ? $"Manager Lv.{m.Level} (max)" : $"Manager Lv.{m.Level} · {into:0}/{needed:0} XP";
+            return m.IsMaxLevel ? $"Manager Lv.{m.Level} (max)" : $"Manager Lv.{m.Level} · {UiFormat.Count(into)}/{UiFormat.Count(needed)} XP";
         }
     }
 }

@@ -41,6 +41,50 @@ namespace TrainIdle.Data
 
     public enum ParallaxMoveDirection { Left, Right, Random }
 
+    /// <summary>How the members of an Occasional group are arranged.</summary>
+    public enum ParallaxFormation
+    {
+        /// <summary>One after another (a herd walking, a line of geese).</summary>
+        Line,
+        /// <summary>A V behind the leader (migrating birds).</summary>
+        V,
+        /// <summary>A loose random bunch (sparrows, butterflies).</summary>
+        Cluster
+    }
+
+    /// <summary>What a Ground layer is, so the simulator's quick Track controls can find it.</summary>
+    public enum ParallaxGroundRole { None, Grass, Ballast, Sleepers, Rails }
+
+    /// <summary>
+    /// Makes one sprite slot of a layer an animation: the slot's sprite is frame 1, <see cref="frames"/> are the rest.
+    /// Other slots of the same layer can stay still (e.g. one windmill that turns among still houses).
+    /// </summary>
+    [Serializable]
+    public class ParallaxSpriteAnim
+    {
+        [Tooltip("Frames after the slot's own sprite (which is frame 1). Empty = a still sprite.")]
+        public List<Sprite> frames = new List<Sprite>();
+        [Tooltip("Frames per second.")]
+        [Min(0f)] public float fps = 8f;
+        [Tooltip("Play forward then backward (1-2-3-2-1) instead of looping (1-2-3-1-2-3).")]
+        public bool pingPong;
+        [Tooltip("Each copy starts on a random frame so copies don't move in sync.")]
+        public bool randomStart = true;
+
+        public bool IsAnimated => frames != null && frames.Count > 0 && fps > 0f;
+
+        /// <summary>Frame index (0 = the slot's sprite) for a time and a per-copy phase (0..1).</summary>
+        public int FrameAt(float time, float phase01)
+        {
+            int n = 1 + (frames != null ? frames.Count : 0);
+            if (n <= 1 || fps <= 0f) return 0;
+            int period = pingPong && n > 2 ? 2 * n - 2 : n;
+            int f = (int)Mathf.Floor(time * fps + (randomStart ? phase01 * period : 0f));
+            f = ((f % period) + period) % period;
+            return f < n ? f : period - f;
+        }
+    }
+
     /// <summary>One layer of a parallax background. Units are canvas pixels of the bottom strip (1264 × 230).</summary>
     [Serializable]
     public class ParallaxLayerDef
@@ -48,6 +92,8 @@ namespace TrainIdle.Data
         public string name = "Layer";
         public bool enabled = true;
         public ParallaxLayerMode mode = ParallaxLayerMode.Tile;
+        [Tooltip("Random houses from this kit instead of sprites (Tile and Scatter). Make kits in TrainIdle ▸ Art ▸ Building Maker.")]
+        public BuildingKitDef buildings;
         public Sprite sprite;
         [Tooltip("More sprites for this layer. Each copy picks one (see Pick).")]
         public List<Sprite> variants = new List<Sprite>();
@@ -59,6 +105,15 @@ namespace TrainIdle.Data
         [Min(0f)] public float frameRate = 8f;
         [Tooltip("Animate: each copy starts on a random frame so they don't move in sync.")]
         public bool randomPhase = true;
+        [Tooltip("Per-sprite animations, by slot (0 = main sprite, then variants). A slot without frames stays still.")]
+        public List<ParallaxSpriteAnim> spriteAnims = new List<ParallaxSpriteAnim>();
+
+        [Header("Ground")]
+        [Tooltip("Ground layer: scrolls with the rails (ignores the Scenery motion setting) and is drawn after the scenery, " +
+                 "just under the train: grass, ballast, sleepers, rails, flowers by the track.")]
+        public bool isGround;
+        [Tooltip("Which part of the track this Ground layer is (for the quick Track controls).")]
+        public ParallaxGroundRole groundRole;
 
         [Header("Motion")]
         [Tooltip("How fast it scrolls compared to the rails: 0 = fixed (sky), 0.005 = far mountains, 1 = rails, >1 = foreground.")]
@@ -109,6 +164,13 @@ namespace TrainIdle.Data
         [Min(1)] public int groupMax = 1;
         [Tooltip("Distance between members of a group (pixels).")]
         [Min(0f)] public float groupSpacing = 24f;
+        [Tooltip("How a group is arranged: in a line, in a V behind the leader, or a loose bunch.")]
+        public ParallaxFormation formation = ParallaxFormation.Line;
+        [Tooltip("Each member's own speed varies by ± this fraction (0.2 = 80–120%), so a group drifts apart naturally.")]
+        [Range(0f, 0.9f)] public float speedJitter;
+        [Tooltip("Up/down drift in pixels per second while on screen (random per member between Min and Max; + = rising).")]
+        public float climbMin;
+        public float climbMax;
         public ParallaxSpawnArea spawnArea = ParallaxSpawnArea.FromEdge;
         [Tooltip("Seconds it stays (random Min–Max). 0 = until it leaves the screen.")]
         [Min(0f)] public float lifeMin;
@@ -127,10 +189,37 @@ namespace TrainIdle.Data
         [Tooltip("Bobs per second.")]
         [Min(0f)] public float bobFrequency = 1f;
 
+        [Header("Towns (houses, fences, lamp posts…)")]
+        [Tooltip("More copies of this layer near towns: they thicken as the train approaches a station and thin out " +
+                 "after it leaves. Each copy is decided off-screen, so nothing pops in or out where you can see it.")]
+        public bool townDensity;
+        [Tooltip("Share of the copies shown right at a town (1 = all of them).")]
+        [Range(0f, 1f)] public float townInside = 1f;
+        [Tooltip("Share of the copies shown far from any town (0 = none: houses only near towns).")]
+        [Range(0f, 1f)] public float townOutside;
+        [Tooltip("How far from a station (canvas pixels) the copies start to thicken. The count eases in and out over this distance.")]
+        [Min(50f)] public float townRange = 900f;
+        [Tooltip("Houses from a building kit: a town starts with few of them and gets more with every town level.")]
+        public bool growWithTown;
+
+        /// <summary>Share of copies shown at a town presence (0 = far away, 1 = at the station), eased.</summary>
+        public float TownShare(float presence01)
+        {
+            float p = Mathf.Clamp01(presence01);
+            p = p * p * (3f - 2f * p); // smoothstep: eases in and out
+            return Mathf.Lerp(townOutside, townInside, p);
+        }
+
         [Header("Look")]
         public Color tint = Color.white;
         [Tooltip("Draw in front of the train and rails (foreground grass, bushes, poles).")]
         public bool inFrontOfTrain;
+
+        /// <summary>Something to draw: a sprite or a building kit.</summary>
+        public bool HasContent => sprite != null || buildings != null;
+
+        /// <summary>The sprite of a copy: a house of the building kit, or one of the layer's own (animated) sprites.</summary>
+        public Sprite SpriteFor(ParallaxPlacement p) => p.Sprite != null ? p.Sprite : GetSpriteAt(p.Variant, p.AnimTime, p.AnimPhase);
 
         /// <summary>Sprite by index (0 = main sprite, then variants). Falls back to the main sprite.</summary>
         public Sprite GetSprite(int variant)
@@ -141,6 +230,44 @@ namespace TrainIdle.Data
         }
 
         public int VariantCount => 1 + (variants != null ? variants.Count : 0);
+
+        /// <summary>The animation of sprite slot <paramref name="slot"/>, or null when that slot is still.</summary>
+        public ParallaxSpriteAnim SpriteAnim(int slot)
+        {
+            if (spriteAnims == null || slot < 0 || slot >= spriteAnims.Count) return null;
+            ParallaxSpriteAnim a = spriteAnims[slot];
+            return a != null && a.IsAnimated ? a : null;
+        }
+
+        /// <summary>True when at least one sprite slot has its own animation.</summary>
+        public bool HasSpriteAnims
+        {
+            get
+            {
+                if (spriteAnims == null) return false;
+                foreach (ParallaxSpriteAnim a in spriteAnims) if (a != null && a.IsAnimated) return true;
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// The sprite to draw for a copy: slot <paramref name="variant"/>'s current animation frame (or its still sprite).
+        /// <paramref name="time"/> in seconds, <paramref name="phase01"/> = the copy's random start (0..1).
+        /// </summary>
+        public Sprite GetSpriteAt(int variant, float time, float phase01)
+        {
+            Sprite still = GetSprite(variant);
+            if (pick == ParallaxPickMode.Animate) return still; // the whole layer is one animation: slots are its frames
+            ParallaxSpriteAnim a = SpriteAnim(Mathf.Clamp(variant, 0, VariantCount - 1));
+            if (a == null) return still;
+            int f = a.FrameAt(time, phase01);
+            if (f <= 0) return still;
+            Sprite fr = a.frames[f - 1];
+            return fr != null ? fr : still;
+        }
+
+        /// <summary>0 = behind the train (scenery), 1 = ground (under the train), 2 = in front of the train.</summary>
+        public int DrawGroup => inFrontOfTrain ? 2 : isGround ? 1 : 0;
 
         /// <summary>Weight of sprite <paramref name="index"/> (missing = 1, negative = 0; empty sprite slots = 0).</summary>
         public float Weight(int index)
@@ -191,10 +318,20 @@ namespace TrainIdle.Data
         public float Height;
         public bool Flip;
         public int Variant;
+        /// <summary>Its own sprite (a house from a building kit). Null = the layer's sprite number <see cref="Variant"/>.</summary>
+        public Sprite Sprite;
         /// <summary>Brightness change (-1..1, 0 = none).</summary>
         public float Shade;
         /// <summary>0 = fully visible, 1 = invisible (fade in / out).</summary>
         public float Fade;
+        /// <summary>Clock for per-sprite animations (seconds; an Occasional sprite's age).</summary>
+        public float AnimTime;
+        /// <summary>Random start of per-sprite animations for this copy (0..1).</summary>
+        public float AnimPhase;
+        /// <summary>Stable number of this copy (the same every frame while it scrolls by).</summary>
+        public int CopyId;
+        /// <summary>Where this copy sits along the layer (layer pixels; doesn't change while it scrolls by).</summary>
+        public float LayerX;
 
         /// <summary>Final colour for this copy: the layer tint with Shade and Fade applied.</summary>
         public Color ColorFor(Color tint)
@@ -216,8 +353,21 @@ namespace TrainIdle.Data
         [Min(0.1f)] public float pixelScale = 1f;
         [Tooltip("Filled behind every layer (alpha 0 = transparent, the desktop shows through).")]
         public Color backgroundColor = new Color(0f, 0f, 0f, 0f);
+        [Tooltip("Off (default): layers glide smoothly. On: every layer moves in whole pixels (the old, steppy retro look).")]
+        public bool snapToPixels;
         [Tooltip("Back to front. Layers marked 'In Front Of Train' are drawn over the train, in this order.")]
         public List<ParallaxLayerDef> layers = new List<ParallaxLayerDef>();
+        [Tooltip("This background draws its own ground with Ground layers, so the strip hides its built-in grass, ballast, sleepers and rails.")]
+        public bool customGround;
+        [Tooltip("Don't draw the global track (TrainLook ▸ Track) in this background, e.g. a scene with its own special track.")]
+        public bool hideGlobalTrack;
+        [Tooltip("Lower ground: pushes the whole scene (ground, track, train, scenery) down by this many pixels so less ground " +
+                 "and more sky and scenery shows. The strip's bottom edge crops the ground; the sky stretches to fill the top. " +
+                 "Past the rails' height (about 48) the rails start to be cut off.")]
+        [Min(0f)] public float groundDrop;
+
+        /// <summary>Lower ground in whole pixels (never negative).</summary>
+        public float GroundDrop => Mathf.Max(0f, Mathf.Round(groundDrop));
 
         [NonSerialized] private int version;
 
@@ -254,18 +404,29 @@ namespace TrainIdle.Data
         /// <see cref="ParallaxSimulation"/> (they have state), so they return nothing here.
         /// </summary>
         public void GetPlacements(ParallaxLayerDef layer, float groundScroll, float time, float viewWidth, float viewHeight,
+            List<ParallaxPlacement> results) =>
+            GetPlacements(layer, groundScroll, time, 0f, viewWidth, viewHeight, results);
+
+        /// <summary>
+        /// Like the other overload, for the span <paramref name="xMin"/>..<paramref name="xMax"/> (canvas pixels; xMin may be
+        /// negative): the strip fills a wider area than it shows so you can drag to look around and nothing pops in.
+        /// Layers with a building kit return nothing here either: their streets live in <see cref="ParallaxSimulation"/>.
+        /// </summary>
+        public void GetPlacements(ParallaxLayerDef layer, float groundScroll, float time, float xMin, float xMax, float viewHeight,
             List<ParallaxPlacement> results)
         {
+            float viewWidth = xMax;
             results.Clear();
-            if (layer == null || !layer.enabled || layer.sprite == null) return;
+            if (layer == null || !layer.enabled || layer.sprite == null || layer.buildings != null) return;
             bool animate = layer.pick == ParallaxPickMode.Animate && layer.VariantCount > 1;
 
             if (layer.mode == ParallaxLayerMode.Stretch)
             {
                 results.Add(new ParallaxPlacement
                 {
-                    X = 0f, Y = layer.y, Width = viewWidth, Height = Mathf.Max(1f, viewHeight - layer.y),
+                    X = xMin, Y = layer.y, Width = viewWidth - xMin, Height = Mathf.Max(1f, viewHeight - layer.y),
                     Variant = animate ? layer.AnimFrame(time, 0f) : 0,
+                    AnimTime = time,
                 });
                 return;
             }
@@ -276,7 +437,7 @@ namespace TrainIdle.Data
             {
                 Vector2 size = SpriteSize(layer);
                 float step = Mathf.Max(1f, size.x + layer.gap);
-                float first = Mathf.Floor(scroll / step);
+                float first = Mathf.Floor((scroll + xMin) / step);
                 float x = first * step - scroll;
                 int index = (int)first;
                 for (int guard = 0; x < viewWidth && guard < 512; guard++, index++, x += step)
@@ -285,6 +446,10 @@ namespace TrainIdle.Data
                         X = x, Y = layer.y, Width = size.x, Height = size.y,
                         Flip = layer.flipAlternate && (index & 1) == 1,
                         Variant = animate ? layer.AnimFrame(time, layer.randomPhase ? Hash01(layer.seed, index) * layer.VariantCount : 0f) : 0,
+                        AnimTime = time,
+                        AnimPhase = Hash01(layer.seed + 101, index),
+                        CopyId = index,
+                        LayerX = index * step,
                     });
                 return;
             }
@@ -292,22 +457,28 @@ namespace TrainIdle.Data
             // Tile with variation, or Scatter: a seeded period of copies that repeats.
             PeriodCache cache = GetPeriod(layer);
             if (cache.Period <= 1f) return;
-            float cycle = Mathf.Floor(scroll / cache.Period);
+            float cycle = Mathf.Floor((scroll + xMin) / cache.Period);
             for (int c = 0; c < 64; c++)
             {
-                float cycleStart = (cycle + c) * cache.Period - scroll;
+                float cycleIndex = cycle + c;
+                float cycleBase = cycleIndex * cache.Period;
+                float cycleStart = cycleBase - scroll;
                 if (cycleStart > viewWidth) break;
                 for (int i = 0; i < cache.Count; i++)
                 {
                     PeriodItem it = cache.Items[i];
                     float x = cycleStart + it.Offset;
                     if (x > viewWidth) break;
-                    if (x + it.Width < 0f) continue;
+                    if (x + it.Width < xMin) continue;
                     results.Add(new ParallaxPlacement
                     {
                         X = x, Y = layer.y + it.YOffset, Width = it.Width, Height = it.Height,
                         Flip = it.Flip, Shade = it.Shade,
                         Variant = animate ? layer.AnimFrame(time, it.Phase) : it.Variant,
+                        AnimTime = time,
+                        AnimPhase = it.AnimPhase,
+                        CopyId = unchecked((int)cycleIndex * 4099 + i),
+                        LayerX = cycleBase + it.Offset,
                     });
                 }
             }
@@ -326,7 +497,7 @@ namespace TrainIdle.Data
 
         private struct PeriodItem
         {
-            public float Offset, Width, Height, YOffset, Shade, Phase;
+            public float Offset, Width, Height, YOffset, Shade, Phase, AnimPhase;
             public int Variant;
             public bool Flip;
         }
@@ -382,6 +553,7 @@ namespace TrainIdle.Data
                     Shade = layer.shadeJitter > 0f ? ((float)rng.NextDouble() * 2f - 1f) * layer.shadeJitter : 0f,
                     Flip = layer.randomFlip ? rng.NextDouble() < 0.5 : layer.flipAlternate && (i & 1) == 1,
                     Phase = animate && layer.randomPhase ? (float)rng.NextDouble() * variants : 0f,
+                    AnimPhase = Hash01(layer.seed + 101, i), // not from rng: keeps existing layouts unchanged
                 };
                 x += size.x + minGap + (float)rng.NextDouble() * (maxGap - minGap);
             }

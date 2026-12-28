@@ -37,6 +37,21 @@ These targets drive every balance decision. Check them with the Economy & Curve 
 - The curve is slightly exponential, offset by the player running more train lines over time.
 - Idle/offline play always makes progress; active play is faster but never required.
 
+**Measured by the playtest bot (2026-12-14, real content, 10 days).** "Widget" = open 9 h a day with a glance every 20 min, closed overnight (offline capped at 12 h). Times are hours of game time; d = day. Checked by `ProgressionTests.WidgetPlayer_ReachesEachTierOnSchedule`.
+
+| Milestone | Engaged (12 h/day, every 6 min) | Widget (9 h/day, every 20 min) | Casual (6 h/day, every 90 min) |
+|---|---|---|---|
+| 2nd line | 0.2 h | 0.3 h | 0.3 h |
+| Tier 0 maxed | 1.4 h | 1.7 h | 2.5 h |
+| Iron Mare (T1) researched | 2.1 h | 2.5 h | 4.5 h |
+| Steel Duke (T2) researched | 4.8 h | 5.4 h | 8.2 h |
+| Diesel Engines | d2 | d1 (17 h) | d2 |
+| First Diesel line | d3 | d3 | d3 |
+| Electrification | d4 | d3 | d4 |
+| First Tier 4 line | d5 | d5 | d5 |
+| Manager Lv.15 | d8 | d7 | d8–9 |
+| Welfare 5 / The Golden Spike | after d10 | d7 | after d10 |
+
 **Trip length targets** (at base speed; faster trains shorten them)
 
 | Leg | Target |
@@ -192,6 +207,38 @@ Still to do for Phase 7: real sprites for the new wagons (they use tinted placeh
 
 ---
 
+## Playtest & Progression Pass ✅ (2026-12-14, compiled, 158/158 EditMode tests pass)
+A playtest bot (`TrainIdle ▸ Balance ▸ Playtest Bot`) now plays the real content as a widget player and writes a timeline to `Temp/Playtest_*.md`. The first run found:
+- **Money had no use after hour 1** ($3M at the end of day 1, $9.5B by day 7): prices were tiny next to income, and the whole game (all research, Welfare 5, Manager 15, every contract) was done in ~2 days.
+- **Old lines could never be replaced:** every locomotive starts a new line, so the first Tier 0 trains blocked line slots forever.
+- **Most research boxes had nothing inside** (only 7 of ~60 models had upgrades).
+- **Resin Lumber was asked for by research but is a delivery good** that salvage never gives, so Night Sleeper / Dining Car / Eco Shunter research could not be paid for passively.
+- **Contracts ran out after ~2.5 h** (6 contracts) and **Welfare capped at 3** within 5 h.
+- **`ReachManagerLevel` contracts never counted progress.**
+- After rescaling prices, **upkeep priced from invested money** cost up to 115× a train's income at Tier 4.
+
+Fixed:
+- **Line management:** *Swap* in the Shop puts a locomotive in front of the selected line (old one traded in for 50% of its build + upgrade money, route and fitting wagons kept, the rest sold). *Retire line* (Train panel, two clicks) sells a line for 50% of everything invested. `FleetManager.TryReplaceLocomotive / TryRetireTrain`.
+- **Tier price scaling** (`Data/EconomyScaling.asset`, `TrainIdle ▸ Balance ▸ Apply Tier Scaling`): money ×3 / ×20 / ×60 / ×150 / ×250, materials ×1–2, research time ×1 / 1.5 / 3 / 5 / 4 for Tiers 0–4. Re-applying rescales from what was applied, so the assets always hold the final prices.
+- **Upkeep:** a full repair costs `repairMinutesOfIncome` (6) minutes of the train's own income (+ fee), ~7–17% of income at every tier.
+- **Research:** every Tier 1+ locomotive / wagon box got upgrades (tuning ranks, a two-way layout choice, a capstone) — 163 upgrades in total. Lumber costs → Brass Gears.
+- **Goals:** Welfare 4 (350k cargo) and 5 (3M); Tier 4 locomotives need Welfare 4, Electrification Railroad Lv.4; Manager XP table stretched (Lv.15 at 72k XP); 13 new contracts (A Second Line … The Golden Spike, 19 in total); `ReachManagerLevel` objectives now track the level.
+- Tools: `TrainIdle ▸ Setup ▸ Ensure Progression Content`; both passes also run from Ensure Starter Content.
+- Tests: `ProgressionTests` (8) incl. the widget-player schedule; the Phase 2 repair rig prices from invested money only.
+
+Still open: the endgame after Tier 4 (maxing T4 takes ~2 weeks, Welfare 5 is the last goal) → Regions 2+ or prestige (Open Question 1/6); the Tier 0 tutorial track (P8) to bring Tier 0 down to minutes; real sprites for the new wagons; the bot plays greedy, a human may route / build differently.
+
+---
+
+## Fix Pass – Saves, Resting, Bigger Map, Tier Balance ⬅ IN PROGRESS (2026-12-25)
+From the full review of 2026-12-25, in four phases:
+1. ✅ **Saves and time away:** 3 slots, dated backups, damaged saves fall back to a good one; time away pays 100% for 2 h, 50% at 8 h, nothing after 24 h; PC sleep counts; Welcome back window.
+2. ✅ **Resting and routes:** worn trains rest at the end of the line (free, paying ends it), Auto-Repair halves it, bonus for many stations, a new route is driven to instead of teleported to; income previews in Shop, Train and Map; wrong texts fixed.
+3. **Bigger map:** other regions shown without their stations, locked stations only next to unlocked ones, `previewUnlockAll` off, easy unlocks for now.
+4. **Tier balance:** each tier = grind for its wagons → min-max the routes → grind to the next; income grows with tier × upgrades × number of lines. Fix Metro Sprinter and the Vaults.
+
+---
+
 ## Phase 8 – UI, Audio & Polish (3–4 wks)
 - Final art pass: trains, wagons, stations, parallax layers.
 - Audio: ambience, train sounds, UI feedback.
@@ -212,7 +259,7 @@ The widget is the game's hook, so verify it early instead of at the end.
 - Steamworks SDK, Achievements, Steam Cloud saves (with conflict handling), Rich Presence.
 
 **Saves**
-- Save versioning and migrations for new fields as content grows (a migration hook exists in `SaveSystem`).
+- ✅ Versions, migrations, checksum, slots and dated backups (2026-12-25). Steam Cloud can sync the `saves/` folder.
 
 ---
 
@@ -260,7 +307,7 @@ Estimates assume a solo or very small team. Add about 30% buffer.
 | 8 | Tier pacing | **Decided:** Tier 0 tutorial ~2 min, Tier 1 easy, Tier 2 ≥ 45 min, then growing to 6–8 h |
 | 9 | Which quest unlocks Auto-Repair? | **Decided (P6):** Manager Lv.4 unlocks it (tunable in ManagerLevels) |
 | 10 | Does the tutorial (Tier 0) need its own short track before the real 5–10 min legs? | **Decided:** yes, a short tutorial track (P8) |
-| 11 | Should repair costs scale with income so repairing stays a real decision later? | Open (P5) |
+| 11 | Should repair costs scale with income so repairing stays a real decision later? | **Decided (2026-12-25):** repairs are gone; trains rest at the end of the line for free, paying ends a rest early |
 | 12 | New stations don't raise income per minute. Should new lines pay a premium? | **Decided:** a temporary bonus. Deliveries to a newly opened station pay +100%, fading to +0% over 3 h of game time (`NewLineBonus`, tunable in GameBalance). |
 
 ## Known Issues
@@ -269,7 +316,6 @@ Fixed in P3.5 (from the 2026-11-05 playtest): set wall in ~2 min, hands-off trai
 Still open:
 - All 176 UI texts use Unity's built-in font; swap in a pixel font with the Content & UI Hub's font tool once you have one.
 - 73 UI elements share one `Spr_UI_WhitePixel` sprite (bars, fills, map lines, sky stars), so they can't be reskinned separately yet. The UI overhaul gives each its own sprite slot.
-- Repair costs are tiny compared to income (~0.3%), so repairing is an easy yes. Revisit with Tier 1 prices (P5).
 - After the Tier 0 wall, the Tier 0 tech tree and a second Tier 0 line (Endurance Switcher) are now money sinks; Tier 1 prices still need a balance pass.
 - Tier 0 takes ~24 min without the tutorial; the short tutorial track (P8) should bring it down to a couple of minutes.
 

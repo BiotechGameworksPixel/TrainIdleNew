@@ -622,10 +622,7 @@ namespace TrainIdle.EditorTools
                 balance.wearPerDistanceUnit = 0.000011f;
                 balance.wornThreshold = 0.75f;
                 balance.speedLossPerConditionLost = 0.5f;
-                balance.autoRepairCostMultiplier = 0.5f;
-                balance.autoRepairTriggerCondition = 0.85f;
-                balance.autoRepairUnlockedAtStart = true;
-                balance.overhaulBuffDistance = 30000f;
+                balance.autoRepairUnlockedAtStart = false; // Manager Lv.4
                 balance.groundPickupIntervalSeconds = 40f;
                 balance.groundPickupLifetimeSeconds = 20f;
                 balance.travelEventIntervalSeconds = 150f;
@@ -660,9 +657,10 @@ namespace TrainIdle.EditorTools
             return balance;
         }
 
-        [MenuItem("TrainIdle/Art & Prefabs/Rebuild UI & Train Prefabs", priority = 42)]
+        [MenuItem("TrainIdle/Art & Prefabs/Rebuild UI & Train Prefabs (overwrites hand edits)…", priority = 42)]
         public static WidgetPrefabAndSceneBuilder.PrefabBundle RebuildUiAndTrainPrefabs()
         {
+            if (!UiRebuildGuard.Confirm("Rebuild UI & Train Prefabs")) return default;
             GameBalance balance = EnsureStarterContent(overwriteExistingStats: false);
             DefinitionDatabase db = RebuildDatabase();
             PlaceholderPixelArtGenerator.SpriteBundle sprites =
@@ -704,6 +702,7 @@ namespace TrainIdle.EditorTools
         [MenuItem("TrainIdle/Setup/Create Bootstrap Scene", priority = 23)]
         public static void CreateBootstrapScene()
         {
+            if (!UiRebuildGuard.Confirm("Create Bootstrap Scene")) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
             ConfigurePcWidgetSettings();
@@ -768,6 +767,7 @@ namespace TrainIdle.EditorTools
             Directory.CreateDirectory(Path.GetDirectoryName(BootstrapScenePath));
             EditorSceneManager.SaveScene(scene, BootstrapScenePath);
             AddToBuildSettingsFirst(BootstrapScenePath);
+            SceneSyncTools.Sync();
             Debug.Log($"[TrainIdle] Created {BootstrapScenePath} with pre-built Prefab instances, pixel-art sprites, and editable [SerializeField] references.");
         }
 
@@ -780,8 +780,10 @@ namespace TrainIdle.EditorTools
                 return;
             }
 
-            new SaveSystem(SaveSystem.DefaultPath).Delete();
-            Debug.Log($"Deleted save at {SaveSystem.DefaultPath}");
+            SaveSystem save = SaveSlots.Game.OpenCurrent();
+            save.Backup(own: true);
+            save.Delete();
+            Debug.Log($"[TrainIdle] Deleted {save.FilePath} (a copy is in its backups folder).");
         }
 
         [MenuItem("TrainIdle/Save/Open Save Folder", priority = 61)]

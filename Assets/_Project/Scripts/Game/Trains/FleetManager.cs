@@ -8,12 +8,11 @@ namespace TrainIdle.Game
 {
     /// <summary>
     /// Owns and simulates the player's trains: movement along tracks, docking, passenger &amp; delivery
-    /// payouts, town/region cargo development, wear &amp; maintenance (wear slows trains down to their
-    /// locomotive's Condition Floor but never stops them; repair, overhaul buff, unlockable station
-    /// auto-repair), wagon shop, set upgrade walls, and route assignment.
+    /// payouts, town/region cargo development, wear (it slows trains down to their locomotive's Condition Floor but never
+    /// stops them; they rest at the ends of their line, see FleetManager.Lines.cs), wagon shop and set upgrade walls.
     /// Step-size independent so live frames and offline fast-forwards produce identical results.
     /// </summary>
-    public sealed class FleetManager : ISimulated, ISaveable
+    public sealed partial class FleetManager : ISimulated, ISaveable
     {
         private const int MaxTransitionsPerStep = 100_000;
 
@@ -123,17 +122,15 @@ namespace TrainIdle.Game
 
         public double DockDuration => balance != null ? Math.Max(0d, balance.dockSeconds) : 4d;
 
-        /// <summary>Whether the player has unlocked Station Auto-Repair (Manager level reward, research milestone, or GameBalance.autoRepairUnlockedAtStart).</summary>
+        /// <summary>Auto-Repair (Manager level reward, research milestone or GameBalance.autoRepairUnlockedAtStart): rests take less time, for a fee.</summary>
         public bool AutoRepairUnlocked => autoRepairUnlocked;
 
-        /// <summary>Condition below which Auto-Repair fixes a train when it docks.</summary>
-        public float AutoRepairTriggerCondition => balance != null ? Mathf.Clamp(balance.autoRepairTriggerCondition, 0.1f, 0.99f) : 0.85f;
-
-        /// <summary>Grants Station Auto-Repair. Called by the unlocking quest reward.</summary>
+        /// <summary>Unlocks Auto-Repair and switches it on for every line.</summary>
         public void UnlockAutoRepair()
         {
             if (autoRepairUnlocked) return;
             autoRepairUnlocked = true;
+            foreach (TrainState t in trains) t.autoRepair = true;
             EventBus.Publish(new FleetChanged(0));
         }
 
@@ -151,7 +148,8 @@ namespace TrainIdle.Game
                 locomotiveId = balance.starterLocomotive.Id,
                 locomotiveLevel = 0,
                 condition = 1f,
-                autoRepair = false,
+                autoRepair = autoRepairUnlocked,
+                autoStoreMaterialsAtStop = true,
                 legSpeedFactor = 1f,
                 docked = true,
                 dockRemaining = 0.5d
@@ -267,6 +265,15 @@ namespace TrainIdle.Game
             return stats.MaxSpeed * factor;
         }
 
+        /// <summary>Accelerate → cruise → brake for a leg; braking eases into the station (GameBalance.arrivalBrakeSeconds).</summary>
+        public TravelProfile MakeProfile(double length, double maxSpeed, double acceleration)
+        {
+            double brakeSeconds = balance != null ? balance.arrivalBrakeSeconds : 0d;
+            double decel = acceleration;
+            if (brakeSeconds > 0d && maxSpeed > 0d) decel = Math.Min(acceleration > 0d ? acceleration : double.PositiveInfinity, maxSpeed / brakeSeconds);
+            return new TravelProfile(length, maxSpeed, acceleration, decel);
+        }
+
         public TravelProfile GetCurrentProfile(TrainState train)
         {
             TrackDef track = GetCurrentTrack(train);
@@ -274,7 +281,7 @@ namespace TrainIdle.Game
             TrainStats stats = GetStats(train);
             float effectiveSpeed = GetEffectiveMaxSpeed(train, stats);
             if (effectiveSpeed <= 0f) return default;
-            return new TravelProfile(track.Length, effectiveSpeed, stats.Acceleration);
+            return MakeProfile(track.Length, effectiveSpeed, stats.Acceleration);
         }
 
         /// <summary>0 at departure station, 1 at destination station.</summary>
@@ -285,7 +292,7 @@ namespace TrainIdle.Game
             if (track == null || track.Length <= 0f) return 1f;
             TrainStats stats = GetStats(train);
             float factor = train.legSpeedFactor > 0f ? train.legSpeedFactor : 1f;
-            TravelProfile profile = new TravelProfile(track.Length, stats.MaxSpeed * factor, stats.Acceleration);
+            TravelProfile profile = MakeProfile(track.Length, stats.MaxSpeed * factor, stats.Acceleration);
             return Mathf.Clamp01((float)(profile.PositionAt(train.segmentTime) / profile.Distance));
         }
 
@@ -329,15 +336,13 @@ namespace TrainIdle.Game
             {
                 if (train.docked)
                 {
-                    if (ShouldAutoRepair(train))
-                        TryAutoRepairAtStation(train);
-
-                    double step = Math.Min(remaining, Math.Max(0d, train.dockRemaining));
-                    train.dockRemaining -= step;
+                    double step = Math.Min(remaining, Math.Max(0d, Math.Max(train.dockRemaining, train.restRemaining)));
+                    train.dockRemaining = Math.Max(0d, train.dockRemaining - step);
+                    AdvanceRest(train, step);
                     remaining -= step;
                     CreditPassiveIncome(train, stats, step);
 
-                    if (train.dockRemaining > 1e-9) break;
+                    if (train.dockRemaining > 1e-9 || train.restRemaining > 0d) break;
                     if (!TryDepart(train)) break;
                 }
                 else
@@ -353,7 +358,7 @@ namespace TrainIdle.Game
 
                     float speedFactor = train.legSpeedFactor > 0f ? train.legSpeedFactor : EvaluateConditionSpeedFactor(train);
 
-                    TravelProfile profile = new TravelProfile(track.Length, stats.MaxSpeed * speedFactor, stats.Acceleration);
+                    TravelProfile profile = MakeProfile(track.Length, stats.MaxSpeed * speedFactor, stats.Acceleration);
                     if (profile.TotalTime <= 1e-9)
                     {
                         Arrive(train, track, stats);
@@ -410,7 +415,7 @@ namespace TrainIdle.Game
 
             if (network.FindTrack(fromId, toId) == null) return false;
 
-            RestockTrainDeliveriesAtStation(train, network.GetStation(fromId));
+            if (!train.toStart) RestockTrainDeliveriesAtStation(train, network.GetStation(fromId));
 
             train.direction = dir;
             train.nextStopIndex = nextIndex;
@@ -429,22 +434,28 @@ namespace TrainIdle.Game
             train.docked = true;
             train.dockRemaining = DockDuration;
             train.segmentTime = 0d;
-            train.tripsCompleted++;
 
             string stationId = train.route.stops[train.stopIndex];
             StationDef destStation = network.GetStation(stationId);
 
-            BigNumber payout = UnloadAndScoreArrival(train, stats, track.Length, stationId, destStation, track.Scenic,
-                out double deliveredCargoWeight);
-            if (!payout.IsZero)
+            // On its way to a new line only the trip it was already on has passengers and freight aboard.
+            BigNumber payout = BigNumber.Zero;
+            if (!train.toStart || train.toStartLoaded)
             {
-                wallet.Add(payout);
-                train.lastTripIncome = payout;
-                train.lifetimeEarnings += payout;
-            }
+                train.tripsCompleted++;
+                payout = UnloadAndScoreArrival(train, stats, track.Length, stationId, destStation, track.Scenic,
+                    out double deliveredCargoWeight);
+                if (!payout.IsZero)
+                {
+                    wallet.Add(payout);
+                    train.lastTripIncome = payout;
+                    train.lifetimeEarnings += payout;
+                }
 
-            if (development != null && destStation != null && deliveredCargoWeight > 0d)
-                development.RecordCargoDelivery(destStation, deliveredCargoWeight * stats.WelfareRateMultiplier * (1d + stats.DevelopmentBonus));
+                if (development != null && destStation != null && deliveredCargoWeight > 0d)
+                    development.RecordCargoDelivery(destStation, deliveredCargoWeight * stats.WelfareRateMultiplier * (1d + stats.DevelopmentBonus));
+                train.toStartLoaded = false;
+            }
 
             if (inventory != null && (train.autoStoreMaterialsAtStop || train.storeMaterialsNextStop))
             {
@@ -452,15 +463,15 @@ namespace TrainIdle.Game
                 inventory.StoreAllMaterialsFromTrain(train, out _);
             }
 
-            RestockTrainDeliveriesAtStation(train, destStation);
+            if (!train.toStart) RestockTrainDeliveriesAtStation(train, destStation);
+            else if (train.stopIndex == train.route.stops.Count - 1) StartLine(train, train.nextRoute);
 
-            if (ShouldAutoRepair(train))
-                TryAutoRepairAtStation(train);
+            if (!train.toStart && IsEndOfLine(train.route, train.stopIndex)) StartRest(train, stats);
 
             EventBus.Publish(new TrainArrived(train.id, stationId, payout));
         }
 
-        // ---- Wear & Maintenance ----
+        // ---- Wear ----
 
         public double GetBaseWearPerUnit(TrainStats stats)
         {
@@ -512,127 +523,6 @@ namespace TrainIdle.Game
             return total;
         }
 
-        private BigNumber GetFullRepairBaseCost(TrainState train)
-        {
-            double flat = balance != null ? Math.Max(0d, balance.baseRepairFee) : 12d;
-            float share = balance != null ? Mathf.Max(0f, balance.repairCostPerInvestedMoney) : 0.12f;
-            return new BigNumber(flat) + GetInvestedValue(train) * new BigNumber(share);
-        }
-
-        public BigNumber GetRepairCost(TrainState train, bool isAutoStationRepair = false)
-        {
-            if (train == null) return BigNumber.Zero;
-            double missing = Math.Clamp(1d - train.condition, 0d, 1d);
-            if (missing <= 1e-4d) return BigNumber.Zero;
-
-            BigNumber cost = GetFullRepairBaseCost(train) * new BigNumber(Math.Max(0.05d, missing));
-
-            if (!train.docked && !isAutoStationRepair)
-            {
-                float emergency = balance != null ? Mathf.Max(1f, balance.emergencyRepairMultiplier) : 1.35f;
-                cost *= new BigNumber(emergency);
-            }
-            else if (isAutoStationRepair)
-            {
-                float autoMul = balance != null ? Mathf.Max(0.1f, balance.autoRepairCostMultiplier) : 0.90f;
-                cost *= new BigNumber(autoMul);
-            }
-
-            return cost;
-        }
-
-        public BigNumber GetOverhaulCost(TrainState train)
-        {
-            if (train == null) return BigNumber.Zero;
-            float ovMul = balance != null ? Mathf.Max(1f, balance.overhaulCostMultiplier) : 1.55f;
-            BigNumber cost = GetFullRepairBaseCost(train) * new BigNumber(ovMul);
-            if (!train.docked)
-            {
-                float emergency = balance != null ? Mathf.Max(1f, balance.emergencyRepairMultiplier) : 1.35f;
-                cost *= new BigNumber(emergency);
-            }
-            return cost;
-        }
-
-        public bool TryRepairTrain(int trainId, out string reason)
-        {
-            TrainState train = GetTrain(trainId);
-            if (train == null) { reason = "Train not found."; return false; }
-            if (train.condition >= 0.999f)
-            {
-                reason = "Train is already at 100% condition.";
-                return false;
-            }
-
-            BigNumber cost = GetRepairCost(train, isAutoStationRepair: false);
-            if (!wallet.TrySpend(cost))
-            {
-                reason = $"Need ${cost} to repair.";
-                return false;
-            }
-
-            double preservedPos = CaptureCurrentSegmentPosition(train);
-            train.condition = 1f;
-            train.lifetimeMaintenanceSpent += cost;
-            ResyncSegmentForNewSpeed(train, preservedPos);
-
-            reason = null;
-            EventBus.Publish(new TrainRepaired(train.id, cost, wasOverhaul: false, wasAuto: false));
-            EventBus.Publish(new FleetChanged(train.id));
-            return true;
-        }
-
-        /// <summary>Restores 100% condition and grants a temporary Check-Up Overhaul buff (+speed, half wear).</summary>
-        public bool TryOverhaulTrain(int trainId, out string reason)
-        {
-            TrainState train = GetTrain(trainId);
-            if (train == null) { reason = "Train not found."; return false; }
-
-            BigNumber cost = GetOverhaulCost(train);
-            if (!wallet.TrySpend(cost))
-            {
-                reason = $"Need ${cost} for Check-Up Overhaul.";
-                return false;
-            }
-
-            double preservedPos = CaptureCurrentSegmentPosition(train);
-            train.condition = 1f;
-            train.overhaulDistanceRemaining = balance != null ? Math.Max(0d, balance.overhaulBuffDistance) : 600d;
-            train.lifetimeMaintenanceSpent += cost;
-            ResyncSegmentForNewSpeed(train, preservedPos);
-
-            reason = null;
-            EventBus.Publish(new TrainRepaired(train.id, cost, wasOverhaul: true, wasAuto: false));
-            EventBus.Publish(new FleetChanged(train.id));
-            return true;
-        }
-
-        /// <summary>Turns Station Auto-Repair on/off for a train. Fails while Auto-Repair is still locked.</summary>
-        public bool SetAutoRepair(int trainId, bool enabled)
-        {
-            TrainState train = GetTrain(trainId);
-            if (train == null) return false;
-            if (enabled && !autoRepairUnlocked) return false;
-            train.autoRepair = enabled;
-            EventBus.Publish(new FleetChanged(train.id));
-            return true;
-        }
-
-        private bool ShouldAutoRepair(TrainState train) =>
-            autoRepairUnlocked && train.autoRepair && train.condition < AutoRepairTriggerCondition;
-
-        private bool TryAutoRepairAtStation(TrainState train)
-        {
-            if (train.condition >= 0.999f) return false;
-            BigNumber cost = GetRepairCost(train, isAutoStationRepair: true);
-            if (!wallet.TrySpend(cost)) return false;
-
-            train.condition = 1f;
-            train.lifetimeMaintenanceSpent += cost;
-            EventBus.Publish(new TrainRepaired(train.id, cost, wasOverhaul: false, wasAuto: true));
-            return true;
-        }
-
         private double CaptureCurrentSegmentPosition(TrainState train)
         {
             if (train == null || train.docked) return 0d;
@@ -640,7 +530,7 @@ namespace TrainIdle.Game
             if (track == null) return 0d;
             TrainStats stats = GetStats(train);
             float oldFactor = train.legSpeedFactor > 0f ? train.legSpeedFactor : 1f;
-            TravelProfile oldProfile = new TravelProfile(track.Length, stats.MaxSpeed * oldFactor, stats.Acceleration);
+            TravelProfile oldProfile = MakeProfile(track.Length, stats.MaxSpeed * oldFactor, stats.Acceleration);
             return oldProfile.PositionAt(train.segmentTime);
         }
 
@@ -651,7 +541,7 @@ namespace TrainIdle.Game
             TrackDef track = GetCurrentTrack(train);
             if (track == null || train.legSpeedFactor <= 0f) return;
             TrainStats stats = GetStats(train);
-            TravelProfile newProfile = new TravelProfile(track.Length, stats.MaxSpeed * train.legSpeedFactor, stats.Acceleration);
+            TravelProfile newProfile = MakeProfile(track.Length, stats.MaxSpeed * train.legSpeedFactor, stats.Acceleration);
             train.segmentTime = newProfile.TimeAtPosition(preservedPosition);
         }
 
@@ -808,10 +698,11 @@ namespace TrainIdle.Game
                 }
             }
 
-            cargoMoney *= CargoEffectMultiplier(stats, destination);
+            cargoMoney *= CargoEffectMultiplier(stats, destination) * CargoSuitability(stats.CargoCare, destination);
             double townMul = GetDestinationPayoutMultiplier(destination);
 
-            double total = (passengerMoney + cargoMoney) * townMul * Math.Max(0f, stats.MoneyMultiplier);
+            double line = train.toStart ? 1d : 1d + GetStationBonus(CountStations(train.route));
+            double total = (passengerMoney + cargoMoney) * townMul * line * Math.Max(0f, stats.MoneyMultiplier);
             return total > 0d ? new BigNumber(total) : BigNumber.Zero;
         }
 
@@ -897,11 +788,7 @@ namespace TrainIdle.Game
         private double EvaluatePassengerMoney(TrainStats stats, float trackLength, StationDef destination, bool scenicTrack)
         {
             double passengerFare = balance != null ? balance.passengerFarePerUnit : 0.05d;
-            RegionDef region = destination != null ? destination.Region : null;
-            double comfortFactor = region != null
-                ? region.EvaluateComfortSuitability(stats.Comfort,
-                    destination.PassengerVolumeMultiplier, destination.PassengerLuxuryMultiplier)
-                : Math.Max(0.25d, stats.Comfort);
+            double comfortFactor = PassengerSuitability(stats.Comfort, destination);
 
             if (scenicTrack && stats.Comfort > 1f)
             {
@@ -910,6 +797,45 @@ namespace TrainIdle.Game
             }
 
             return stats.PassengerCapacity * trackLength * passengerFare * comfortFactor * stats.PassengerFareMultiplier(trackLength, scenicTrack);
+        }
+
+        /// <summary>
+        /// How well the train's seats suit a town (town traits + town level): base part (comfort up to 1) × the town's
+        /// seat pay, comfort above 1 × its comfort pay, both × the region's weights. Null town = neutral.
+        /// </summary>
+        public double PassengerSuitability(float comfort, StationDef town)
+        {
+            if (town == null) return Math.Max(0.25d, comfort);
+            town.GetPayProfile(development != null ? development.GetStationLevel(town) : 0, out float pv, out float pc, out _, out _);
+            RegionDef region = town.Region;
+            if (region != null) return region.EvaluateComfortSuitability(comfort, pv, pc);
+            double clamped = Math.Max(0.25d, comfort);
+            return Math.Min(1d, clamped) * pv + Math.Max(0d, clamped - 1d) * pc;
+        }
+
+        /// <summary>How well the train's cargo wagons suit a town: its pay per tonne × careful handling (cargo Care).</summary>
+        public double CargoSuitability(float care, StationDef town)
+        {
+            if (town == null) return TownTraits.CargoSuitability(care <= 0f ? 1f : care, 1f, TownTraits.DefaultCareNeed);
+            town.GetPayProfile(development != null ? development.GetStationLevel(town) : 0, out _, out _, out float cv, out float need);
+            return TownTraits.CargoSuitability(care <= 0f ? 1f : care, cv, need);
+        }
+
+        /// <summary>
+        /// How much this train earns at <paramref name="town"/> compared with an ordinary town (1 = the same, 1.3 = +30%),
+        /// from its seats, comfort, cargo tonnes and Care. Shown on the map when planning lines.
+        /// </summary>
+        public float GetTownFit(TrainState train, StationDef town)
+        {
+            if (train == null || town == null) return 1f;
+            TrainStats stats = GetStats(train);
+            double fare = balance != null ? balance.passengerFarePerUnit : 0.05d;
+            double rate = balance != null ? balance.cargoRatePerUnit : 0.03d;
+            double here = stats.PassengerCapacity * fare * PassengerSuitability(stats.Comfort, town)
+                          + stats.CargoCapacity * rate * CargoSuitability(stats.CargoCare, town);
+            double neutral = stats.PassengerCapacity * fare * Math.Max(0.25d, stats.Comfort)
+                             + stats.CargoCapacity * rate * CargoSuitability(stats.CargoCare, null);
+            return neutral > 1e-9 ? (float)(here / neutral) : 1f;
         }
 
         /// <summary>Vault wagons: cargo pays more at bigger towns.</summary>
@@ -986,7 +912,8 @@ namespace TrainIdle.Game
                 : 1d;
 
             double passengerMoney = EvaluatePassengerMoney(stats, trackLength, destination, scenicTrack);
-            double cargoMoney = stats.CargoCapacity * trackLength * cargoRate * deliveryValue * CargoEffectMultiplier(stats, destination);
+            double cargoMoney = stats.CargoCapacity * trackLength * cargoRate * deliveryValue * CargoEffectMultiplier(stats, destination)
+                * CargoSuitability(stats.CargoCare, destination);
 
             double townMul = GetDestinationPayoutMultiplier(destination);
 
@@ -1018,118 +945,14 @@ namespace TrainIdle.Game
 
             double passengerMoney = EvaluatePassengerMoney(stats, trackLength, destination, scenicTrack);
             double cargoMoney = delivWeight * trackLength * cargoRate * Math.Max(0.1d, supply.BaseValue) * demandMul
-                * CargoEffectMultiplier(stats, destination);
+                * CargoEffectMultiplier(stats, destination) * CargoSuitability(stats.CargoCare, destination);
             double townMul = GetDestinationPayoutMultiplier(destination);
 
             double total = (passengerMoney + cargoMoney) * townMul * Math.Max(0f, stats.MoneyMultiplier);
             return total > 0d ? new BigNumber(total) : BigNumber.Zero;
         }
 
-        public BigNumber EstimateIncomePerMinute(TrainState train)
-        {
-            if (train == null || train.route == null || train.route.stops.Count < 2)
-                return BigNumber.Zero;
-
-            TrainStats stats = GetStats(train);
-            float effectiveSpeed = stats.MaxSpeed * Mathf.Max(0.1f, EvaluateConditionSpeedFactor(train));
-            if (effectiveSpeed <= 0f) return BigNumber.Zero;
-
-            int count = train.route.stops.Count;
-            int legs = train.route.mode == RouteMode.Loop ? count : 2 * (count - 1);
-            int idx = 0;
-            int dir = 1;
-
-            double cycleTime = 0d;
-            BigNumber cyclePayout = BigNumber.Zero;
-
-            for (int i = 0; i < legs; i++)
-            {
-                int next = RailNetwork.NextStopIndex(train.route, idx, ref dir);
-                TrackDef track = network.FindTrack(train.route.stops[idx], train.route.stops[next]);
-                if (track == null) return BigNumber.Zero;
-
-                StationDef orig = network.GetStation(train.route.stops[idx]);
-                StationDef dest = network.GetStation(train.route.stops[next]);
-                TravelProfile profile = new TravelProfile(track.Length, effectiveSpeed, stats.Acceleration);
-                cycleTime += profile.TotalTime + DockDuration;
-                cyclePayout += EstimateLegIncomeForTrain(train, stats, track.Length, orig, dest, track.Scenic);
-                idx = next;
-            }
-
-            if (cycleTime <= 1e-6) return BigNumber.Zero;
-
-            BigNumber tripRatePerMin = cyclePayout * new BigNumber(60d / cycleTime);
-            BigNumber passivePerMin = new BigNumber(stats.PassiveIncomePerSecond * stats.MoneyMultiplier * 60d);
-            return tripRatePerMin + passivePerMin;
-        }
-
-        /// <summary>Round trips (or loops) per minute at the current condition; 0 without a route.</summary>
-        public double EstimateTripsPerMinute(TrainState train)
-        {
-            if (train == null || train.route == null || train.route.stops.Count < 2) return 0d;
-            TrainStats stats = GetStats(train);
-            float effectiveSpeed = stats.MaxSpeed * Mathf.Max(0.1f, EvaluateConditionSpeedFactor(train));
-            if (effectiveSpeed <= 0f) return 0d;
-            int count = train.route.stops.Count;
-            int legs = train.route.mode == RouteMode.Loop ? count : 2 * (count - 1);
-            int idx = 0, dir = 1;
-            double cycleTime = 0d;
-            for (int i = 0; i < legs; i++)
-            {
-                int next = RailNetwork.NextStopIndex(train.route, idx, ref dir);
-                TrackDef track = network.FindTrack(train.route.stops[idx], train.route.stops[next]);
-                if (track == null) return 0d;
-                cycleTime += new TravelProfile(track.Length, effectiveSpeed, stats.Acceleration).TotalTime + DockDuration;
-                idx = next;
-            }
-            return cycleTime > 1e-6 ? legs * 60d / cycleTime : 0d;
-        }
-
-        /// <summary>
-        /// Town growth (welfare points of delivered cargo) per minute: cargo per trip × welfare rate × tanker bonus.
-        /// </summary>
-        public double EstimateTownGrowthPerMinute(TrainState train)
-        {
-            TrainStats stats = GetStats(train);
-            if (stats.CargoCapacity <= 0f) return 0d;
-            return EstimateTripsPerMinute(train) * stats.CargoCapacity * stats.WelfareRateMultiplier * (1d + stats.DevelopmentBonus);
-        }
-
-        public BigNumber EstimateMaintenanceCostPerMinute(TrainState train)
-        {
-            if (train == null || train.route == null || train.route.stops.Count < 2)
-                return BigNumber.Zero;
-
-            TrainStats stats = GetStats(train);
-            double wearPerUnit = GetBaseWearPerUnit(stats);
-            if (wearPerUnit <= 1e-12) return BigNumber.Zero;
-            if (train.overhaulDistanceRemaining > 1e-6 && balance != null)
-                wearPerUnit *= balance.overhaulWearMultiplier;
-
-            float effectiveSpeed = stats.MaxSpeed * Mathf.Max(0.1f, EvaluateConditionSpeedFactor(train));
-            int count = train.route.stops.Count;
-            int legs = train.route.mode == RouteMode.Loop ? count : 2 * (count - 1);
-            int idx = 0, dir = 1;
-            double cycleTime = 0d, cycleDist = 0d;
-
-            for (int i = 0; i < legs; i++)
-            {
-                int next = RailNetwork.NextStopIndex(train.route, idx, ref dir);
-                TrackDef track = network.FindTrack(train.route.stops[idx], train.route.stops[next]);
-                if (track == null) return BigNumber.Zero;
-                TravelProfile profile = new TravelProfile(track.Length, effectiveSpeed, stats.Acceleration);
-                cycleTime += profile.TotalTime + DockDuration;
-                cycleDist += track.Length;
-                idx = next;
-            }
-
-            if (cycleTime <= 1e-6) return BigNumber.Zero;
-            double wearPerMin = cycleDist * wearPerUnit * (60d / cycleTime);
-            float rateMul = autoRepairUnlocked && train.autoRepair && balance != null ? balance.autoRepairCostMultiplier : 1f;
-            return GetFullRepairBaseCost(train) * new BigNumber(wearPerMin * rateMul);
-        }
-
-        // ---- Upgrades, Set Wall, Wagons, Routes ----
+        // ---- Upgrades, Set Wall, Wagons ----
 
         public int GetUpgradeLimit(TrainSetDef set)
         {
@@ -1467,6 +1290,8 @@ namespace TrainIdle.Game
                 legSpeedFactor = 1f,
                 docked = true,
                 dockRemaining = 0d,
+                autoRepair = autoRepairUnlocked,
+                autoStoreMaterialsAtStop = true,
                 route = new RouteData { mode = RouteMode.PingPong, stops = new List<string> { station.Id } }
             };
             created.name = $"Train {created.id}";
@@ -1480,6 +1305,154 @@ namespace TrainIdle.Game
             return true;
         }
 
+        // ---- Line management: put a newer locomotive in front of a line, or retire a line ----
+
+        /// <summary>Share of a locomotive's craft + upgrade money paid back when it is traded in or a line is retired.</summary>
+        public float TradeInRate => balance != null ? Mathf.Clamp01(balance.sellRefund) : 0.5f;
+
+        /// <summary>Money back for the current locomotive when it is swapped out.</summary>
+        public BigNumber GetLocomotiveTradeInValue(TrainState train)
+        {
+            LocomotiveDef loco = GetLocomotive(train);
+            if (loco == null) return BigNumber.Zero;
+            BigNumber total = new BigNumber(Math.Max(0d, loco.CraftMoney));
+            for (int lv = 0; lv < train.locomotiveLevel; lv++) total += loco.UpgradeCost.MoneyCostAt(lv);
+            return total * new BigNumber(TradeInRate);
+        }
+
+        /// <summary>Why this locomotive can't take over this line (ignoring cost), or null.</summary>
+        public string GetReplaceLocomotiveBlockReason(TrainState train, LocomotiveDef loco)
+        {
+            if (train == null || loco == null) return "Unknown train or locomotive.";
+            if (train.locomotiveId == loco.Id) return "Already pulls this line.";
+            if (techTree != null && !techTree.IsItemUnlocked(loco))
+                return $"Research {loco.DisplayName} in the Tech Tree first.";
+            if (techTree != null && techTree.IsItemObsolete(loco, out string newer))
+                return $"Replaced by {newer} — no longer built.";
+            if (loco.CraftMinWelfare > 0 && GetHighestWelfare() < loco.CraftMinWelfare)
+                return $"Needs Welfare {loco.CraftMinWelfare} to build.";
+            if (access != null && train.route != null && train.route.stops.Count >= 2 &&
+                !access.ValidateRouteAccess(train.route, loco, out string routeReason))
+                return routeReason;
+            return null;
+        }
+
+        /// <summary>Wagons (indexes) that would be sold if this locomotive took over the line.</summary>
+        public List<int> GetWagonsDroppedByLocomotive(TrainState train, LocomotiveDef loco)
+        {
+            List<int> drop = new List<int>();
+            if (train == null || loco == null) return drop;
+            List<WagonDef> defs = GetWagonDefs(train);
+            int locoTier = loco.Set != null ? loco.Set.Tier : 0;
+            int passenger = 0, cargo = 0, total = 0;
+            // Locomotive slot upgrades researched in the tech tree count too.
+            ModifierPreview(loco, out int pSlots, out int cSlots, out int wSlots);
+            int totalSlots = loco.UsesCategorySlots ? pSlots + cSlots : wSlots;
+
+            for (int i = 0; i < defs.Count; i++)
+            {
+                WagonDef w = defs[i];
+                bool keep = w != null && loco.CanPullKind(w.Kind) && (w.Set == null || w.Set.Tier <= locoTier) && total < totalSlots;
+                if (keep && loco.UsesCategorySlots)
+                {
+                    if (w.Category == WagonCategory.Passenger) keep = passenger < pSlots;
+                    else if (w.Category == WagonCategory.Cargo) keep = cargo < cSlots;
+                }
+                if (!keep) { drop.Add(i); continue; }
+                total++;
+                if (w.Category == WagonCategory.Passenger) passenger++;
+                else if (w.Category == WagonCategory.Cargo) cargo++;
+            }
+            return drop;
+        }
+
+        private void ModifierPreview(LocomotiveDef loco, out int passengerSlots, out int cargoSlots, out int wagonSlots)
+        {
+            TrainStats s = TrainStats.Calculate(loco, 0, new List<WagonDef>(), new List<WagonState>(), balance,
+                techTree != null ? techTree.GetModifiers : (Func<GameDefinition, IReadOnlyList<StatModifier>>)null);
+            passengerSlots = s.PassengerSlots;
+            cargoSlots = s.CargoSlots;
+            wagonSlots = s.WagonSlots;
+        }
+
+        /// <summary>
+        /// Puts a newly built <paramref name="loco"/> in front of an existing line: pays its build cost, trades the old
+        /// locomotive in (<see cref="TradeInRate"/> of its craft + upgrade money), keeps the route and every wagon that
+        /// still fits (others are sold). The new locomotive starts at Lv.0 in perfect condition.
+        /// </summary>
+        public bool TryReplaceLocomotive(int trainId, LocomotiveDef loco, out string reason)
+        {
+            TrainState train = GetTrain(trainId);
+            reason = GetReplaceLocomotiveBlockReason(train, loco);
+            if (reason != null) return false;
+            if (!CanAffordLocomotive(loco, out reason)) return false;
+
+            string oldId = train.locomotiveId;
+            BigNumber tradeIn = GetLocomotiveTradeInValue(train);
+            List<int> drop = GetWagonsDroppedByLocomotive(train, loco);
+
+            wallet.TrySpend(new BigNumber(Math.Max(0d, loco.CraftMoney)));
+            inventory?.TrySpendMaterials(loco.CraftMaterials, out _);
+            if (!tradeIn.IsZero) wallet.Add(tradeIn);
+
+            if (inventory != null && train.cargo != null && train.cargo.Count > 0) inventory.StoreAllMaterialsFromTrain(train, out _, anywhere: true);
+
+            double preservedPos = CaptureCurrentSegmentPosition(train);
+            List<WagonDef> defs = GetWagonDefs(train);
+            BigNumber wagonRefund = BigNumber.Zero;
+            for (int k = drop.Count - 1; k >= 0; k--)
+            {
+                int i = drop[k];
+                wagonRefund += GetWagonSellRefund(defs[i]);
+                train.wagons.RemoveAt(i);
+            }
+            if (!wagonRefund.IsZero) wallet.Add(wagonRefund);
+
+            train.locomotiveId = loco.Id;
+            train.locomotiveLevel = 0;
+            EndRest(train); // a new locomotive is fresh
+            train.overhaulDistanceRemaining = 0d;
+            ResyncSegmentForNewSpeed(train, preservedPos);
+            TrimCargoAfterCapacityDrop(train);
+            if (train.docked) RestockTrainDeliveriesAtStation(train, GetCurrentStation(train));
+
+            reason = $"{loco.DisplayName} now pulls {train.name}! Trade-in +${tradeIn}" +
+                     (drop.Count > 0 ? $"; {drop.Count} wagon(s) that no longer fit were sold (+${wagonRefund})." : ".");
+            EventBus.Publish(new TrainLocomotiveReplaced(train.id, oldId, loco.Id));
+            EventBus.Publish(new FleetChanged(train.id));
+            return true;
+        }
+
+        /// <summary>Money back when retiring a whole line (<see cref="TradeInRate"/> of everything invested).</summary>
+        public BigNumber GetRetireValue(TrainState train) => GetInvestedValue(train) * new BigNumber(TradeInRate);
+
+        public string GetRetireBlockReason(TrainState train)
+        {
+            if (train == null) return "Train not found.";
+            if (trains.Count <= 1) return "You need at least one line.";
+            return null;
+        }
+
+        /// <summary>Sells a whole line (locomotive, wagons and upgrades) to free a line slot. Materials in its hold are stored.</summary>
+        public bool TryRetireTrain(int trainId, out string reason)
+        {
+            TrainState train = GetTrain(trainId);
+            reason = GetRetireBlockReason(train);
+            if (reason != null) return false;
+
+            BigNumber refund = GetRetireValue(train);
+            if (inventory != null && train.cargo != null && train.cargo.Count > 0) inventory.StoreAllMaterialsFromTrain(train, out _, anywhere: true);
+            trains.Remove(train);
+            if (!refund.IsZero) wallet.Add(refund);
+            if (selectedTrainId == train.id && trains.Count > 0) selectedTrainId = trains[0].id;
+
+            reason = $"{train.name} retired: +${refund}. A line slot is free for a new locomotive.";
+            EventBus.Publish(new TrainRetired(train.id));
+            EventBus.Publish(new SelectedTrainChanged(selectedTrainId));
+            EventBus.Publish(new FleetChanged(0));
+            return true;
+        }
+
         private int GetHighestWelfare()
         {
             if (development == null || definitions == null) return 0;
@@ -1487,37 +1460,6 @@ namespace TrainIdle.Game
             foreach (RegionDef r in definitions.All<RegionDef>())
                 best = Math.Max(best, development.GetRegionWelfareLevel(r));
             return best;
-        }
-
-        public bool TrySetRoute(int trainId, RouteData newRoute, out string reason)
-        {
-            TrainState train = GetTrain(trainId);
-            if (train == null) { reason = "Train not found."; return false; }
-
-            if (!network.ValidateRoute(newRoute, out reason)) return false;
-            if (access != null && !access.ValidateRouteAccess(newRoute, GetLocomotive(train), out reason)) return false;
-
-            string currentStation = null;
-            if (train.route != null && train.stopIndex >= 0 && train.stopIndex < train.route.stops.Count)
-                currentStation = train.route.stops[train.stopIndex];
-
-            train.route = newRoute.Clone();
-            int keepIndex = currentStation != null ? train.route.stops.IndexOf(currentStation) : -1;
-            train.stopIndex = keepIndex >= 0 ? keepIndex : 0;
-            train.direction = 1;
-            int dir = train.direction;
-            train.nextStopIndex = RailNetwork.NextStopIndex(train.route, train.stopIndex, ref dir);
-            train.direction = dir;
-            train.docked = false;
-            train.dockRemaining = 0d;
-            train.segmentTime = 0d;
-            train.legSpeedFactor = EvaluateConditionSpeedFactor(train);
-
-            RestockTrainDeliveriesAtStation(train, GetCurrentStation(train));
-
-            reason = null;
-            EventBus.Publish(new FleetChanged(train.id));
-            return true;
         }
 
         // ---- Persistence ----
@@ -1550,6 +1492,8 @@ namespace TrainIdle.Game
                         // Old saves could hold broken-down trains at 0%: lift them to their Condition Floor.
                         t.condition = Math.Clamp(t.condition, GetConditionFloor(t), 1d);
                         if (!autoRepairUnlocked) t.autoRepair = false;
+                        if (t.nextRoute == null) t.nextRoute = new RouteData();
+                        if (t.route == null) t.route = new RouteData();
                         if (t.legSpeedFactor <= 0f) t.legSpeedFactor = EvaluateConditionSpeedFactor(t);
                         trains.Add(t);
                     }

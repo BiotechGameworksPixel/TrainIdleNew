@@ -539,7 +539,7 @@ namespace TrainIdle.EditorTools
             // Card 3: Bulk Pixel Font Applier
             VisualElement fontCard = CreateCard("3. Bulk Pixel Font Swapper (.ttf / .otf)");
             fontCard.Add(new Label(
-                "Drop your pixel-art .ttf or .otf font into Assets/_Project/Art/Fonts/, assign it below, and click Apply to update every UI Text across all Prefabs and the Scene in one click.")
+                "Drop a pixel font (.ttf / .otf) into Assets/_Project/Fonts, assign it below and pick what it is for: it becomes a sharp TextMeshPro font and goes on those texts in the prefabs and the scene. Run Rebuild Widget UI afterwards.")
             {
                 style = { whiteSpace = WhiteSpace.Normal, marginBottom = 6, fontSize = 11 }
             });
@@ -551,22 +551,19 @@ namespace TrainIdle.EditorTools
             };
             fontCard.Add(bulkFontField);
 
-            Button applyFontBtn = new Button(() =>
+            void AddFontButton(string text, bool titles)
             {
-                Font chosen = bulkFontField.value as Font;
-                if (chosen == null)
+                Button b = new Button(() =>
                 {
-                    SetStatus("Assign a Font asset first before applying.");
-                    return;
-                }
-                ApplyFontEverywhere(chosen);
-            })
-            {
-                text = "Apply Font to All Prefabs & Active Scene Texts"
-            };
-            applyFontBtn.style.marginTop = 6;
-            applyFontBtn.style.height = 26;
-            fontCard.Add(applyFontBtn);
+                    Font chosen = bulkFontField.value as Font;
+                    SetStatus(chosen != null ? PixelFontMaker.Use(chosen, titles) : "Assign a Font asset first before applying.");
+                }) { text = text };
+                b.style.marginTop = 6;
+                b.style.height = 26;
+                fontCard.Add(b);
+            }
+            AddFontButton("Use for titles, names, buttons and plates", true);
+            AddFontButton("Use for descriptions, values and messages", false);
             inspectorScroll.Add(fontCard);
         }
 
@@ -652,62 +649,6 @@ namespace TrainIdle.EditorTools
                 EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
 
             SetStatus("Refreshed Scene locomotive, station depot, and region parallax sprites from current Data assets.");
-        }
-
-        private void ApplyFontEverywhere(Font font)
-        {
-            string[] prefabPaths =
-            {
-                WidgetPrefabAndSceneBuilder.LocoViewPrefabPath,
-                WidgetPrefabAndSceneBuilder.WagonViewPrefabPath,
-                WidgetPrefabAndSceneBuilder.StationViewPrefabPath,
-                WidgetPrefabAndSceneBuilder.GroundPickupPrefabPath,
-                WidgetPrefabAndSceneBuilder.BottomStripPrefabPath,
-                WidgetPrefabAndSceneBuilder.MapPinPrefabPath,
-                WidgetPrefabAndSceneBuilder.MiniMapPrefabPath,
-                WidgetHudBuilder.RowPrefabPath,
-                WidgetHudBuilder.LeftRailPrefabPath,
-                WidgetHudBuilder.TrainRailPrefabPath,
-                WidgetHudBuilder.ControlPanelPrefabPath,
-                WidgetHudBuilder.PanelPrefabPath("Profile"),
-                WidgetHudBuilder.PanelPrefabPath("Shop"),
-                WidgetHudBuilder.PanelPrefabPath("Quests"),
-                WidgetHudBuilder.PanelPrefabPath("Settings"),
-                WidgetHudBuilder.PanelPrefabPath("Inventory"),
-                WidgetHudBuilder.PanelPrefabPath("Train"),
-                WidgetHudBuilder.PanelPrefabPath("Route")
-            };
-
-            int prefabTexts = 0;
-            foreach (string path in prefabPaths)
-            {
-                if (!File.Exists(path)) continue;
-                GameObject root = PrefabUtility.LoadPrefabContents(path);
-                UnityEngine.UI.Text[] texts = root.GetComponentsInChildren<UnityEngine.UI.Text>(true);
-                foreach (UnityEngine.UI.Text t in texts)
-                {
-                    t.font = font;
-                    prefabTexts++;
-                }
-                PrefabUtility.SaveAsPrefabAsset(root, path);
-                PrefabUtility.UnloadPrefabContents(root);
-            }
-
-            int sceneTexts = 0;
-            UnityEngine.UI.Text[] activeTexts = FindObjectsByType<UnityEngine.UI.Text>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            foreach (UnityEngine.UI.Text t in activeTexts)
-            {
-                Undo.RecordObject(t, "Apply Custom Pixel Font");
-                t.font = font;
-                EditorUtility.SetDirty(t);
-                sceneTexts++;
-            }
-
-            if (!Application.isPlaying && sceneTexts > 0)
-                EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
-
-            AssetDatabase.SaveAssets();
-            SetStatus($"Applied font '{font.name}' to {prefabTexts} Prefab Text(s) and {sceneTexts} active Scene Text(s).");
         }
 
         // ---- One-Click Asset Creators ----

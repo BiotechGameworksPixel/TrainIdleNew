@@ -1,0 +1,425 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using TrainIdle.Data;
+using UnityEngine;
+
+namespace TrainIdle.Tests.EditMode
+{
+    /// <summary>Building kits: what goes with what, sizes that match, the same house for the same seed, and every town's own street.</summary>
+    public class BuildingKitTests
+    {
+        private readonly List<Object> made = new List<Object>();
+
+        [TearDown]
+        public void CleanUp()
+        {
+            foreach (Object o in made) if (o != null) Object.DestroyImmediate(o);
+            made.Clear();
+            BuildingPixels.Forget();
+        }
+
+        private Sprite Box(string name, int w, int h, Color32 c, int border = 0)
+        {
+            Texture2D t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            t.SetPixels32(Enumerable.Repeat(c, w * h).ToArray());
+            t.Apply();
+            Sprite s = Sprite.Create(t, new Rect(0f, 0f, w, h), new Vector2(0.5f, 0f), 1f, 0, SpriteMeshType.FullRect, new Vector4(border, 0f, border, 0f));
+            s.name = name;
+            made.Add(t);
+            made.Add(s);
+            return s;
+        }
+
+        private BuildingKitDef Kit()
+        {
+            BuildingKitDef k = ScriptableObject.CreateInstance<BuildingKitDef>();
+            made.Add(k);
+            k.minFloors = 1; k.maxFloors = 3; k.minWidth = 30; k.maxWidth = 60;
+            return k;
+        }
+
+        private BuildingPart Add(BuildingKitDef k, BuildingPartKind kind, string name, int w, int h, string styles = "", int border = 0)
+        {
+            BuildingPart p = k.AddPart(Box(name, w, h, new Color32(200, 100, 50, 255), border), kind);
+            p.styles = styles.Split(new[] { ',' }, System.StringSplitOptions.RemoveEmptyEntries).ToList();
+            return p;
+        }
+
+        private BuildingKitDef TwoStyles()
+        {
+            BuildingKitDef k = Kit();
+            Add(k, BuildingPartKind.GroundFloor, "GroundBrick", 24, 20, "brick", 4);
+            Add(k, BuildingPartKind.GroundFloor, "GroundWood", 24, 20, "wood", 4);
+            Add(k, BuildingPartKind.Floor, "FloorBrick", 24, 18, "brick", 4);
+            Add(k, BuildingPartKind.Floor, "FloorWood", 24, 18, "wood", 4);
+            Add(k, BuildingPartKind.Roof, "RoofBrick", 24, 10, "brick", 6);
+            Add(k, BuildingPartKind.Roof, "RoofWood", 24, 10, "wood", 6);
+            Add(k, BuildingPartKind.Door, "Door", 6, 12);
+            Add(k, BuildingPartKind.Window, "Window", 6, 6);
+            return k;
+        }
+
+        private static IEnumerable<BuildingPart> PartsOf(BuildingKitDef k, BuildingPlan p) => p.pieces.Select(x => k.Find(x.part)).Distinct();
+
+        [Test]
+        public void StylesDecideWhatGoesTogether_AndHandSetPairsWin()
+        {
+            BuildingKitDef k = TwoStyles();
+            BuildingPart brick = k.parts[0], wood = k.parts[1], roofBrick = k.parts[4], roofWood = k.parts[5], door = k.parts[6];
+            Assert.IsTrue(BuildingKitDef.GoTogether(brick, roofBrick), "same style");
+            Assert.IsFalse(BuildingKitDef.GoTogether(brick, roofWood), "different styles");
+            Assert.IsTrue(BuildingKitDef.GoTogether(wood, door), "no style goes with everything");
+
+            BuildingKitDef.SetPair(brick, roofWood, true);
+            BuildingKitDef.SetPair(brick, roofBrick, false);
+            Assert.IsTrue(BuildingKitDef.GoTogether(roofWood, brick), "allowed by hand, asked the other way round");
+            Assert.IsFalse(BuildingKitDef.GoTogether(roofBrick, brick), "forbidden by hand");
+            BuildingKitDef.SetPair(roofBrick, brick, true);
+            Assert.IsTrue(BuildingKitDef.GoTogether(brick, roofBrick));
+            Assert.AreEqual(0, brick.never.Count + brick.always.Count(id => id == roofBrick.id), "back to what the styles say: nothing left behind");
+        }
+
+        [TestCase("Roof_Red", BuildingPartKind.Roof)]
+        [TestCase("roof-middle", BuildingPartKind.Roof)]
+        [TestCase("GroundFloor_Brick2", BuildingPartKind.GroundFloor)]
+        [TestCase("wall_brick_left", BuildingPartKind.Floor)]
+        [TestCase("SecondFloor", BuildingPartKind.Floor)]
+        [TestCase("Wall_Window", BuildingPartKind.Floor)]
+        [TestCase("ShopDoor", BuildingPartKind.Door)]
+        [TestCase("House_Window_02", BuildingPartKind.Window)]
+        [TestCase("Window_Shutters", BuildingPartKind.Window)]
+        [TestCase("Flowerbox", BuildingPartKind.OnWall)]
+        [TestCase("WallLamp", BuildingPartKind.OnWall)]
+        [TestCase("StreetLamp_01", BuildingPartKind.Beside)]
+        [TestCase("Front_Door", BuildingPartKind.Door)]
+        [TestCase("Shop_Front", BuildingPartKind.GroundFloor)]
+        [TestCase("lamppost", BuildingPartKind.Beside)]
+        [TestCase("Fence_Middle", BuildingPartKind.Beside)]
+        [TestCase("ChimneyBase", BuildingPartKind.OnRoof)]
+        [TestCase("ClockTower", BuildingPartKind.WholeHouse)]
+        [TestCase("House_3", BuildingPartKind.WholeHouse)]
+        [TestCase("Tileset_14", BuildingPartKind.NotSorted)]
+        public void NamesSayWhatASpriteIs(string name, BuildingPartKind kind) => Assert.AreEqual(kind, BuildingNames.KindOf(name));
+
+        [Test]
+        public void NamesGiveAwaySettings()
+        {
+            BuildingKitDef k = Kit();
+            string[] names = { "Wall_Left", "Wall_Mid", "Wall_Right", "Base_Window_Door", "Lantern", "Church", "House_1", "Roof_Left" };
+            BuildingPart[] p = names.Select(n => Add(k, BuildingNames.KindOf(n), n, 10, 20)).ToArray();
+            foreach (BuildingPart x in p) BuildingNames.Apply(x, names);
+            CollectionAssert.AreEqual(new[] { BuildingRowPlace.LeftEnd, BuildingRowPlace.Middle, BuildingRowPlace.RightEnd }, p.Take(3).Select(x => x.rowPlace));
+            Assert.IsTrue(p.Take(3).All(x => x.width == BuildingPartWidth.SideBySide));
+            Assert.IsTrue(!p[3].takesWindows && !p[3].takesDoor, "drawn on it already");
+            Assert.AreEqual(BuildingWallSpot.BesideDoor, p[4].spot);
+            Assert.IsTrue(p[5].onePerTown && !p[6].onePerTown);
+            Assert.AreEqual(BuildingPartWidth.OnePiece, p[7].width, "no other piece to put beside it");
+        }
+
+        [Test]
+        public void HousesOnlyUsePartsThatGoTogether_AndStandOnEachOther()
+        {
+            BuildingKitDef k = TwoStyles();
+            for (int seed = 0; seed < 200; seed++)
+            {
+                BuildingPlan p = BuildingGenerator.Make(k, seed);
+                Assert.IsNotNull(p, "seed " + seed);
+                BuildingPart[] parts = PartsOf(k, p).ToArray();
+                foreach (BuildingPart a in parts)
+                    foreach (BuildingPart b in parts) Assert.IsTrue(BuildingKitDef.GoTogether(a, b), $"{a.name} with {b.name}");
+                Assert.AreEqual(1, parts.Count(x => x.kind == BuildingPartKind.Roof));
+                Assert.AreEqual(1, parts.Count(x => x.kind == BuildingPartKind.Door));
+                Assert.GreaterOrEqual(p.floors, 1);
+                Assert.LessOrEqual(p.floors, 3);
+
+                // Ground on the ground, every wall and the roof on top of the one before.
+                List<BuildingPiece> stack = p.pieces.Where(x => k.Find(x.part).IsWall || k.Find(x.part).kind == BuildingPartKind.Roof).ToList();
+                Assert.AreEqual(p.floors + 1, stack.Count);
+                int y = 0;
+                foreach (BuildingPiece s in stack) { Assert.AreEqual(y, s.y); y += s.height; }
+                Assert.AreEqual(y, p.height);
+                Assert.IsTrue(p.pieces.All(x => x.x >= 0 && x.x + x.width <= p.width), "inside its own box");
+            }
+        }
+
+        [Test]
+        public void SameSeedSameHouse_OtherSeedsDiffer()
+        {
+            BuildingKitDef k = TwoStyles();
+            int different = 0;
+            for (int seed = 0; seed < 50; seed++)
+            {
+                BuildingPlan a = BuildingGenerator.Make(k, seed), b = BuildingGenerator.Make(k, seed);
+                Assert.IsTrue(a.LooksLike(b));
+                if (!a.LooksLike(BuildingGenerator.Make(k, seed + 1))) different++;
+            }
+            Assert.Greater(different, 45);
+        }
+
+        [Test]
+        public void WindowsAndDoorsStayInsideTheirWall_AndDontOverlap()
+        {
+            BuildingKitDef k = TwoStyles();
+            for (int seed = 0; seed < 200; seed++)
+            {
+                BuildingPlan p = BuildingGenerator.Make(k, seed);
+                List<BuildingPiece> walls = p.pieces.Where(x => k.Find(x.part).IsWall).ToList();
+                List<BuildingPiece> holes = p.pieces.Where(x => k.Find(x.part).kind == BuildingPartKind.Window || k.Find(x.part).kind == BuildingPartKind.Door).ToList();
+                foreach (BuildingPiece h in holes)
+                {
+                    Assert.IsTrue(walls.Any(w => h.x >= w.x && h.x + h.width <= w.x + w.width && h.y >= w.y && h.y + h.height <= w.y + w.height), "seed " + seed);
+                    foreach (BuildingPiece o in holes)
+                        if (!h.Equals(o)) Assert.IsFalse(h.x < o.x + o.width && h.x + h.width > o.x && h.y < o.y + o.height && h.y + h.height > o.y, "seed " + seed);
+                }
+            }
+        }
+
+        [Test]
+        public void SignsAwningsAndLampsStayOffTheWindows()
+        {
+            BuildingKitDef k = TwoStyles();
+            BuildingPart awning = Add(k, BuildingPartKind.OnWall, "Awning", 16, 5), lamp = Add(k, BuildingPartKind.OnWall, "Lamp", 4, 5), box = Add(k, BuildingPartKind.OnWall, "Box", 8, 3);
+            awning.spot = BuildingWallSpot.OverDoor; awning.overlap = 3;
+            lamp.spot = BuildingWallSpot.BesideDoor;
+            box.spot = BuildingWallSpot.UnderWindows;
+            lamp.share = box.share = 1f;
+            awning.share = 0.5f; // under an awning there's no room for a lamp
+            k.windowDensity = 1f;
+            int awnings = 0, lamps = 0;
+            for (int seed = 0; seed < 200; seed++)
+            {
+                BuildingPlan plan = BuildingGenerator.Make(k, seed);
+                List<BuildingPiece> windows = plan.pieces.Where(x => k.Find(x.part).kind == BuildingPartKind.Window).ToList();
+                foreach (BuildingPiece o in plan.pieces.Where(x => x.part == awning.id || x.part == lamp.id))
+                {
+                    if (o.part == awning.id) awnings++; else lamps++;
+                    foreach (BuildingPiece w in windows)
+                        if (o.y < w.y + w.height && o.y + o.height > w.y)
+                            Assert.LessOrEqual(Mathf.Min(o.x + o.width, w.x + w.width) - Mathf.Max(o.x, w.x), 1, $"{k.Find(o.part).name}, seed {seed}");
+                }
+            }
+            Assert.Greater(awnings, 60, "awnings");
+            Assert.Greater(lamps, 40, "lamps");
+        }
+
+        [Test]
+        public void OnePieceRoofsMatchTheWallsWidth()
+        {
+            BuildingKitDef k = Kit();
+            k.maxOverhang = 4;
+            BuildingPart small = Add(k, BuildingPartKind.GroundFloor, "Small", 30, 20), big = Add(k, BuildingPartKind.GroundFloor, "Big", 60, 20);
+            BuildingPart roof30 = Add(k, BuildingPartKind.Roof, "Roof34", 34, 10), roof60 = Add(k, BuildingPartKind.Roof, "Roof64", 64, 10);
+            for (int seed = 0; seed < 60; seed++)
+            {
+                List<BuildingPart> parts = PartsOf(k, BuildingGenerator.Make(k, seed)).ToList();
+                Assert.AreEqual(parts.Contains(small), parts.Contains(roof30));
+                Assert.AreEqual(parts.Contains(big), parts.Contains(roof60));
+            }
+            k.parts.Remove(roof60);
+            k.MarkChanged();
+            Assert.IsNull(BuildingGenerator.Make(k, 1, new BuildingWish { Must = big }, out string why));
+            StringAssert.Contains("Big", why);
+            Assert.IsTrue(BuildingKitCheck.Check(k).Problems.Any(p => p.Part == big.id), "the check names the part that is never used");
+        }
+
+        [Test]
+        public void SideBySidePiecesFillTheWidth_WithEndsAtTheEnds()
+        {
+            BuildingKitDef k = Kit();
+            k.minWidth = 40; k.maxWidth = 60; k.maxFloors = 1;
+            BuildingPart plain = Add(k, BuildingPartKind.GroundFloor, "Plain", 10, 20), gate = Add(k, BuildingPartKind.GroundFloor, "Gate", 10, 20), end = Add(k, BuildingPartKind.GroundFloor, "End", 5, 20);
+            foreach (BuildingPart p in new[] { plain, gate, end }) { p.width = BuildingPartWidth.SideBySide; p.most = 0; }
+            gate.most = 1;
+            end.rowPlace = BuildingRowPlace.Ends;
+            for (int seed = 0; seed < 60; seed++)
+            {
+                BuildingPlan p = BuildingGenerator.Make(k, seed);
+                Assert.IsNotNull(p);
+                List<BuildingPiece> row = p.pieces.OrderBy(x => x.x).ToList();
+                Assert.AreEqual(end.id, row[0].part);
+                Assert.AreEqual(end.id, row[row.Count - 1].part);
+                Assert.IsTrue(!row[0].flip && row[row.Count - 1].flip, "the right end is mirrored");
+                Assert.LessOrEqual(row.Count(x => x.part == gate.id), 1, "at most one gate");
+                for (int i = 1; i < row.Count; i++) Assert.AreEqual(row[i - 1].x + row[i - 1].width, row[i].x, "no gaps");
+                Assert.That(p.width, Is.InRange(30, 60));
+            }
+        }
+
+        [Test]
+        public void BakedHouseRepeatsTheMiddle_AndKeepsTheEdges()
+        {
+            BuildingKitDef k = Kit();
+            Texture2D t = new Texture2D(5, 1, TextureFormat.RGBA32, false);
+            Color32 l = new Color32(255, 0, 0, 255), a = new Color32(0, 255, 0, 255), b = new Color32(0, 0, 255, 255), c = new Color32(9, 9, 9, 255), r = new Color32(255, 255, 0, 255);
+            t.SetPixels32(new[] { l, a, b, c, r });
+            t.Apply();
+            Sprite s = Sprite.Create(t, new Rect(0f, 0f, 5f, 1f), Vector2.zero, 1f, 0, SpriteMeshType.FullRect, new Vector4(1f, 0f, 1f, 0f));
+            made.Add(t); made.Add(s);
+            BuildingPart wall = k.AddPart(s, BuildingPartKind.GroundFloor);
+            BuildingPlan plan = new BuildingPlan { width = 10, height = 1 };
+            plan.pieces.Add(new BuildingPiece { part = wall.id, width = 10, height = 1 });
+            List<Sprite> sprites = new List<Sprite>();
+            Texture2D atlas = BuildingBaker.Bake(k, new[] { plan }, sprites);
+            Rect at = sprites[0].rect;
+            Color32[] px = atlas.GetPixels32();
+            string Row(int from, int n) => string.Concat(Enumerable.Range(from, n).Select(x => { Color32 q = px[(int)at.y * atlas.width + (int)at.x + x]; return q.Equals(l) ? "L" : q.Equals(a) ? "a" : q.Equals(b) ? "b" : q.Equals(c) ? "c" : q.Equals(r) ? "R" : "?"; }));
+            Assert.AreEqual("LabcabcabR", Row(0, 10));
+            Assert.AreEqual(0, px[(int)at.y * atlas.width + (int)at.x - 1].a, "empty pixels around it");
+            BuildingBaker.Destroy(atlas, sprites);
+        }
+
+        // ------------------------------------------------------------------ Streets
+
+        private static ParallaxLayerDef Layer(BuildingKitDef k) => new ParallaxLayerDef
+        {
+            mode = ParallaxLayerMode.Scatter, buildings = k, parallax = 0.5f, gap = 4f, gapMax = 20f, townDensity = true, townInside = 1f, townOutside = 0f, townRange = 800f, seed = 5,
+        };
+
+        private StationDef Town(string id)
+        {
+            StationDef s = ScriptableObject.CreateInstance<StationDef>();
+            s.name = id;
+            UnityEditor.SerializedObject so = new UnityEditor.SerializedObject(s);
+            so.FindProperty("id").stringValue = id;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            made.Add(s);
+            return s;
+        }
+
+        [Test]
+        public void EveryTownHasItsOwnStreet_TheSameOnEveryVisit()
+        {
+            BuildingKitDef k = TwoStyles();
+            ParallaxBackgroundDef def = ScriptableObject.CreateInstance<ParallaxBackgroundDef>();
+            made.Add(def);
+            ParallaxLayerDef layer = Layer(k);
+            def.layers.Add(layer);
+            StationDef a = Town("alpha"), b = Town("beta");
+            List<ParallaxPlacement> Docked(StationDef at, float scroll)
+            {
+                ParallaxSimulation sim = new ParallaxSimulation();
+                sim.SetTowns(ParallaxTown.At(600f, at), ParallaxTown.At(600f, at), 600f);
+                List<ParallaxPlacement> list = new List<ParallaxPlacement>();
+                sim.GetPlacements(def, layer, scroll, 0f, 0f, 1264f, 230f, list);
+                sim.Dispose();
+                return list;
+            }
+            float[] first = Docked(a, 0f).Select(p => p.X).ToArray(), again = Docked(a, 98765f).Select(p => p.X).ToArray(), other = Docked(b, 0f).Select(p => p.X).ToArray();
+            Assert.Greater(first.Length, 8);
+            CollectionAssert.AreEqual(first, again, "wherever the train came from");
+            CollectionAssert.AreNotEqual(first, other, "another town, another street");
+        }
+
+        [Test]
+        public void OnePerTownHousesStandOnce_NearTheMiddle_InTheFrontRow()
+        {
+            BuildingKitDef k = TwoStyles();
+            BuildingPart church = Add(k, BuildingPartKind.WholeHouse, "Church", 40, 60);
+            church.onePerTown = true;
+            k.wholeHouses = 0.6f;
+            ParallaxLayerDef layer = Layer(k);
+            int towns = 0;
+            for (int seed = 0; seed < 30; seed++)
+            {
+                TownStreet front = TownStreet.ForTown(k, layer, 1f, null, seed), back = TownStreet.ForTown(k, layer, 1f, null, seed, false);
+                List<TownStreet.House> found = front.Houses.Where(h => h.Plan.pieces.Any(p => p.part == church.id)).ToList();
+                Assert.LessOrEqual(found.Count, 1, "never two in one town");
+                foreach (TownStreet.House h in found) Assert.Less(Mathf.Abs(h.X), layer.townRange * 0.65f);
+                Assert.IsFalse(back.Houses.Any(h => h.Plan.pieces.Any(p => p.part == church.id)), "not in a row behind");
+                towns += found.Count;
+                front.Dispose();
+                back.Dispose();
+            }
+            Assert.Greater(towns, 25, "at this rate nearly every town has one");
+        }
+
+        [Test]
+        public void StreetComesInWithTheTown_AndThinsOutAtItsEdge()
+        {
+            BuildingKitDef k = TwoStyles();
+            ParallaxLayerDef layer = Layer(k);
+            TownStreet street = TownStreet.ForTown(k, layer, 1f, null, 12);
+            int middle = street.Houses.Count(h => Mathf.Abs(h.X + h.Width * 0.5f) < 300f), edge = street.Houses.Count(h => Mathf.Abs(h.X + h.Width * 0.5f) > 500f);
+            Assert.Greater(middle, edge * 2, "thick in the middle, a few at the edge");
+            foreach (TownStreet.House x in street.Houses)
+                foreach (TownStreet.House y in street.Houses)
+                    if (x.X < y.X) Assert.LessOrEqual(x.X + x.Width, y.X + 0.01f, "houses never overlap");
+            street.Dispose();
+
+            ParallaxBackgroundDef def = ScriptableObject.CreateInstance<ParallaxBackgroundDef>();
+            made.Add(def);
+            def.layers.Add(layer);
+            ParallaxSimulation sim = new ParallaxSimulation();
+            List<ParallaxPlacement> list = new List<ParallaxPlacement>();
+            int At(float ground)
+            {
+                sim.SetTowns(ParallaxTown.At(600f - 20000f + ground, null), ParallaxTown.At(600f + ground, null), 600f);
+                sim.GetPlacements(def, layer, 0f, 0f, 0f, 1264f, 230f, list);
+                return list.Count;
+            }
+            int far = At(6000f), near = At(1200f), there = At(0f);
+            Assert.AreEqual(0, far, "nothing out in the country");
+            Assert.Greater(near, 0);
+            Assert.Greater(there, near, "more and more until the train stops");
+            sim.Dispose();
+        }
+
+        [Test]
+        public void SlowLayersChangeOverHalfWay_InsteadOfJumping()
+        {
+            BuildingKitDef k = TwoStyles();
+            ParallaxLayerDef layer = Layer(k);
+            layer.parallax = 0.01f;
+            ParallaxBackgroundDef def = ScriptableObject.CreateInstance<ParallaxBackgroundDef>();
+            made.Add(def);
+            def.layers.Add(layer);
+            StationDef a = Town("alpha"), b = Town("beta");
+            ParallaxSimulation sim = new ParallaxSimulation();
+            List<ParallaxPlacement> list = new List<ParallaxPlacement>();
+            float before = -1f, jump = 0f;
+            for (int i = 0; i <= 200; i++)
+            {
+                float trip = i / 200f * 20000f;
+                sim.SetTowns(ParallaxTown.At(600f - trip, a), ParallaxTown.At(600f + 20000f - trip, b), 600f);
+                sim.GetPlacements(def, layer, trip, i * 0.02f, 0f, 1264f, 230f, list);
+                float solid = list.Sum(p => 1f - p.Fade);
+                if (before >= 0f) jump = Mathf.Max(jump, Mathf.Abs(solid - before));
+                before = solid;
+            }
+            Assert.Less(jump, 2.5f, "houses fade in and out one after another");
+            sim.Dispose();
+        }
+
+        [Test]
+        public void TownStylesAndLevelDecideWhichHousesStand()
+        {
+            BuildingKitDef k = TwoStyles();
+            ParallaxLayerDef layer = Layer(k);
+            layer.growWithTown = true;
+            ParallaxBackgroundDef def = ScriptableObject.CreateInstance<ParallaxBackgroundDef>();
+            made.Add(def);
+            def.layers.Add(layer);
+            StationDef t = Town("gamma");
+            t.SetBuildings(null, new[] { "wood" }, 0);
+            TownStreet street = TownStreet.ForTown(k, layer, 1f, t.BuildingStyles, 3);
+            Assert.IsTrue(street.Houses.All(h => PartsOf(k, h.Plan).All(p => !p.styles.Contains("brick"))), "only wooden houses");
+            street.Dispose();
+            street = TownStreet.ForTown(k, layer, 1f, new[] { "marble" }, 3);
+            Assert.Greater(street.Houses.Count, 5, "a style this kit doesn't have (another kit was put in) leaves no town empty");
+            street.Dispose();
+            int Count(int level)
+            {
+                ParallaxSimulation sim = new ParallaxSimulation();
+                List<ParallaxPlacement> list = new List<ParallaxPlacement>();
+                sim.SetTowns(ParallaxTown.At(600f, t, level), ParallaxTown.At(600f, t, level), 600f);
+                sim.GetPlacements(def, layer, 0f, 0f, -200f, 1464f, 230f, list);
+                sim.Dispose();
+                return list.Count;
+            }
+            int half = t.MaxTownLevel / 2;
+            Assert.Less(Count(0), Count(half));
+            Assert.Less(Count(half), Count(t.MaxTownLevel));
+        }
+    }
+}

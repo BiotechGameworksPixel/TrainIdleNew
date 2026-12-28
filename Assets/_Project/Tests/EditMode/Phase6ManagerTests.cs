@@ -301,7 +301,7 @@ namespace TrainIdle.Tests
         // ------------------------------------------------------------------ Attention & table
 
         [Test]
-        public void AttentionFlags_NoRoute_Worn_FreeSlot()
+        public void AttentionFlags_NoRoute_FreeSlot()
         {
             using (Rig rig = new Rig())
             {
@@ -309,14 +309,12 @@ namespace TrainIdle.Tests
                 GameContextFree(rig, t, out TrainAttention flags);
                 Assert.IsTrue((flags & TrainAttention.NoRoute) != 0);
                 Assert.IsTrue((flags & TrainAttention.FreeWagonSlot) != 0);
-                Assert.IsFalse((flags & TrainAttention.Worn) != 0);
-
-                t.condition = 0.5d;
-                GameContextFree(rig, t, out flags);
-                Assert.IsTrue((flags & TrainAttention.Worn) != 0);
                 Assert.IsTrue(TrainAttentionRules.IsUrgent(flags));
                 Assert.IsFalse(TrainAttentionRules.IsUrgent(TrainAttention.FreeWagonSlot), "a free slot is only a hint");
-                StringAssert.Contains("worn", TrainAttentionRules.Describe(flags));
+                StringAssert.Contains("no route", TrainAttentionRules.Describe(flags));
+                t.condition = 0.5d;
+                GameContextFree(rig, t, out TrainAttention worn);
+                Assert.AreEqual(flags, worn, "worn trains look after themselves: they rest");
             }
         }
 

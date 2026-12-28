@@ -64,6 +64,11 @@ namespace TrainIdle.Game
             SubscribeEvents();
         }
 
+        private Func<int> managerLevel;
+
+        /// <summary>Backs ReachManagerLevel objectives (set by GameContext).</summary>
+        public void SetManagerLevelLookup(Func<int> level) => managerLevel = level;
+
         public string SaveKey => "quests";
         public int ClaimedConductorXp => claimedConductorXp;
         public IReadOnlyCollection<string> CompletedQuestIds => completedIds;
@@ -170,6 +175,9 @@ namespace TrainIdle.Game
 
                 case ObjectiveType.UpgradeAnyTrain:
                     return Math.Min(target, Math.Max(recorded, GetTotalFleetUpgrades()));
+
+                case ObjectiveType.ReachManagerLevel:
+                    return Math.Min(target, Math.Max(recorded, managerLevel != null ? managerLevel() : 0));
 
                 case ObjectiveType.CraftLocomotive:
                     // Every crafted locomotive is its own train line beyond the starter train.
@@ -299,47 +307,51 @@ namespace TrainIdle.Game
             QuestObjective obj = quest.Objectives[index];
             long cur = GetObjectiveProgress(quest, index);
             long target = Math.Max(1L, obj.amount);
-            string resName = obj.resource != null ? obj.resource.DisplayName : "Deliveries";
+            string what = obj.resource != null ? obj.resource.DisplayName : "freight";
+            string progress = $"{Number(cur)} of {Number(target)}";
 
             switch (obj.type)
             {
-                case ObjectiveType.DeliverResource:
-                    return $"Deliver {resName}: {cur}/{target}";
-                case ObjectiveType.GatherResource:
-                    return quest.ConsumeGatheredResourcesOnClaim
-                        ? $"Store {resName}: {cur}/{target}"
-                        : $"Gather {resName}: {cur}/{target}";
-                case ObjectiveType.TransportPassengers:
-                    return $"Passengers: {cur}/{target}";
-                case ObjectiveType.UpgradeAnyTrain:
-                    return $"Train Upgrades: {cur}/{target}";
-                case ObjectiveType.ReachWelfareLevel:
-                    return $"Region Welfare Lv.{target} ({cur}/{target})";
-                case ObjectiveType.ReachManagerLevel:
-                    return $"Conductor Lv.{target} ({cur}/{target})";
-                case ObjectiveType.CraftLocomotive:
-                    return $"Craft Locomotive ({cur}/{target})";
-                default:
-                    return $"{cur}/{target}";
+                case ObjectiveType.DeliverResource: return $"Deliver {what}: {progress}";
+                case ObjectiveType.GatherResource: return $"{(quest.ConsumeGatheredResourcesOnClaim ? "Store" : "Gather")} {what}: {progress}";
+                case ObjectiveType.TransportPassengers: return $"Carry passengers: {progress}";
+                case ObjectiveType.UpgradeAnyTrain: return $"Upgrade trains and wagons: {progress}";
+                case ObjectiveType.ReachWelfareLevel: return $"Region Welfare Lv.{target} (now Lv.{cur})";
+                case ObjectiveType.ReachManagerLevel: return $"Manager Lv.{target} (now Lv.{cur})";
+                case ObjectiveType.CraftLocomotive: return $"Build locomotives for new lines: {progress}";
+                default: return progress;
             }
         }
 
+        private static string Number(long n) => n.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture);
+
+        /// <summary>"$250K, 20 Scrap Steel, 90 XP".</summary>
         public static string FormatRewardShort(QuestDef quest)
         {
             if (quest == null) return "";
-            StringBuilder sb = new StringBuilder();
-            if (quest.RewardMoney > 0d) sb.Append($"${quest.RewardMoney:0}");
+            List<string> parts = new List<string>();
+            if (quest.RewardMoney > 0d) parts.Add($"${new BigNumber(quest.RewardMoney)}");
             if (quest.RewardResources != null)
+                foreach (ResourceAmount r in quest.RewardResources)
+                    if (r.resource != null && r.amount > 0L) parts.Add($"{r.amount} {r.resource.DisplayName}");
+            if (quest.RewardXp > 0) parts.Add($"{quest.RewardXp} XP");
+            return string.Join(", ", parts);
+        }
+
+        /// <summary>Claims every finished contract. Returns how many and what they paid.</summary>
+        public int ClaimAll(out string summary)
+        {
+            int n = 0;
+            BigNumber before = wallet.LifetimeEarned;
+            // Claiming can finish the next contract at once (levels, money): go on until nothing is left.
+            for (bool again = true; again;)
             {
-                for (int i = 0; i < quest.RewardResources.Count; i++)
-                {
-                    ResourceAmount r = quest.RewardResources[i];
-                    if (r.resource == null || r.amount <= 0L) continue;
-                    if (sb.Length > 0) sb.Append(" + ");
-                    sb.Append($"{r.amount} {r.resource.DisplayName.Split(' ')[0]}");
-                }
+                again = false;
+                foreach (QuestDef q in GetActiveAndClaimableQuests())
+                    if (CanClaim(q) && TryClaim(q, out _)) { n++; again = true; }
             }
-            return sb.ToString();
+            summary = n == 0 ? "No finished contracts." : $"{n} contract{(n > 1 ? "s" : "")} claimed: +${wallet.LifetimeEarned - before} and materials!";
+            return n;
         }
 
         // ---- Event Listeners ----

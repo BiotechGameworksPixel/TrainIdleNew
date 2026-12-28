@@ -111,5 +111,49 @@ namespace TrainIdle.Game
         }
 
         public string Name(string stationId) => GetStation(stationId)?.DisplayName ?? stationId;
+
+        /// <summary>
+        /// Shortest way along the tracks from <paramref name="fromId"/> to <paramref name="toId"/> (both included), by
+        /// track length (a track without a length counts as 1). <paramref name="usable"/> can skip locked tracks.
+        /// Null when nothing connects them.
+        /// </summary>
+        public List<string> FindPath(string fromId, string toId, Func<TrackDef, bool> usable = null)
+        {
+            if (GetStation(fromId) == null || GetStation(toId) == null) return null;
+            if (fromId == toId) return new List<string> { fromId };
+            Dictionary<string, float> dist = new Dictionary<string, float> { [fromId] = 0f };
+            Dictionary<string, string> prev = new Dictionary<string, string>();
+            HashSet<string> done = new HashSet<string>();
+            while (true)
+            {
+                string cur = null;
+                float best = float.MaxValue;
+                foreach (KeyValuePair<string, float> kv in dist)
+                    if (!done.Contains(kv.Key) && kv.Value < best) { best = kv.Value; cur = kv.Key; }
+                if (cur == null) return null;
+                if (cur == toId) break;
+                done.Add(cur);
+                foreach (TrackDef t in tracks)
+                {
+                    StationDef other = t.Other(cur);
+                    if (other == null || done.Contains(other.Id)) continue;
+                    if (usable != null && !usable(t)) continue;
+                    float d = best + (t.Length > 0.01f ? t.Length : 1f);
+                    if (!dist.TryGetValue(other.Id, out float old) || d < old - 1e-4f)
+                    {
+                        dist[other.Id] = d;
+                        prev[other.Id] = cur;
+                    }
+                }
+            }
+            List<string> path = new List<string>();
+            for (string s = toId; s != null; s = prev.TryGetValue(s, out string p) ? p : null)
+            {
+                path.Add(s);
+                if (s == fromId) break;
+            }
+            path.Reverse();
+            return path.Count > 0 && path[0] == fromId ? path : null;
+        }
     }
 }

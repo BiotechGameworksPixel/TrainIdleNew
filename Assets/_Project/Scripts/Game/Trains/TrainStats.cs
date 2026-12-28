@@ -17,12 +17,16 @@ namespace TrainIdle.Game
         public float PassengerCapacity;
         public float Comfort;
         public float CargoCapacity;
+        /// <summary>Tonne-weighted Care of the cargo wagons (1 = plain boxcars; 0 without cargo wagons).</summary>
+        public float CargoCare;
         public double PassiveIncomePerSecond;
         public float MoneyMultiplier;
         public float MaintenanceRate;
         public float WelfareRateMultiplier;
         /// <summary>Lowest condition (0.3-0.6) the train can wear down to. Comes from the locomotive.</summary>
         public float ConditionFloor;
+        /// <summary>Seconds of rest after arriving at 40% condition (FleetManager.GetRestSeconds).</summary>
+        public float RestSeconds;
 
         // ---- Phase 7 wagon effects (see WagonEffect). Seat / cargo shares are fractions of the train's total.
         /// <summary>Dining: + on every passenger fare.</summary>
@@ -78,6 +82,9 @@ namespace TrainIdle.Game
 
             s.MaxSpeed = loco.BaseSpeed * (1f + speedPerLevel * locoLevel);
             s.Acceleration = loco.Acceleration;
+            // Levels make a locomotive faster; its rests get shorter in step, so they stay the same share of the day.
+            float restMinutes = loco.RestMinutes > 0f ? loco.RestMinutes : (balance != null ? balance.restMinutes : 20f);
+            s.RestSeconds = restMinutes * 60f / (1f + speedPerLevel * locoLevel);
             s.WagonSlots = loco.WagonSlots;
 
             ModifierTotals mods = new ModifierTotals();
@@ -86,6 +93,7 @@ namespace TrainIdle.Game
             HashSet<WagonDef> trainWideApplied = new HashSet<WagonDef>();
 
             float comfortWeighted = 0f;
+            float careWeighted = 0f;
             int activeWagons = 0;
             float longRideSeats = 0f, scenicSeats = 0f, vaultCargo = 0f, devCargo = 0f;
             float rawSeats = 0f, rawCargo = 0f;
@@ -134,6 +142,7 @@ namespace TrainIdle.Game
                         float cargo = w.Capacity * levelMul;
                         if (wagonMods != null) cargo = wagonMods.Apply(StatType.CargoWeightCapacity, cargo);
                         s.CargoCapacity += cargo;
+                        careWeighted += cargo * w.Care;
                         wagonCargo = cargo;
                         break;
                 }
@@ -170,6 +179,7 @@ namespace TrainIdle.Game
             }
 
             s.Comfort = s.PassengerCapacity > 0f ? comfortWeighted / s.PassengerCapacity : 0f;
+            s.CargoCare = s.CargoCapacity > 0f ? careWeighted / s.CargoCapacity : 0f;
             if (rawSeats > 0f)
             {
                 s.LongRideBonus = longRideSeats / rawSeats;
@@ -203,6 +213,7 @@ namespace TrainIdle.Game
                 s.CargoSlots = s.WagonSlots;
             }
             s.ConditionFloor = Mathf.Clamp(mods.Apply(StatType.ConditionFloor, s.ConditionFloor), 0.2f, 0.8f);
+            s.RestSeconds = Mathf.Max(0f, mods.Apply(StatType.RestTime, s.RestSeconds));
             s.PassengerCapacity = mods.Apply(StatType.PassengerCapacity, s.PassengerCapacity);
             s.Comfort = mods.Apply(StatType.Comfort, s.Comfort);
             s.CargoCapacity = mods.Apply(StatType.CargoWeightCapacity, s.CargoCapacity);

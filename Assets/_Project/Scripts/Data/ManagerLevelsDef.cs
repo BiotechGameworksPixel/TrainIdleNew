@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TrainIdle.Core;
 using UnityEngine;
 
 namespace TrainIdle.Data
@@ -114,6 +115,14 @@ namespace TrainIdle.Data
             return b;
         }
 
+        /// <summary>The level that brings Auto-Repair, 0 = none does.</summary>
+        public int FirstLevelWithAutoRepair()
+        {
+            for (int i = 1; i <= MaxLevel; i++)
+                if (AutoRepairAt(i)) return i;
+            return 0;
+        }
+
         public bool AutoRepairAt(int level)
         {
             for (int i = 1; i <= level; i++)
@@ -131,7 +140,7 @@ namespace TrainIdle.Data
             if (l.researchSlots > 0) parts.Add($"+{l.researchSlots} research slot{(l.researchSlots > 1 ? "s" : "")}");
             if (l.researchSpeedBonus > 0f) parts.Add($"+{l.researchSpeedBonus * 100f:0}% research speed");
             if (l.unlocksAutoRepair) parts.Add("Auto-Repair");
-            if (l.moneyReward > 0d) parts.Add($"${l.moneyReward:0}");
+            if (l.moneyReward > 0d) parts.Add($"${new BigNumber(l.moneyReward)}");
             if (!string.IsNullOrEmpty(l.note)) parts.Add(l.note);
             return string.Join(", ", parts);
         }

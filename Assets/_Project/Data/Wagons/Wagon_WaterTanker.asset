@@ -20,23 +20,32 @@ MonoBehaviour:
   category: 1
   kind: 7
   sideViewSprite: {fileID: 21300000, guid: 68b63aac2f7085645886fb417bca0bad, type: 3}
+  look:
+    frames: []
+    mode: 0
+    fps: 10
+    wheelDiameterPx: 12
+    framesPerTurn: 0
+    speedMultiplier: 1
+    raisePx: 0
+    joinOffsetPx: 0
   visualPrefabOverride: {fileID: 0}
   visualSize: {x: 120, y: 64}
   visualTint: {r: 0.72, g: 0.78, b: 0.92, a: 1}
   couplerGap: 10
   capacity: 20
-  comfort: 1
+  comfort: 1.2
   passiveIncome: 0.3
   requiredRailLevel: 0
-  craftMoney: 320
+  craftMoney: 6400
   craftMaterials:
   - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-    amount: 4
+    amount: 5
   - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-    amount: 1
+    amount: 2
   levelCapOverride: 0
   upgradeCost:
-    baseMoney: 144
+    baseMoney: 2880
     growth: 1.25
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}

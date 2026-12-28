@@ -16,7 +16,9 @@ namespace TrainIdle.EditorTools
     ///  • Ctrl/Cmd-click a box, then click another = "required by" link (add Shift for an "any of" link; again removes it);
     ///  • right-click an empty cell to add a new locomotive / wagon / milestone (creates the asset) or an existing model;
     ///  • right-click a box for links, reveal, start state, duplicate and delete. Del deletes, Esc cancels.
-    /// Inspector (right): problems, tree settings (lanes, tier rows, eras), every field of the selected slot
+    ///  • drop sprites / a sliced sheet from the Project onto a locomotive or wagon box = its frames (Shift adds).
+    /// Inspector (right): problems, tree settings (lanes, tier rows, eras), the model's Look (frames, animation, joins,
+    /// live preview, vibration — <see cref="TrainLookPanel"/>), every field of the selected slot
     /// (unlock conditions, cost, time, upgrades, rewards) and the model asset's own stats inline
     /// (speed, slots, capacity, level cap, allowed wagon kinds, craft cost, …).
     /// </summary>
@@ -52,6 +54,23 @@ namespace TrainIdle.EditorTools
 
         [NonSerialized] private GUIStyle boxTitle, boxSmall, laneTitle, tierLabel, eraTitle, tag;
 
+        // Look section (sprites, animation, vibration) and sprite drops onto boxes.
+        [NonSerialized] private TrainLookPanel lookPanel;
+        private bool showLook = true;
+        [NonSerialized] private string dropHoverId;
+        [NonSerialized] private double lastLookRepaint;
+
+        private TrainLookPanel LookPanel => lookPanel ??= new TrainLookPanel();
+
+        private void OnEditorTick()
+        {
+            if (lookPanel == null || !lookPanel.Animating) return;
+            double now = EditorApplication.timeSinceStartup;
+            if (now - lastLookRepaint < 1.0 / 40.0) return;
+            lastLookRepaint = now;
+            Repaint();
+        }
+
         [MenuItem("TrainIdle/Tech Tree/Designer", priority = 30)]
         public static void Open()
         {
@@ -86,11 +105,13 @@ namespace TrainIdle.EditorTools
         {
             RefreshTrees();
             Undo.undoRedoPerformed += OnUndoRedo;
+            EditorApplication.update += OnEditorTick;
         }
 
         private void OnDisable()
         {
             Undo.undoRedoPerformed -= OnUndoRedo;
+            EditorApplication.update -= OnEditorTick;
             if (itemEditor != null) DestroyImmediate(itemEditor);
         }
 
@@ -216,7 +237,8 @@ namespace TrainIdle.EditorTools
                 Color c = kv.Key.tint;
                 EditorGUI.DrawRect(r, new Color(c.r, c.g, c.b, 0.07f));
                 DrawOutline(r, new Color(c.r, c.g, c.b, 0.9f), 2f);
-                Rect title = new Rect(r.x + (layout.CellWidth + 16f) * zoom, r.y + 6f * zoom, 600f, 22f);
+                Rect title = Z(layout.EraTitleRect(kv.Key));
+                title.width = 600f;
                 string gateNote = tree.FindSlot(kv.Key.gateSlotId) == null && !string.IsNullOrEmpty(kv.Key.gateSlotId)
                     ? $"   (gate '{kv.Key.gateSlotId}' is on another tab)" : "";
                 GUI.Label(title, kv.Key.title + gateNote, eraTitle);
@@ -317,7 +339,8 @@ namespace TrainIdle.EditorTools
             if (s.researchedAtStart) border = new Color(0.45f, 0.85f, 0.45f);
             if (s.id == selectedId) border = Color.yellow;
             if (s.id == linkFrom) border = new Color(1f, 0.6f, 0.2f);
-            DrawOutline(r, border, s.id == selectedId ? 3f : 1.5f);
+            if (s.id == dropHoverId) border = new Color(0.3f, 0.85f, 1f);
+            DrawOutline(r, border, s.id == selectedId || s.id == dropHoverId ? 3f : 1.5f);
 
             float pad = 5f * zoom;
             Rect iconRect = new Rect(r.x + pad, r.y + pad, r.height - pad * 2f, r.height - pad * 2f);
@@ -347,6 +370,8 @@ namespace TrainIdle.EditorTools
             if (s.grantsTrainLines > 0) tags.Add($"+{s.grantsTrainLines} line");
             if (s.obsoletes.Count > 0) tags.Add("obsoletes");
             if (s.kind == TechSlotKind.Model && s.item == null) tags.Add("NO MODEL");
+            int frames = s.item is LocomotiveDef fl ? fl.Look.FrameCount : s.item is WagonDef fw ? fw.Look.FrameCount : 0;
+            if (frames > 1) tags.Add($"anim {frames}");
             if (tags.Count > 0)
                 GUI.Label(new Rect(text.x, r.yMax - 17f * zoom - 2f, text.width, 16f * zoom + 2f), string.Join(" · ", tags), tag);
         }
@@ -402,6 +427,34 @@ namespace TrainIdle.EditorTools
                     e.Use();
                     break;
                 }
+                // Drop sprites / a sliced sheet onto a locomotive or wagon box = its frames (Shift adds to the end).
+                case EventType.DragUpdated:
+                case EventType.DragPerform:
+                {
+                    TechSlot hit = SlotAt(p);
+                    List<Sprite> sprites = hit != null && TrainLookPanel.IsTrainModel(hit.item)
+                        ? TrainLookPanel.SpritesFrom(DragAndDrop.objectReferences) : null;
+                    dropHoverId = sprites != null && sprites.Count > 0 ? hit.id : null;
+                    DragAndDrop.visualMode = dropHoverId != null ? DragAndDropVisualMode.Copy : DragAndDropVisualMode.Rejected;
+                    if (e.type == EventType.DragPerform && dropHoverId != null)
+                    {
+                        DragAndDrop.AcceptDrag();
+                        TrainLookPanel.AssignFrames(hit.item, sprites, e.shift);
+                        Select(hit);
+                        showLook = true;
+                        dropHoverId = null;
+                        e.Use();
+                        Repaint();
+                        GUIUtility.ExitGUI(); // the inspector's frame list changed: redraw from scratch
+                    }
+                    e.Use();
+                    Repaint();
+                    break;
+                }
+                case EventType.DragExited:
+                    dropHoverId = null;
+                    Repaint();
+                    break;
                 case EventType.KeyDown when e.keyCode == KeyCode.Escape:
                     linkFrom = null;
                     dragId = null;
@@ -771,6 +824,7 @@ namespace TrainIdle.EditorTools
 
         private void DrawInspector(Rect area)
         {
+            lookPanel?.Idle();
             EditorGUI.DrawRect(new Rect(area.x - 1f, area.y, 1f, area.height), new Color(0f, 0f, 0f, 0.6f));
             GUILayout.BeginArea(new Rect(area.x + 6f, area.y + 4f, area.width - 10f, area.height - 6f));
             inspectorScroll = EditorGUILayout.BeginScrollView(inspectorScroll);
@@ -823,6 +877,13 @@ namespace TrainIdle.EditorTools
 
             EditorGUILayout.LabelField(slot.Title, EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(Summary(slot), MessageType.None);
+
+            if (TrainLookPanel.IsTrainModel(slot.item))
+            {
+                showLook = EditorGUILayout.Foldout(showLook, "Look — sprites, animation & vibration", true, EditorStyles.foldoutHeader);
+                if (showLook) LookPanel.Draw(slot.item, this);
+                EditorGUILayout.Space(6f);
+            }
 
             showSlot = EditorGUILayout.Foldout(showSlot, "Slot (unlocking, cost & time, upgrades, rewards)", true, EditorStyles.foldoutHeader);
             if (showSlot)

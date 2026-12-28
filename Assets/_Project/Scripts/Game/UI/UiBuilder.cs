@@ -1,26 +1,15 @@
 using System;
+using TMPro;
 using UnityEngine;
 
 namespace TrainIdle.Game.UI
 {
     /// <summary>
-    /// Lightweight uGUI factory helpers for temporary / prototype widget screens.
-    /// Uses fully qualified UnityEngine.UI types and Unity 6's built-in LegacyRuntime font.
+    /// Lightweight uGUI factory helpers for the editor builders. Texts are TextMeshPro, in the font set in
+    /// Project Settings ▸ TextMesh Pro (the game's pixel font) until a builder gives them the theme's.
     /// </summary>
     public static class UiBuilder
     {
-        private static Font cachedFont;
-
-        public static Font DefaultFont
-        {
-            get
-            {
-                if (cachedFont == null)
-                    cachedFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-                return cachedFont;
-            }
-        }
-
         public static RectTransform CreateRect(string name, Transform parent,
             Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPos, Vector2 sizeDelta, Vector2? pivot = null)
         {
@@ -49,25 +38,23 @@ namespace TrainIdle.Game.UI
             return img;
         }
 
-        public static UnityEngine.UI.Text CreateText(string name, Transform parent, string content,
-            int fontSize, Color color, TextAnchor alignment = TextAnchor.MiddleLeft, FontStyle style = FontStyle.Normal)
+        public static TextMeshProUGUI CreateText(string name, Transform parent, string content,
+            float fontSize, Color color, TextAnchor alignment = TextAnchor.MiddleLeft)
         {
             RectTransform rt = CreateRect(name, parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            UnityEngine.UI.Text txt = rt.gameObject.AddComponent<UnityEngine.UI.Text>();
-            txt.font = DefaultFont;
+            TextMeshProUGUI txt = rt.gameObject.AddComponent<TextMeshProUGUI>();
             txt.text = content;
             txt.fontSize = fontSize;
-            txt.fontStyle = style;
             txt.color = color;
-            txt.alignment = alignment;
-            txt.horizontalOverflow = HorizontalWrapMode.Wrap;
-            txt.verticalOverflow = VerticalWrapMode.Overflow;
+            txt.alignment = UiText.Align(alignment);
+            txt.Wrapped();
+            txt.parseCtrlCharacters = false; // a "\n" in a file path is not a new line
             txt.raycastTarget = false;
             return txt;
         }
 
         public static UnityEngine.UI.Button CreateButton(string name, Transform parent, string label,
-            int fontSize, Color bgColor, Color textColor, Action onClick, out UnityEngine.UI.Text labelText,
+            int fontSize, Color bgColor, Color textColor, Action onClick, out TextMeshProUGUI labelText,
             Sprite bgSprite = null, bool sliced = false)
         {
             UnityEngine.UI.Image bg = CreatePanel(name, parent, bgColor,
@@ -84,7 +71,7 @@ namespace TrainIdle.Game.UI
             cb.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.65f);
             btn.colors = cb;
 
-            labelText = CreateText("Label", bg.transform, label, fontSize, textColor, TextAnchor.MiddleCenter, FontStyle.Bold);
+            labelText = CreateText("Label", bg.transform, label, fontSize, textColor, TextAnchor.MiddleCenter);
             labelText.rectTransform.offsetMin = new Vector2(6f, 2f);
             labelText.rectTransform.offsetMax = new Vector2(-6f, -2f);
 

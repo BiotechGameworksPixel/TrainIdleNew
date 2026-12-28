@@ -10,13 +10,13 @@
 ---
 
 ## 2. Core Gameplay Loop
-1. **Acquire & Route:** Start with the first train (`1 Locomotive + 1 Passenger Wagon + 1 Cargo Wagon`). Set a route between stations (`Ping-Pong A ↔ B ↔ C` or `Loop A → B → C → A`).
+1. **Acquire & Route:** Start with the first train (`1 Locomotive + 1 Passenger Wagon + 1 Cargo Wagon`). Set a route between stations (`Ping-Pong A ↔ B ↔ C` or `Loop A → B → C → A`). A train that gets a new route finishes its trip, then drives empty to the new first stop and starts there.
 2. **Travel, Pickups & Events:** While travelling, the train accelerates, cruises, and brakes along track segments. The player can click trackside ground salvage crates or resolve 2-choice travel encounters—or leave the game idling (events safely auto-resolve Choice B when AFK, and offline catch-up rolls bounded salvage).
 3. **Dock & Earn:** At each station stop:
    - **Passengers** disembark and pay money based on `Capacity × Distance × Comfort × Region Suitability × Town Development`.
    - **Deliveries** unload for money (`+25%` bonus if matching the station's `Demands`) and build up **Town Development** and **Region Welfare**.
    - **Universal Storage** becomes accessible while docked so the player can store gathered upgrade materials (`Scrap Steel`, `Brass Gears`) and free up cargo weight for new station deliveries.
-4. **Upgrade, Maintain & Expand:** Spend money and stored materials to upgrade locomotives/wagons, buy new wagons, repair wear or perform Check-Up Overhauls, complete contracts, raise Region Welfare (Railroad Level), and unlock new regions and locomotive sets.
+4. **Upgrade, Maintain & Expand:** Spend money and stored materials to upgrade locomotives/wagons, buy new wagons, end rests early or buy a Check-Up, complete contracts, raise Region Welfare (Railroad Level), and unlock new regions and locomotive sets.
 
 ---
 
@@ -42,6 +42,7 @@ Buttons open one pop-up panel at a time above the strip. Every visual comes from
 - Determines base speed, acceleration, wagon slot capacity, **Condition Floor** (see §5), and biome compatibility (e.g., cold/hot regions require specific locomotives).
 - **Research (see §4.5):** every locomotive and wagon model is a box in the HOI4-style Research window. Researching it unlocks crafting; its own upgrades (e.g. Express Valves vs Sturdy Boiler vs Heavy Coupling) live inside the box.
 - **New locomotive = new train line:** crafting a locomotive starts its own train at the current station, with no wagons and no route yet. Running several lines is a core part of the game; it keeps later, slower tiers busy.
+- **Swap & retire:** at the line limit, a newer locomotive can be *swapped* in front of an existing line (Shop ▸ Swap): the old one is traded in for 50% of its build + upgrade money, the route and every wagon that still fits are kept, the rest are sold. A whole line can also be *retired* (Train panel) for 50% of everything invested.
 - **Slots per category:** each locomotive has passenger slots and cargo slots (e.g. Red Tank 3 + 1, Iron Mare 3 + 2).
 - **Tier rule:** a locomotive can pull wagons of its own tier or older (older wagons stay capped at their old set limit), never newer. So the new tier's locomotive must come first.
 - **Crafting & Sets:**
@@ -99,15 +100,16 @@ Buttons open one pop-up panel at a time above the strip. Every visual comes from
 
 ## 5. Maintenance & Wear
 - Trains lose **Condition** per kilometer travelled, scaled by wagon count and locomotive role.
-- **Trains never break down or stop.** Instead, wear slows them down:
+- **Trains never break down.** Wear slows them down, and at the end of the line they rest (below):
   - Every **1% of condition lost = 0.5% slower** (100% condition = full speed, 80% = 10% slower, 60% = 20% slower).
   - Condition can't drop below the locomotive's **Condition Floor** stat (between **30% and 60%** depending on the locomotive). At the floor the train keeps running at its slowest speed (35% slower at a 30% floor, 20% slower at a 60% floor).
   - Sturdy locomotives (e.g. Self Sustaining) get a high floor; fast or fragile ones (e.g. Express) get a low floor.
   - In later tiers, where trips take tens of minutes, a worn train visibly costs time on every delivery and adds latency to the whole line. That makes maintenance a choice about efficiency, not a chore.
-- **Maintenance Options:**
-  - **Field / Station Repair:** Restores condition to `100%` (cheaper when docked at a station vs. mid-track repair).
-  - **Auto-Repair (unlockable reward):** Not available at the start. Unlocked later by a **quest** (which quest is decided later). Once unlocked, it repairs automatically when the train docks below `85%` condition, at `50%` of the normal repair price.
-  - **Check-Up Overhaul:** Docked tune-up that restores `100%` condition and grants temporary `+Speed` and `0.5x` wear rate for the next several kilometers.
+- **Resting at the end of the line** *(decided 2026-12-25)*: at the ends of its line (both ends of a Ping-Pong, the first stop of a Loop) a worn train docks and rests until it is at `100%` again. Twice as worn = four times as long, so a long line rests longer but not more often. Every locomotive has its own **Rest Minutes** (the time for one worn down to 40%): long runners and self-sustaining ones rest briefly, express ones long.
+  - **Resting is free, it only costs time.** Paying ends a rest at once, for 80% of what the train would earn in that time.
+  - **Auto-Repair** (Manager Lv.4): a crew works on the resting train, so rests take half as long for a small fee.
+  - **Check-Up:** no repair; for 30 min of driving the train is 12% faster and wears half as fast. Costs 5 min of the line's income.
+- **Station bonus:** a line that connects more stations pays more on every trip: 3 stations +21%, 4 +35%, 5 +44%, up to +60%. Together with resting this is the route puzzle: many stations, little wear.
 
 ---
 
@@ -119,7 +121,7 @@ Buttons open one pop-up panel at a time above the strip. Every visual comes from
   - **XP from:** every paid trip, every delivery, contracts, research (models count more in later tiers), crafting a new train line, town level-ups and region Welfare level-ups. Works offline too. (Caboose bonus later.)
   - **15 levels with titles** (Trainee Conductor → Railway Tycoon). Each level has fixed rewards from one table: **+1 train line** (start with 1, about 9 at the top), **+1 research slot**, **research speed**, **Auto-Repair (Lv.4)** and money bonuses.
   - Research boxes can require a Manager level. Region expansion gating comes with the world map.
-- **Fleet panel** (train rail, the Switch Train button; its small arrow still flips to the next line): every line with status, next stop, condition and slowdown, income per minute and **needs-attention flags** — *worn*, *no route*, *overloaded*, *materials in hold* (store them), *free wagon slot* (a hint only) — each with a one-click fix (Repair, Route, Hold, Wagon). The right side shows the Manager level, XP bar, the next levels' rewards and where XP came from. Lines that need attention also get a pulsing badge on the map and a "!" count on the rail button.
+- **Fleet panel** (train rail, the Switch Train button; its small arrow still flips to the next line): every line with status, next stop, condition and slowdown, income per minute and **needs-attention flags** — *worn*, *no route*, *overloaded*, *materials in hold* (store them), *free wagon slot* (a hint only) — each with a one-click fix (Route, Hold, Wagon); *worn* became the hint *line too long* (the train reaches its Condition Floor on the way). The right side shows the Manager level, XP bar, the next levels' rewards and where XP came from. Lines that need attention also get a pulsing badge on the map and a "!" count on the rail button.
 - **Inventory & Universal Storage:**
   - Each train has its own onboard storage limited by its cargo wagons.
   - At station stops, the player can move excess upgrade materials into **Universal Storage** so they are safe and available for crafting/upgrades across all cities.
@@ -142,7 +144,8 @@ Buttons open one pop-up panel at a time above the strip. Every visual comes from
 - Faster trains (upgrades, Express locomotives) shorten these times. Wear-slowdown lengthens them, which is why maintenance matters.
 - Trips are long, so pickups, travel events and the parallax view fill the time between stations.
 - The curve is slightly exponential, offset by the player running **more train lines** as they progress, so total progress speeds up even as each tier costs more.
-- Idle (AFK/offline) play should always make progress. Active play (pickups, events, contracts, manual repairs) should be faster but never required.
+- Idle (AFK/offline) play should always make progress. Active play (pickups, events, contracts, ending rests early) should be faster but never required.
+- **Time away** (game closed or PC asleep): the trains do 100% of their work for the first 2 h, then less and less: 50% at 8 h, nothing more after 24 h. The curve is on GameBalance ▸ Away Rewards. Coming back opens a **Welcome back** window: money, trips, materials, towns, research, contracts.
 - **Passive salvage:** every running train slowly collects upgrade materials while travelling (live and offline, currently 1 per 90 s of travel) straight into Universal Storage. Clicking trackside pickups is the faster, active way to get materials.
 
 ---

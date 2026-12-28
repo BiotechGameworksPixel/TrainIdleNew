@@ -202,6 +202,7 @@ namespace TrainIdle.EditorTools
                 if (!back.TryGetComponent(out ParallaxBackgroundView view)) view = back.gameObject.AddComponent<ParallaxBackgroundView>();
                 view.Configure(back, front, fillImg);
                 view.SetBackground(def);
+                WireGround(rt, view);
                 if (strip != null)
                 {
                     SerializedObject so = new SerializedObject(strip);
@@ -226,6 +227,110 @@ namespace TrainIdle.EditorTools
             if (Application.isPlaying && sceneStrip != null && sceneStrip.ParallaxView != null) sceneStrip.ParallaxView.SetBackground(def);
             return true;
         }
+
+        /// <summary>
+        /// Gives the strip prefab a ParallaxGround container (where Ground layers are drawn: over the station's base,
+        /// under the train) and tells the view which built-in ground objects to hide when a background has its own ground.
+        /// Returns a short report.
+        /// </summary>
+        public static string InstallGroundInStrip()
+        {
+            if (!File.Exists(StripPrefabPath)) return $"{StripPrefabPath} not found.";
+            GameObject root = PrefabUtility.LoadPrefabContents(StripPrefabPath);
+            string report;
+            try
+            {
+                ParallaxBackgroundView view = root.GetComponentInChildren<ParallaxBackgroundView>(true);
+                if (view == null) return "Strip has no parallax view yet (install a background first).";
+                bool had = view.GroundRoot != null;
+                WireGround((RectTransform)root.transform, view);
+                PrefabUtility.SaveAsPrefabAsset(root, StripPrefabPath);
+                report = had ? "Strip ground container: already there (re-wired)." : "Strip: added the ParallaxGround container for Ground layers.";
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+            return report;
+        }
+
+        private static void WireGround(RectTransform strip, ParallaxBackgroundView view)
+        {
+            RectTransform ground = FindOrMakeLayerRoot(strip, "ParallaxGround");
+            if (!ground.TryGetComponent(out UnityEngine.UI.RectMask2D _)) ground.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
+            Transform grass = strip.Find("GrassStrip");
+            Transform pickup = strip.Find("GroundPickup");
+            Transform train = strip.Find("TrainVisual");
+            Transform anchor = grass != null ? grass : (pickup != null ? pickup : train);
+            if (anchor != null)
+            {
+                int target = anchor.GetSiblingIndex();
+                if (ground.GetSiblingIndex() < target) target--; // moving down the list shifts the anchor up by one
+                ground.SetSiblingIndex(Mathf.Max(0, target));
+            }
+            List<GameObject> builtIn = new List<GameObject>();
+            foreach (string name in new[] { "GrassStrip", "Ballast", "SleeperLayer", "SteelRail" })
+            {
+                Transform t = strip.Find(name);
+                if (t != null) builtIn.Add(t.gameObject);
+            }
+            view.ConfigureGround(ground, builtIn);
+            WireSmooth(strip, view);
+            EditorUtility.SetDirty(view);
+        }
+
+        public const string SmoothMaterialPath = ParallaxArtDir + "/Mat_PixelArtSmooth.mat";
+
+        /// <summary>The material for smooth (sub-pixel) pixel-art movement, made if missing.</summary>
+        public static Material EnsureSmoothMaterial()
+        {
+            Material m = AssetDatabase.LoadAssetAtPath<Material>(SmoothMaterialPath);
+            if (m != null) return m;
+            Shader sh = Shader.Find("TrainIdle/UI/Pixel Art Smooth");
+            if (sh == null) { Debug.LogWarning("[TrainIdle] Shader 'TrainIdle/UI/Pixel Art Smooth' not found: strip stays on whole-pixel steps."); return null; }
+            EnsureFolder(ParallaxArtDir);
+            m = new Material(sh) { name = "Mat_PixelArtSmooth" };
+            AssetDatabase.CreateAsset(m, SmoothMaterialPath);
+            return m;
+        }
+
+        /// <summary>
+        /// Smooth scrolling in the strip: the parallax containers, the built-in ground, the station and the pickup get a
+        /// nested canvas with Pixel Perfect off (the main canvas snaps to whole pixels) and the Pixel Art Smooth material.
+        /// </summary>
+        private static void WireSmooth(RectTransform strip, ParallaxBackgroundView view)
+        {
+            Material mat = EnsureSmoothMaterial();
+            List<GameObject> extras = new List<GameObject>();
+            foreach (string name in new[] { "StationDepot", "GroundPickup" })
+            {
+                Transform t = strip.Find(name);
+                if (t != null) extras.Add(t.gameObject);
+            }
+            view.ConfigureSmooth(mat, extras);
+            if (mat == null) return;
+            List<GameObject> all = new List<GameObject>(extras);
+            foreach (string name in new[] { "ParallaxBack", "ParallaxGround", "ParallaxFront", "GrassStrip", "Ballast", "SleeperLayer", "SteelRail" })
+            {
+                Transform t = strip.Find(name);
+                if (t != null) all.Add(t.gameObject);
+            }
+            foreach (GameObject go in all)
+            {
+                Canvas c = go.GetComponent<Canvas>();
+                if (c == null) c = go.AddComponent<Canvas>();
+                c.overridePixelPerfect = true;
+                c.pixelPerfect = false;
+                if (go.GetComponent<UnityEngine.UI.GraphicRaycaster>() == null) go.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+                bool images = !go.name.StartsWith("Parallax"); // generated layers get it from the view
+                if (!images) continue;
+                foreach (Image img in go.GetComponentsInChildren<Image>(true))
+                    if (img.material == img.defaultMaterial) img.material = mat;
+            }
+        }
+
+        [MenuItem("TrainIdle/Art/Smooth Strip Scrolling (set up)", priority = 48)]
+        public static void SetUpSmoothFromMenu() => Debug.Log("[TrainIdle] " + InstallGroundInStrip());
 
         private static RectTransform FindOrMakeLayerRoot(RectTransform parent, string name)
         {

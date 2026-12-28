@@ -113,7 +113,7 @@ namespace TrainIdle.Data
                 results.Add(new ParallaxProblem { Layer = -1, Level = ParallaxProblemLevel.Info, Message = "No layers yet: drag sprites onto the simulator." });
                 return;
             }
-            bool anyEnabled = false;
+            bool anyEnabled = false, anyGround = false;
             float lastBackParallax = -1f, lastFrontParallax = -1f;
             for (int i = 0; i < def.layers.Count; i++)
             {
@@ -123,7 +123,35 @@ namespace TrainIdle.Data
                 anyEnabled = true;
                 void Add(ParallaxProblemLevel lv, string m) => results.Add(new ParallaxProblem { Layer = i, Level = lv, Message = m });
 
+                if (l.isGround && !l.inFrontOfTrain) anyGround = true;
+                if (l.buildings != null)
+                {
+                    if (l.mode == ParallaxLayerMode.Stretch || l.mode == ParallaxLayerMode.Occasional)
+                        Add(ParallaxProblemLevel.Warning, "Houses need Tile or Scatter: nothing shows in this mode.");
+                    else if (BuildingGenerator.Make(l.buildings, 1, default, out string why) == null && !l.buildings.parts.Exists(p => p != null && p.Usable && p.kind == BuildingPartKind.WholeHouse))
+                        Add(ParallaxProblemLevel.Warning, $"\"{l.buildings.name}\" makes no houses: {why} Open the Building Maker.");
+                    continue;
+                }
                 if (l.sprite == null) { Add(ParallaxProblemLevel.Error, "No sprite."); continue; }
+                if (l.isGround && l.inFrontOfTrain)
+                    Add(ParallaxProblemLevel.Info, "Ground and In front of train are both on: it's drawn in front of the train.");
+                if (l.isGround && !l.inFrontOfTrain && l.mode != ParallaxLayerMode.Stretch && Mathf.Abs(l.parallax - 1f) > 0.001f)
+                    Add(ParallaxProblemLevel.Info, $"Ground layer at ×{ParallaxDepth.Format(l.parallax)}: ground usually uses ×1 so it stays with the rails.");
+                if (l.spriteAnims != null)
+                {
+                    if (l.pick == ParallaxPickMode.Animate && l.HasSpriteAnims)
+                        Add(ParallaxProblemLevel.Info, "Pick is Animate (the sprites are frames of one animation): the per-sprite animations are ignored.");
+                    for (int a = 0; a < l.spriteAnims.Count && a < l.VariantCount; a++)
+                    {
+                        ParallaxSpriteAnim an = l.spriteAnims[a];
+                        Sprite still = l.GetSprite(a);
+                        if (an == null || an.frames == null || an.frames.Count == 0 || still == null) continue;
+                        if (an.frames.Exists(f => f == null)) { Add(ParallaxProblemLevel.Info, $"Sprite {a + 1}'s animation has empty frames: they show sprite {a + 1} itself."); break; }
+                        if (an.fps <= 0f) { Add(ParallaxProblemLevel.Warning, $"Sprite {a + 1}'s animation has 0 fps: it never moves."); break; }
+                        if (an.frames.Exists(f => f != null && f.rect.size != still.rect.size))
+                        { Add(ParallaxProblemLevel.Info, $"Sprite {a + 1}'s animation frames aren't all {still.rect.width:0}×{still.rect.height:0}: they're stretched to it."); break; }
+                    }
+                }
                 Vector2 size = def.SpriteSize(l);
                 if (l.mode != ParallaxLayerMode.Stretch)
                 {
@@ -169,7 +197,7 @@ namespace TrainIdle.Data
                     continue;
                 }
 
-                if (l.mode == ParallaxLayerMode.Stretch) continue;
+                if (l.mode == ParallaxLayerMode.Stretch || (l.isGround && !l.inFrontOfTrain)) continue;
                 float last = l.inFrontOfTrain ? lastFrontParallax : lastBackParallax;
                 if (last > l.parallax + 1e-6f)
                     Add(ParallaxProblemLevel.Info, $"Drawn over a faster layer (×{ParallaxDepth.Format(last)}): depth looks inverted. Try \"Sort by depth\".");
@@ -177,6 +205,10 @@ namespace TrainIdle.Data
                 else lastBackParallax = Mathf.Max(last, l.parallax);
             }
             if (!anyEnabled) results.Add(new ParallaxProblem { Layer = -1, Level = ParallaxProblemLevel.Warning, Message = "Every layer is disabled." });
+            if (def.customGround && !anyGround)
+                results.Add(new ParallaxProblem { Layer = -1, Level = ParallaxProblemLevel.Warning, Message = "Own ground is on but no Ground layer is enabled: the strip shows no ground under the train." });
+            if (!def.customGround && anyGround)
+                results.Add(new ParallaxProblem { Layer = -1, Level = ParallaxProblemLevel.Info, Message = "Ground layers draw over the strip's built-in ground. Turn on \"Own ground\" to hide the built-in one." });
         }
 
         /// <summary>
@@ -205,7 +237,7 @@ namespace TrainIdle.Data
             if (moved) def.MarkChanged();
             return moved;
 
-            static int Key(ParallaxLayerDef l) => l == null ? 3 : (l.inFrontOfTrain ? 2 : (l.mode == ParallaxLayerMode.Stretch ? 0 : 1));
+            static int Key(ParallaxLayerDef l) => l == null ? 4 : (l.inFrontOfTrain ? 3 : l.isGround ? 2 : (l.mode == ParallaxLayerMode.Stretch ? 0 : 1));
         }
     }
 }

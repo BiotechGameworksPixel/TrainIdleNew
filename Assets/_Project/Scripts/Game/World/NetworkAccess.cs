@@ -38,6 +38,12 @@ namespace TrainIdle.Game
         private readonly HashSet<string> knownOpenTracks = new HashSet<string>();
         private bool subscribed;
 
+        /// <summary>
+        /// Preview / testing: every station and track is open (GameBalance ▸ Preview: unlock everything).
+        /// Locomotive biome and rail-level rules still apply.
+        /// </summary>
+        public bool UnlockAll { get; set; }
+
         public NetworkAccess(RailNetwork network, DevelopmentManager development)
         {
             this.network = network ?? throw new ArgumentNullException(nameof(network));
@@ -87,6 +93,7 @@ namespace TrainIdle.Game
         public string GetStationLockReason(StationDef station)
         {
             if (station == null) return "Unknown station.";
+            if (UnlockAll) return null;
 
             RegionDef region = station.Region;
             int needWelfare = station.RequiredWelfareLevel;
@@ -116,7 +123,7 @@ namespace TrainIdle.Game
         /// <summary>Short tag for buttons and map pins, e.g. "Welfare 2" or "Contract". Null if open.</summary>
         public string GetStationLockTag(StationDef station)
         {
-            if (station == null) return null;
+            if (station == null || UnlockAll) return null;
             if (station.RequiredWelfareLevel > 0)
             {
                 int welfare = development != null && station.Region != null ? development.GetRegionWelfareLevel(station.Region) : 0;
@@ -133,6 +140,7 @@ namespace TrainIdle.Game
         public string GetTrackLockReason(TrackDef track)
         {
             if (track == null) return "Unknown track.";
+            if (UnlockAll) return null;
 
             string a = GetStationLockReason(track.StationA);
             if (a != null) return a;

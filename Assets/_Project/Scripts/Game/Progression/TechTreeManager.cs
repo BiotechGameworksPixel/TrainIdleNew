@@ -63,7 +63,7 @@ namespace TrainIdle.Game
     /// Research takes game time, so it continues offline. Upgrade effects apply to every copy of their model
     /// (see <see cref="TrainStats"/>).
     /// </summary>
-    public sealed class TechTreeManager : ISaveable, ISimulated
+    public sealed class TechTreeManager : ISaveable, IRunsInRealTime
     {
         [Serializable]
         private class Snapshot
@@ -706,6 +706,7 @@ namespace TrainIdle.Game
                 case StatType.CargoSlots: return "Cargo Slots";
                 case StatType.WagonSlots: return "Wagon Slots";
                 case StatType.ConditionFloor: return "Condition Floor";
+                case StatType.RestTime: return "Rest Time";
                 case StatType.PlayerXp: return "XP";
                 default: return stat.ToString();
             }

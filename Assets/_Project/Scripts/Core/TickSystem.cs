@@ -16,6 +16,12 @@ namespace TrainIdle.Core
     }
 
     /// <summary>
+    /// A system that is a clock rather than work done by the trains (research): while the player is away it runs for the
+    /// full time, not only for the share that <see cref="OfflineProgress"/> gives the trains.
+    /// </summary>
+    public interface IRunsInRealTime : ISimulated { }
+
+    /// <summary>
     /// Fixed-step simulation clock. Online it runs at <see cref="TickInterval"/>;
     /// offline progress calls <see cref="FastForward"/> with coarser steps. Plain C#, no MonoBehaviour.
     /// </summary>
@@ -23,6 +29,12 @@ namespace TrainIdle.Core
     {
         public const double DefaultTickInterval = 0.1;
         public const int MaxStepsPerUpdate = 50;
+
+        /// <summary>Longest frame that <see cref="Update"/> simulates; anything longer is time away.</summary>
+        public double LongestFrame => TickInterval * MaxStepsPerUpdate;
+
+        /// <summary>True while away time is being caught up (no pop-up messages for things that happen in it).</summary>
+        public bool IsFastForwarding { get; private set; }
 
         private readonly List<ISimulated> systems = new List<ISimulated>();
         private ISimulated[] snapshot = Array.Empty<ISimulated>();
@@ -86,12 +98,30 @@ namespace TrainIdle.Core
 
             double stepSize = Math.Max(TickInterval, seconds / maxSteps);
             double remaining = seconds;
-            while (remaining > 1e-9)
+            IsFastForwarding = true;
+            try
             {
-                double dt = Math.Min(stepSize, remaining);
-                Step(dt);
-                remaining -= dt;
+                while (remaining > 1e-9)
+                {
+                    double dt = Math.Min(stepSize, remaining);
+                    Step(dt);
+                    remaining -= dt;
+                }
             }
+            finally { IsFastForwarding = false; }
+        }
+
+        /// <summary>Runs only the systems that keep real time (<see cref="IRunsInRealTime"/>), for the part of an absence the trains sat out.</summary>
+        public void FastForwardClocks(double seconds)
+        {
+            if (seconds <= 0d) return;
+            IsFastForwarding = true;
+            try
+            {
+                foreach (ISimulated system in systems.ToArray())
+                    if (system is IRunsInRealTime) system.Simulate(seconds);
+            }
+            finally { IsFastForwarding = false; }
         }
 
         private void Step(double dt)

@@ -24,7 +24,8 @@ namespace TrainIdle.EditorTools
         public const float ViewH = 230f;
         private const float GroundY = 14f;
         private const float RailsY = 48f;
-        private const float TrainY = 59f;
+        /// <summary>Where the wheels stand: Train height (TrainLook), the same for every train and background.</summary>
+        private float TrainY => SimTrainLook().trainHeight;
         private const float TrainRightX = 640f;
         private const float PixelsPerSimSpeed = 18f;
         private const float LabelW = 96f;
@@ -48,6 +49,62 @@ namespace TrainIdle.EditorTools
         [SerializeField] private bool showGround = true;
         [SerializeField] private bool showTrain = true;
         [SerializeField] private bool showGuides;
+        [SerializeField] private bool showGameFrame = true;
+        [SerializeField] private bool showTown = true;
+        [Tooltip("Ground pixels between the preview's pretend towns.")]
+        [SerializeField] private float townEvery = 6000f;
+        [Tooltip("Which town passes by in the preview. Empty = all stations in turn.")]
+        [SerializeField] private StationDef onlyTown;
+        [System.NonSerialized] private List<StationDef> stations;
+
+        /// <summary>
+        /// The preview's pretend towns, like in the game: the one the train left and the next one, one every townEvery px. The
+        /// first one comes in from the right.
+        /// </summary>
+        private void PreviewTowns(out ParallaxTown previous, out ParallaxTown next)
+        {
+            float spacing = Mathf.Max(800f, townEvery), dock = ViewW * 0.5f;
+            float at = scroll + dock - ViewW - 500f;
+            int n = Mathf.FloorToInt(at / spacing);
+            float x = dock - (at - n * spacing);
+            previous = ParallaxTown.At(x, PreviewStation(n));
+            next = ParallaxTown.At(x + spacing, PreviewStation(n + 1));
+            if (previous.Station != null) previous.Level = previous.Station.MaxTownLevel;
+            if (next.Station != null) next.Level = next.Station.MaxTownLevel;
+        }
+
+        private StationDef PreviewStation(int n)
+        {
+            if (onlyTown != null) return onlyTown;
+            if (stations == null) stations = BuildingContent.Stations();
+            return stations.Count == 0 ? null : stations[((n % stations.Count) + stations.Count) % stations.Count];
+        }
+
+        private void UpdatePreviewTowns()
+        {
+            if (!showTown) { sim.SetTowns(ParallaxTown.None, ParallaxTown.None, ViewW * 0.5f); return; }
+            PreviewTowns(out ParallaxTown previous, out ParallaxTown next);
+            sim.SetTowns(previous, next, ViewW * 0.5f);
+        }
+        [System.NonSerialized] private float gameZoomCache = 1.5f, gameZoomCheckedAt = -99f;
+
+        /// <summary>Background ▸ Lower ground in whole pixels: the preview draws the scene this much lower, like the game.</summary>
+        private float Drop => def != null ? def.GroundDrop : 0f;
+
+        /// <summary>The strip's default scene zoom (looked up every few seconds; 1.5 when no strip is in the scene).</summary>
+        private float GameZoom
+        {
+            get
+            {
+                float now = (float)EditorApplication.timeSinceStartup;
+                if (now - gameZoomCheckedAt > 3f)
+                {
+                    gameZoomCheckedAt = now;
+                    gameZoomCache = FindFirstObjectByType<BottomStripWorldView>() != null ? BottomStripWorldView.DefaultZoomInScene : 1.5f;
+                }
+                return Mathf.Max(1f, gameZoomCache);
+            }
+        }
         [SerializeField] private bool showOutlines = true;
         [SerializeField] private bool crisp = true;
         [SerializeField] private int backdrop;
@@ -56,7 +113,7 @@ namespace TrainIdle.EditorTools
         [SerializeField] private int solo = -1;
         [SerializeField] private float leftWidth = 340f;
         [SerializeField] private bool foldSprite = true, foldMotion = true, foldPlacement = true, foldLook = true;
-        [SerializeField] private bool foldBackground = true, foldShortcuts, foldVariation = true, foldEvents = true;
+        [SerializeField] private bool foldBackground = true, foldShortcuts, foldVariation = true, foldEvents = true, foldTowns = true;
         [SerializeField] private float zoom;                   // 0 = fit the whole strip
         [SerializeField] private Vector2 pan;                  // strip pixels at the preview's top-left when zoomed (y down)
         [SerializeField] private bool pixelGrid = true;
@@ -145,9 +202,14 @@ namespace TrainIdle.EditorTools
             EditorApplication.update -= OnEditorUpdate;
             Undo.undoRedoPerformed -= OnUndoRedo;
             ParallaxPreview.GroundSpeedOverride = null;
+            sim.Dispose();
         }
 
-        private void OnFocus() => usedInGame = null;
+        private void OnFocus()
+        {
+            usedInGame = null;
+            stations = null;
+        }
 
         private void OnUndoRedo()
         {
@@ -181,13 +243,22 @@ namespace TrainIdle.EditorTools
         private void OnEditorUpdate()
         {
             double now = EditorApplication.timeSinceStartup;
-            float dt = Mathf.Min(0.1f, (float)(now - lastTick));
+            // Real elapsed time: Unity calls this less often when the editor is idle (no mouse movement), so a small
+            // cap here made the preview run slow until the mouse moved. Long gaps are split into small steps.
+            float dt = Mathf.Clamp((float)(now - lastTick), 0f, 0.5f);
             lastTick = now;
             if (playing)
             {
-                scroll += groundSpeed * dt;
-                simTime += dt;
-                if (def != null) sim.Advance(def, scroll, simTime, ViewW, ViewH);
+                while (dt > 0f)
+                {
+                    float step = Mathf.Min(dt, 0.05f);
+                    dt -= step;
+                    scroll += groundSpeed * step;
+                    simTime += step;
+                    if (def != null) sim.Advance(def, scroll, simTime, ViewW, ViewH);
+                    StepGameTrain(step);
+                }
+                // 60 fps like the game: every repaint redraws the whole window (layer list, inspector, preview).
                 if (now - lastRepaint > 1.0 / 60.0) { lastRepaint = now; Repaint(); }
             }
             ParallaxPreview.GroundSpeedOverride = driveGame && Application.isPlaying ? (playing ? groundSpeed : 0f) : (float?)null;
@@ -211,8 +282,12 @@ namespace TrainIdle.EditorTools
 
         // ================================================================== GUI root
 
+        [System.NonSerialized] private double guiStart;
+        [System.NonSerialized] private float guiMs;
+
         private void OnGUI()
         {
+            if (Event.current.type == EventType.Repaint) guiStart = EditorApplication.timeSinceStartup;
             Styles.Init();
             if (def != null && (so == null || so.targetObject != def)) so = new SerializedObject(def);
             HandleShortcuts();
@@ -223,7 +298,7 @@ namespace TrainIdle.EditorTools
                 DrawEmptyState(new Rect(0f, ToolbarH, position.width, position.height - ToolbarH));
                 return;
             }
-            so.Update();
+            if (Event.current.type == EventType.Layout) so.Update(); // once per frame, not on every GUI event
             RefreshProblems();
 
             // Preview: "Fit" shows the whole strip (snapped to whole-pixel zoom when Crisp); a zoom level shows part of it
@@ -255,7 +330,7 @@ namespace TrainIdle.EditorTools
             previewK = k;
             previewRect = vp;
             viewport = vp;
-            previewOrigin = new Vector2(Mathf.Round(-pan.x * k), Mathf.Round(-pan.y * k));
+            previewOrigin = new Vector2(Mathf.Round(-pan.x * k), Mathf.Round((Drop - pan.y) * k)); // Lower ground pushes the scene down
             DrawPreview(vp, k);
             DrawZoomOverlay(vp);
             HandlePreviewInput(vp, k);
@@ -293,6 +368,8 @@ namespace TrainIdle.EditorTools
             DrawStatusBar(status);
 
             if (so.ApplyModifiedProperties()) Changed();
+            if (Event.current.type == EventType.Repaint)
+                guiMs = Mathf.Lerp(guiMs, (float)((EditorApplication.timeSinceStartup - guiStart) * 1000.0), 0.15f);
         }
 
         // ================================================================== Toolbar
@@ -393,6 +470,7 @@ namespace TrainIdle.EditorTools
         private sealed class TextureCanvas : ICanvas
         {
             public float Scale;
+            public float Shift; // Lower ground: the scene is drawn this many strip pixels lower
             public void Sprite(Rect strip, Sprite s, Color tint, bool flip)
             {
                 if (s == null || s.texture == null) return;
@@ -400,43 +478,60 @@ namespace TrainIdle.EditorTools
                 Graphics.DrawTexture(Scaled(strip), s.texture, uv, 0, 0, 0, 0, tint * 0.5f);
             }
             public void Fill(Rect strip, Color c) => Graphics.DrawTexture(Scaled(strip), Texture2D.whiteTexture, new Rect(0, 0, 1, 1), 0, 0, 0, 0, c * 0.5f);
-            private Rect Scaled(Rect r) => new Rect(r.x * Scale, r.y * Scale, r.width * Scale, r.height * Scale);
+            private Rect Scaled(Rect r) => new Rect(r.x * Scale, (r.y + Shift) * Scale, r.width * Scale, r.height * Scale);
         }
 
         /// <summary>Background colour, back layers, ground, train, front layers — shared by the preview and the PNG export.</summary>
         private void DrawScene(ICanvas c)
         {
-            if (def.backgroundColor.a > 0.001f) c.Fill(new Rect(0f, 0f, ViewW, ViewH), def.backgroundColor);
+            UpdatePreviewTowns();
+            if (def.backgroundColor.a > 0.001f) c.Fill(new Rect(0f, -Drop, ViewW, ViewH + Drop), def.backgroundColor);
             for (int i = 0; i < def.layers.Count; i++)
-                if (def.layers[i] != null && !def.layers[i].inFrontOfTrain) DrawLayer(c, i);
+                if (def.layers[i] != null && def.layers[i].DrawGroup == 0) DrawLayer(c, i);
 
             if (showGround)
             {
                 StripSprite(c, bottomBar, 0f, 0f, ViewW, 14f, new Color(0.16f, 0.15f, 0.20f));
-                StripSprite(c, grass, 0f, 14f, ViewW, 34f, new Color(0.34f, 0.47f, 0.24f));
-                StripSprite(c, ballast, 0f, 48f, ViewW, 10f, new Color(0.45f, 0.40f, 0.36f), tiled: true);
-                StripSprite(c, rail, 0f, 56f, ViewW, 4f, new Color(0.65f, 0.65f, 0.70f));
+                bool globalTrack = SimTrainLook().HasTrack && !def.hideGlobalTrack;
+                if (!def.customGround)
+                {
+                    StripSprite(c, grass, 0f, 14f, ViewW, 34f, new Color(0.34f, 0.47f, 0.24f));
+                    StripSprite(c, ballast, 0f, 48f, ViewW, 10f, new Color(0.45f, 0.40f, 0.36f), tiled: true);
+                    if (!globalTrack) StripSprite(c, rail, 0f, 56f, ViewW, 4f, new Color(0.65f, 0.65f, 0.70f));
+                }
+                // Ground layers (the background's own grass / ballast / sleepers / rails / trackside bits).
+                for (int i = 0; i < def.layers.Count; i++)
+                    if (def.layers[i] != null && def.layers[i].DrawGroup == 1) DrawLayer(c, i);
+                // The global track (TrainLook ▸ Track): the same in every background, over the ground, under the train.
+                if (globalTrack && solo < 0)
+                {
+                    TrainLookDef tl = SimTrainLook();
+                    tl.GetTrackPlacements(scroll, simTime, 0f, ViewW, ViewH, placements);
+                    foreach (ParallaxPlacement p in placements)
+                        c.Sprite(ToStripRect(p, def.snapToPixels), tl.track.GetSpriteAt(p.Variant, p.AnimTime, p.AnimPhase), p.ColorFor(tl.track.tint), p.Flip);
+                }
             }
             if (showTrain) DrawTrain(c);
 
             for (int i = 0; i < def.layers.Count; i++)
-                if (def.layers[i] != null && def.layers[i].inFrontOfTrain) DrawLayer(c, i);
+                if (def.layers[i] != null && def.layers[i].DrawGroup == 2) DrawLayer(c, i);
         }
 
         private void DrawLayer(ICanvas c, int index)
         {
             ParallaxLayerDef layer = def.layers[index];
             if (solo >= 0 && solo != index) return;
-            sim.GetPlacements(def, layer, scroll, simTime, ViewW, ViewH, placements);
+            sim.GetPlacements(def, layer, scroll, simTime, ViewW, ViewH + Drop, placements);
             foreach (ParallaxPlacement p in placements)
-                c.Sprite(ToStripRect(p), layer.GetSprite(p.Variant), p.ColorFor(layer.tint), p.Flip);
+                c.Sprite(ToStripRect(p, def.snapToPixels), layer.SpriteFor(p), p.ColorFor(layer.tint), p.Flip);
         }
 
-        /// <summary>Placement (y up) → strip rect (y down), rounded to whole pixels like the game view.</summary>
-        private static Rect ToStripRect(ParallaxPlacement p)
+        /// <summary>Placement (y up) → strip rect (y down). Smooth (sub-pixel) like the game, unless the background snaps to pixels.</summary>
+        private static Rect ToStripRect(ParallaxPlacement p, bool snap = false)
         {
             float h = Mathf.Round(p.Height);
-            return new Rect(Mathf.Round(p.X), ViewH - Mathf.Round(p.Y) - h, Mathf.Round(p.Width), h);
+            if (snap) return new Rect(Mathf.Round(p.X), ViewH - Mathf.Round(p.Y) - h, Mathf.Round(p.Width), h);
+            return new Rect(p.X, ViewH - p.Y - h, Mathf.Round(p.Width), h);
         }
 
         private void StripSprite(ICanvas c, Sprite s, float x, float y, float w, float h, Color fallback, bool tiled = false)
@@ -446,7 +541,7 @@ namespace TrainIdle.EditorTools
             if (!tiled) { c.Sprite(r, s, Color.white, false); return; }
             float tw = Mathf.Round(s.rect.width * (h / Mathf.Max(1f, s.rect.height)));
             float start = -Mathf.Repeat(scroll, Mathf.Max(1f, tw));
-            for (float tx = start; tx < w; tx += tw) c.Sprite(new Rect(Mathf.Round(x + tx), r.y, tw, h), s, Color.white, false);
+            for (float tx = start; tx < w; tx += tw) c.Sprite(new Rect(x + tx, r.y, tw, h), s, Color.white, false);
         }
 
         private void DrawTrain(ICanvas c)
@@ -487,29 +582,82 @@ namespace TrainIdle.EditorTools
             }
         }
 
+        [System.NonSerialized] private readonly TrainMotion gameTrainMotion = new TrainMotion();
+        [System.NonSerialized] private readonly List<TrainCarInfo> gameTrainCars = new List<TrainCarInfo>();
+        [System.NonSerialized] private readonly List<Rect> gameTrainRects = new List<Rect>();
+        [System.NonSerialized] private GameBalance simBalance;
+
+        private GameBalance SimBalance()
+        {
+            if (simBalance == null) simBalance = AssetDatabase.LoadAssetAtPath<GameBalance>("Assets/_Project/Data/GameBalance.asset");
+            return simBalance;
+        }
+
+        private TrainLookDef SimTrainLook()
+        {
+            GameBalance bal = SimBalance();
+            return bal != null && bal.trainLook != null ? bal.trainLook : TrainLookDef.Default;
+        }
+
+        /// <summary>Vibration of the game's starter train (same code as the strip).</summary>
+        private void StepGameTrain(float dt)
+        {
+            GameBalance bal = SimBalance();
+            TrainLookDef look = SimTrainLook();
+            LocomotiveDef loco = bal != null ? bal.starterLocomotive : null;
+            TrainVibration v = loco != null ? loco.VibrationOrDefault(look) : look.defaultVibration;
+            gameTrainMotion.Step(v, dt, groundSpeed / look.PixelScale, playing && groundSpeed > 1f, loco != null ? loco.ShakeAmount : 1f);
+        }
+
+        /// <summary>Frame of an animated car for the current scroll / time (stateless, so scrubbing works too).</summary>
+        private int SimFrame(TrainSpriteLook l, float pixelScale)
+        {
+            if (l == null || l.FrameCount < 2) return 0;
+            float k = Mathf.Max(0f, l.speedMultiplier);
+            switch (l.mode)
+            {
+                case TrainAnimMode.MatchGroundSpeed:
+                    int perTurn = l.framesPerTurn > 0 ? l.framesPerTurn : l.FrameCount;
+                    return Mathf.FloorToInt(Mathf.Abs(scroll) / pixelScale / (Mathf.PI * Mathf.Max(1f, l.wheelDiameterPx)) * perTurn * k);
+                default:
+                    return Mathf.FloorToInt(simTime * l.fps * k);
+            }
+        }
+
+        /// <summary>The game's starter train, laid out, animated and shaking exactly like the strip.</summary>
         private void DrawGameTrain(ICanvas c)
         {
-            GameBalance bal = AssetDatabase.LoadAssetAtPath<GameBalance>("Assets/_Project/Data/GameBalance.asset");
+            GameBalance bal = SimBalance();
+            TrainLookDef look = SimTrainLook();
+            float k = look.PixelScale;
             LocomotiveDef loco = bal != null ? bal.starterLocomotive : null;
-            float x = TrainRightX;
-            if (loco != null && loco.SideViewSprite != null)
+            List<TrainSpriteLook> looks = new List<TrainSpriteLook>();
+            List<Sprite> stills = new List<Sprite>();
+            List<Color> tints = new List<Color>();
+            gameTrainCars.Clear();
+            gameTrainCars.Add(TrainCarInfo.From(loco));
+            looks.Add(loco != null ? loco.Look : null);
+            stills.Add(loco != null ? loco.SideViewSprite : null);
+            tints.Add(loco != null ? loco.VisualTint : Color.white);
+            if (bal != null && bal.starterWagons != null)
+                foreach (WagonDef w in bal.starterWagons)
+                {
+                    if (w == null) continue;
+                    gameTrainCars.Add(TrainCarInfo.From(w));
+                    looks.Add(w.Look);
+                    stills.Add(w.SideViewSprite);
+                    tints.Add(w.VisualTint);
+                }
+            TrainLayout.Compute(look, gameTrainCars, gameTrainRects);
+            float shake = gameTrainMotion.TrainOffsetX() * k;
+            for (int i = 0; i < gameTrainRects.Count; i++)
             {
-                Vector2 size = loco.VisualSize;
-                x -= size.x;
-                c.Sprite(new Rect(x, ViewH - TrainY - size.y, size.x, size.y), loco.SideViewSprite, loco.VisualTint, false);
-            }
-            else
-            {
-                x -= 132f;
-                c.Fill(new Rect(x, ViewH - TrainY - 76f, 132f, 76f), new Color(0.8f, 0.2f, 0.15f));
-            }
-            if (bal == null || bal.starterWagons == null) return;
-            foreach (WagonDef w in bal.starterWagons)
-            {
-                if (w == null || w.SideViewSprite == null) continue;
-                Vector2 size = w.VisualSize;
-                x -= size.x + 6f;
-                c.Sprite(new Rect(x, ViewH - TrainY - size.y, size.x, size.y), w.SideViewSprite, w.VisualTint, false);
+                Rect r = gameTrainRects[i];
+                float lift = gameTrainMotion.CarLift(i, -r.xMax / k, r.width / k) * k;
+                Rect strip = new Rect(TrainRightX + r.xMin + shake, ViewH - TrainY - r.yMin - lift - r.height, r.width, r.height);
+                Sprite s = looks[i] != null ? looks[i].GetFrame(SimFrame(looks[i], k), stills[i]) : stills[i];
+                if (s != null) c.Sprite(strip, s, tints[i], false);
+                else c.Fill(strip, i == 0 ? new Color(0.8f, 0.2f, 0.15f) : new Color(0.28f, 0.44f, 0.58f));
             }
         }
 
@@ -539,6 +687,8 @@ namespace TrainIdle.EditorTools
                 OutlineLayer(canvas, hoverLayer, new Color(1f, 1f, 1f, 0.55f), false);
 
             if (showGuides) DrawGuides(canvas, k);
+            if (showGameFrame) DrawGameFrame(canvas);
+            if (showTown) DrawTownMarker(canvas);
             GUI.EndClip();
 
             // Overlays (window space)
@@ -669,6 +819,34 @@ namespace TrainIdle.EditorTools
             }
         }
 
+        /// <summary>
+        /// The part of the strip the game shows at its default scene zoom (zoom scales around the bottom centre),
+        /// after Lower ground. Everything outside it is cropped in game.
+        /// </summary>
+        private void DrawGameFrame(GuiCanvas canvas)
+        {
+            float z = GameZoom;
+            float w = ViewW / z, h = ViewH / z;
+            // World y Drop..Drop+h is visible; strip rects are y-down from the top of the 230 strip.
+            Rect world = new Rect((ViewW - w) * 0.5f, ViewH - (Drop + h), w, h);
+            Rect g = canvas.ToGui(world);
+            DrawOutline(g, new Color(1f, 0.85f, 0.25f, 0.9f), 1f);
+            GUI.Label(new Rect(g.x + 4f, g.y + 2f, 260f, 16f), $"game view · zoom {z * 100f:0}%" + (Drop > 0f ? $" · ground lowered {Drop:0}" : ""), Styles.GuideLabel);
+        }
+
+        /// <summary>A flag where the preview's pretend town is (layers with Towns ▸ More near towns thicken around it).</summary>
+        private void DrawTownMarker(GuiCanvas canvas)
+        {
+            PreviewTowns(out ParallaxTown previous, out ParallaxTown next);
+            foreach (ParallaxTown town in new[] { previous, next })
+            {
+                if (town.X < -40f || town.X > ViewW + 40f) continue;
+                Rect g = canvas.ToGui(new Rect(town.X, 0f, 0f, ViewH));
+                EditorGUI.DrawRect(new Rect(g.x, g.y, 1f, g.height), new Color(1f, 0.85f, 0.3f, 0.55f));
+                GUI.Label(new Rect(g.x + 3f, g.y + 18f, 160f, 16f), town.Station != null ? town.Station.DisplayName : "town", Styles.GuideLabel);
+            }
+        }
+
         private void DrawGuides(GuiCanvas canvas, float k)
         {
             void Line(float y, string label, Color c)
@@ -679,7 +857,7 @@ namespace TrainIdle.EditorTools
             }
             Line(GroundY, "ground 14", new Color(0.5f, 1f, 0.5f, 0.6f));
             Line(RailsY, "rails 48", new Color(0.3f, 1f, 1f, 0.7f));
-            Line(TrainY, "train 59", new Color(1f, 0.6f, 0.3f, 0.7f));
+            Line(TrainY, $"train {TrainY:0.#}", new Color(1f, 0.6f, 0.3f, 0.7f));
             Line(ViewH - 1f, "top 230", new Color(1f, 1f, 1f, 0.5f));
             // Ruler on the left: tick every 10 px, label every 50.
             for (int y = 0; y <= ViewH; y += 10)
@@ -713,8 +891,13 @@ namespace TrainIdle.EditorTools
             {
                 case EventType.MouseMove:
                     if (!r.Contains(e.mousePosition)) { if (hoverLayer != -1) { hoverLayer = -1; Repaint(); } break; }
+                    // While playing, the play loop repaints anyway: only repaint here when the hovered layer changes.
                     int h = HitTest(strip);
-                    if (h != hoverLayer || (strip - hoverPoint).sqrMagnitude > 1f) { hoverLayer = h; hoverPoint = strip; Repaint(); }
+                    bool layerChanged = h != hoverLayer;
+                    bool moved = (strip - hoverPoint).sqrMagnitude > 1f;
+                    hoverLayer = h;
+                    hoverPoint = strip;
+                    if (layerChanged || (moved && !playing)) Repaint();
                     break;
 
                 case EventType.MouseDown when r.Contains(e.mousePosition):
@@ -803,8 +986,8 @@ namespace TrainIdle.EditorTools
         private int HitTest(Vector2 p)
         {
             List<int> order = new List<int>();
-            for (int i = def.layers.Count - 1; i >= 0; i--) if (def.layers[i] != null && def.layers[i].inFrontOfTrain) order.Add(i);
-            for (int i = def.layers.Count - 1; i >= 0; i--) if (def.layers[i] != null && !def.layers[i].inFrontOfTrain) order.Add(i);
+            for (int g = 2; g >= 0; g--)
+                for (int i = def.layers.Count - 1; i >= 0; i--) if (def.layers[i] != null && def.layers[i].DrawGroup == g) order.Add(i);
             int stretchHit = -1;
             foreach (int i in order)
             {
@@ -819,7 +1002,7 @@ namespace TrainIdle.EditorTools
                 foreach (ParallaxPlacement pl in placements)
                 {
                     if (p.x < pl.X || p.x > pl.X + pl.Width || p.y < pl.Y || p.y > pl.Y + pl.Height) continue;
-                    if (!OpaqueAt(layer.GetSprite(pl.Variant), (p.x - pl.X) / pl.Width, (p.y - pl.Y) / pl.Height, pl.Flip)) continue;
+                    if (!OpaqueAt(layer.SpriteFor(pl), (p.x - pl.X) / pl.Width, (p.y - pl.Y) / pl.Height, pl.Flip)) continue;
                     return i;
                 }
             }
@@ -887,6 +1070,8 @@ namespace TrainIdle.EditorTools
             showOutlines = ToggleChip("Outlines", showOutlines, "Outline the selected layer's sprites (O)");
             showGuides = ToggleChip("Guides", showGuides, "Ground / rails / train lines and a pixel ruler (G)");
             crisp = ToggleChip("Crisp", crisp, "Snap the preview zoom to whole pixels so pixel art isn't blurred");
+            showGameFrame = ToggleChip("Game view", showGameFrame, "Outline what the game shows at its default scene zoom (after Lower ground)");
+            showTown = ToggleChip("Towns", showTown, "Pretend towns pass by (one every few thousand pixels) so layers with Towns ▸ More near towns show how they thicken and thin out");
             GUILayout.Space(4f);
             backdrop = EditorGUILayout.Popup(backdrop, BackdropNames, EditorStyles.miniPullDown, GUILayout.Width(72f));
             GUILayout.Space(14f);
@@ -1012,7 +1197,7 @@ namespace TrainIdle.EditorTools
 
             Rect thumb = new Rect(rect.x + 26f, rect.y + 5f, 56f, 32f);
             DrawChecker(thumb, 6f);
-            Sprite s = layer.sprite;
+            Sprite s = layer.buildings != null ? BuildingThumbs.Of(layer.buildings) : layer.sprite;
             if (s != null) DrawSpriteFit(thumb, s, layer.tint);
             DrawOutline(thumb, Styles.Border, 1f);
 
@@ -1020,7 +1205,7 @@ namespace TrainIdle.EditorTools
             float rightW = 64f;
             Rect nameR = new Rect(tx, rect.y + 5f, rect.xMax - tx - rightW, 18f);
             GUI.Label(nameR, layer.name, Styles.LayerName);
-            string sprites = layer.VariantCount > 1 ? $"  ·  {layer.VariantCount} sprites" : "";
+            string sprites = layer.buildings != null ? $"  ·  houses from {layer.buildings.name}" : layer.VariantCount > 1 ? $"  ·  {layer.VariantCount} sprites" : "";
             string sub = layer.mode == ParallaxLayerMode.Stretch
                 ? $"Stretch  ·  y {layer.y:0}{sprites}"
                 : layer.mode == ParallaxLayerMode.Occasional
@@ -1051,6 +1236,20 @@ namespace TrainIdle.EditorTools
                 Rect fr = new Rect(rx - 40f, rect.y + 13f, 38f, 16f);
                 EditorGUI.DrawRect(fr, Styles.Front);
                 GUI.Label(fr, "FRONT", Styles.ChipText);
+                rx = fr.x - 2f;
+            }
+            else if (layer.isGround)
+            {
+                Rect gr = new Rect(rx - 48f, rect.y + 13f, 46f, 16f);
+                EditorGUI.DrawRect(gr, Styles.Ground);
+                GUI.Label(gr, "GROUND", Styles.ChipText);
+                rx = gr.x - 2f;
+            }
+            if (layer.HasSpriteAnims || (layer.pick == ParallaxPickMode.Animate && layer.VariantCount > 1))
+            {
+                Rect ar = new Rect(rx - 34f, rect.y + 13f, 32f, 16f);
+                EditorGUI.DrawRect(ar, Styles.Anim);
+                GUI.Label(ar, "ANIM", Styles.ChipText);
             }
         }
 
@@ -1060,7 +1259,12 @@ namespace TrainIdle.EditorTools
             ParallaxLayerDef l = def.layers[index];
             m.AddItem(new GUIContent(l.enabled ? "Disable  (H)" : "Enable  (H)"), false, () => EditLayer(index, "Toggle layer", x => x.enabled = !x.enabled));
             m.AddItem(new GUIContent("Solo  (S)"), solo == index, () => { solo = solo == index ? -1 : index; Repaint(); });
-            m.AddItem(new GUIContent("In front of train  (F)"), l.inFrontOfTrain, () => EditLayer(index, "Toggle front", x => x.inFrontOfTrain = !x.inFrontOfTrain));
+            m.AddItem(new GUIContent("In front of train  (F)"), l.inFrontOfTrain, () => EditLayer(index, "Toggle front", x => { x.inFrontOfTrain = !x.inFrontOfTrain; if (x.inFrontOfTrain) x.isGround = false; }));
+            m.AddItem(new GUIContent("Ground layer (moves with the rails)"), l.isGround && !l.inFrontOfTrain, () => EditLayer(index, "Toggle ground", x =>
+            {
+                x.isGround = !(x.isGround && !x.inFrontOfTrain);
+                if (x.isGround) { x.inFrontOfTrain = false; x.parallax = 1f; }
+            }));
             m.AddSeparator("");
             m.AddItem(new GUIContent("Duplicate  (Ctrl/Cmd+D)"), false, () => DuplicateLayer(index));
             if (index > 0) m.AddItem(new GUIContent("Move back  (PgUp)"), false, () => MoveLayer(index, -1)); else m.AddDisabledItem(new GUIContent("Move back  (PgUp)"));
@@ -1202,10 +1406,30 @@ namespace TrainIdle.EditorTools
             if (front.boolValue) GUI.backgroundColor = Styles.Front;
             bool nf = GUILayout.Toggle(front.boolValue, new GUIContent("In front of train", "Draw over the train and rails (F)"), EditorStyles.miniButton, GUILayout.Height(20f), GUILayout.Width(110f));
             GUI.backgroundColor = bg;
-            if (nf != front.boolValue) front.boolValue = nf;
+            if (nf != front.boolValue) { front.boolValue = nf; if (nf) el.FindPropertyRelative("isGround").boolValue = false; }
+            SerializedProperty groundP = el.FindPropertyRelative("isGround");
+            if (groundP.boolValue && !front.boolValue) GUI.backgroundColor = Styles.Ground;
+            bool ng = GUILayout.Toggle(groundP.boolValue && !front.boolValue, new GUIContent("Ground",
+                "Ground layer: moves with the rails and is drawn just under the train (grass, ballast, sleepers, rails, flowers by the track)."),
+                EditorStyles.miniButton, GUILayout.Height(20f), GUILayout.Width(58f));
+            GUI.backgroundColor = bg;
+            if (ng != (groundP.boolValue && !front.boolValue))
+            {
+                groundP.boolValue = ng;
+                if (ng) { front.boolValue = false; el.FindPropertyRelative("parallax").floatValue = 1f; }
+            }
             if (GUILayout.Button(Icon("_Menu", "...", "More"), Styles.IconButton, GUILayout.Width(22f), GUILayout.Height(22f))) LayerContextMenu(selected);
             EditorGUILayout.EndHorizontal();
             GUILayout.Label($"Layer {selected + 1} of {def.layers.Count}", Styles.Hint);
+            if (groundP.boolValue && !front.boolValue)
+            {
+                SerializedProperty role = el.FindPropertyRelative("groundRole");
+                EditorGUILayout.BeginHorizontal();
+                EditorGUILayout.LabelField(new GUIContent("Track part", "Which part of the track this Ground layer is: the Track panel (Background section) uses it to find the rails, sleepers, grass and ballast."), GUILayout.Width(LabelW));
+                int nr = GUILayout.Toolbar(role.enumValueIndex, RoleNames, EditorStyles.miniButton);
+                if (nr != role.enumValueIndex) role.enumValueIndex = nr;
+                EditorGUILayout.EndHorizontal();
+            }
             GUILayout.Space(4f);
 
             int nm = GUILayout.Toolbar(mode.enumValueIndex, ModeNames, GUILayout.Height(22f));
@@ -1275,6 +1499,7 @@ namespace TrainIdle.EditorTools
 
             // ---- Variation
             if (m != ParallaxLayerMode.Stretch) DrawVariationSection(el, layer, m);
+            if (m == ParallaxLayerMode.Tile || m == ParallaxLayerMode.Scatter) DrawTownSection(el, layer);
 
             // ---- Look
             foldLook = Section("Look", foldLook, null);
@@ -1306,11 +1531,42 @@ namespace TrainIdle.EditorTools
             "The sprites are animation frames, played at the frame rate.",
         };
 
+        // Per-sprite animation editing state
+        private readonly HashSet<int> animOpen = new HashSet<int>();
+        private int animOpenLayer = -1;
+
+        /// <summary>Editable copy of one slot's animation (written back through the SerializedObject).</summary>
+        private sealed class AnimCopy
+        {
+            public List<Sprite> Frames = new List<Sprite>();
+            public float Fps = 8f;
+            public bool PingPong;
+            public bool RandomStart = true;
+            public bool Has => Frames.Count > 0;
+
+            public static AnimCopy From(ParallaxSpriteAnim a) => a == null
+                ? new AnimCopy()
+                : new AnimCopy { Frames = new List<Sprite>(a.frames ?? new List<Sprite>()), Fps = a.fps, PingPong = a.pingPong, RandomStart = a.randomStart };
+        }
+
+        private static List<AnimCopy> ReadAnims(ParallaxLayerDef layer, int count)
+        {
+            List<AnimCopy> list = new List<AnimCopy>();
+            for (int i = 0; i < count; i++)
+                list.Add(AnimCopy.From(layer.spriteAnims != null && i < layer.spriteAnims.Count ? layer.spriteAnims[i] : null));
+            return list;
+        }
+
         private void DrawSpritesSection(SerializedProperty el, ParallaxLayerDef layer, ParallaxLayerMode m)
         {
+            if (animOpenLayer != selected) { animOpen.Clear(); animOpenLayer = selected; }
+            if (m == ParallaxLayerMode.Tile || m == ParallaxLayerMode.Scatter)
+            {
+                if (DrawHousesSection(el, layer)) return;
+            }
             int n = layer.VariantCount;
             foldSprite = Section(n > 1 ? $"Sprites ({n})" : "Sprite", foldSprite,
-                layer.sprite != null ? $"{layer.sprite.rect.width:0}×{layer.sprite.rect.height:0} px" + (n > 1 ? $"  ·  {PickNames[(int)layer.pick]}" : "") : "none");
+                layer.sprite != null ? $"{layer.sprite.rect.width:0}×{layer.sprite.rect.height:0} px" + (n > 1 ? $"  ·  {PickNames[(int)layer.pick]}" : "") + (layer.HasSpriteAnims ? "  ·  animated" : "") : "none");
             Rect top = GUILayoutUtility.GetLastRect();
             if (!foldSprite) { HandleSpriteDrop(top, layer); return; }
 
@@ -1318,6 +1574,8 @@ namespace TrainIdle.EditorTools
             if (layer.variants != null) sprites.AddRange(layer.variants);
             List<float> weights = new List<float>();
             for (int i = 0; i < sprites.Count; i++) weights.Add(layer.weights != null && i < layer.weights.Count ? layer.weights[i] : 1f);
+            List<AnimCopy> anims = ReadAnims(layer, sprites.Count);
+            bool layerAnimates = layer.pick == ParallaxPickMode.Animate && sprites.Count > 1;
             bool weighted = sprites.Count > 1 && (layer.pick == ParallaxPickMode.Random || layer.pick == ParallaxPickMode.NoRepeat);
             float totalW = 0f;
             for (int i = 0; i < sprites.Count; i++) if (sprites[i] != null) totalW += Mathf.Max(0f, weights[i]);
@@ -1329,7 +1587,15 @@ namespace TrainIdle.EditorTools
                 EditorGUILayout.BeginHorizontal();
                 Rect th = GUILayoutUtility.GetRect(48f, 30f, GUILayout.Width(48f), GUILayout.Height(30f));
                 DrawChecker(th, 5f);
-                if (sprites[i] != null) DrawSpriteFit(new Rect(th.x + 1f, th.y + 1f, th.width - 2f, th.height - 2f), sprites[i], layer.tint);
+                Sprite shown = sprites[i];
+                if (!layerAnimates && anims[i].Has && shown != null)
+                {
+                    // Thumbnail plays the slot's animation.
+                    ParallaxSpriteAnim tmp = new ParallaxSpriteAnim { frames = anims[i].Frames, fps = anims[i].Fps, pingPong = anims[i].PingPong, randomStart = false };
+                    int f = tmp.FrameAt(simTime, 0f);
+                    if (f > 0 && anims[i].Frames[f - 1] != null) shown = anims[i].Frames[f - 1];
+                }
+                if (shown != null) DrawSpriteFit(new Rect(th.x + 1f, th.y + 1f, th.width - 2f, th.height - 2f), shown, layer.tint);
                 DrawOutline(th, i == 0 ? Styles.Accent : Styles.Border, 1f);
                 EditorGUILayout.BeginVertical();
                 GUILayout.Space(5f);
@@ -1346,6 +1612,18 @@ namespace TrainIdle.EditorTools
                     float pct = totalW > 0f && sprites[i] != null ? Mathf.Max(0f, weights[i]) / totalW * 100f : 0f;
                     GUILayout.Label($"{pct:0}%", Styles.HintRight, GUILayout.Width(32f));
                 }
+                if (!layerAnimates && sprites[i] != null)
+                {
+                    bool open = animOpen.Contains(i);
+                    Color obg = GUI.backgroundColor;
+                    if (anims[i].Has) GUI.backgroundColor = Styles.Anim;
+                    string label = anims[i].Has ? $"Anim {anims[i].Frames.Count + 1}" : "Anim";
+                    bool nopen = GUILayout.Toggle(open, new GUIContent(label, anims[i].Has
+                        ? $"This sprite is animated ({anims[i].Frames.Count + 1} frames at {anims[i].Fps:0.#} fps). Click to edit."
+                        : "Animate just this sprite (other sprites of the layer stay still): add frames or slice a sheet."), EditorStyles.miniButton, GUILayout.Width(50f));
+                    GUI.backgroundColor = obg;
+                    if (nopen != open) { if (nopen) animOpen.Add(i); else animOpen.Remove(i); }
+                }
                 if (sprites[i] != null && (m == ParallaxLayerMode.Scatter || m == ParallaxLayerMode.Occasional) && IsSingleSheet(sprites[i]) && GUILayout.Button(new GUIContent("Split", "Cut this sheet into separate sprites (by transparent gaps) and use them all here."), EditorStyles.miniButton, GUILayout.Width(40f)))
                     splitAt = i;
                 using (new EditorGUI.DisabledScope(i == 0))
@@ -1355,17 +1633,23 @@ namespace TrainIdle.EditorTools
                 EditorGUILayout.EndHorizontal();
                 EditorGUILayout.EndVertical();
                 EditorGUILayout.EndHorizontal();
+
+                if (!layerAnimates && sprites[i] != null && animOpen.Contains(i))
+                    changed |= DrawSlotAnimation(i, sprites[i], anims[i]);
             }
 
             EditorGUILayout.BeginHorizontal();
-            if (GUILayout.Button(new GUIContent("+ Slot", "Add an empty sprite slot"), EditorStyles.miniButtonLeft, GUILayout.Width(56f))) { sprites.Add(null); weights.Add(1f); changed = true; }
+            if (GUILayout.Button(new GUIContent("+ Slot", "Add an empty sprite slot"), EditorStyles.miniButtonLeft, GUILayout.Width(56f))) { sprites.Add(null); weights.Add(1f); anims.Add(new AnimCopy()); changed = true; }
             if (GUILayout.Button(new GUIContent("+ Selected", "Add the sprites / textures selected in the Project window"), EditorStyles.miniButtonMid, GUILayout.Width(76f)))
             {
-                foreach (Sprite s in SpritesFrom(Selection.objects)) { sprites.Add(s); weights.Add(1f); changed = true; }
+                foreach (Sprite s in SpritesFrom(Selection.objects)) { sprites.Add(s); weights.Add(1f); anims.Add(new AnimCopy()); changed = true; }
             }
             using (new EditorGUI.DisabledScope(!weighted))
                 if (GUILayout.Button(new GUIContent("Even chances", "Set every chance to 1"), EditorStyles.miniButtonRight, GUILayout.Width(86f)))
                 { for (int i = 0; i < weights.Count; i++) weights[i] = 1f; changed = true; }
+            if (sprites.Count == 1 && sprites[0] != null && SliceOptions(sprites[0]).Count > 0 &&
+                GUILayout.Button(new GUIContent("Animate layer ▾", "Slice this sheet into animation frames and play the whole layer as one animation (water, waving grass)."), EditorStyles.miniButton, GUILayout.Width(104f)))
+                ShowSliceMenu(sprites[0], frames => ApplyLayerAnimation(selected, frames));
             GUILayout.FlexibleSpace();
             GUILayout.Label("or drop sprites here", Styles.Hint);
             EditorGUILayout.EndHorizontal();
@@ -1381,7 +1665,7 @@ namespace TrainIdle.EditorTools
                 EditorGUILayout.EndHorizontal();
                 EditorGUILayout.BeginHorizontal();
                 GUILayout.Space(LabelW + 2f);
-                GUILayout.Label(PickHelp[pick.enumValueIndex], Styles.Hint);
+                GUILayout.Label(PickHelp[pick.enumValueIndex] + (np == (int)ParallaxPickMode.Animate && layer.HasSpriteAnims ? "  (Per-sprite animations are ignored in this mode.)" : ""), Styles.Hint);
                 EditorGUILayout.EndHorizontal();
                 if (np == (int)ParallaxPickMode.Animate)
                 {
@@ -1403,7 +1687,7 @@ namespace TrainIdle.EditorTools
             Rect bottom = GUILayoutUtility.GetLastRect();
             GUILayout.Space(6f);
 
-            // Structural edits
+            // Structural edits (animations move with their sprite)
             if (splitAt >= 0)
             {
                 List<Sprite> parts = SplitSheet(sprites[splitAt]);
@@ -1411,8 +1695,10 @@ namespace TrainIdle.EditorTools
                 {
                     sprites.RemoveAt(splitAt);
                     weights.RemoveAt(splitAt);
+                    anims.RemoveAt(splitAt);
                     sprites.InsertRange(splitAt, parts);
                     weights.InsertRange(splitAt, Enumerable.Repeat(1f, parts.Count));
+                    anims.InsertRange(splitAt, parts.Select(_ => new AnimCopy()));
                     changed = true;
                 }
             }
@@ -1420,21 +1706,226 @@ namespace TrainIdle.EditorTools
             {
                 (sprites[moveUp - 1], sprites[moveUp]) = (sprites[moveUp], sprites[moveUp - 1]);
                 (weights[moveUp - 1], weights[moveUp]) = (weights[moveUp], weights[moveUp - 1]);
+                (anims[moveUp - 1], anims[moveUp]) = (anims[moveUp], anims[moveUp - 1]);
+                animOpen.Clear();
                 changed = true;
             }
             if (removeAt >= 0 && sprites.Count > 1)
             {
                 sprites.RemoveAt(removeAt);
                 weights.RemoveAt(removeAt);
+                anims.RemoveAt(removeAt);
+                animOpen.Clear();
                 changed = true;
             }
             if (Event.current.type != EventType.Layout && Event.current.type != EventType.Repaint)
             {
                 Rect area = new Rect(top.x, top.y, top.width, Mathf.Max(top.height, bottom.yMax - top.y));
                 List<Sprite> dropped = AcceptSpriteDrop(area);
-                if (dropped != null) { foreach (Sprite s in dropped) { sprites.Add(s); weights.Add(1f); } changed = true; }
+                if (dropped != null) { foreach (Sprite s in dropped) { sprites.Add(s); weights.Add(1f); anims.Add(new AnimCopy()); } changed = true; }
             }
-            if (changed) WriteSprites(el, sprites, weights);
+            if (changed) WriteSprites(el, sprites, weights, anims);
+        }
+
+        /// <summary>The frames, speed and options of one sprite slot's own animation. Returns true when it changed.</summary>
+        private bool DrawSlotAnimation(int slot, Sprite still, AnimCopy a)
+        {
+            bool changed = false;
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Space(52f);
+            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+
+            // Frames strip: frame 1 is the slot's sprite; click another frame to remove it.
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Label(new GUIContent("Frames", "Frame 1 is the sprite above. Click a frame to remove it. Drop sprites here to add frames."), Styles.Hint, GUILayout.Width(44f));
+            Rect area = GUILayoutUtility.GetRect(10f, 26f, GUILayout.ExpandWidth(true), GUILayout.Height(26f));
+            float x = area.x;
+            int removeFrame = -1;
+            int total = a.Frames.Count + 1;
+            for (int f = 0; f < total && x + 24f <= area.xMax; f++)
+            {
+                Rect fr = new Rect(x, area.y + 1f, 24f, 24f);
+                DrawChecker(fr, 4f);
+                Sprite sp = f == 0 ? still : a.Frames[f - 1];
+                if (sp != null) DrawSpriteFit(new Rect(fr.x + 1f, fr.y + 1f, 22f, 22f), sp, Color.white);
+                DrawOutline(fr, f == 0 ? Styles.Accent : Styles.Border, 1f);
+                if (f > 0 && GUI.Button(fr, new GUIContent("", $"Frame {f + 1}: click to remove"), GUIStyle.none)) removeFrame = f - 1;
+                x += 26f;
+            }
+            if (x + 24f > area.xMax && total * 26f > area.width) GUI.Label(new Rect(area.xMax - 30f, area.y + 5f, 30f, 16f), $"+{total - Mathf.FloorToInt(area.width / 26f)}", Styles.HintRight);
+            EditorGUILayout.EndHorizontal();
+            if (removeFrame >= 0) { a.Frames.RemoveAt(removeFrame); changed = true; }
+            if (Event.current.type == EventType.DragUpdated || Event.current.type == EventType.DragPerform)
+            {
+                List<Sprite> dropped = AcceptSpriteDrop(area);
+                if (dropped != null) { a.Frames.AddRange(dropped); changed = true; }
+            }
+
+            // Frame sources
+            EditorGUILayout.BeginHorizontal();
+            if (GUILayout.Button(new GUIContent("+ Selected", "Add the sprites selected in the Project window as more frames"), EditorStyles.miniButtonLeft, GUILayout.Width(76f)))
+            { a.Frames.AddRange(SpritesFrom(Selection.objects)); changed = true; }
+            int capturedLayer = selected;
+            using (new EditorGUI.DisabledScope(SliceOptions(still).Count == 0))
+                if (GUILayout.Button(new GUIContent("Slice sheet ▾", "The sprite above is a strip of frames: cut it into frames (they replace this animation)."), EditorStyles.miniButtonMid, GUILayout.Width(90f)))
+                    ShowSliceMenu(still, frames => ApplySlotAnimation(capturedLayer, slot, frames));
+            using (new EditorGUI.DisabledScope(!a.Has))
+                if (GUILayout.Button(new GUIContent("Clear", "Remove the extra frames (the sprite stays, still)"), EditorStyles.miniButtonRight, GUILayout.Width(46f)))
+                { a.Frames.Clear(); changed = true; }
+            GUILayout.FlexibleSpace();
+            if (a.Has) GUILayout.Label($"{total} frames · {(a.Fps > 0f ? (a.PingPong && total > 2 ? (2 * total - 2) / a.Fps : total / a.Fps) : 0f):0.##} s loop", Styles.Hint);
+            EditorGUILayout.EndHorizontal();
+
+            // Speed and options
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Label(new GUIContent("fps", "Frames per second"), Styles.Hint, GUILayout.Width(24f));
+            float nf = GUILayout.HorizontalSlider(Mathf.Clamp(a.Fps, 0f, 30f), 0f, 30f, GUILayout.MinWidth(60f));
+            if (!Mathf.Approximately(nf, Mathf.Clamp(a.Fps, 0f, 30f))) { a.Fps = Mathf.Round(nf * 2f) / 2f; changed = true; }
+            float tf = EditorGUILayout.FloatField(a.Fps, GUILayout.Width(36f));
+            if (!Mathf.Approximately(tf, a.Fps)) { a.Fps = Mathf.Max(0f, tf); changed = true; }
+            bool pp = GUILayout.Toggle(a.PingPong, new GUIContent("Ping-pong", "Forward then backward (1-2-3-2-1)"), EditorStyles.miniButtonLeft, GUILayout.Width(70f));
+            if (pp != a.PingPong) { a.PingPong = pp; changed = true; }
+            bool rs = GUILayout.Toggle(a.RandomStart, new GUIContent("Random start", "Each copy starts on a random frame so copies don't move in sync"), EditorStyles.miniButtonRight, GUILayout.Width(86f));
+            if (rs != a.RandomStart) { a.RandomStart = rs; changed = true; }
+            EditorGUILayout.EndHorizontal();
+
+            EditorGUILayout.EndVertical();
+            EditorGUILayout.EndHorizontal();
+            return changed;
+        }
+
+        // ------------------------------------------------------------------ Frames from a sheet
+
+        /// <summary>Ways to cut <paramref name="sheet"/> into frames: frame counts that divide its width, or all sprites of a Multiple texture.</summary>
+        private static List<(string label, int columns)> SliceOptions(Sprite sheet)
+        {
+            List<(string, int)> opts = new List<(string, int)>();
+            if (sheet == null) return opts;
+            string path = AssetDatabase.GetAssetPath(sheet);
+            if (!(AssetImporter.GetAtPath(path) is TextureImporter ti)) return opts;
+            if (ti.spriteImportMode == SpriteImportMode.Multiple)
+            {
+                int count = ParallaxContent.LoadSprites(path).Count;
+                if (count > 1) opts.Add(($"All {count} sprites of this sheet (left → right)", 0));
+                return opts;
+            }
+            int w = Mathf.RoundToInt(sheet.rect.width), h = Mathf.RoundToInt(sheet.rect.height);
+            if (w < 2 * Mathf.Max(1, h / 4)) return opts;
+            for (int c = 2; c <= 32 && opts.Count < 14; c++)
+            {
+                if (w % c != 0) continue;
+                int fw = w / c;
+                if (fw < 2) break;
+                opts.Add(($"{c} frames ({fw} × {h} px){(fw == h ? "  — square" : "")}", c));
+            }
+            return opts;
+        }
+
+        private static void ShowSliceMenu(Sprite sheet, System.Action<List<Sprite>> apply)
+        {
+            GenericMenu menu = new GenericMenu();
+            foreach ((string label, int columns) in SliceOptions(sheet))
+            {
+                int cols = columns;
+                menu.AddItem(new GUIContent(label), false, () =>
+                {
+                    List<Sprite> frames = cols == 0 ? AllSpritesLeftToRight(sheet) : SliceIntoFrames(sheet, cols);
+                    if (frames.Count > 1) apply(frames);
+                });
+            }
+            if (menu.GetItemCount() == 0) menu.AddDisabledItem(new GUIContent("This sprite isn't a strip of frames"));
+            menu.ShowAsContext();
+        }
+
+        private static List<Sprite> AllSpritesLeftToRight(Sprite any)
+        {
+            return ParallaxContent.LoadSprites(AssetDatabase.GetAssetPath(any))
+                .OrderBy(s => s.rect.x).ThenByDescending(s => s.rect.y).ToList();
+        }
+
+        /// <summary>
+        /// Cuts a single-sprite strip into <paramref name="columns"/> equal frames (left to right) and returns them.
+        /// Switches the texture to Sprite Mode: Multiple.
+        /// </summary>
+        public static List<Sprite> SliceIntoFrames(Sprite sheet, int columns, bool ask = true)
+        {
+            List<Sprite> result = new List<Sprite>();
+            string path = AssetDatabase.GetAssetPath(sheet);
+            if (!(AssetImporter.GetAtPath(path) is TextureImporter ti) || columns < 2) return result;
+            int w = Mathf.RoundToInt(sheet.rect.width), h = Mathf.RoundToInt(sheet.rect.height);
+            int fw = w / columns;
+            if (ask && !EditorUtility.DisplayDialog("Slice into frames",
+                    $"Cut '{Path.GetFileName(path)}' into {columns} frames of {fw} × {h} px (left to right)?\n\n" +
+                    "This switches the texture to Sprite Mode: Multiple. Anything else that uses the whole sheet as one sprite will lose it.",
+                    "Slice", "Cancel"))
+                return result;
+            string baseName = Path.GetFileNameWithoutExtension(path);
+            int x0 = Mathf.RoundToInt(sheet.rect.x), y0 = Mathf.RoundToInt(sheet.rect.y);
+#pragma warning disable CS0618 // TextureImporter.spritesheet still works in Unity 6; the 2D Sprite package API would add a dependency.
+            ti.spriteImportMode = SpriteImportMode.Multiple;
+            ti.spritesheet = Enumerable.Range(0, columns).Select(i => new SpriteMetaData
+            {
+                name = $"{baseName}_f{i}", rect = new Rect(x0 + i * fw, y0, fw, h), alignment = (int)SpriteAlignment.BottomCenter, pivot = new Vector2(0.5f, 0f),
+            }).ToArray();
+#pragma warning restore CS0618
+            ti.SaveAndReimport();
+            return AllSpritesLeftToRight(AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().FirstOrDefault());
+        }
+
+        /// <summary>Frames become sprite slot <paramref name="slot"/>'s animation (frame 1 replaces the slot's sprite).</summary>
+        private void ApplySlotAnimation(int layerIndex, int slot, List<Sprite> frames)
+        {
+            if (def == null || layerIndex < 0 || layerIndex >= def.layers.Count || frames == null || frames.Count == 0) return;
+            EditLayer(layerIndex, "Animate sprite", l =>
+            {
+                if (slot == 0) l.sprite = frames[0];
+                else if (l.variants != null && slot - 1 < l.variants.Count) l.variants[slot - 1] = frames[0];
+                else return;
+                if (l.spriteAnims == null) l.spriteAnims = new List<ParallaxSpriteAnim>();
+                while (l.spriteAnims.Count <= slot) l.spriteAnims.Add(new ParallaxSpriteAnim());
+                if (l.spriteAnims[slot] == null) l.spriteAnims[slot] = new ParallaxSpriteAnim();
+                l.spriteAnims[slot].frames = frames.Skip(1).ToList();
+                if (l.spriteAnims[slot].fps <= 0f) l.spriteAnims[slot].fps = 8f;
+            });
+            animOpen.Add(slot);
+        }
+
+        /// <summary>The whole layer plays <paramref name="frames"/> as one animation (Pick = Animate).</summary>
+        private void ApplyLayerAnimation(int layerIndex, List<Sprite> frames)
+        {
+            if (def == null || layerIndex < 0 || layerIndex >= def.layers.Count || frames == null || frames.Count < 2) return;
+            EditLayer(layerIndex, "Animate layer", l =>
+            {
+                l.sprite = frames[0];
+                l.variants = frames.Skip(1).ToList();
+                l.weights = new List<float>();
+                l.spriteAnims = new List<ParallaxSpriteAnim>();
+                l.pick = ParallaxPickMode.Animate;
+                if (l.frameRate <= 0f) l.frameRate = 8f;
+            });
+        }
+
+        /// <summary>Adds Grass, Ballast, Sleepers and Rails Ground layers copied from the strip's built-in ground, and turns on Own ground.</summary>
+        private void MakeEditableGround()
+        {
+            if (def == null) return;
+            float k = Mathf.Max(0.1f, def.pixelScale);
+            Sprite tie = FindSprite("Spr_Bg_RailTie");
+            List<ParallaxLayerDef> add = new List<ParallaxLayerDef>();
+            add.Add(new ParallaxLayerDef { name = "Grass", isGround = true, groundRole = ParallaxGroundRole.Grass, parallax = 1f, sprite = grass, y = GroundY, scale = 2f / k });
+            add.Add(new ParallaxLayerDef { name = "Ballast", isGround = true, groundRole = ParallaxGroundRole.Ballast, parallax = 1f, sprite = ballast, y = 50f, scale = 1f / k });
+            add.Add(new ParallaxLayerDef { name = "Sleepers", isGround = true, groundRole = ParallaxGroundRole.Sleepers, parallax = 1f, sprite = tie, y = 50f, scale = 1.5f / k, gap = 22f });
+            add.Add(new ParallaxLayerDef { name = "Rails", isGround = true, groundRole = ParallaxGroundRole.Rails, parallax = 1f, sprite = rail, y = 57f, scale = 1f / k });
+            Undo.RecordObject(def, "Make editable ground");
+            int at = 0;
+            for (int i = 0; i < def.layers.Count; i++)
+                if (def.layers[i] != null && !def.layers[i].inFrontOfTrain) at = i + 1;
+            def.layers.InsertRange(at, add);
+            def.customGround = true;
+            Changed();
+            SelectLayer(at);
+            Debug.Log("[TrainIdle] " + ParallaxContent.InstallGroundInStrip());
+            ShowNotification(new GUIContent("Ground is now 4 editable Ground layers"));
         }
 
         private void HandleSpriteDrop(Rect area, ParallaxLayerDef layer)
@@ -1445,8 +1936,9 @@ namespace TrainIdle.EditorTools
             if (layer.variants != null) sprites.AddRange(layer.variants);
             List<float> weights = new List<float>();
             for (int i = 0; i < sprites.Count; i++) weights.Add(layer.weights != null && i < layer.weights.Count ? layer.weights[i] : 1f);
-            foreach (Sprite s in dropped) { sprites.Add(s); weights.Add(1f); }
-            WriteSprites(so.FindProperty("layers").GetArrayElementAtIndex(selected), sprites, weights);
+            List<AnimCopy> anims = ReadAnims(layer, sprites.Count);
+            foreach (Sprite s in dropped) { sprites.Add(s); weights.Add(1f); anims.Add(new AnimCopy()); }
+            WriteSprites(so.FindProperty("layers").GetArrayElementAtIndex(selected), sprites, weights, anims);
         }
 
         /// <summary>Drag & drop of sprites / textures onto a rect: returns what was dropped (on DragPerform), else null.</summary>
@@ -1478,7 +1970,11 @@ namespace TrainIdle.EditorTools
         }
 
         /// <summary>Writes the sprite list back: [0] = main sprite, the rest = variants, weights alongside.</summary>
-        private static void WriteSprites(SerializedProperty el, List<Sprite> sprites, List<float> weights)
+        private static void WriteSprites(SerializedProperty el, List<Sprite> sprites, List<float> weights) =>
+            WriteSprites(el, sprites, weights, null);
+
+        /// <summary>Same, plus each slot's own animation (kept with its sprite when slots move).</summary>
+        private static void WriteSprites(SerializedProperty el, List<Sprite> sprites, List<float> weights, List<AnimCopy> anims)
         {
             // Keep a non-empty sprite first when possible.
             if (sprites.Count > 1 && sprites[0] == null)
@@ -1488,6 +1984,7 @@ namespace TrainIdle.EditorTools
                 {
                     (sprites[0], sprites[firstReal]) = (sprites[firstReal], sprites[0]);
                     (weights[0], weights[firstReal]) = (weights[firstReal], weights[0]);
+                    if (anims != null && firstReal < anims.Count) (anims[0], anims[firstReal]) = (anims[firstReal], anims[0]);
                 }
             }
             el.FindPropertyRelative("sprite").objectReferenceValue = sprites.Count > 0 ? sprites[0] : null;
@@ -1498,6 +1995,26 @@ namespace TrainIdle.EditorTools
             bool allOne = weights.TrueForAll(x => Mathf.Approximately(x, 1f));
             w.arraySize = allOne ? 0 : weights.Count;
             if (!allOne) for (int i = 0; i < weights.Count; i++) w.GetArrayElementAtIndex(i).floatValue = weights[i];
+            if (anims != null) WriteAnims(el, anims, sprites.Count);
+        }
+
+        private static void WriteAnims(SerializedProperty el, List<AnimCopy> anims, int slots)
+        {
+            int count = Mathf.Min(anims.Count, slots);
+            while (count > 0 && (anims[count - 1] == null || !anims[count - 1].Has)) count--; // no trailing still slots
+            SerializedProperty arr = el.FindPropertyRelative("spriteAnims");
+            arr.arraySize = count;
+            for (int i = 0; i < count; i++)
+            {
+                AnimCopy a = anims[i] ?? new AnimCopy();
+                SerializedProperty e = arr.GetArrayElementAtIndex(i);
+                e.FindPropertyRelative("fps").floatValue = a.Fps;
+                e.FindPropertyRelative("pingPong").boolValue = a.PingPong;
+                e.FindPropertyRelative("randomStart").boolValue = a.RandomStart;
+                SerializedProperty fr = e.FindPropertyRelative("frames");
+                fr.arraySize = a.Frames.Count;
+                for (int j = 0; j < a.Frames.Count; j++) fr.GetArrayElementAtIndex(j).objectReferenceValue = a.Frames[j];
+            }
         }
 
         private static bool IsSingleSheet(Sprite s)
@@ -1575,6 +2092,30 @@ namespace TrainIdle.EditorTools
 
         // ------------------------------------------------------------------ Variation
 
+        /// <summary>Building kit of the layer. True when it has one: the sprite list isn't used then.</summary>
+        private bool DrawHousesSection(SerializedProperty el, ParallaxLayerDef layer)
+        {
+            SerializedProperty kitP = el.FindPropertyRelative("buildings");
+            if (layer.buildings == null && !layer.townDensity && layer.sprite != null)
+                return false; // an ordinary sprite layer: the field would only be in the way (it's in the + menu)
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.LabelField(new GUIContent("Building kit", "Random houses from this kit instead of sprites. Every town gets its own street."), GUILayout.Width(LabelW));
+            Object nk = EditorGUILayout.ObjectField(kitP.objectReferenceValue, typeof(BuildingKitDef), false);
+            if (nk != kitP.objectReferenceValue) kitP.objectReferenceValue = nk;
+            using (new EditorGUI.DisabledScope(nk == null))
+                if (GUILayout.Button(new GUIContent("Open", "Building Maker"), EditorStyles.miniButton, GUILayout.Width(46f))) BuildingMakerWindow.Open(nk as BuildingKitDef);
+            EditorGUILayout.EndHorizontal();
+            if (nk == null) { GUILayout.Space(4f); return false; }
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Space(LabelW + 2f);
+            GUILayout.Label("Each town keeps the same street. Another seed gives other streets.", Styles.Hint);
+            if (GUILayout.Button(new GUIContent("Other streets", "New random seed for this layer"), EditorStyles.miniButton, GUILayout.Width(90f)))
+                el.FindPropertyRelative("seed").intValue = Random.Range(1, 99999);
+            EditorGUILayout.EndHorizontal();
+            GUILayout.Space(6f);
+            return true;
+        }
+
         private void DrawVariationSection(SerializedProperty el, ParallaxLayerDef layer, ParallaxLayerMode m)
         {
             string summary = layer.HasVariation || layer.flipAlternate
@@ -1592,31 +2133,79 @@ namespace TrainIdle.EditorTools
                 GUILayout.Label("Tiles with variation are laid out one by one (32 per cycle) instead of plain repeats.", Styles.Hint);
             SerializedProperty yj = el.FindPropertyRelative("yJitter");
             SetFloat(yj, Mathf.Max(0f, RangeRow(new GUIContent("Height ±", "Random up/down shift of each copy (pixels)."), yj.floatValue, 0f, 80f, 1f)));
-            SerializedProperty sj = el.FindPropertyRelative("scaleJitter");
-            SetFloat(sj, Mathf.Clamp(RangeRow(new GUIContent("Size ±", "Random size change of each copy (0.2 = 80–120%). Uneven pixels on pixel art."), sj.floatValue, 0f, 0.6f, 0.05f), 0f, 0.9f));
+            bool houses = layer.buildings != null; // sizes and mirroring are the building kit's business
+            if (!houses)
+            {
+                SerializedProperty sj = el.FindPropertyRelative("scaleJitter");
+                SetFloat(sj, Mathf.Clamp(RangeRow(new GUIContent("Size ±", "Random size change of each copy (0.2 = 80–120%). Uneven pixels on pixel art."), sj.floatValue, 0f, 0.6f, 0.05f), 0f, 0.9f));
+            }
             SerializedProperty shj = el.FindPropertyRelative("shadeJitter");
             SetFloat(shj, Mathf.Clamp(RangeRow(new GUIContent("Light ±", "Random brightness change of each copy (0.15 = ±15%)."), shj.floatValue, 0f, 0.5f, 0.05f), 0f, 0.8f));
-            EditorGUILayout.BeginHorizontal();
-            SerializedProperty rf = el.FindPropertyRelative("randomFlip");
-            bool nrf = EditorGUILayout.ToggleLeft(new GUIContent("Random mirror", "Mirror copies at random."), rf.boolValue, GUILayout.Width(130f));
-            if (nrf != rf.boolValue) rf.boolValue = nrf;
-            if (m != ParallaxLayerMode.Occasional)
+            if (!houses)
             {
-                SerializedProperty flip = el.FindPropertyRelative("flipAlternate");
-                using (new EditorGUI.DisabledScope(rf.boolValue))
+                EditorGUILayout.BeginHorizontal();
+                SerializedProperty rf = el.FindPropertyRelative("randomFlip");
+                bool nrf = EditorGUILayout.ToggleLeft(new GUIContent("Random mirror", "Mirror copies at random."), rf.boolValue, GUILayout.Width(130f));
+                if (nrf != rf.boolValue) rf.boolValue = nrf;
+                if (m != ParallaxLayerMode.Occasional)
                 {
-                    bool nfl = EditorGUILayout.ToggleLeft(new GUIContent("Mirror every 2nd", "Flip every other copy to hide the tiling."), flip.boolValue, GUILayout.Width(140f));
-                    if (nfl != flip.boolValue) flip.boolValue = nfl;
+                    SerializedProperty flip = el.FindPropertyRelative("flipAlternate");
+                    using (new EditorGUI.DisabledScope(rf.boolValue))
+                    {
+                        bool nfl = EditorGUILayout.ToggleLeft(new GUIContent("Mirror every 2nd", "Flip every other copy to hide the tiling."), flip.boolValue, GUILayout.Width(140f));
+                        if (nfl != flip.boolValue) flip.boolValue = nfl;
+                    }
                 }
+                GUILayout.FlexibleSpace();
+                EditorGUILayout.EndHorizontal();
             }
-            GUILayout.FlexibleSpace();
-            EditorGUILayout.EndHorizontal();
             EditorGUILayout.BeginHorizontal();
             SerializedProperty seed = el.FindPropertyRelative("seed");
             int ns = EditorGUILayout.IntField(new GUIContent("Seed", "Changes every random choice of this layer (distances, sprites, variation, timing)."), seed.intValue);
             if (GUILayout.Button(new GUIContent("Shuffle", "New random seed"), EditorStyles.miniButton, GUILayout.Width(60f))) ns = Random.Range(1, 99999);
             if (ns != seed.intValue) seed.intValue = ns;
             EditorGUILayout.EndHorizontal();
+            GUILayout.Space(6f);
+        }
+
+        // ------------------------------------------------------------------ Towns
+
+        private void DrawTownSection(SerializedProperty el, ParallaxLayerDef layer)
+        {
+            string summary = layer.townDensity
+                ? $"{layer.townOutside * 100f:0}% → {layer.townInside * 100f:0}% within {layer.townRange:0} px"
+                : "same everywhere";
+            foldTowns = Section("Towns", foldTowns, summary);
+            if (!foldTowns) return;
+            SerializedProperty on = el.FindPropertyRelative("townDensity");
+            bool non = EditorGUILayout.ToggleLeft(new GUIContent(layer.buildings != null ? "A street in every town" : "More near towns (houses, fences, lamp posts…)",
+                "The copies thicken as the train comes up to a station and thin out after it leaves. Each copy is decided " +
+                "off-screen, so nothing pops where you can see it. Turn on 'Towns' in the View bar to preview."), on.boolValue);
+            if (non != on.boolValue) on.boolValue = non;
+            using (new EditorGUI.DisabledScope(!on.boolValue))
+            {
+                SerializedProperty inside = el.FindPropertyRelative("townInside");
+                SetFloat(inside, Mathf.Clamp01(RangeRow(new GUIContent("At a town", "Share of the copies shown right at a station (1 = all)."), inside.floatValue, 0f, 1f, 0.05f)));
+                SerializedProperty outside = el.FindPropertyRelative("townOutside");
+                SetFloat(outside, Mathf.Clamp01(RangeRow(new GUIContent("Countryside", "Share shown far from any station (0 = none: only near towns)."), outside.floatValue, 0f, 1f, 0.05f)));
+                SerializedProperty range = el.FindPropertyRelative("townRange");
+                SetFloat(range, Mathf.Max(50f, RangeRow(new GUIContent("Town size", "How far from the station (pixels) the copies start to thicken. The count eases in and out over this distance."), range.floatValue, 100f, 3000f, 50f)));
+                if (layer.buildings != null)
+                {
+                    SerializedProperty grow = el.FindPropertyRelative("growWithTown");
+                    bool ng = EditorGUILayout.ToggleLeft(new GUIContent("Towns grow with their level", "A town starts with a third of its houses, the ones in the middle, and gets more with every town level (Lv.0 to its highest)."), grow.boolValue);
+                    if (ng != grow.boolValue) grow.boolValue = ng;
+                }
+                EditorGUILayout.BeginHorizontal();
+                GUILayout.Label(new GUIContent("Preview towns every", "Ground pixels between the preview's pretend towns (simulator only)."), GUILayout.Width(LabelW));
+                townEvery = Mathf.Max(800f, EditorGUILayout.FloatField(townEvery, GUILayout.Width(70f)));
+                GUILayout.Label("px", Styles.Hint);
+                onlyTown = (StationDef)EditorGUILayout.ObjectField(GUIContent.none, onlyTown, typeof(StationDef), false, GUILayout.Width(150f));
+                GUILayout.Label(onlyTown == null ? "all towns in turn" : "", Styles.Hint);
+                GUILayout.FlexibleSpace();
+                EditorGUILayout.EndHorizontal();
+                if (!showTown) GUILayout.Label("Turn on 'Towns' in the View bar to see it here.", Styles.Hint);
+            }
             GUILayout.Space(6f);
         }
 
@@ -1690,6 +2279,12 @@ namespace TrainIdle.EditorTools
             {
                 SerializedProperty sp = el.FindPropertyRelative("groupSpacing");
                 SetFloat(sp, Mathf.Max(0f, RangeRow(new GUIContent("Spacing", "Gap between group members (pixels, ±25%). Use Height ± in Variation to spread them vertically."), sp.floatValue, 0f, 200f, 1f)));
+                SerializedProperty fm = el.FindPropertyRelative("formation");
+                EditorGUILayout.BeginHorizontal();
+                EditorGUILayout.LabelField(new GUIContent("Formation", "Line: one after another. V: a V behind the leader (geese). Cluster: a loose bunch (crows, butterflies)."), GUILayout.Width(LabelW));
+                int nfm = GUILayout.Toolbar(fm.enumValueIndex, FormationNames, EditorStyles.miniButton);
+                if (nfm != fm.enumValueIndex) fm.enumValueIndex = nfm;
+                EditorGUILayout.EndHorizontal();
             }
 
             GUILayout.Space(4f);
@@ -1731,6 +2326,13 @@ namespace TrainIdle.EditorTools
                 GUILayout.FlexibleSpace();
                 EditorGUILayout.EndHorizontal();
             }
+            if (speed.floatValue > 0f)
+            {
+                SerializedProperty sj = el.FindPropertyRelative("speedJitter");
+                float pct = RangeRow(new GUIContent("Speed ±%", "Each one's own speed varies by this much, so a flock spreads out naturally. Keep 0 for a tight V."), sj.floatValue * 100f, 0f, 90f, 1f);
+                SetFloat(sj, Mathf.Clamp(pct / 100f, 0f, 0.9f));
+            }
+            MinMaxRow(new GUIContent("Climb (px/s)", "Drifts up (+) or down (−) while on screen, random per member between these two. 0 – 0 = level."), el.FindPropertyRelative("climbMin"), el.FindPropertyRelative("climbMax"), -60f, 60f, 0.5f);
             SerializedProperty ba = el.FindPropertyRelative("bobAmplitude"), bf = el.FindPropertyRelative("bobFrequency");
             SetFloat(ba, Mathf.Max(0f, RangeRow(new GUIContent("Bob ±px", "Up-down bobbing (birds, balloons)."), ba.floatValue, 0f, 20f, 0.5f)));
             if (ba.floatValue > 0f) SetFloat(bf, Mathf.Max(0f, RangeRow(new GUIContent("Bob per s"), bf.floatValue, 0.05f, 4f, 0.05f)));
@@ -1738,12 +2340,17 @@ namespace TrainIdle.EditorTools
             GUILayout.Space(6f);
         }
 
-        private static readonly string[] OccasionalPresets = { "Wildlife", "Bird flock", "Plane", "Balloon", "Pop-up", "Shooting star" };
+        private static readonly string[] RoleNames = { "—", "Grass", "Ballast", "Sleepers", "Rails" };
+        private static readonly string[] FormationNames = { "Line", "V", "Cluster" };
+        private static readonly string[] OccasionalPresets = { "Wildlife", "Bird flock", "Far birds (V)", "Crows", "Butterflies", "Plane", "Balloon", "Pop-up", "Shooting star" };
 
         private static string PresetHint(string p) => p switch
         {
             "Wildlife" => "Stands by the tracks and passes with the rails, every 20–60 s while moving",
             "Bird flock" => "3–7 birds flying across high up, bobbing",
+            "Far birds (V)" => "5–9 tiny birds in a V far away, every 30–90 s",
+            "Crows" => "1–3 crows flapping across the middle distance, loosely bunched, drifting up and down",
+            "Butterflies" => "A few butterflies fluttering by the tracks (Random pick + per-sprite animation)",
             "Plane" => "Far away, crossing slowly to the right every 1–3 min",
             "Balloon" => "Drifts and bobs slowly in the sky",
             "Pop-up" => "Fades in on screen next to the tracks, then passes by",
@@ -1767,8 +2374,33 @@ namespace TrainIdle.EditorTools
             l.spawnArea = ParallaxSpawnArea.FromEdge;
             l.drift = 0f;
             l.yJitter = 0f;
+            l.formation = ParallaxFormation.Line;
+            l.speedJitter = 0f;
+            l.climbMin = l.climbMax = 0f;
             switch (preset)
             {
+                case "Far birds (V)":
+                    l.parallax = 0.02f; l.y = 165f; l.yJitter = 20f; l.intervalMin = 30f; l.intervalMax = 90f;
+                    l.groupMin = 5; l.groupMax = 9; l.groupSpacing = 7f; l.formation = ParallaxFormation.V;
+                    l.moveSpeed = 24f; l.moveDirection = ParallaxMoveDirection.Random; l.climbMin = -0.5f; l.climbMax = 1.5f;
+                    l.bobAmplitude = 1f; l.bobFrequency = 0.6f; l.fadeIn = 0f;
+                    if (l.VariantCount > 1) { l.pick = ParallaxPickMode.Animate; l.frameRate = 5f; l.randomPhase = true; }
+                    break;
+                case "Crows":
+                    l.parallax = 0.12f; l.y = 125f; l.yJitter = 25f; l.intervalMin = 40f; l.intervalMax = 100f;
+                    l.groupMin = 1; l.groupMax = 3; l.groupSpacing = 26f; l.formation = ParallaxFormation.Cluster;
+                    l.moveSpeed = 55f; l.moveDirection = ParallaxMoveDirection.Random; l.speedJitter = 0.15f; l.climbMin = -4f; l.climbMax = 6f;
+                    l.bobAmplitude = 2f; l.bobFrequency = 0.9f; l.fadeIn = 0f;
+                    if (l.VariantCount > 1) { l.pick = ParallaxPickMode.Animate; l.frameRate = 8f; l.randomPhase = true; }
+                    break;
+                case "Butterflies":
+                    l.parallax = 1f; l.y = 42f; l.yJitter = 16f; l.intervalMin = 8f; l.intervalMax = 20f; l.maxActive = 3;
+                    l.groupMin = 1; l.groupMax = 2; l.groupSpacing = 14f; l.formation = ParallaxFormation.Cluster;
+                    l.spawnArea = ParallaxSpawnArea.InView; l.lifeMin = 5f; l.lifeMax = 10f; l.fadeIn = 0.6f; l.fadeOut = 0.8f;
+                    l.moveSpeed = 16f; l.moveDirection = ParallaxMoveDirection.Random; l.speedJitter = 0.4f; l.climbMin = -3f; l.climbMax = 4f;
+                    l.bobAmplitude = 5f; l.bobFrequency = 1.8f;
+                    if (l.pick == ParallaxPickMode.Animate) l.pick = ParallaxPickMode.Random;
+                    break;
                 case "Wildlife":
                     l.parallax = 1f; l.y = 50f; l.intervalMin = 20f; l.intervalMax = 60f; l.onlyWhenMoving = true;
                     l.groupMax = 2; l.groupSpacing = 30f; l.randomFlip = true; l.fadeIn = 0f;
@@ -1859,6 +2491,177 @@ namespace TrainIdle.EditorTools
             if (!Mathf.Approximately(nv, v)) p.floatValue = Mathf.Max(0f, nv);
         }
 
+        /// <summary>Ground layer with this role, or else one named like it (older backgrounds). -1 = none.</summary>
+        private int FindGroundLayer(ParallaxGroundRole role)
+        {
+            for (int i = 0; i < def.layers.Count; i++)
+                if (def.layers[i] != null && def.layers[i].isGround && def.layers[i].groundRole == role) return i;
+            string name = role.ToString();
+            for (int i = 0; i < def.layers.Count; i++)
+                if (def.layers[i] != null && def.layers[i].isGround && def.layers[i].groundRole == ParallaxGroundRole.None
+                    && def.layers[i].name != null && def.layers[i].name.IndexOf(name, System.StringComparison.OrdinalIgnoreCase) >= 0) return i;
+            return -1;
+        }
+
+        private const string TrackArtFolder = "Assets/_Project/Art/Parallax/Track";
+
+        /// <summary>Quick rails / sleepers / grass / ballast swap: the sprite of each role's Ground layer, sleeper spacing, ready-made looks.</summary>
+        private void DrawTrackPanel()
+        {
+            GUILayout.Space(4f);
+            DrawGlobalTrack();
+            GUILayout.Space(6f);
+            GUILayout.Label("This background's own ground", Styles.SubHeader);
+            int rails = FindGroundLayer(ParallaxGroundRole.Rails), ties = FindGroundLayer(ParallaxGroundRole.Sleepers);
+            int grassL = FindGroundLayer(ParallaxGroundRole.Grass), ballastL = FindGroundLayer(ParallaxGroundRole.Ballast);
+            if (rails < 0 && ties < 0 && grassL < 0 && ballastL < 0)
+            {
+                EditorGUILayout.BeginHorizontal();
+                GUILayout.Space(LabelW + 2f);
+                GUILayout.Label("The rails are the strip's built-in ones. Click Make editable ground to change them here.", Styles.Hint);
+                EditorGUILayout.EndHorizontal();
+                return;
+            }
+            TrackSpriteRow("Rails", rails, "Spr_Rail_", new[] { ("Steel", "Spr_Bg_SteelRail"), ("Rusty", "Spr_Rail_Rusty"), ("Dark", "Spr_Rail_Dark") });
+            TrackSpriteRow("Sleepers", ties, "Spr_Tie_", new[] { ("Wood", "Spr_Bg_RailTie"), ("Concrete", "Spr_Tie_Concrete"), ("Dark wood", "Spr_Tie_DarkWood") });
+            if (ties >= 0)
+            {
+                ParallaxLayerDef t = def.layers[ties];
+                float ng = RangeRow(new GUIContent("Sleeper gap", "Pixels between sleepers (the Sleepers layer's Gap)."), t.gap, 0f, 80f, 1f);
+                if (!Mathf.Approximately(ng, t.gap)) EditLayer(ties, "Sleeper gap", l => { l.gap = Mathf.Max(0f, ng); if (l.gapMax > 0f && l.gapMax < l.gap) l.gapMax = l.gap; });
+            }
+            TrackSpriteRow("Ballast", ballastL, null, null);
+            TrackSpriteRow("Grass", grassL, null, null);
+            if (rails >= 0)
+            {
+                ParallaxLayerDef r = def.layers[rails];
+                float ny = RangeRow(new GUIContent("Rail height", "y of the rails. The train has its own height: Train height, above."), r.y, 40f, 70f, 1f);
+                if (!Mathf.Approximately(ny, r.y)) EditLayer(rails, "Rail height", l => l.y = Mathf.Round(ny));
+            }
+        }
+
+        [SerializeField] private bool trainWithTrack = true;
+
+        /// <summary>y of the upper edge of the rails under the train here: the global track, this background's own Rails layer or the strip's built-in rail.</summary>
+        private float RailsTop()
+        {
+            TrainLookDef look = SimTrainLook();
+            int Empty(Sprite s) => TrainLookPanel.TryMargins(s, out RectOffset m) ? m.top : 0;
+            if (look.HasTrack && !def.hideGlobalTrack) return look.TrackTop(Empty(look.track.sprite));
+            int rails = FindGroundLayer(ParallaxGroundRole.Rails);
+            if (rails < 0 || !def.layers[rails].enabled || def.layers[rails].sprite == null) return RailsY + 12f; // the built-in rail: y 56, 4 high
+            ParallaxLayerDef l = def.layers[rails];
+            return l.y + (l.sprite.rect.height - Empty(l.sprite)) * l.scale * def.pixelScale;
+        }
+
+        /// <summary>The global track (TrainLook asset): one setting for every background. This background can opt out.</summary>
+        private void DrawGlobalTrack()
+        {
+            GUILayout.Label("Track and train — global (the same in every background)", Styles.SubHeader);
+            TrainLookDef look = TrainLookPanel.LookAsset(false);
+            if (look == null)
+            {
+                EditorGUILayout.BeginHorizontal();
+                GUILayout.Space(LabelW + 2f);
+                if (GUILayout.Button("Create TrainLook asset (holds the global track)", EditorStyles.miniButton)) TrainLookPanel.LookAsset(true);
+                EditorGUILayout.EndHorizontal();
+                return;
+            }
+            ParallaxLayerDef t = look.track;
+            void EditLook(string undo, System.Action a)
+            {
+                Undo.RecordObject(look, undo);
+                a();
+                look.MarkChanged();
+                EditorUtility.SetDirty(look);
+                Repaint();
+            }
+
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Label(new GUIContent("Draw track", "Off = no global track anywhere (backgrounds then use their own rails or the strip's built-in ones)."), GUILayout.Width(LabelW));
+            bool on = EditorGUILayout.Toggle(look.trackEnabled, GUILayout.Width(18f));
+            if (on != look.trackEnabled) EditLook("Global track on/off", () => look.trackEnabled = on);
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button(new GUIContent("Select asset", "TrainLook asset: the global track, pixel scale and vibration."), EditorStyles.miniButton, GUILayout.Width(80f)))
+            { Selection.activeObject = look; EditorGUIUtility.PingObject(look); }
+            EditorGUILayout.EndHorizontal();
+
+            using (new EditorGUI.DisabledScope(!look.trackEnabled))
+            {
+                EditorGUILayout.BeginHorizontal();
+                GUILayout.Label(new GUIContent("Track sprite", "One wide sprite with the rails and sleepers that repeats. Drop a PNG / sprite here."), GUILayout.Width(LabelW));
+                Sprite ns = (Sprite)EditorGUILayout.ObjectField(t.sprite, typeof(Sprite), false, GUILayout.Height(18f));
+                if (ns != t.sprite) EditLook("Global track sprite", () => t.sprite = ns);
+                EditorGUILayout.EndHorizontal();
+                float ny = RangeRow(new GUIContent("Track height", "y of the track sprite's bottom edge in the strip."), t.y, 30f, 70f, 1f);
+                if (!Mathf.Approximately(ny, t.y))
+                    EditLook("Global track height", () =>
+                    {
+                        float by = Mathf.Round(ny) - t.y;
+                        t.y += by;
+                        if (trainWithTrack) look.trainHeight += by;
+                    });
+                float nsc = RangeRow(new GUIContent("Track scale", "1 = the sprite's own pixels."), t.scale, 0.25f, 4f, 0.25f);
+                if (!Mathf.Approximately(nsc, t.scale)) EditLook("Global track scale", () => t.scale = Mathf.Max(0.05f, nsc));
+                if (t.sprite != null)
+                {
+                    EditorGUILayout.BeginHorizontal();
+                    GUILayout.Space(LabelW + 2f);
+                    GUILayout.Label($"{t.sprite.rect.width:0} × {t.sprite.rect.height:0} px · {AssetDatabase.GetAssetPath(t.sprite)}", Styles.Hint);
+                    EditorGUILayout.EndHorizontal();
+                }
+            }
+
+            // The train stands on the track, so its height is global too.
+            float nh = RangeRow(new GUIContent("Train height", "Where the wheels stand: y of the train's lowest pixels in the strip, for every train and every background. " +
+                "The game and the scene follow. Moving TrainVisual up or down in the scene changes it too."), look.trainHeight, 30f, 100f, 1f);
+            if (!Mathf.Approximately(nh, look.trainHeight)) EditLook("Train height", () => look.trainHeight = nh);
+            float onRails = RailsTop() - 1f, off = look.trainHeight - onRails;
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Space(LabelW + 2f);
+            using (new EditorGUI.DisabledScope(Mathf.Abs(off) < 0.01f))
+                if (GUILayout.Button(new GUIContent("On the rails", $"Puts the wheels on the upper edge of the rails (y {onRails:0.#}: they overlap it by one pixel)."), EditorStyles.miniButton, GUILayout.Width(84f)))
+                    EditLook("Train on the rails", () => look.trainHeight = onRails);
+            trainWithTrack = EditorGUILayout.ToggleLeft(new GUIContent("Moves with the track", "Track height takes the train along. Off: the two move on their own."), trainWithTrack, GUILayout.Width(148f));
+            GUILayout.Label(Mathf.Abs(off) < 0.01f ? "Wheels on the rails." : off < 0f ? $"{-off:0.#} px too low for these rails." : $"{off:0.#} px above the rails.", Styles.Hint);
+            EditorGUILayout.EndHorizontal();
+
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Label(new GUIContent("Hide here", "Don't draw the global track in this background only."), GUILayout.Width(LabelW));
+            bool hide = EditorGUILayout.Toggle(def.hideGlobalTrack, GUILayout.Width(18f));
+            if (hide != def.hideGlobalTrack)
+            {
+                Undo.RecordObject(def, "Hide global track");
+                def.hideGlobalTrack = hide;
+                Changed();
+            }
+            GUILayout.Label("this background only", Styles.Hint);
+            EditorGUILayout.EndHorizontal();
+        }
+
+        private void TrackSpriteRow(string label, int layerIndex, string prefix, (string label, string sprite)[] looks)
+        {
+            if (layerIndex < 0) return;
+            ParallaxLayerDef l = def.layers[layerIndex];
+            EditorGUILayout.BeginHorizontal();
+            if (GUILayout.Button(new GUIContent(label, "Select the " + l.name + " layer"), EditorStyles.label, GUILayout.Width(LabelW))) SelectLayer(layerIndex);
+            Sprite ns = (Sprite)EditorGUILayout.ObjectField(l.sprite, typeof(Sprite), false, GUILayout.Height(18f));
+            if (ns != l.sprite) EditLayer(layerIndex, label + " sprite", x => x.sprite = ns);
+            EditorGUILayout.EndHorizontal();
+            if (looks == null) return;
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Space(LabelW + 2f);
+            foreach ((string lookLabel, string spriteName) in looks)
+            {
+                Sprite s = FindSprite(spriteName);
+                using (new EditorGUI.DisabledScope(s == null))
+                    if (Chip(lookLabel, s != null && l.sprite == s, s == null ? "Missing: run TrainIdle ▸ Art ▸ Wildlife ▸ Create Wildlife Content" : spriteName))
+                        EditLayer(layerIndex, label + " look", x => x.sprite = s);
+            }
+            GUILayout.FlexibleSpace();
+            EditorGUILayout.EndHorizontal();
+        }
+
         private void DrawBackgroundSection()
         {
             foldBackground = Section("Background", foldBackground, def.DisplayName);
@@ -1868,6 +2671,47 @@ namespace TrainIdle.EditorTools
             SerializedProperty ps = so.FindProperty("pixelScale");
             SetFloat(ps, Mathf.Max(0.1f, RangeRow(new GUIContent("Pixel scale", "Canvas pixels per source pixel for every layer (1 = native size in the 230 px strip)."), ps.floatValue, 0.5f, 4f, 0.25f)));
             EditorGUILayout.PropertyField(so.FindProperty("backgroundColor"), new GUIContent("Fill colour", "Drawn behind every layer. Alpha 0 = transparent: the desktop shows through."));
+            EditorGUILayout.PropertyField(so.FindProperty("snapToPixels"), new GUIContent("Snap to pixels", "Off (default): layers glide smoothly. On: they move in whole pixels (steppy retro look)."));
+
+            // Ground
+            GUILayout.Space(4f);
+            SerializedProperty cg = so.FindProperty("customGround");
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.LabelField(new GUIContent("Ground", "The grass, ballast, sleepers and rails under the train."), GUILayout.Width(LabelW));
+            bool ncg = GUILayout.Toggle(cg.boolValue, new GUIContent(cg.boolValue ? "Own ground (Ground layers)" : "Strip's built-in ground",
+                "On: this background draws the ground with its Ground layers and the strip hides its built-in grass, ballast, sleepers and rails. Off: the built-in ground shows (Ground layers draw on top of it)."),
+                EditorStyles.miniButton);
+            if (ncg != cg.boolValue) cg.boolValue = ncg;
+            EditorGUILayout.EndHorizontal();
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Space(LabelW + 2f);
+            int groundCount = def.layers.Count(l => l != null && l.isGround && !l.inFrontOfTrain);
+            if (GUILayout.Button(new GUIContent(groundCount == 0 ? "Make editable ground" : "Add the built-in ground again",
+                    "Adds Grass, Ballast, Sleepers and Rails as Ground layers (copies of the strip's built-in ground) and turns on Own ground. Then change their sprites, animate them, add flowers…"),
+                    EditorStyles.miniButtonLeft))
+                MakeEditableGround();
+            if (GUILayout.Button(new GUIContent("+ Ground layer", "An empty Ground layer (moves with the rails)."), EditorStyles.miniButtonRight, GUILayout.Width(100f)))
+                AddLayer(new ParallaxLayerDef { name = "Ground", isGround = true, parallax = 1f, y = GroundY });
+            GUILayout.FlexibleSpace();
+            EditorGUILayout.EndHorizontal();
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Space(LabelW + 2f);
+            GUILayout.Label(groundCount == 0 ? "No Ground layers yet." : $"{groundCount} Ground layer(s){(cg.boolValue ? "" : " on top of the built-in ground")}.", Styles.Hint);
+            EditorGUILayout.EndHorizontal();
+            SerializedProperty gd = so.FindProperty("groundDrop");
+            float ngd = RangeRow(new GUIContent("Lower ground",
+                "Pushes the whole scene (ground, track, train, scenery) down so less ground and more sky and scenery shows. " +
+                "The strip's bottom crops the ground and the sky stretches to fill the top. The yellow 'Game view' box shows what the game will show."),
+                gd.floatValue, 0f, 100f, 1f);
+            if (!Mathf.Approximately(ngd, gd.floatValue)) SetFloat(gd, Mathf.Max(0f, Mathf.Round(ngd)));
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Space(LabelW + 2f);
+            float railsTop = RailsTop();
+            GUILayout.Label(gd.floatValue <= 0f ? "0 = ground at the strip's bottom (default)."
+                : gd.floatValue > railsTop ? $"Lowered {gd.floatValue:0} px: the rails (up to y {railsTop:0}) are cut off in game."
+                : $"Lowered {gd.floatValue:0} px: {gd.floatValue:0} px of ground cropped, {gd.floatValue:0} px more sky.", Styles.Hint);
+            EditorGUILayout.EndHorizontal();
+            DrawTrackPanel();
 
             if (usedInGame == null) usedInGame = FindUsage();
             EditorGUILayout.BeginHorizontal();
@@ -1924,7 +2768,7 @@ namespace TrainIdle.EditorTools
             EditorGUILayout.BeginHorizontal();
             int enabled = def.layers.Count(l => l != null && l.enabled);
             int fronts = def.layers.Count(l => l != null && l.enabled && l.inFrontOfTrain);
-            GUILayout.Label($"{def.layers.Count} layers  ·  {enabled} on  ·  {fronts} in front  ·  {drawnSprites:0} sprites drawn  ·  zoom {previewK:0.##}×  ·  scroll {scroll:0} px  ·  t {simTime:0.0} s", Styles.Status);
+            GUILayout.Label($"{def.layers.Count} layers  ·  {enabled} on  ·  {fronts} in front  ·  {drawnSprites:0} sprites drawn  ·  draw {guiMs:0.0} ms  ·  zoom {previewK:0.##}×  ·  scroll {scroll:0} px  ·  t {simTime:0.0} s", Styles.Status);
             GUILayout.FlexibleSpace();
             int errors = problems.Count(p => p.Level == ParallaxProblemLevel.Error);
             int warnings = problems.Count(p => p.Level == ParallaxProblemLevel.Warning);
@@ -2029,6 +2873,12 @@ namespace TrainIdle.EditorTools
         {
             GenericMenu m = new GenericMenu();
             m.AddItem(new GUIContent("Sprites from a PNG…"), false, AddSpritesFromPicker);
+            foreach (BuildingKitDef kit in BuildingContent.Kits())
+            {
+                BuildingKitDef k = kit;
+                m.AddItem(new GUIContent("Houses (building kit)/" + k.name), false, () => AddLayer(BuildingContent.HouseLayer(k)));
+            }
+            m.AddItem(new GUIContent("Houses (building kit)/Building Maker…"), false, () => BuildingMakerWindow.Open(null));
             m.AddSeparator("");
             m.AddItem(new GUIContent("Empty/Sky (stretch)"), false, () => AddLayer(new ParallaxLayerDef { name = "Sky", mode = ParallaxLayerMode.Stretch, parallax = 0f, y = 0f }));
             m.AddItem(new GUIContent("Empty/Clouds (scatter, drifting)"), false, () => AddLayer(new ParallaxLayerDef { name = "Clouds", mode = ParallaxLayerMode.Scatter, parallax = 0.002f, drift = 4f, y = 150f, gap = 60f, gapMax = 260f }));
@@ -2036,6 +2886,19 @@ namespace TrainIdle.EditorTools
             m.AddItem(new GUIContent("Empty/Forest (mid tile)"), false, () => AddLayer(new ParallaxLayerDef { name = "Forest", parallax = 0.1f, y = 50f }));
             m.AddItem(new GUIContent("Empty/Poles (scatter on the rails)"), false, () => AddLayer(new ParallaxLayerDef { name = "Poles", mode = ParallaxLayerMode.Scatter, parallax = 0.9f, y = 58f, gap = 180f, gapMax = 220f }));
             m.AddItem(new GUIContent("Empty/Foreground (in front of train)"), false, () => AddLayer(new ParallaxLayerDef { name = "Foreground", parallax = 1.4f, y = 0f, gap = 400f, inFrontOfTrain = true }));
+            m.AddItem(new GUIContent("Ground/Make editable ground (grass, ballast, sleepers, rails)"), false, MakeEditableGround);
+            m.AddItem(new GUIContent("Ground/Ground tile (grass, dirt, snow)"), false, () => AddLayer(new ParallaxLayerDef { name = "Ground", isGround = true, parallax = 1f, y = GroundY }));
+            m.AddItem(new GUIContent("Ground/Trackside bits (scatter: flowers, stones)"), false, () => AddLayer(new ParallaxLayerDef { name = "Trackside", isGround = true, mode = ParallaxLayerMode.Scatter, parallax = 1f, y = 44f, gap = 20f, gapMax = 140f, randomFlip = true }));
+            m.AddItem(new GUIContent("Ground/Rails (tile)"), false, () => AddLayer(new ParallaxLayerDef { name = "Rails", isGround = true, parallax = 1f, y = 57f }));
+            m.AddItem(new GUIContent("Animated/Animated tile layer (water, waving grass)"), false, () => AddLayer(new ParallaxLayerDef { name = "Animated tile", parallax = 0.3f, y = GroundY, pick = ParallaxPickMode.Animate, frameRate = 6f }));
+            m.AddItem(new GUIContent("Animated/Animated props (scatter: windmills, flags, fires)"), false, () => AddLayer(new ParallaxLayerDef { name = "Animated props", mode = ParallaxLayerMode.Scatter, parallax = 0.5f, y = 52f, gap = 120f, gapMax = 420f }));
+            m.AddItem(new GUIContent("Animated/Animated ground (flowing stream by the track)"), false, () => AddLayer(new ParallaxLayerDef { name = "Animated ground", isGround = true, parallax = 1f, y = GroundY, pick = ParallaxPickMode.Animate, frameRate = 6f }));
+            m.AddItem(new GUIContent("Wildlife/Far birds in a V (sky)"), false, () => AddWildlifeLayer("Far birds"));
+            m.AddItem(new GUIContent("Wildlife/Crows (middle distance)"), false, () => AddWildlifeLayer("Crows"));
+            m.AddItem(new GUIContent("Wildlife/Butterflies (by the tracks)"), false, () => AddWildlifeLayer("Butterflies"));
+            m.AddItem(new GUIContent("Wildlife/Butterflies (in front of the train)"), false, () => AddWildlifeLayer("Front butterflies"));
+            m.AddSeparator("Wildlife/");
+            m.AddItem(new GUIContent("Wildlife/Station birds… (Wildlife Editor)"), false, () => EditorApplication.ExecuteMenuItem("TrainIdle/Art/Wildlife Editor"));
             foreach (string preset in OccasionalPresets)
             {
                 string p = preset;
@@ -2055,18 +2918,33 @@ namespace TrainIdle.EditorTools
             m.ShowAsContext();
         }
 
+        /// <summary>Adds a ready-made wildlife layer with its sprites (made by Create Wildlife Content if missing).</summary>
+        private void AddWildlifeLayer(string kind)
+        {
+            ParallaxLayerDef l = WildlifeContent.MakeAmbientLayer(kind);
+            if (l == null) { ShowNotification(new GUIContent("Couldn't find the wildlife sprites.")); return; }
+            AddLayer(l);
+        }
+
         private void AddLayer(ParallaxLayerDef layer)
         {
             Undo.RecordObject(def, "Add parallax layer");
             // Insert at its depth: after the last layer of the same group that's slower or equal.
             int at = def.layers.Count;
-            if (!layer.inFrontOfTrain)
+            if (layer.isGround && !layer.inFrontOfTrain)
+            {
+                // Ground goes after the scenery and after the other ground layers, before the front layers.
+                at = 0;
+                for (int i = 0; i < def.layers.Count; i++)
+                    if (def.layers[i] != null && !def.layers[i].inFrontOfTrain) at = i + 1;
+            }
+            else if (!layer.inFrontOfTrain)
             {
                 at = 0;
                 for (int i = 0; i < def.layers.Count; i++)
                 {
                     ParallaxLayerDef l = def.layers[i];
-                    if (l == null || l.inFrontOfTrain) break;
+                    if (l == null || l.inFrontOfTrain || l.isGround) break;
                     if (layer.mode == ParallaxLayerMode.Stretch ? l.mode == ParallaxLayerMode.Stretch : (l.mode == ParallaxLayerMode.Stretch || l.parallax <= layer.parallax)) at = i + 1;
                 }
             }
@@ -2093,6 +2971,7 @@ namespace TrainIdle.EditorTools
             ParallaxLayerDef copy = JsonUtility.FromJson<ParallaxLayerDef>(JsonUtility.ToJson(src));
             copy.sprite = src.sprite;
             copy.variants = new List<Sprite>(src.variants ?? new List<Sprite>());
+            copy.buildings = src.buildings;
             copy.name += " copy";
             copy.startOffset += 137f;
             def.layers.Insert(index + 1, copy);
@@ -2283,7 +3162,7 @@ namespace TrainIdle.EditorTools
             GL.Clear(true, true, new Color(0f, 0f, 0f, 0f));
             GL.PushMatrix();
             GL.LoadPixelMatrix(0f, w, h, 0f);
-            DrawScene(new TextureCanvas { Scale = scale });
+            DrawScene(new TextureCanvas { Scale = scale, Shift = Drop });
             GL.PopMatrix();
             Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
             tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
@@ -2398,8 +3277,9 @@ namespace TrainIdle.EditorTools
             if (!Mathf.Approximately(sHi, oHi)) nhi = step > 0f ? Mathf.Round(sHi / step) * step : sHi;
             nhi = EditorGUILayout.FloatField(nhi, GUILayout.Width(46f));
             EditorGUILayout.EndHorizontal();
-            if (!Mathf.Approximately(nlo, lo)) { if (isInt) loP.intValue = Mathf.Max(1, Mathf.RoundToInt(nlo)); else loP.floatValue = Mathf.Max(0f, nlo); }
-            if (!Mathf.Approximately(nhi, hi)) { if (isInt) hiP.intValue = Mathf.Max(1, Mathf.RoundToInt(nhi)); else hiP.floatValue = Mathf.Max(0f, nhi); }
+            float floor = Mathf.Min(0f, min);
+            if (!Mathf.Approximately(nlo, lo)) { if (isInt) loP.intValue = Mathf.Max(1, Mathf.RoundToInt(nlo)); else loP.floatValue = Mathf.Max(floor, nlo); }
+            if (!Mathf.Approximately(nhi, hi)) { if (isInt) hiP.intValue = Mathf.Max(1, Mathf.RoundToInt(nhi)); else hiP.floatValue = Mathf.Max(floor, nhi); }
         }
 
         private static void SetFloat(SerializedProperty p, float v)
@@ -2511,6 +3391,7 @@ namespace TrainIdle.EditorTools
             private static bool readyPro;
             public static GUIStyle Title, Hint, HintRight, Badge, LayerName, LayerSub, ChipText, Chip, ChipOn, IconButton, NameField,
                 SectionFoldout, SubHeader, Overlay, OverlayCenter, OverlayCenterPlain, OverlayButton, TooltipBox, GuideLabel, TickLabel, DropZone, Status, LinkLabel, Mono;
+            public static Color Ground, Anim;
             public static Color Accent, Front, Solo, Go, Live, Border, PanelBg, InspectorBg, SectionBg, SelectedBg, RowAlt;
             public static Texture2D Checker;
 
@@ -2523,6 +3404,8 @@ namespace TrainIdle.EditorTools
 
                 Accent = new Color(0.27f, 0.58f, 1f);
                 Front = new Color(0.95f, 0.55f, 0.18f);
+                Ground = new Color(0.42f, 0.62f, 0.28f);
+                Anim = new Color(0.62f, 0.42f, 0.86f);
                 Solo = new Color(1f, 0.82f, 0.25f);
                 Go = new Color(0.55f, 1f, 0.55f);
                 Live = new Color(1f, 0.35f, 0.3f);

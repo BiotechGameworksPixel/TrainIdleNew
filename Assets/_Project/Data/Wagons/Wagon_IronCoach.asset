@@ -28,16 +28,18 @@ MonoBehaviour:
   comfort: 1.1
   passiveIncome: 0
   requiredRailLevel: 0
-  craftMoney: 260
+  craftMoney: 5200
   craftMaterials:
   - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
     amount: 3
+  levelCapOverride: 0
   upgradeCost:
-    baseMoney: 120
+    baseMoney: 2400
     growth: 1.25
     materials:
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 1
+      amount: 2
     materialGrowth: 1.3
     materialsFromLevel: 3
   modifiers: []
+  effects: []

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using TrainIdle.Core;
 using TrainIdle.Data;
 using UnityEngine;
@@ -29,11 +30,11 @@ namespace TrainIdle.Game.UI
 
         [Header("Device Frame & Controls")]
         [SerializeField] private UnityEngine.UI.Button topModeTabButton;
-        [SerializeField] private UnityEngine.UI.Text topTabLabel;
+        [SerializeField] private TMP_Text topTabLabel;
         [SerializeField] private UnityEngine.UI.Image deviceFrameImage;
         [SerializeField] private UnityEngine.UI.Image mapScreenImage;
         [SerializeField] private UnityEngine.UI.Image zoomBadgeImage;
-        [SerializeField] private UnityEngine.UI.Text zoomTitleLabel;
+        [SerializeField] private TMP_Text zoomTitleLabel;
         [SerializeField] private UnityEngine.UI.Button zoomInButton;
         [SerializeField] private UnityEngine.UI.Button zoomOutButton;
 
@@ -52,13 +53,22 @@ namespace TrainIdle.Game.UI
         [SerializeField] private UnityEngine.UI.Image trainMarkerImage;
         [Tooltip("Small badge drawn above trains that need attention (worn, no route, overloaded, …). UiTheme ▸ Badge.")]
         [SerializeField] private Sprite attentionBadgeSprite;
+        [Tooltip("From the middle of the train marker, in UI units.")]
         [SerializeField] private Vector2 attentionBadgeOffset = new Vector2(9f, 11f);
         [SerializeField] private float attentionBadgeSize = 13f;
 
         [Header("Zoom Layer 3 — Close-Up Telemetry")]
         [SerializeField] private GameObject closeUpLayer;
-        [SerializeField] private UnityEngine.UI.Text closeUpInfoText;
+        [SerializeField] private TMP_Text closeUpInfoText;
         [SerializeField] private RectTransform closeUpProgressBarFill;
+
+        [Header("Fitting the map into the device's screen")]
+        [Tooltip("Shrinks the region map so all of it shows on the small screen. The map itself keeps its own size (Map Maker).")]
+        [SerializeField] private bool fitRegionToScreen = true;
+        [Tooltip("Size of pins and trains on the small screen (1 = the size in their prefab).")]
+        [SerializeField, Min(0.25f)] private float pinSize = 1f;
+        [Tooltip("Station names on the small screen. Off: point at a pin and its name shows on the device; the big map always has them.")]
+        [SerializeField] private bool showPinNames;
 
         [Header("Map Visual Settings & Colors")]
         [SerializeField] private MapZoomState defaultZoomState = MapZoomState.Region;
@@ -69,10 +79,19 @@ namespace TrainIdle.Game.UI
         [SerializeField] private Color scenicTrackColor = new Color(0.70f, 1.00f, 0.75f, 1f);
         [SerializeField] private Color activeRouteHighlightColor = Color.white;
         [SerializeField] private float activeRouteThickness = 3f;
+        [Tooltip("The route highlight is this much wider than the track on each side (curved tracks).")]
+        [SerializeField] private float routeHighlightPadding = 3f;
+        [Tooltip("Tiles per second the route highlight pattern runs in the train's direction.")]
+        [SerializeField] private float routeScrollSpeed = 1.5f;
+        [Tooltip("Thickness of curved tracks the map has to create itself (scene tracks keep their own).")]
+        [SerializeField] private float newTrackThickness = 8f;
+        [Tooltip("Style given to tracks that have none (TrainIdle ▸ Map ▸ Track Style sets it).")]
+        [SerializeField] private TrackStyle defaultTrackStyle;
 
         private readonly Dictionary<string, Vector2> stationScreenPositions = new Dictionary<string, Vector2>();
         private readonly Dictionary<string, MapStationPinView> stationPinsById = new Dictionary<string, MapStationPinView>();
-        private readonly Dictionary<TrackDef, UnityEngine.UI.Image> trackLineImages = new Dictionary<TrackDef, UnityEngine.UI.Image>();
+        private readonly Dictionary<TrackDef, CurvedTrackGraphic> trackCurves = new Dictionary<TrackDef, CurvedTrackGraphic>();
+        private readonly Dictionary<string, CurvedTrackGraphic> trackByPair = new Dictionary<string, CurvedTrackGraphic>();
         [SerializeField] private Color lockedTrackColor = new Color(1f, 1f, 1f, 0.25f);
         private readonly List<GameObject> dynamicRouteLines = new List<GameObject>();
 
@@ -82,17 +101,19 @@ namespace TrainIdle.Game.UI
         private bool callbacksWired;
 
         public bool IsPrebuilt => mapScreenImage != null && regionLayer != null;
+        /// <summary>The region map (art, tracks, pins, train marker). The big Map panel shows a copy of it.</summary>
+        public RectTransform RegionLayer => regionLayer;
         public IReadOnlyList<MapStationPinView> PreplacedStationPins => preplacedStationPins;
 
         public void ConfigureSceneReferences(
             MapStationPinView pinPrefab,
             Sprite trackSprite,
             UnityEngine.UI.Button tabBtn,
-            UnityEngine.UI.Text tabLbl,
+            TMP_Text tabLbl,
             UnityEngine.UI.Image frameImg,
             UnityEngine.UI.Image screenImg,
             UnityEngine.UI.Image badgeImg,
-            UnityEngine.UI.Text titleLbl,
+            TMP_Text titleLbl,
             UnityEngine.UI.Button plusBtn,
             UnityEngine.UI.Button minusBtn,
             GameObject globalGo,
@@ -106,7 +127,7 @@ namespace TrainIdle.Game.UI
             RectTransform markerRt,
             UnityEngine.UI.Image markerImg,
             GameObject closeGo,
-            UnityEngine.UI.Text closeTxt,
+            TMP_Text closeTxt,
             RectTransform closeBarFill)
         {
             stationPinPrefab = pinPrefab;
@@ -253,34 +274,113 @@ namespace TrainIdle.Game.UI
                 stationPinsById[station.Id] = pinView;
             }
 
-            // 3. Rebuild static track lines from current pin positions so moved pins always connect cleanly!
+            FitRegion();
+            foreach (KeyValuePair<string, MapStationPinView> kv in stationPinsById)
+            {
+                MapStationPinView pin = kv.Value;
+                if (pin == null) continue;
+                if (pin.CityNameLabel != null) pin.CityNameLabel.gameObject.SetActive(showPinNames);
+                MapPinHover hover = pin.GetComponent<MapPinHover>();
+                if (hover == null) hover = pin.gameObject.AddComponent<MapPinHover>();
+                hover.Station = pin.Station;
+                hover.Changed = OnPinHover;
+            }
+
+            // 3. Curved tracks: keep the scene's MapTrackView objects (and their hand-tuned sprite / curve), create any
+            //    that are missing, and hook every track to its two pins so it follows them.
             RectTransform trackParent = tracksContainer != null ? tracksContainer : regionLayer;
+            CurvedTrackNetwork network = trackParent.GetComponent<CurvedTrackNetwork>();
+            if (network == null) network = trackParent.gameObject.AddComponent<CurvedTrackNetwork>();
+            trackCurves.Clear();
+            trackByPair.Clear();
+            Dictionary<TrackDef, MapTrackView> existing = new Dictionary<TrackDef, MapTrackView>();
             for (int i = trackParent.childCount - 1; i >= 0; i--)
-                Destroy(trackParent.GetChild(i).gameObject);
-            trackLineImages.Clear();
+            {
+                Transform child = trackParent.GetChild(i);
+                MapTrackView view = child.GetComponent<MapTrackView>();
+                if (view != null && view.Track != null && !existing.ContainsKey(view.Track)) existing[view.Track] = view;
+                else if (view == null && child.name.StartsWith("Track_")) Destroy(child.gameObject); // old straight line
+            }
 
             foreach (TrackDef t in ctx.Network.Tracks)
             {
                 if (t.StationA == null || t.StationB == null) continue;
-                if (!stationScreenPositions.TryGetValue(t.StationA.Id, out Vector2 a)) continue;
-                if (!stationScreenPositions.TryGetValue(t.StationB.Id, out Vector2 b)) continue;
+                if (!stationPinsById.TryGetValue(t.StationA.Id, out MapStationPinView pinA) || pinA == null) continue;
+                if (!stationPinsById.TryGetValue(t.StationB.Id, out MapStationPinView pinB) || pinB == null) continue;
 
-                Color c = t.CustomMapColor.a > 0.01f
-                    ? t.CustomMapColor
-                    : (t.Scenic ? scenicTrackColor : defaultTrackColor);
-                RectTransform line = UiBuilder.CreateLine($"Track_{t.Id}", trackParent, a, b, t.MapLineThickness, c);
-                var img = line.GetComponent<UnityEngine.UI.Image>();
-                if (img != null)
-                {
-                    if (lineSprite != null) img.sprite = lineSprite;
-                    trackLineImages[t] = img;
-                }
+                if (!existing.TryGetValue(t, out MapTrackView view))
+                    view = MapTrackView.Create(t, trackParent, pinA.PinRect, pinB.PinRect, lineSprite,
+                        Mathf.Max(newTrackThickness, t.MapLineThickness));
+                CurvedTrackGraphic curve = view.Curve;
+                curve.SetEnds(pinA.PinRect, pinB.PinRect);
+                if (curve.Style == null && defaultTrackStyle != null) curve.Style = defaultTrackStyle;
+                if (curve.Sprite == null && lineSprite != null) curve.Sprite = lineSprite;
+                MapTrackShape.Apply(t, curve); // Map Maker shape, when the track has one
+                trackCurves[t] = curve;
+                trackByPair[PairKey(t.StationA.Id, t.StationB.Id)] = curve;
             }
+            network.Recompute();
+            pixelRenderer = trackParent.GetComponent<PixelTrackRenderer>();
 
             if (trainMarker != null) trainMarker.SetAsLastSibling();
             RebuildActiveRouteHighlight();
             RefreshStationLevelLabels();
             RefreshLockVisuals();
+        }
+
+        private StationDef hoveredStation;
+
+        private void OnPinHover(MapPinHover pin, bool over)
+        {
+            if (over) hoveredStation = pin.Station;
+            else if (hoveredStation == pin.Station) hoveredStation = null;
+            RefreshZoomTitle();
+        }
+
+        /// <summary>Scale of the region map on the small screen (1 = it fills the screen at its own size).</summary>
+        public float RegionScale { get; private set; } = 1f;
+
+        /// <summary>Makes the whole region map fill the device's screen; pins and trains keep a readable size.</summary>
+        private void FitRegion()
+        {
+            RegionScale = 1f;
+            if (fitRegionToScreen && regionLayer != null && regionLayer.parent is RectTransform screen)
+            {
+                Vector2 have = screen.rect.size, map = regionLayer.rect.size;
+                if (have.x > 1f && have.y > 1f && map.x > 1f && map.y > 1f)
+                    RegionScale = Mathf.Max(have.x / map.x, have.y / map.y);
+                regionLayer.localScale = new Vector3(RegionScale, RegionScale, 1f);
+            }
+            Vector3 pin = MarkerScale;
+            foreach (KeyValuePair<string, MapStationPinView> kv in stationPinsById)
+                if (kv.Value != null) kv.Value.PinRect.localScale = pin;
+            if (trainMarker != null) trainMarker.localScale = pin;
+        }
+
+        /// <summary>Same for the scene in the Editor (HUD builder).</summary>
+        public void FitRegionNow()
+        {
+            FitRegion();
+            if (preplacedStationPins == null) return;
+            foreach (MapStationPinView pin in preplacedStationPins)
+                if (pin != null) pin.PinRect.localScale = MarkerScale;
+        }
+
+        /// <summary>Hooks up the parts of the device after its look was rebuilt (HUD builder).</summary>
+        public void ConfigureDevice(UnityEngine.UI.Image frame, UnityEngine.UI.Image badge, TMP_Text title)
+        {
+            deviceFrameImage = frame;
+            zoomBadgeImage = badge;
+            zoomTitleLabel = title;
+        }
+
+        private Vector3 MarkerScale
+        {
+            get
+            {
+                float k = Mathf.Approximately(RegionScale, 1f) ? 1f : pinSize / Mathf.Max(0.01f, RegionScale);
+                return new Vector3(k, k, 1f);
+            }
         }
 
         /// <summary>Dims locked stations and tracks (Phase 4 unlock gates) and restores them once open.</summary>
@@ -299,7 +399,7 @@ namespace TrainIdle.Game.UI
                 kv.Value.SetLocked(bonus > 0.005d ? $"NEW +{bonus * 100d:0}%" : null, dim: false);
             }
 
-            foreach (var kv in trackLineImages)
+            foreach (var kv in trackCurves)
             {
                 TrackDef t = kv.Key;
                 if (kv.Value == null || t == null) continue;
@@ -338,21 +438,30 @@ namespace TrainIdle.Game.UI
             switch (zoomState)
             {
                 case MapZoomState.Global:
-                    zoomTitleLabel.text = "MAP: GLOBAL (1/3)";
+                    zoomTitleLabel.text = "World";
                     break;
                 case MapZoomState.Region:
+                    if (hoveredStation != null)
+                    {
+                        GameContext ctx = GameContext.Current;
+                        int level = ctx != null ? ctx.Development.GetStationLevel(hoveredStation) : 0;
+                        zoomTitleLabel.text = level > 0 ? $"{hoveredStation.DisplayName}  ·  Lv.{level}" : hoveredStation.DisplayName;
+                        break;
+                    }
                     int welfare = GetCurrentRegionWelfare(out string regName);
-                    zoomTitleLabel.text = $"{regName.ToUpperInvariant()} • W.LV {welfare} (2/3)";
+                    zoomTitleLabel.text = $"{regName}  ·  Welfare {welfare}";
                     break;
                 case MapZoomState.CloseUp:
-                    zoomTitleLabel.text = "TRAIN TELEMETRY (3/3)";
+                    zoomTitleLabel.text = "Train";
                     break;
             }
+            if (zoomInButton != null) zoomInButton.interactable = zoomState != MapZoomState.CloseUp;
+            if (zoomOutButton != null) zoomOutButton.interactable = zoomState != MapZoomState.Global;
         }
 
         private static int GetCurrentRegionWelfare(out string regionName)
         {
-            regionName = "PINE VALLEY";
+            regionName = "Pine Valley";
             GameContext ctx = GameContext.Current;
             if (ctx == null || ctx.Definitions == null) return 0;
             foreach (RegionDef r in ctx.Definitions.All<RegionDef>())
@@ -371,6 +480,7 @@ namespace TrainIdle.Game.UI
             EventBus.Subscribe<StationUnlocked>(OnNetworkUnlocked);
             EventBus.Subscribe<TrackUnlocked>(OnTrackUnlocked);
             EventBus.Subscribe<SelectedTrainChanged>(OnSelectedTrainChanged);
+            RoutePlanPreview.Changed += RebuildActiveRouteHighlight;
         }
 
         private void OnDisable()
@@ -381,6 +491,7 @@ namespace TrainIdle.Game.UI
             EventBus.Unsubscribe<StationUnlocked>(OnNetworkUnlocked);
             EventBus.Unsubscribe<TrackUnlocked>(OnTrackUnlocked);
             EventBus.Unsubscribe<SelectedTrainChanged>(OnSelectedTrainChanged);
+            RoutePlanPreview.Changed -= RebuildActiveRouteHighlight;
         }
 
         private void OnSelectedTrainChanged(SelectedTrainChanged _) => RebuildActiveRouteHighlight();
@@ -409,6 +520,13 @@ namespace TrainIdle.Game.UI
             RefreshZoomTitle();
         }
 
+        private readonly List<CurvedTrackGraphic> selectionBuffer = new List<CurvedTrackGraphic>();
+        private PixelTrackRenderer pixelRenderer;
+
+        /// <summary>
+        /// Outlines the planned route (Route panel draft: marching ants) or, when nothing is being planned, the selected
+        /// train's active route (solid). With a PixelTrackRenderer the outline shader draws it; otherwise highlight legs.
+        /// </summary>
         private void RebuildActiveRouteHighlight()
         {
             foreach (GameObject go in dynamicRouteLines)
@@ -418,20 +536,74 @@ namespace TrainIdle.Game.UI
             dynamicRouteLines.Clear();
 
             GameContext ctx = GameContext.Current;
-            if (ctx == null || ctx.Fleet.Trains.Count == 0 || routeHighlightLayer == null) return;
+            if (ctx == null) return;
+            if (pixelRenderer == null && tracksContainer != null) pixelRenderer = tracksContainer.GetComponent<PixelTrackRenderer>();
 
-            RouteData route = ctx.Fleet.GetSelectedTrain().route;
-            if (route == null || route.stops.Count < 2) return;
+            bool isPlanning = RoutePlanPreview.IsPlanning;
+            IReadOnlyList<string> stops = null;
+            RouteMode mode = RouteMode.PingPong;
+            if (isPlanning)
+            {
+                stops = RoutePlanPreview.Stops;
+                mode = RoutePlanPreview.Mode;
+            }
+            else if (ctx.Fleet.Trains.Count > 0)
+            {
+                RouteData route = FleetManager.LineOf(ctx.Fleet.GetSelectedTrain());
+                if (route != null) { stops = route.stops; mode = route.mode; }
+            }
 
-            for (int i = 1; i < route.stops.Count; i++)
-                AddHighlightSegment(route.stops[i - 1], route.stops[i]);
+            if (pixelRenderer != null && pixelRenderer.isActiveAndEnabled)
+            {
+                selectionBuffer.Clear();
+                if (stops != null && stops.Count >= 2)
+                {
+                    for (int i = 1; i < stops.Count; i++) AddSelected(stops[i - 1], stops[i]);
+                    if (mode == RouteMode.Loop && stops.Count >= 3) AddSelected(stops[stops.Count - 1], stops[0]);
+                }
+                pixelRenderer.SetSelection(selectionBuffer, isPlanning);
+                return;
+            }
 
-            if (route.mode == RouteMode.Loop && route.stops.Count >= 3)
-                AddHighlightSegment(route.stops[route.stops.Count - 1], route.stops[0]);
+            if (routeHighlightLayer == null || stops == null || stops.Count < 2) return;
+            for (int i = 1; i < stops.Count; i++)
+                AddHighlightSegment(stops[i - 1], stops[i]);
+            if (mode == RouteMode.Loop && stops.Count >= 3)
+                AddHighlightSegment(stops[stops.Count - 1], stops[0]);
+        }
+
+        private void AddSelected(string aId, string bId)
+        {
+            if (trackByPair.TryGetValue(PairKey(aId, bId), out CurvedTrackGraphic c) && c != null && !selectionBuffer.Contains(c))
+                selectionBuffer.Add(c);
         }
 
         private void AddHighlightSegment(string aId, string bId)
         {
+            if (trackByPair.TryGetValue(PairKey(aId, bId), out CurvedTrackGraphic track) && track != null &&
+                stationPinsById.TryGetValue(aId, out MapStationPinView pinA) && pinA != null)
+            {
+                // Follow the curved track's exact shape; the pattern runs in the train's direction.
+                GameObject go = new GameObject("ActiveLeg", typeof(RectTransform));
+                RectTransform rt = (RectTransform)go.transform;
+                rt.SetParent(routeHighlightLayer, false);
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = Vector2.one;
+                rt.offsetMin = Vector2.zero;
+                rt.offsetMax = Vector2.zero;
+                CurvedTrackGraphic leg = go.AddComponent<CurvedTrackGraphic>();
+                leg.raycastTarget = false;
+                leg.Sprite = routeHighlightSprite != null ? routeHighlightSprite : lineSprite;
+                leg.Thickness = track.Thickness + 2f * routeHighlightPadding;
+                leg.color = activeRouteHighlightColor;
+                leg.Fit = CurvedTrackGraphic.TileFit.Repeat;
+                leg.Follow = track;
+                leg.Reverse = track.From != pinA.PinRect;
+                leg.ScrollSpeed = routeScrollSpeed;
+                dynamicRouteLines.Add(go);
+                return;
+            }
+
             if (!stationScreenPositions.TryGetValue(aId, out Vector2 a)) return;
             if (!stationScreenPositions.TryGetValue(bId, out Vector2 b)) return;
             RectTransform line = UiBuilder.CreateLine("ActiveLeg", routeHighlightLayer, a, b,
@@ -443,6 +615,19 @@ namespace TrainIdle.Game.UI
                 if (img != null) img.sprite = highlight;
             }
             dynamicRouteLines.Add(line.gameObject);
+        }
+
+        private static string PairKey(string a, string b) => string.CompareOrdinal(a, b) <= 0 ? a + "|" + b : b + "|" + a;
+
+        /// <summary>A world position expressed as <paramref name="target"/>'s anchoredPosition.</summary>
+        private static Vector2 AnchoredIn(RectTransform target, Vector3 world)
+        {
+            RectTransform parent = target.parent as RectTransform;
+            if (parent == null) return target.InverseTransformPoint(world);
+            Vector2 local = parent.InverseTransformPoint(world);
+            Rect r = parent.rect;
+            Vector2 anchorRef = new Vector2(Mathf.Lerp(r.xMin, r.xMax, target.anchorMin.x), Mathf.Lerp(r.yMin, r.yMax, target.anchorMin.y));
+            return local - anchorRef;
         }
 
         private float lockVisualTimer;
@@ -472,29 +657,14 @@ namespace TrainIdle.Game.UI
             {
                 TrainStats stats = ctx.Fleet.GetStats(train);
                 float p = train.docked ? 0f : ctx.Fleet.GetNormalizedProgress(train);
-                string status;
-                if (train.docked && train.route.stops.Count > 0)
-                {
-                    string st = ctx.Network.Name(train.route.stops[Mathf.Clamp(train.stopIndex, 0, train.route.stops.Count - 1)]);
-                    status = $"Docked at {st} ({train.dockRemaining:F1}s)";
-                }
-                else if (train.route.stops.Count >= 2)
-                {
-                    string a = ctx.Network.Name(train.route.stops[train.stopIndex]).Split(' ')[0];
-                    string b = ctx.Network.Name(train.route.stops[train.nextStopIndex]).Split(' ')[0];
-                    status = $"{a} → {b} ({p * 100f:0}%, {UiFormat.Duration(ctx.Fleet.GetSecondsToNextStop(train))} left)";
-                }
-                else status = "No route";
-
-                BigNumber grossMin = ctx.Fleet.EstimateIncomePerMinute(train);
-                BigNumber wearMin = ctx.Fleet.EstimateMaintenanceCostPerMinute(train);
-
+                if (train.IsResting) p = (float)(1d - train.restRemaining / train.restTotal);
+                LineEstimate line = ctx.Fleet.EstimateLine(train);
                 closeUpInfoText.text =
-                    $"{train.name} — {status}\n" +
-                    $"Speed: {ctx.Fleet.GetCurrentSpeed(train):F1} / {ctx.Fleet.GetEffectiveMaxSpeed(train, stats):F1} u/s\n" +
-                    $"Condition: {train.condition * 100d:0}% (-{ctx.Fleet.GetWearSlowdown(train) * 100f:0}% speed)  AutoRepair: {(!ctx.Fleet.AutoRepairUnlocked ? "Locked" : (train.autoRepair ? "ON" : "OFF"))}\n" +
-                    $"Gross: +${grossMin}/m   Wear: -${wearMin}/m\n" +
-                    $"Passengers: {stats.PassengerCapacity:0} (x{stats.Comfort:F2})   Cargo: {stats.CargoCapacity:0}";
+                    $"<b>{train.name}</b>\n{UiFormat.TrainStatus(ctx, train)}\n" +
+                    $"Speed {ctx.Fleet.GetCurrentSpeed(train):F1} / {ctx.Fleet.GetEffectiveMaxSpeed(train, stats):F1}\n" +
+                    $"Condition {train.condition * 100d:0}%\n" +
+                    $"+${line.NetPerMinute}/min{(line.RestShare >= 0.005d ? $" · rests {line.RestShare * 100d:0}%" : "")}\n" +
+                    $"{stats.PassengerCapacity:0} seats (x{stats.Comfort:F2}) · {stats.CargoCapacity:0} cargo";
 
                 if (closeUpProgressBarFill != null)
                     closeUpProgressBarFill.anchorMax = new Vector2(Mathf.Clamp01(p), 1f);
@@ -504,8 +674,17 @@ namespace TrainIdle.Game.UI
         private readonly List<RectTransform> otherTrainMarkers = new List<RectTransform>();
         private readonly List<UnityEngine.UI.Image> attentionBadges = new List<UnityEngine.UI.Image>();
 
-        /// <summary>Sprite for the "needs attention" badge over train markers (WidgetHudBuilder sets it from UiTheme).</summary>
-        public void ConfigureAttentionBadge(Sprite badge) => attentionBadgeSprite = badge;
+        /// <summary>
+        /// Size of pins and trains on the small screen (1 = their prefab size), and the "needs attention" badge over a train:
+        /// sprite, size and where it sits (HUD builder).
+        /// </summary>
+        public void ConfigureMarkers(Sprite badge, float badgeSize, Vector2 badgeOffset, float markerSize)
+        {
+            attentionBadgeSprite = badge;
+            attentionBadgeSize = badgeSize;
+            attentionBadgeOffset = badgeOffset;
+            pinSize = markerSize;
+        }
 
         /// <summary>Pulsing badge above every train line with an urgent attention flag (Phase 6).</summary>
         private void UpdateAttentionBadges(GameContext ctx)
@@ -534,7 +713,9 @@ namespace TrainIdle.Game.UI
                 }
                 UnityEngine.UI.Image badge = attentionBadges[used++];
                 if (!badge.gameObject.activeSelf) badge.gameObject.SetActive(true);
-                badge.rectTransform.anchoredPosition = p + attentionBadgeOffset;
+                Vector3 size = MarkerScale;
+                if (badge.rectTransform.localScale != size) badge.rectTransform.localScale = size;
+                badge.rectTransform.anchoredPosition = p + attentionBadgeOffset * size.x;
                 Color c = badge.color;
                 c.a = pulse;
                 badge.color = c;
@@ -549,12 +730,27 @@ namespace TrainIdle.Game.UI
             pos = Vector2.zero;
             if (train == null || train.route == null || train.route.stops.Count == 0) return false;
             string fromId = train.route.stops[Mathf.Clamp(train.stopIndex, 0, train.route.stops.Count - 1)];
+            stationPinsById.TryGetValue(fromId, out MapStationPinView fromPin);
             if (train.docked || train.route.stops.Count < 2)
+            {
+                if (fromPin != null && trainMarker != null) { pos = AnchoredIn(trainMarker, fromPin.PinRect.position); return true; }
                 return stationScreenPositions.TryGetValue(fromId, out pos);
+            }
             string toId = train.route.stops[Mathf.Clamp(train.nextStopIndex, 0, train.route.stops.Count - 1)];
+            float progress = ctx.Fleet.GetNormalizedProgress(train);
+
+            // Ride along the curved track when there is one.
+            if (trainMarker != null && fromPin != null &&
+                trackByPair.TryGetValue(PairKey(fromId, toId), out CurvedTrackGraphic curve) && curve != null)
+            {
+                bool forward = curve.From == fromPin.PinRect;
+                pos = AnchoredIn(trainMarker, curve.GetWorldPointAt(forward ? progress : 1f - progress));
+                return true;
+            }
+
             if (!stationScreenPositions.TryGetValue(fromId, out Vector2 a) ||
                 !stationScreenPositions.TryGetValue(toId, out Vector2 b)) return false;
-            pos = Vector2.Lerp(a, b, ctx.Fleet.GetNormalizedProgress(train));
+            pos = Vector2.Lerp(a, b, progress);
             return true;
         }
 

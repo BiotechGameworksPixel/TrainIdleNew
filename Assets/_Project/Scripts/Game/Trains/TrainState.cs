@@ -23,7 +23,15 @@ namespace TrainIdle.Game
         public string locomotiveId;
         public int locomotiveLevel;
         public List<WagonState> wagons = new List<WagonState>();
+        /// <summary>The stops it drives along right now: its line, or the way to the start of a new one (<see cref="toStart"/>).</summary>
         public RouteData route = new RouteData();
+
+        // On the way to the first stop of a new line
+        public bool toStart;
+        /// <summary>The trip under way still carries the passengers and freight of the line before.</summary>
+        public bool toStartLoaded;
+        /// <summary>The line that begins when it gets there.</summary>
+        public RouteData nextRoute = new RouteData();
 
         // Motion
         public int stopIndex;
@@ -34,8 +42,14 @@ namespace TrainIdle.Game
         public double segmentTime;
         public float legSpeedFactor = 1f;
 
-        // Wear & Maintenance (trains never break down: wear only slows them, down to the Condition Floor)
+        // Wear & rest (trains never break down: wear only slows them, down to the Condition Floor, and at the ends of the line they rest)
         public double condition = 1d;
+        /// <summary>Seconds of rest left (0 = not resting).</summary>
+        public double restRemaining;
+        public double restTotal;
+        /// <summary>Condition it arrived with.</summary>
+        public double restFrom;
+        /// <summary>Auto-Repair: shorter rests for a fee.</summary>
         public bool autoRepair;
         public double overhaulDistanceRemaining;
         public BigNumber lifetimeMaintenanceSpent;
@@ -50,6 +64,8 @@ namespace TrainIdle.Game
         public BigNumber lifetimeEarnings;
         public BigNumber lastTripIncome;
         public int tripsCompleted;
+
+        public bool IsResting => docked && restRemaining > 0d;
     }
 
     public readonly struct SetWallStatus
@@ -119,24 +135,6 @@ namespace TrainIdle.Game
     }
 
 
-    public readonly struct TrainRepaired
-    {
-        public readonly int TrainId;
-        public readonly BigNumber Cost;
-        public readonly bool WasOverhaul;
-        public readonly bool WasAuto;
-
-        public TrainRepaired(int trainId, BigNumber cost, bool wasOverhaul, bool wasAuto)
-        {
-            TrainId = trainId;
-            Cost = cost;
-            WasOverhaul = wasOverhaul;
-            WasAuto = wasAuto;
-        }
-    }
-
-    /// <summary>Composition, maintenance, route or train list changed (UI should rebuild).</summary>
-    /// <summary>The HUD's current train changed (strip, map and train panels follow it).</summary>
     public readonly struct SelectedTrainChanged
     {
         public readonly int TrainId;
@@ -148,6 +146,22 @@ namespace TrainIdle.Game
     {
         public readonly int TrainId;
         public TrainCreated(int trainId) { TrainId = trainId; }
+    }
+
+    /// <summary>A line got a new locomotive (old one traded in; wagons that no longer fit were sold).</summary>
+    public readonly struct TrainLocomotiveReplaced
+    {
+        public readonly int TrainId;
+        public readonly string OldLocomotiveId;
+        public readonly string NewLocomotiveId;
+        public TrainLocomotiveReplaced(int trainId, string oldId, string newId) { TrainId = trainId; OldLocomotiveId = oldId; NewLocomotiveId = newId; }
+    }
+
+    /// <summary>A train line was retired (sold).</summary>
+    public readonly struct TrainRetired
+    {
+        public readonly int TrainId;
+        public TrainRetired(int trainId) { TrainId = trainId; }
     }
 
     public readonly struct FleetChanged

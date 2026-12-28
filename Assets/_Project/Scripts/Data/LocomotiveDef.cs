@@ -13,8 +13,17 @@ namespace TrainIdle.Data
         [SerializeField] private LocomotiveRole role;
 
         [Header("Pixel Art & Scene Visuals")]
-        [Tooltip("Side-view pixel-art sprite rendered in the bottom train strip.")]
+        [Tooltip("Side-view pixel-art sprite rendered in the bottom train strip (the first animation frame when Look has frames).")]
         [SerializeField] private Sprite sideViewSprite;
+        [Tooltip("Frames (animated wheels), how they play, raise and join offset. Easiest: Tech Tree Designer ▸ select the box ▸ Look.")]
+        [SerializeField] private TrainSpriteLook look = new TrainSpriteLook();
+        [Tooltip("Where chimney smoke starts, in sprite pixels from the sprite's bottom-left. (-1, -1) = use Smoke Emitter Offset.")]
+        [SerializeField] private Vector2 smokePointPx = new Vector2(-1f, -1f);
+        [Tooltip("How much this locomotive shakes: 0 = not at all (bullet train), 1 = normal, 2 = double. Multiplies the vibration.")]
+        [SerializeField, Range(0f, 2f)] private float shakeAmount = 1f;
+        [Tooltip("Off = the shared vibration in TrainLook. On = this locomotive's own vibration below.")]
+        [SerializeField] private bool customVibration;
+        [SerializeField] private TrainVibration vibration = new TrainVibration();
         [Tooltip("Optional custom prefab override (must have LocomotiveVisualView). Leave empty to use PF_LocomotiveView.")]
         [SerializeField] private GameObject visualPrefabOverride;
         [Tooltip("On-screen size in reference UI pixels (1920x1080 canvas).")]
@@ -63,12 +72,38 @@ namespace TrainIdle.Data
         [SerializeField, Min(0f)] private float maintenanceRate = 1f;
         [Tooltip("Lowest condition this locomotive can wear down to (0.3-0.6). Higher = sturdier: a train at its floor keeps running, just slower.")]
         [SerializeField, Range(0.3f, 0.6f)] private float conditionFloor = 0.4f;
+        [Tooltip("Minutes it rests at the end of its line when it arrives at 40% condition (twice as worn = four times as long). " +
+                 "Levels shorten it as they make it faster. 0 = GameBalance ▸ Rest Minutes.")]
+        [SerializeField, Min(0f)] private float restMinutes;
         [Tooltip("Additional stat modifiers granted by this locomotive.")]
         [SerializeField] private List<StatModifier> modifiers = new List<StatModifier>();
 
         public TrainSetDef Set => set;
         public LocomotiveRole Role => role;
-        public Sprite SideViewSprite => sideViewSprite;
+        /// <summary>Still sprite: the first animation frame, else the side-view sprite.</summary>
+        public Sprite SideViewSprite => look != null && look.FirstFrame != null ? look.FirstFrame : sideViewSprite;
+        public TrainSpriteLook Look => look ??= new TrainSpriteLook();
+        public bool HasSmokePoint => smokePointPx.x >= 0f && smokePointPx.y >= 0f;
+        public Vector2 SmokePointPx => smokePointPx;
+        public bool CustomVibration => customVibration;
+        /// <summary>0 = no shaking, 1 = normal, 2 = double (multiplies the vibration).</summary>
+        public float ShakeAmount => Mathf.Clamp(shakeAmount, 0f, 2f);
+        public void SetShakeAmount(float v) => shakeAmount = Mathf.Clamp(v, 0f, 2f);
+        public TrainVibration Vibration => vibration ??= new TrainVibration();
+
+        /// <summary>The vibration this locomotive uses (its own or the shared default).</summary>
+        public TrainVibration VibrationOrDefault(TrainLookDef shared) =>
+            customVibration ? Vibration : (shared != null ? shared : TrainLookDef.Default).defaultVibration;
+
+        /// <summary>Editor helper: replace the frames (the first also becomes the side-view sprite).</summary>
+        public void SetFrames(IList<Sprite> frames)
+        {
+            Look.frames = frames != null ? new List<Sprite>(frames) : new List<Sprite>();
+            if (Look.FirstFrame != null) sideViewSprite = Look.FirstFrame;
+        }
+
+        public void SetSmokePointPx(Vector2 p) => smokePointPx = p;
+        public void SetCustomVibration(bool on) => customVibration = on;
         public GameObject VisualPrefabOverride => visualPrefabOverride;
         public Vector2 VisualSize => visualSize.sqrMagnitude > 1f ? visualSize : new Vector2(132f, 76f);
         public Color VisualTint => visualTint;
@@ -95,6 +130,7 @@ namespace TrainIdle.Data
         public UpgradeCostCurve UpgradeCost => upgradeCost;
         public float MaintenanceRate => maintenanceRate;
         public float ConditionFloor => Mathf.Clamp(conditionFloor, 0.3f, 0.6f);
+        public float RestMinutes => restMinutes;
         public IReadOnlyList<StatModifier> Modifiers => modifiers;
 
         /// <summary>True if this locomotive can run in a region of the given biome.</summary>

@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using TrainIdle.Data;
 using UnityEngine;
 
@@ -17,16 +18,16 @@ namespace TrainIdle.Game.UI
         [SerializeField] private RectTransform pinRect;
         [SerializeField] private UnityEngine.UI.Button pinButton;
         [SerializeField] private UnityEngine.UI.Image pinIconImage;
-        [SerializeField] private UnityEngine.UI.Text cityNameLabel;
+        [SerializeField] private TMP_Text cityNameLabel;
 
         public StationDef Station => station;
         public RectTransform PinRect => pinRect != null ? pinRect : (RectTransform)transform;
         public UnityEngine.UI.Button PinButton => pinButton;
         public UnityEngine.UI.Image PinIconImage => pinIconImage;
-        public UnityEngine.UI.Text CityNameLabel => cityNameLabel;
+        public TMP_Text CityNameLabel => cityNameLabel;
 
         public void ConfigureReferences(StationDef def, RectTransform rect,
-            UnityEngine.UI.Button btn, UnityEngine.UI.Image icon, UnityEngine.UI.Text lbl)
+            UnityEngine.UI.Button btn, UnityEngine.UI.Image icon, TMP_Text lbl)
         {
             station = def;
             pinRect = rect;
@@ -65,9 +66,9 @@ namespace TrainIdle.Game.UI
             lastTownLevel = townLevel;
             if (cityNameLabel == null || station == null) return;
             if (!string.IsNullOrEmpty(lockTag))
-                cityNameLabel.text = $"{station.DisplayName} ({lockTag})";
+                cityNameLabel.text = $"{station.DisplayName}\n({lockTag})";
             else
-                cityNameLabel.text = townLevel > 0 ? $"{station.DisplayName} [Lv.{townLevel}]" : station.DisplayName;
+                cityNameLabel.text = townLevel > 0 ? $"{station.DisplayName}\nLv.{townLevel}" : station.DisplayName;
         }
 
         private bool dimmed;

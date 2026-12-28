@@ -97,7 +97,7 @@ namespace TrainIdle.EditorTools
             wagon3Field = MakeObjectField<WagonDef>("Wagon Slot 3 (Optional)", null);
             trackField = MakeObjectField<TrackDef>("Benchmark Track", defaultTrack);
 
-            autoRepairToggle = new Toggle("Auto-Repair (unlocked) in Playthrough Sim") { value = true };
+            autoRepairToggle = new Toggle("Auto-Repair (shorter rests)") { value = true };
 
             configBox.Add(balanceField);
             configBox.Add(locoField);
@@ -217,18 +217,19 @@ namespace TrainIdle.EditorTools
                 }
 
                 TrainStats stats = TrainStats.Calculate(loco, lv, wagons, states, bal);
-                TravelProfile profile = new TravelProfile(track.Length, stats.MaxSpeed, stats.Acceleration);
-                double legCycleTime = profile.TotalTime + bal.dockSeconds;
-
-                // Evaluate single-leg payout using the same formula as FleetManager
+                // Same formulas as the game: there and back on this track, with a rest at both ends.
                 FleetManager evaluator = new FleetManager(null, bal, null, new Wallet());
+                TravelProfile profile = evaluator.MakeProfile(track.Length, stats.MaxSpeed, stats.Acceleration);
+                double arrivesAt = Mathf.Max(stats.ConditionFloor, 1f - (float)(track.Length * evaluator.GetBaseWearPerUnit(stats)));
+                double fullRest = evaluator.GetRestSeconds(stats, arrivesAt, false);
+                double rest = autoRepairToggle.value ? evaluator.GetRestSeconds(stats, arrivesAt, true) : fullRest;
+                double legCycleTime = profile.TotalTime + System.Math.Max(bal.dockSeconds, rest);
+
                 double legPayout = evaluator.CalculateTripIncome(stats, track.Length, track.StationB, track.Scenic).ToDouble();
                 double tripsPerMin = legCycleTime > 1e-6 ? 60d / legCycleTime : 0d;
                 double grossMin = legPayout * tripsPerMin + stats.PassiveIncomePerSecond * stats.MoneyMultiplier * 60d;
 
-                double wearPerMin = track.Length * bal.wearPerDistanceUnit * stats.MaintenanceRate * tripsPerMin;
-                double fullRepair = bal.baseRepairFee + invested * bal.repairCostPerInvestedMoney;
-                double wearCostMin = fullRepair * wearPerMin * (autoRepairToggle.value ? bal.autoRepairCostMultiplier : 1f);
+                double wearCostMin = grossMin * bal.autoRepairPrice * (fullRest - rest) / legCycleTime;
                 double netMin = grossMin - wearCostMin;
 
                 double nextStepCost = 0d;
@@ -383,13 +384,8 @@ namespace TrainIdle.EditorTools
                 fleet.Simulate(dt);
                 elapsed += dt;
 
-                // Manual players repair when the train sits at its Condition Floor.
-                if (!autoRepairToggle.value && train.docked && train.condition <= fleet.GetConditionFloor(train) + 1e-3)
-                    fleet.TryRepairTrain(train.id, out _);
-
-                // Greedy upgrader: buy cheapest available upgrade whenever we keep a small repair buffer
-                BigNumber repairBuffer = fleet.GetRepairCost(train) + new BigNumber(simBal.baseRepairFee);
-                TryBuyCheapestUpgrade(fleet, wallet, train, repairBuffer);
+                // Greedy upgrader: buys the cheapest upgrade as soon as it can.
+                TryBuyCheapestUpgrade(fleet, wallet, train, BigNumber.Zero);
 
                 if (fleet.GetSetWallStatus(train).IsEntireTrainAtCap)
                     break;

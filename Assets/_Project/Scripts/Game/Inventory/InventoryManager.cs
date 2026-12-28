@@ -434,9 +434,10 @@ namespace TrainIdle.Game
             return true;
         }
 
-        public long StoreAllMaterialsFromTrain(TrainState train, out string summary)
+        /// <param name="anywhere">Also while travelling (used when a line is retired or gets a new locomotive).</param>
+        public long StoreAllMaterialsFromTrain(TrainState train, out string summary, bool anywhere = false)
         {
-            if (train == null || !train.docked)
+            if (train == null || (!train.docked && !anywhere))
             {
                 summary = "Train must be docked at a station to unload into Universal Storage.";
                 return 0L;

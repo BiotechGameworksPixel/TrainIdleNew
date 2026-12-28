@@ -148,14 +148,8 @@ namespace TrainIdle.Tests
                 Bal.wagonWearPerSlot = 0f; // simplify analytic checks unless specified
                 Bal.wornThreshold = 0.5f;
                 Bal.speedLossPerConditionLost = 0.5f;
-                Bal.baseRepairFee = 10d;
-                Bal.repairCostPerInvestedMoney = 0.10f;
-                Bal.emergencyRepairMultiplier = 1.40f;
-                Bal.autoRepairCostMultiplier = 0.50f;
-                Bal.autoRepairTriggerCondition = 0.85f;
+                Bal.restMinutes = 0f; // these tests look at wear alone; resting is in LineTests
                 Bal.autoRepairUnlockedAtStart = true;
-                Bal.overhaulCostMultiplier = 1.50f;
-                Bal.overhaulBuffDistance = 200f;
                 Bal.overhaulSpeedBonus = 0.20f;
                 Bal.overhaulWearMultiplier = 0.50f;
                 Bal.scenicComfortBonus = 0.40f;
@@ -243,31 +237,6 @@ namespace TrainIdle.Tests
         }
 
         [Test]
-        public void Maintenance_RepairWhileTravellingCostsMoreThanDocked_AndResumesExactPosition()
-        {
-            Rig rig = new Rig(wearRate: 0.004f);
-            rig.Fleet.EnsureStarterFleet(grantStartingMoney: true);
-            rig.Wallet.Add(new BigNumber(500d));
-            TrainState train = rig.Fleet.Trains[0];
-
-            // Halfway along the first 100u leg (accel 0..2s covers 10u, then 40u of cruise by t=6s).
-            rig.Fleet.Simulate(6d);
-            Assert.IsFalse(train.docked);
-            Assert.AreEqual(0.50f, rig.Fleet.GetNormalizedProgress(train), 1e-3f);
-            Assert.AreEqual(0.80d, train.condition, 1e-6d);
-
-            BigNumber travellingCost = rig.Fleet.GetRepairCost(train);
-            train.docked = true;
-            BigNumber dockedCost = rig.Fleet.GetRepairCost(train);
-            train.docked = false;
-            Assert.Greater(travellingCost.ToDouble(), dockedCost.ToDouble() * 1.30d);
-
-            Assert.IsTrue(rig.Fleet.TryRepairTrain(train.id, out string err), err);
-            Assert.AreEqual(1d, train.condition, 1e-6d);
-            Assert.AreEqual(0.50f, rig.Fleet.GetNormalizedProgress(train), 1e-3f);
-        }
-
-        [Test]
         public void Maintenance_OverhaulGrantsSpeedBonusAndHalvesWear()
         {
             Rig normal = new Rig(wearRate: 0.002f);
@@ -276,7 +245,7 @@ namespace TrainIdle.Tests
 
             Rig tuned = new Rig(wearRate: 0.002f);
             tuned.Fleet.EnsureStarterFleet();
-            tuned.Wallet.Add(new BigNumber(500d));
+            tuned.Wallet.Add(new BigNumber(1e6));
             Assert.IsTrue(tuned.Fleet.TryOverhaulTrain(tuned.Fleet.Trains[0].id, out _));
             tuned.Fleet.Simulate(12d);
 
@@ -284,22 +253,6 @@ namespace TrainIdle.Tests
             // Tuned is faster (+20% speed => arrived earlier) AND lost half wear per unit!
             Assert.AreEqual(0.80f, normal.Fleet.Trains[0].condition, 1e-4f);
             Assert.AreEqual(0.90f, tuned.Fleet.Trains[0].condition, 1e-4f);
-        }
-
-        [Test]
-        public void Maintenance_AutoRepairKeepsTrainAboveTriggerDuringLongIdleRun()
-        {
-            Rig rig = new Rig(wearRate: 0.003f);
-            rig.Fleet.EnsureStarterFleet(grantStartingMoney: true);
-            TrainState train = rig.Fleet.Trains[0];
-            Assert.IsTrue(rig.Fleet.SetAutoRepair(train.id, enabled: true));
-
-            rig.Fleet.Simulate(3600d); // 1 full hour unattended
-
-            Assert.Greater(train.tripsCompleted, 100);
-            Assert.Greater(train.lifetimeMaintenanceSpent.ToDouble(), 0d);
-            // One 100u leg wears 30%, so after any dock the train was repaired back up from <85%.
-            Assert.Greater(train.condition, 0.85d - 0.30d - 1e-6d);
         }
 
         [Test]
@@ -316,26 +269,12 @@ namespace TrainIdle.Tests
             Assert.IsFalse(train.autoRepair);
 
             fleet.UnlockAutoRepair();
-            Assert.IsTrue(fleet.SetAutoRepair(train.id, enabled: true));
+            Assert.IsTrue(train.autoRepair, "unlocking switches it on");
 
             FleetManager restored = new FleetManager(rig.Db, rig.Bal, rig.Net, rig.Wallet, rig.Dev);
             restored.Restore(fleet.Capture());
             Assert.IsTrue(restored.AutoRepairUnlocked);
             Assert.IsTrue(restored.Trains[0].autoRepair);
-        }
-
-        [Test]
-        public void Maintenance_AutoRepairChargesHalfOfDockedRepair()
-        {
-            Rig rig = new Rig(wearRate: 0.004f);
-            rig.Fleet.EnsureStarterFleet();
-            TrainState train = rig.Fleet.Trains[0];
-            train.docked = true;
-            train.condition = 0.6d;
-
-            double normal = rig.Fleet.GetRepairCost(train).ToDouble();
-            double auto = rig.Fleet.GetRepairCost(train, isAutoStationRepair: true).ToDouble();
-            Assert.AreEqual(normal * 0.5d, auto, 1e-6d);
         }
 
         [Test]

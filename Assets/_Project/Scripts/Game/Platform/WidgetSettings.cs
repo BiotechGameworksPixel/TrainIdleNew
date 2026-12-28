@@ -27,6 +27,95 @@ namespace TrainIdle.Game
     /// <summary>How much the scenery behind the train moves (desktop companions shouldn't distract).</summary>
     public enum BackgroundMotion { Full, Calm, Still }
 
+    /// <summary>What a message is about, so each kind can be switched off on its own (Settings ▸ Notifications).</summary>
+    public enum NotifyKind
+    {
+        /// <summary>Feedback on something you just clicked (always shown).</summary>
+        Feedback,
+        /// <summary>Money floating up from the train at each station.</summary>
+        Arrivals,
+        Research,
+        LevelUps,
+        Contracts,
+        Salvage,
+        /// <summary>A line needs you (worn, idle, full hold).</summary>
+        Attention,
+        /// <summary>New stations, welfare and town levels, new sets.</summary>
+        World,
+        WelcomeBack
+    }
+
+    /// <summary>A saved pop-up panel position (anchored position in design pixels).</summary>
+    [Serializable]
+    public sealed class PanelLayout
+    {
+        public string id = "";
+        public float x;
+        public float y;
+    }
+
+    /// <summary>A global shortcut: modifiers + one key ("W", "5", "F8").</summary>
+    [Serializable]
+    public sealed class Hotkey
+    {
+        public bool ctrl = true;
+        public bool alt = true;
+        public bool shift;
+        public string key = "";
+
+        public Hotkey() { }
+        public Hotkey(string key, bool ctrl = true, bool alt = true, bool shift = false)
+        {
+            this.key = key; this.ctrl = ctrl; this.alt = alt; this.shift = shift;
+        }
+
+        public bool IsSet => !string.IsNullOrEmpty(key);
+        public bool HasModifier => ctrl || alt || shift;
+
+        public override string ToString()
+        {
+            if (!IsSet) return "Not set";
+            string s = "";
+            if (ctrl) s += "Ctrl + ";
+            if (alt) s += "Alt + ";
+            if (shift) s += "Shift + ";
+            return s + key;
+        }
+
+        public bool SameAs(Hotkey o) => o != null && IsSet && o.IsSet && ctrl == o.ctrl && alt == o.alt && shift == o.shift &&
+                                         string.Equals(key, o.key, StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>Keys a hotkey may use: A–Z, 0–9 and F1–F24.</summary>
+        public static bool IsValidKey(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return false;
+            if (key.Length == 1) return (key[0] >= 'A' && key[0] <= 'Z') || (key[0] >= '0' && key[0] <= '9');
+            if (key[0] != 'F' || !int.TryParse(key.Substring(1), out int f)) return false;
+            return f >= 1 && f <= 24;
+        }
+
+        /// <summary>Windows virtual-key code for <see cref="key"/> (0 if invalid).</summary>
+        public int VirtualKey
+        {
+            get
+            {
+                if (!IsValidKey(key)) return 0;
+                if (key.Length == 1) return key[0]; // 'A'..'Z' = 0x41.., '0'..'9' = 0x30..
+                return 0x70 + int.Parse(key.Substring(1)) - 1; // F1 = 0x70
+            }
+        }
+
+        public Hotkey Clone() => new Hotkey(key, ctrl, alt, shift);
+    }
+
+    /// <summary>One rebindable in-game shortcut (Settings ▸ Controls, see <see cref="KeyBindings"/>).</summary>
+    [Serializable]
+    public sealed class KeyBindingEntry
+    {
+        public string action;
+        public string key;
+    }
+
     /// <summary>
     /// Player settings for the desktop widget: window, size &amp; position, look, notifications, performance,
     /// audio, game and hotkeys. Saved as JSON next to the save file (settings.json), separate from game progress.
@@ -34,7 +123,7 @@ namespace TrainIdle.Game
     [Serializable]
     public sealed class WidgetSettings
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 3;
         public int version = CurrentVersion;
 
         // ---- Window
@@ -50,6 +139,23 @@ namespace TrainIdle.Game
         public string monitorDevice = "";
         /// <summary>Click-through everywhere except the window controls (unlock: button, tray or hotkey).</summary>
         public bool locked;
+        /// <summary>While a fullscreen app (game, video, presentation) is in front: no messages, no sound, low frame rate.</summary>
+        public bool quietWhenFullscreen = true;
+        /// <summary>Also hide the widget completely while a fullscreen app is in front (comes back by itself).</summary>
+        public bool hideWhenFullscreen;
+
+        // ---- Panels (pop-up windows)
+        /// <summary>Several panels can be open side by side; off = opening one closes the others.</summary>
+        public bool allowMultiplePanels = true;
+        /// <summary>Panels open where you last dragged them.</summary>
+        public bool rememberPanelPositions = true;
+        /// <summary>Dragged panels snap to the screen edges, the top of the dock and each other.</summary>
+        public bool snapPanels = true;
+        /// <summary>Clicking anywhere outside the widget (your desktop, another app) closes the open panels.</summary>
+        public bool closePanelsOnClickOutside;
+        /// <summary>Esc closes the panel on top (when the game has focus).</summary>
+        public bool escClosesPanels = true;
+        public System.Collections.Generic.List<PanelLayout> panelLayouts = new System.Collections.Generic.List<PanelLayout>();
 
         // ---- Size & position
         public WidgetScaleBasis scaleBasis = WidgetScaleBasis.WindowsScaling;
@@ -65,24 +171,46 @@ namespace TrainIdle.Game
         public int idleOpacityPercent = 45;
         public int idleDelaySeconds = 10;
         public BackgroundMotion backgroundMotion = BackgroundMotion.Full;
+        /// <summary>How big the scenery, track and train are drawn in the strip (percent). 0 = the game's default.</summary>
+        public int sceneZoomPercent;
+        /// <summary>Accessibility: no train shake, no bobbing pickups, no rising pop-ups.</summary>
+        public bool reduceMotion;
 
         // ---- Notifications
         public bool toasts = true;
         public float toastSeconds = 4.5f;
         public bool windowsNotificationsWhenHidden = true;
         public bool flashTaskbarOnAttention = true;
+        public bool notifyArrivals = true;
+        public bool notifyResearch = true;
+        public bool notifyLevelUps = true;
+        public bool notifyContracts = true;
+        public bool notifySalvage = true;
+        public bool notifyAttention = true;
+        public bool notifyWorld = true;
+        public bool notifyWelcomeBack = true;
+        /// <summary>Every day between these local hours: no messages, no sound, low frame rate (like quiet mode).</summary>
+        public bool quietHours;
+        public int quietFrom = 22;   // local hour, inclusive
+        public int quietTo = 8;      // local hour, exclusive
 
         // ---- Performance
         /// <summary>Frames per second while you use the widget (0 = monitor refresh rate).</summary>
         public int activeFps = 60;
         /// <summary>Frames per second when the mouse is elsewhere, or the widget is hidden.</summary>
         public int idleFps = 30;
+        /// <summary>On a laptop running on battery, always use the idle frame rate.</summary>
+        public bool batterySaver = true;
 
         // ---- Audio (master applies now; music / effects are stored for when audio arrives)
         public int masterVolume = 80;
         public int musicVolume = 70;
         public int effectsVolume = 80;
         public bool muteWhenHidden = true;
+        /// <summary>Silence while a fullscreen app is in front (part of quiet mode).</summary>
+        public bool muteWhenFullscreen = true;
+        /// <summary>Silence while you're not using the widget (the game isn't focused and the mouse is elsewhere).</summary>
+        public bool muteInBackground;
 
         // ---- Game
         public NumberNotation numberFormat = NumberNotation.Suffixes;
@@ -90,12 +218,30 @@ namespace TrainIdle.Game
 
         // ---- Hotkeys
         public bool globalHotkeys = true;
+        public Hotkey hotkeyShowHide = new Hotkey("W");
+        public Hotkey hotkeyLock = new Hotkey("L");
+        public Hotkey hotkeyAlwaysOnTop = new Hotkey("T");
+        /// <summary>Closes every open panel (works while another app has focus).</summary>
+        public Hotkey hotkeyClosePanels = new Hotkey("");
+
+        // ---- Controls (in-game shortcuts while the game has focus; empty = the defaults in KeyBindings)
+        public System.Collections.Generic.List<KeyBindingEntry> keyBindings = new System.Collections.Generic.List<KeyBindingEntry>();
+
+        /// <summary>True while quiet hours are on and the local time is inside them (wraps past midnight).</summary>
+        public bool InQuietHours(DateTime localNow)
+        {
+            if (!quietHours || quietFrom == quietTo) return false;
+            int h = localNow.Hour;
+            return quietFrom < quietTo ? h >= quietFrom && h < quietTo : h >= quietFrom || h < quietTo;
+        }
 
         public static readonly int[] UiSizeSteps = { 50, 60, 70, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250 };
         public static readonly int[] WidthSteps = { 50, 60, 70, 75, 80, 90, 100 };
         public static readonly int[] LiftSteps = { 0, 4, 8, 16, 24, 32, 48, 64, 96, 128, 192 };
         public static readonly int[] OpacitySteps = { 30, 40, 50, 60, 70, 80, 90, 100 };
         public static readonly int[] IdleDelaySteps = { 3, 5, 10, 20, 30, 60 };
+        /// <summary>Scene zoom choices in percent; 0 = the game's default.</summary>
+        public static readonly int[] SceneZoomSteps = { 0, 100, 125, 150, 175, 200, 250 };
         public static readonly int[] ActiveFpsSteps = { 30, 60, 90, 120, 144, 0 };
         public static readonly int[] IdleFpsSteps = { 5, 10, 15, 20, 30, 60 };
         public static readonly int[] AutosaveSteps = { 15, 30, 60, 120, 300 };
@@ -119,14 +265,63 @@ namespace TrainIdle.Game
             effectsVolume = Mathf.Clamp(effectsVolume, 0, 100);
             autosaveSeconds = Mathf.Clamp(autosaveSeconds, 5, 3600);
             if (monitorDevice == null) monitorDevice = "";
+            if (panelLayouts == null) panelLayouts = new System.Collections.Generic.List<PanelLayout>();
+            panelLayouts.RemoveAll(l => l == null || string.IsNullOrEmpty(l.id) || float.IsNaN(l.x) || float.IsNaN(l.y));
+            hotkeyShowHide = SanitizeHotkey(hotkeyShowHide, "W");
+            hotkeyLock = SanitizeHotkey(hotkeyLock, "L");
+            hotkeyAlwaysOnTop = SanitizeHotkey(hotkeyAlwaysOnTop, "T");
+            hotkeyClosePanels = SanitizeHotkey(hotkeyClosePanels, "");
             if (!Enum.IsDefined(typeof(WidgetDisplayMode), displayMode)) displayMode = WidgetDisplayMode.DesktopWidget;
             if (!Enum.IsDefined(typeof(WidgetAlignment), alignment)) alignment = WidgetAlignment.Center;
             if (!Enum.IsDefined(typeof(WidgetScaleBasis), scaleBasis)) scaleBasis = WidgetScaleBasis.WindowsScaling;
             if (!Enum.IsDefined(typeof(BackgroundMotion), backgroundMotion)) backgroundMotion = BackgroundMotion.Full;
+            if (Array.IndexOf(SceneZoomSteps, sceneZoomPercent) < 0) sceneZoomPercent = 0;
+            quietFrom = ((quietFrom % 24) + 24) % 24;
+            quietTo = ((quietTo % 24) + 24) % 24;
+            if (keyBindings == null) keyBindings = new System.Collections.Generic.List<KeyBindingEntry>();
+            keyBindings.RemoveAll(k => k == null || string.IsNullOrEmpty(k.action));
             if (!Enum.IsDefined(typeof(NumberNotation), numberFormat)) numberFormat = NumberNotation.Suffixes;
             // No tray icon = nowhere to come back from a hidden window, so the taskbar button stays.
             if (!trayIcon) { showInTaskbar = true; minimizeToTray = false; }
             version = CurrentVersion;
+        }
+
+        /// <summary>Missing (old file) → default; a bare letter without Ctrl/Alt/Shift would fire while typing → cleared.</summary>
+        private static Hotkey SanitizeHotkey(Hotkey h, string defaultKey)
+        {
+            if (h == null) return new Hotkey(defaultKey);
+            if (h.key == null) h.key = "";
+            h.key = h.key.Trim().ToUpperInvariant();
+            if (h.IsSet && (!Hotkey.IsValidKey(h.key) || (!h.HasModifier && h.key[0] != 'F'))) h.key = "";
+            return h;
+        }
+
+        public PanelLayout GetPanelLayout(string id) =>
+            panelLayouts != null ? panelLayouts.Find(l => l != null && l.id == id) : null;
+
+        public void SetPanelLayout(string id, float x, float y)
+        {
+            PanelLayout l = GetPanelLayout(id);
+            if (l == null) { l = new PanelLayout { id = id }; panelLayouts.Add(l); }
+            l.x = Mathf.Round(x);
+            l.y = Mathf.Round(y);
+        }
+
+        /// <summary>Is this kind of message switched on? Feedback on your own clicks always is.</summary>
+        public bool Allows(NotifyKind kind)
+        {
+            switch (kind)
+            {
+                case NotifyKind.Arrivals: return notifyArrivals;
+                case NotifyKind.Research: return notifyResearch;
+                case NotifyKind.LevelUps: return notifyLevelUps;
+                case NotifyKind.Contracts: return notifyContracts;
+                case NotifyKind.Salvage: return notifySalvage;
+                case NotifyKind.Attention: return notifyAttention;
+                case NotifyKind.World: return notifyWorld;
+                case NotifyKind.WelcomeBack: return notifyWelcomeBack;
+                default: return true;
+            }
         }
 
         public WidgetSettings Clone() => JsonUtility.FromJson<WidgetSettings>(JsonUtility.ToJson(this));
@@ -231,7 +426,11 @@ namespace TrainIdle.Game
             {
                 string dir = Path.GetDirectoryName(FilePath);
                 if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-                File.WriteAllText(FilePath, JsonUtility.ToJson(Current, true));
+                // Write a temporary file and swap it in, so a crash mid-write can't leave a half-written settings.json.
+                string tmp = FilePath + ".tmp";
+                File.WriteAllText(tmp, JsonUtility.ToJson(Current, true));
+                if (File.Exists(FilePath)) File.Replace(tmp, FilePath, null);
+                else File.Move(tmp, FilePath);
             }
             catch (Exception e)
             {

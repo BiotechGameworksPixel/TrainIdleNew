@@ -1,99 +1,137 @@
+using System;
+using TMPro;
 using UnityEngine;
 
 namespace TrainIdle.Data
 {
+    /// <summary>The three looks of something clickable: at rest, mouse over it, held down.</summary>
+    [Serializable]
+    public struct UiStates
+    {
+        public Sprite normal;
+        public Sprite hover;
+        public Sprite pressed;
+
+        public bool IsSet => normal != null;
+    }
+
     /// <summary>
-    /// Every sprite slot and colour used by the widget UI, in one asset (Assets/_Project/Data/UiTheme.asset).
-    /// Each slot points at its own PNG under Assets/_Project/Art/UI/Theme/, so art can be swapped per slot:
-    /// replace the PNG, or point the slot at a different sprite. Nothing in the UI draws itself in code.
-    /// Builder: TrainIdle ▸ UI ▸ Rebuild Widget UI.
+    /// Every sprite slot and colour of the widget UI, in one asset (Assets/_Project/Data/UiTheme.asset).
+    /// The slots point at the kit in Assets/_Project/Art/UINew (one art pixel = 2 UI units, so the sheets import at
+    /// 50 pixels per unit) and at UINew/Extras for the few pieces the kit doesn't have yet.
+    /// Swap art either way: draw over the PNG, or point a slot at another sprite and run
+    /// TrainIdle ▸ UI ▸ Rebuild Widget UI (the prefabs keep their own copy of each sprite, so you can also just
+    /// change it in the prefab).
     /// </summary>
     [CreateAssetMenu(menuName = "TrainIdle/UI Theme", fileName = "UiTheme")]
     public class UiTheme : ScriptableObject
     {
-        [Header("Panels")]
+        [Header("Pixel size")]
+        [Tooltip("Pixels Per Unit Multiplier of every kit image, the same number as on an Image. Lower = bigger pixels. " +
+                 "Icons, buttons, rails and windows are sized to match: change it, then run TrainIdle ▸ UI ▸ Rebuild Widget UI.")]
+        [Range(0.4f, 1.5f)] public float pixelsPerUnitMultiplier = 0.8f;
+
+        /// <summary>
+        /// UI units per art pixel of the kit: the canvas counts 100 pixels per unit, the sheets are imported at 50, so
+        /// one art pixel is 2 units at a multiplier of 1 and 2.5 at 0.8.
+        /// </summary>
+        public float ArtPixel => 2f / Mathf.Max(0.1f, pixelsPerUnitMultiplier);
+
+        [Header("Window")]
+        [Tooltip("UIBase: icon plate top left, title band, content area.")]
         public Sprite panelFrame;
-        public Sprite panelInset;
-        public Sprite panelTitleTab;
-        public Sprite panelCloseButton;
-        public Sprite toastBackground;
+        public UiStates closeButton;
+        [Tooltip("Copper plate with screws: money on the map, lane titles, messages.")]
+        public Sprite namePlate;
 
         [Header("Buttons")]
-        public Sprite buttonPrimary;
-        public Sprite buttonSecondary;
-        public Sprite buttonDanger;
-        public Sprite buttonAccent;
-        public Sprite buttonDisabled;
+        [Tooltip("Buy, upgrade, claim, apply.")]
+        public UiStates buttonGo;
+        [Tooltip("Everyday buttons.")]
+        public UiStates buttonNeutral;
+        [Tooltip("Opens something: research, other panels, the chosen tab.")]
+        public UiStates buttonOpen;
+        [Tooltip("Remove, sell, cancel.")]
+        public UiStates buttonDanger;
+        [Tooltip("The big orange one: a panel's main action. Drawn 19 art pixels high and at least 49 wide.")]
+        public UiStates buttonMain;
+        [Tooltip("Shown when a button can't be pressed right now.")]
+        public Sprite buttonOff;
+        [Tooltip("Square button: rails, map zoom, window buttons.")]
+        public UiStates squareButton;
+        public UiStates arrowLeft;
+        public UiStates arrowRight;
 
-        [Header("Left rail (global)")]
-        public Sprite railFrame;
-        public Sprite railButton;
-        public Sprite railButtonActive;
+        [Header("Checkbox, slider, scrollbar")]
+        public Sprite checkboxOff;
+        public Sprite checkboxOn;
+        [Tooltip("Knob on a slider (the slider's track is the empty bar, its filled part the bar fill).")]
+        public UiStates sliderKnob;
+        public Sprite scrollTrack;
+        public UiStates scrollHandle;
+
+        [Header("Bars")]
+        public Sprite barEmpty;
+        public Sprite barFill;
+        public Sprite barFillGood;
+        public Sprite barFillInfo;
+        public Sprite barFillBad;
+        [Tooltip("Small line across a bar (cargo limit, condition floor).")]
+        public Sprite barTick;
+
+        [Header("Lists")]
+        public Sprite row;
+        public Sprite rowHighlight;
+        [Tooltip("Plate behind a row's icon.")]
+        public Sprite iconPlate;
+        [Tooltip("White ring: picked or under the mouse.")]
+        public Sprite outline;
+        public Sprite badge;
+        [Tooltip("A 7 pixel badge: over a train on the map that needs attention.")]
+        public Sprite badgeSmall;
+
+        [Header("Icons")]
         public Sprite iconProfile;
         public Sprite iconShop;
         public Sprite iconQuests;
         public Sprite iconSettings;
-
-        [Header("Window controls (desktop widget)")]
-        [Tooltip("Hide the widget (to the tray / taskbar).")]
-        public Sprite iconHide;
-        [Tooltip("Lock: click-through everywhere except these buttons.")]
-        public Sprite iconLock;
-        [Tooltip("Pin: always on top.")]
-        public Sprite iconPin;
-
-        [Header("Train rail (current train)")]
+        public Sprite iconMap;
+        public Sprite iconLines;
         public Sprite iconInventory;
-        public Sprite iconTrain;
-        public Sprite iconFreeSlot;
-        public Sprite iconSwitchTrain;
-        public Sprite badge;
-
-        [Header("Research / tech tree")]
         public Sprite iconResearch;
-        [Tooltip("Small arrow on the Fleet rail button: cycles to the next train line.")]
-        public Sprite iconCycleTrain;
-        [Tooltip("Box frame per state: locked (or silhouette), available, researching, researched.")]
-        public Sprite techCardLocked;
-        public Sprite techCardAvailable;
-        public Sprite techCardResearching;
-        public Sprite techCardResearched;
-        [Tooltip("Outline drawn over the selected box.")]
-        public Sprite techCardSelected;
-        [Tooltip("Required-prerequisite line, highlighted line (parent researched), and 'any of' (dotted, tiled) line.")]
-        public Sprite techConnector;
-        public Sprite techConnectorActive;
-        public Sprite techConnectorAnyOf;
-        [Tooltip("Frame around an era (like HOI4's 'Jet Engines' box). Tinted per era.")]
-        public Sprite techEraFrame;
-        [Tooltip("Column header behind each lane title. Tinted per lane.")]
-        public Sprite techLaneHeader;
 
-        [Header("Lists, slots & bars")]
-        public Sprite listRow;
-        public Sprite listRowHighlight;
-        public Sprite itemSlot;
-        public Sprite barBackground;
-        public Sprite barFillCondition;
-        public Sprite barFillProgress;
-        public Sprite barFillDeliveries;
-        public Sprite barFillMaterials;
-        public Sprite barFillOverload;
-        public Sprite barMarker;
+        [Header("Small signs")]
+        public Sprite signPlus;
+        public Sprite signMinus;
+        public Sprite signFit;
+        public Sprite signHide;
+        public Sprite signLock;
+        public Sprite signPin;
 
-        [Header("Map device")]
-        public Sprite mapRouteIcon;
-        public Sprite mapMoneyTab;
-        public Sprite mapScreen;
+        [Header("Console (bottom right) and left post")]
+        [Tooltip("Column behind the rail buttons. The left rail uses it mirrored.")]
+        public Sprite consoleRail;
+        [Tooltip("Control panel column.")]
+        public Sprite consoleControl;
+        [Tooltip("The map device.")]
+        public Sprite consoleMap;
+        [Tooltip("The same device with a see-through screen, drawn over the map so its corners stay clean.")]
+        public Sprite consoleMapRim;
+        [Tooltip("Only the screen's rim, see-through inside: frame of the big map.")]
+        public Sprite consoleScreen;
+
+        [Header("Tech tree")]
+        public Sprite techPlate;
+        [Tooltip("Line to a model you can't reach yet, line from a researched one, and the dashed 'any of these' line.")]
+        public Sprite pipe;
+        public Sprite pipeLit;
+        public Sprite pipeDotted;
+        [Tooltip("Frame round an era. Tinted per era.")]
+        public Sprite eraFrame;
+
+        [Header("Map lines")]
         public Sprite mapTrackLine;
         public Sprite mapRouteHighlight;
-
-        [Header("Control panel (decoration for now)")]
-        public Sprite controlPanelBody;
-        public Sprite controlPanelSlider;
-        public Sprite controlPanelLamp;
-        public Sprite controlPanelGauge;
-        public Sprite controlPanelLever;
 
         [Header("World strip & backdrop")]
         public Sprite stripBottomBar;
@@ -101,11 +139,32 @@ namespace TrainIdle.Data
         public Sprite skyStar;
 
         [Header("Text")]
-        public Font font;
-        public Color textMain = new Color(0.95f, 0.93f, 0.90f, 1f);
-        public Color textMuted = new Color(0.81f, 0.78f, 0.85f, 1f);
-        public Color textAccent = new Color(1.00f, 0.76f, 0.48f, 1f);
-        public Color textGood = new Color(0.55f, 0.86f, 0.60f, 1f);
-        public Color textBad = new Color(1.00f, 0.60f, 0.54f, 1f);
+        [Tooltip("TextMeshPro font of titles, headings, names, buttons and plates. To use another pixel font: TrainIdle ▸ UI ▸ Pixel Font.")]
+        public TMP_FontAsset font;
+        [Tooltip("The same font with a dark shadow below right: light text on buttons and metal.")]
+        public Material fontEdge;
+        [Tooltip("The same font with a dark line all around: text straight on the scenery or the map.")]
+        public Material fontOutline;
+        [Tooltip("TextMeshPro font of descriptions, values, hints and messages: a thinner one. Empty = the font above.")]
+        public TMP_FontAsset textFont;
+        public Material textFontEdge;
+        public Material textFontOutline;
+        [Tooltip("Normal text: size of one font pixel in art pixels of the kit. 0.67 is exactly 2 screen pixels where the kit has 3.")]
+        [Range(0.25f, 2f)] public float textPixel = 2f / 3f;
+        [Tooltip("Window titles: size of one font pixel in art pixels. 1 = the same pixels as the kit.")]
+        [Range(0.25f, 2f)] public float titlePixel = 1f;
+        [Tooltip("On the paper-coloured surfaces.")]
+        public Color textMain = new Color32(0x2E, 0x1E, 0x29, 0xFF);
+        public Color textMuted = new Color32(0x40, 0x2D, 0x37, 0xFF);
+        public Color textAccent = new Color32(0x6A, 0x2A, 0x12, 0xFF);
+        [Tooltip("On buttons, metal plates and the console.")]
+        public Color textLight = new Color32(0xFF, 0xFA, 0xF0, 0xFF);
+        public Color textLightMuted = new Color32(0xE6, 0xDC, 0xE4, 0xFF);
+        [Tooltip("Edge behind light text.")]
+        public Color textEdge = new Color32(0x24, 0x18, 0x26, 0xFF);
+        [Tooltip("On a button that can't be pressed.")]
+        public Color textOff = new Color32(0x5F, 0x4A, 0x48, 0xFF);
+        [Tooltip("On the copper name plate.")]
+        public Color textOnPlate = new Color32(0x2A, 0x12, 0x18, 0xFF);
     }
 }

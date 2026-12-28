@@ -19,11 +19,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 00dc7549fc653ed40bc8c341f9be285d, type: 2}
   starterRouteFrom: {fileID: 11400000, guid: 684fed6509a2c8142863a302bead25c0, type: 2}
   starterRouteTo: {fileID: 11400000, guid: 79233ceab3e5c1f49b9cf9f3a525b0b8, type: 2}
+  trainLook: {fileID: 11400000, guid: 0676879979562af4d9ecc953743c7d5a, type: 2}
   passengerFarePerUnit: 0.00625
   scenicComfortBonus: 0.35
   cargoRatePerUnit: 0.0045
   defaultDelivery: {fileID: 11400000, guid: 8b4a35c0477397545b01a8bf70ff2bca, type: 2}
   dockSeconds: 8
+  arrivalBrakeSeconds: 4
   speedPerLevel: 0.1
   capacityPerLevel: 0.16
   sellRefund: 0.5
@@ -40,14 +42,15 @@ MonoBehaviour:
   wagonWearPerSlot: 0.06
   speedLossPerConditionLost: 0.5
   wornThreshold: 0.75
-  baseRepairFee: 12
-  repairCostPerInvestedMoney: 0.12
-  emergencyRepairMultiplier: 1.35
-  autoRepairCostMultiplier: 0.5
-  autoRepairTriggerCondition: 0.85
+  restMinutes: 20
+  finishRestPrice: 0.8
+  autoRepairRestTime: 0.5
+  autoRepairPrice: 0.4
   autoRepairUnlockedAtStart: 0
-  overhaulCostMultiplier: 1.55
-  overhaulBuffDistance: 30000
+  stationBonusMax: 0.6
+  stationBonusStep: 0.35
+  overhaulMinutes: 30
+  overhaulPriceMinutes: 5
   overhaulSpeedBonus: 0.12
   overhaulWearMultiplier: 0.5
   overloadBufferRatio: 0.1
@@ -57,5 +60,15 @@ MonoBehaviour:
   travelEventIntervalSeconds: 150
   travelEventExpirySeconds: 60
   salvageTravelSecondsPerRoll: 90
+  previewUnlockAll: 1
+  awayRewards:
+  - hours: 0
+    pace: 1
+  - hours: 2
+    pace: 1
+  - hours: 8
+    pace: 0.5
+  - hours: 24
+    pace: 0
   newLineBonusPeak: 1
   newLineBonusSeconds: 10800

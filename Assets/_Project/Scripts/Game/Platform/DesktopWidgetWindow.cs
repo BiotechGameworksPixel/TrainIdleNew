@@ -37,7 +37,7 @@ namespace TrainIdle.Game
         [SerializeField] private float activeGraceSeconds = 3f;
 
         private const int MenuToggleVisible = 1, MenuLock = 2, MenuTopmost = 3, MenuWidgetMode = 4, MenuSettings = 5, MenuQuit = 9;
-        private const int VK_CONTROL = 0x11, VK_MENU = 0x12, VK_W = 0x57, VK_L = 0x4C, VK_T = 0x54;
+        private const int VK_CONTROL = 0x11, VK_MENU = 0x12, VK_SHIFT = 0x10, VK_LBUTTON = 0x01;
 
         private IWidgetWindowAdapter adapter;
         private WidgetWindowSnapshot originalWindow;
@@ -58,11 +58,39 @@ namespace TrainIdle.Game
         private List<WidgetMonitor> monitors = new List<WidgetMonitor>();
         private int lastUrgent;
         private float lastNotificationTime = -999f;
-        private bool hotkeyW, hotkeyL, hotkeyT;
+        private readonly Dictionary<string, bool> hotkeyHeld = new Dictionary<string, bool>();
         private string startupError;
+        private bool fullscreenApp;
+        private bool hiddenForFullscreen;
+        private float fullscreenPollTimer;
+        private bool leftWasDown;
+        private Action<Hotkey> hotkeyCapture;
+        private bool captureWaitRelease;
 
         /// <summary>Raised when hidden / locked / mode / topmost change (HUD buttons and Settings refresh).</summary>
         public event Action StateChanged;
+        /// <summary>A left click landed outside the widget (desktop, another app, or empty space in the window).</summary>
+        public event Action ClickedOutside;
+        /// <summary>The "close all panels" hotkey was pressed.</summary>
+        public event Action ClosePanelsRequested;
+
+        /// <summary>
+        /// Set while the player drags a panel: the whole window keeps taking the mouse even when the cursor leaves the
+        /// panel, so a fast drag never falls through to the desktop.
+        /// </summary>
+        public bool PointerCaptured { get; set; }
+
+        /// <summary>Extra interactive areas drawn outside uGUI (e.g. the F1 debug menu): screen point (bottom-left) → clickable?</summary>
+        public static Func<Vector2, bool> ExtraInteractive;
+
+        /// <summary>A fullscreen app is in front and quiet mode is on: no messages, no sound, low frame rate.</summary>
+        public bool IsQuiet => (fullscreenApp && WidgetSettingsStore.Current.quietWhenFullscreen) || InQuietHours;
+
+        /// <summary>Settings ▸ Notifications ▸ Quiet hours is on and it's that time of day now.</summary>
+        public bool InQuietHours => WidgetSettingsStore.Current.InQuietHours(DateTime.Now);
+        public bool FullscreenAppInFront => fullscreenApp;
+        public bool OnBattery => SystemInfo.batteryStatus == BatteryStatus.Discharging;
+        public bool IsCapturingHotkey => hotkeyCapture != null;
 
         public bool IsOverlayActive => isOverlayActive;
         public bool IsHidden => hidden;
@@ -166,10 +194,13 @@ namespace TrainIdle.Game
             WidgetSettings s = WidgetSettingsStore.Current;
             if (!nativeReady && adapter.IsAvailable) InitializeNative(s);
 
+            PollFullscreen(s);
             HandleHotkeys(s);
             HandleTray();
             UpdatePointer();
+            DetectClickOutside();
             UpdateFrameRate(s);
+            ApplyRuntimeSettings(s); // volume follows quiet hours / background / hidden every frame
 
             if (nativeReady && isOverlayActive)
             {
@@ -292,7 +323,30 @@ namespace TrainIdle.Game
 
         private void ApplyRuntimeSettings(WidgetSettings s)
         {
-            AudioListener.volume = hidden && s.muteWhenHidden ? 0f : s.masterVolume / 100f;
+            bool background = !Application.isFocused && !pointerOver && !PointerCaptured;
+            bool mute = (hidden && s.muteWhenHidden) || (fullscreenApp && s.quietWhenFullscreen && s.muteWhenFullscreen) ||
+                        InQuietHours || (s.muteInBackground && background);
+            float volume = mute ? 0f : s.masterVolume / 100f;
+            if (!Mathf.Approximately(AudioListener.volume, volume)) AudioListener.volume = volume;
+        }
+
+        // ================================================================== Quiet mode (fullscreen apps)
+
+        private void PollFullscreen(WidgetSettings s)
+        {
+            fullscreenPollTimer -= Time.unscaledDeltaTime;
+            if (fullscreenPollTimer > 0f) return;
+            fullscreenPollTimer = 1f;
+            bool now = false;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if (isOverlayActive) now = Win32Desktop.IsForegroundFullscreen();
+#endif
+            if (now == fullscreenApp) return;
+            fullscreenApp = now;
+            if (now && s.hideWhenFullscreen && !hidden) { SetHidden(true); hiddenForFullscreen = true; }
+            else if (!now && hiddenForFullscreen) { hiddenForFullscreen = false; SetHidden(false); }
+            ApplyRuntimeSettings(s);
+            StateChanged?.Invoke();
         }
 
         private void SyncStartWithWindows(WidgetSettings s, bool userChanged)
@@ -309,9 +363,9 @@ namespace TrainIdle.Game
         // ================================================================== Show / hide / lock / mode
 
         /// <summary>Hides the widget (to the tray, or minimized to the taskbar without a tray icon). Ctrl+Alt+W brings it back.</summary>
-        public void Hide() => SetHidden(true);
-        public void Show() => SetHidden(false);
-        public void ToggleVisible() => SetHidden(!hidden);
+        public void Hide() { hiddenForFullscreen = false; SetHidden(true); }
+        public void Show() { hiddenForFullscreen = false; SetHidden(false); }
+        public void ToggleVisible() { hiddenForFullscreen = false; SetHidden(!hidden); }
 
         private void SetHidden(bool value)
         {
@@ -366,7 +420,7 @@ namespace TrainIdle.Game
         public void NotifyFromGame(string message)
         {
             WidgetSettings s = WidgetSettingsStore.Current;
-            if (string.IsNullOrEmpty(message) || !s.windowsNotificationsWhenHidden) return;
+            if (string.IsNullOrEmpty(message) || !s.windowsNotificationsWhenHidden || IsQuiet) return;
             bool away = hidden || (nativeReady && (adapter.IsMinimized || !adapter.IsVisible));
             if (!away || Time.unscaledTime - lastNotificationTime < 15f) return;
             lastNotificationTime = Time.unscaledTime;
@@ -382,6 +436,7 @@ namespace TrainIdle.Game
             lastUrgent = urgentCount;
             if (!rose) return;
             WidgetSettings s = WidgetSettingsStore.Current;
+            if (!s.notifyAttention || IsQuiet) return;
             if (s.flashTaskbarOnAttention && nativeReady && !adapter.IsForeground && (s.showInTaskbar || !isOverlayActive))
                 adapter.Flash(3);
             if (hidden) NotifyFromGame(urgentCount == 1 ? "A train needs your attention." : $"{urgentCount} trains need your attention.");
@@ -420,9 +475,9 @@ namespace TrainIdle.Game
                 WidgetSettings s = WidgetSettingsStore.Current;
                 int chosen = Win32TrayIcon.ShowMenu(new[]
                 {
-                    new TrayMenuItem { Id = MenuToggleVisible, Text = hidden ? "Show widget\tCtrl+Alt+W" : "Hide widget\tCtrl+Alt+W" },
-                    new TrayMenuItem { Id = MenuLock, Text = "Lock (click-through)\tCtrl+Alt+L", Checked = s.locked },
-                    new TrayMenuItem { Id = MenuTopmost, Text = "Always on top\tCtrl+Alt+T", Checked = s.alwaysOnTop },
+                    new TrayMenuItem { Id = MenuToggleVisible, Text = (hidden ? "Show widget" : "Hide widget") + MenuKey(s, s.hotkeyShowHide) },
+                    new TrayMenuItem { Id = MenuLock, Text = "Lock (click-through)" + MenuKey(s, s.hotkeyLock), Checked = s.locked },
+                    new TrayMenuItem { Id = MenuTopmost, Text = "Always on top" + MenuKey(s, s.hotkeyAlwaysOnTop), Checked = s.alwaysOnTop },
                     new TrayMenuItem { Id = MenuWidgetMode, Text = "Desktop widget mode", Checked = s.displayMode == WidgetDisplayMode.DesktopWidget },
                     new TrayMenuItem { Id = MenuSettings, Text = "Settings…" },
                     TrayMenuItem.Line,
@@ -452,28 +507,104 @@ namespace TrainIdle.Game
 
         // ================================================================== Hotkeys
 
+        private static string MenuKey(WidgetSettings s, Hotkey h) =>
+            s.globalHotkeys && h != null && h.IsSet ? "\t" + h.ToString().Replace(" + ", "+") : "";
+
         private void HandleHotkeys(WidgetSettings s)
         {
             Keyboard kb = Keyboard.current;
+            if (hotkeyCapture != null) { PollHotkeyCapture(kb); return; }
             if (kb != null && kb.f11Key.wasPressedThisFrame) ToggleOverlayMode();
             if (!s.globalHotkeys) return;
 
-            bool ctrlAlt, w, l, t;
+            if (Pressed("show", s.hotkeyShowHide, kb)) ToggleVisible();
+            if (Pressed("lock", s.hotkeyLock, kb)) ToggleLocked();
+            if (Pressed("top", s.hotkeyAlwaysOnTop, kb)) ToggleAlwaysOnTop();
+            if (Pressed("close", s.hotkeyClosePanels, kb)) ClosePanelsRequested?.Invoke();
+        }
+
+        /// <summary>True on the frame the combination goes down (edge, not while held).</summary>
+        private bool Pressed(string id, Hotkey h, Keyboard kb)
+        {
+            bool down = h != null && h.IsSet && IsHotkeyDown(h, kb);
+            hotkeyHeld.TryGetValue(id, out bool was);
+            hotkeyHeld[id] = down;
+            return down && !was;
+        }
+
+        private static bool IsHotkeyDown(Hotkey h, Keyboard kb)
+        {
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            ctrlAlt = Win32Desktop.IsKeyDown(VK_CONTROL) && Win32Desktop.IsKeyDown(VK_MENU);
-            w = ctrlAlt && Win32Desktop.IsKeyDown(VK_W);
-            l = ctrlAlt && Win32Desktop.IsKeyDown(VK_L);
-            t = ctrlAlt && Win32Desktop.IsKeyDown(VK_T);
+            if (h.ctrl != Win32Desktop.IsKeyDown(VK_CONTROL)) return false;
+            if (h.alt != Win32Desktop.IsKeyDown(VK_MENU)) return false;
+            if (h.shift != Win32Desktop.IsKeyDown(VK_SHIFT)) return false;
+            int vk = h.VirtualKey;
+            return vk != 0 && Win32Desktop.IsKeyDown(vk);
 #else
-            ctrlAlt = kb != null && kb.ctrlKey.isPressed && kb.altKey.isPressed;
-            w = ctrlAlt && kb.wKey.isPressed;
-            l = ctrlAlt && kb.lKey.isPressed;
-            t = ctrlAlt && kb.tKey.isPressed;
+            if (kb == null) return false;
+            if (h.ctrl != kb.ctrlKey.isPressed || h.alt != kb.altKey.isPressed || h.shift != kb.shiftKey.isPressed) return false;
+            Key key = ToInputKey(h.key);
+            return key != Key.None && kb[key].isPressed;
 #endif
-            if (w && !hotkeyW) ToggleVisible();
-            if (l && !hotkeyL) ToggleLocked();
-            if (t && !hotkeyT) ToggleAlwaysOnTop();
-            hotkeyW = w; hotkeyL = l; hotkeyT = t;
+        }
+
+        /// <summary>"W" → Key.W, "5" → Key.Digit5, "F8" → Key.F8.</summary>
+        public static Key ToInputKey(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return Key.None;
+            string name = key.Length == 1 && key[0] >= '0' && key[0] <= '9' ? "Digit" + key : key;
+            return Enum.TryParse(name, true, out Key k) ? k : Key.None;
+        }
+
+        /// <summary>
+        /// Waits for the next key combination (Settings ▸ Hotkeys ▸ Change) and hands it to <paramref name="done"/>;
+        /// Esc cancels (null). Works even while another app has focus.
+        /// </summary>
+        public void BeginHotkeyCapture(Action<Hotkey> done)
+        {
+            hotkeyCapture = done;
+            captureWaitRelease = true;
+        }
+
+        public void CancelHotkeyCapture()
+        {
+            Action<Hotkey> cb = hotkeyCapture;
+            hotkeyCapture = null;
+            cb?.Invoke(null);
+        }
+
+        private void PollHotkeyCapture(Keyboard kb)
+        {
+            List<string> keys = new List<string>();
+            for (char c = 'A'; c <= 'Z'; c++) keys.Add(c.ToString());
+            for (char c = '0'; c <= '9'; c++) keys.Add(c.ToString());
+            for (int f = 1; f <= 12; f++) keys.Add("F" + f);
+
+            bool escape, ctrl, alt, shift;
+            string pressed = null;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            escape = Win32Desktop.IsKeyDown(0x1B);
+            ctrl = Win32Desktop.IsKeyDown(VK_CONTROL); alt = Win32Desktop.IsKeyDown(VK_MENU); shift = Win32Desktop.IsKeyDown(VK_SHIFT);
+            foreach (string k in keys) if (Win32Desktop.IsKeyDown(new Hotkey(k).VirtualKey)) { pressed = k; break; }
+#else
+            if (kb == null) return;
+            escape = kb.escapeKey.isPressed;
+            ctrl = kb.ctrlKey.isPressed; alt = kb.altKey.isPressed; shift = kb.shiftKey.isPressed;
+            foreach (string k in keys) { Key key = ToInputKey(k); if (key != Key.None && kb[key].isPressed) { pressed = k; break; } }
+#endif
+            // Don't take the click / key that started the capture.
+            if (captureWaitRelease)
+            {
+                if (pressed == null && !escape) captureWaitRelease = false;
+                return;
+            }
+            if (escape) { CancelHotkeyCapture(); return; }
+            if (pressed == null) return;
+            if (!ctrl && !alt && !shift && pressed[0] != 'F') return; // a bare letter would fire while typing
+            Action<Hotkey> cb = hotkeyCapture;
+            hotkeyCapture = null;
+            foreach (string id in new List<string>(hotkeyHeld.Keys)) hotkeyHeld[id] = true; // don't fire it right away
+            cb?.Invoke(new Hotkey(pressed, ctrl, alt, shift));
         }
 
         // ================================================================== Pointer, idle, frame rate
@@ -505,9 +636,24 @@ namespace TrainIdle.Game
             lastPointer = pos;
         }
 
+        /// <summary>Raises <see cref="ClickedOutside"/> when the left button goes down away from the widget.</summary>
+        private void DetectClickOutside()
+        {
+            bool down;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            down = isOverlayActive ? Win32Desktop.IsKeyDown(VK_LBUTTON) : (Mouse.current != null && Mouse.current.leftButton.isPressed);
+#else
+            down = Mouse.current != null && Mouse.current.leftButton.isPressed;
+#endif
+            bool pressedNow = down && !leftWasDown;
+            leftWasDown = down;
+            if (pressedNow && !pointerOver && !PointerCaptured && !hidden) ClickedOutside?.Invoke();
+        }
+
         private void UpdateFrameRate(WidgetSettings s)
         {
-            bool active = !hidden && (pointerOver || SecondsSinceActivity < activeGraceSeconds || (!isOverlayActive && Application.isFocused));
+            bool active = !hidden && !IsQuiet && !(s.batterySaver && OnBattery) &&
+                          (pointerOver || PointerCaptured || SecondsSinceActivity < activeGraceSeconds || (!isOverlayActive && Application.isFocused));
             int fps = active ? s.activeFps : s.idleFps;
             if (hidden) fps = Mathf.Min(fps, 10);
             if (fps <= 0) fps = Mathf.Max(30, Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value));
@@ -519,9 +665,12 @@ namespace TrainIdle.Game
         /// <summary>True when a screen point (bottom-left origin, pixels) is over something clickable.</summary>
         public bool IsPointInInteractiveWidget(Vector2 screenPos)
         {
+            if (PointerCaptured && !hidden && !IsLocked) return true;
             if (screenPos.x < 0f || screenPos.y < 0f || screenPos.x > Screen.width || screenPos.y > Screen.height) return false;
+            if (ExtraInteractive != null && ExtraInteractive(screenPos)) return true;
             if (Contains(alwaysRegions, screenPos)) return true;
             if (hidden || IsLocked) return false;
+            if (PointerCaptured) return true;
             if (hitRegions.Count > 0) return Contains(hitRegions, screenPos);
 
             float nx = screenPos.x / Mathf.Max(1f, Screen.width);
@@ -550,6 +699,12 @@ namespace TrainIdle.Game
             {
                 targetCamera.clearFlags = CameraClearFlags.SolidColor;
                 targetCamera.backgroundColor = transparentBg ? new Color(0f, 0f, 0f, 0f) : simulatedDesktopColor;
+                if (transparentBg)
+                {
+                    // From WidgetKit: the see-through window blends premultiplied alpha; HDR / MSAA buffers break it.
+                    if (targetCamera.allowHDR) targetCamera.allowHDR = false;
+                    if (targetCamera.allowMSAA) targetCamera.allowMSAA = false;
+                }
             }
             if (simulatedDesktopBackdrop != null) simulatedDesktopBackdrop.SetActive(!transparentBg);
         }

@@ -233,6 +233,7 @@ namespace TrainIdle.Tests
             // Docked at StA (supplies Lumber, weight 1): full 20/20 normal capacity loaded with Lumber
             Assert.AreEqual(20L, InventoryManager.GetTrainCargoAmount(train, "lumber"));
             BigNumber fullIncomePerMin = rig.Fleet.EstimateIncomePerMinute(train);
+            train.autoStoreMaterialsAtStop = false; // this is about what happens when materials stay aboard
 
             // Simulate departing and completing 1 leg to StB (dockRemaining=0.5 + travel=12 => 13s)
             rig.Fleet.Simulate(13.0d);

@@ -377,6 +377,55 @@ namespace TrainIdle.Game
 
         /// <summary>True while the key is held down, wherever the focus is.</summary>
         public static bool IsKeyDown(int virtualKey) => (GetAsyncKeyState(virtualKey) & 0x8000) != 0;
+
+        // ---- Fullscreen detection (quiet mode)
+
+        [StructLayout(LayoutKind.Sequential)] private struct RECT { public int Left, Top, Right, Bottom; }
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MONITORINFO { public int cbSize; public RECT rcMonitor; public RECT rcWork; public int dwFlags; }
+
+        [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")] private static extern IntPtr GetShellWindow();
+        [DllImport("user32.dll")] private static extern IntPtr GetDesktopWindow();
+        [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+        [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr hWnd, int flags);
+        [DllImport("user32.dll")] private static extern bool GetMonitorInfoW(IntPtr monitor, ref MONITORINFO info);
+        [DllImport("user32.dll")] private static extern int GetWindowThreadProcessId(IntPtr hWnd, out int processId);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassNameW(IntPtr hWnd, StringBuilder name, int max);
+        [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hWnd);
+
+        /// <summary>
+        /// True when another program's window covers a whole monitor (a game, a fullscreen video, a presentation).
+        /// The desktop itself and our own window never count.
+        /// </summary>
+        private static int ownPid;
+
+        public static bool IsForegroundFullscreen()
+        {
+            if (Application.isEditor) return false;
+            try
+            {
+                IntPtr fg = GetForegroundWindow();
+                if (fg == IntPtr.Zero || fg == GetShellWindow() || fg == GetDesktopWindow() || !IsWindowVisible(fg)) return false;
+                GetWindowThreadProcessId(fg, out int pid);
+                if (ownPid == 0) ownPid = System.Diagnostics.Process.GetCurrentProcess().Id;
+                if (pid == ownPid) return false;
+                StringBuilder cls = new StringBuilder(64);
+                GetClassNameW(fg, cls, cls.Capacity);
+                string c = cls.ToString();
+                if (c == "WorkerW" || c == "Progman" || c == "Shell_TrayWnd") return false;
+                if (!GetWindowRect(fg, out RECT w)) return false;
+                IntPtr mon = MonitorFromWindow(fg, 2 /* MONITOR_DEFAULTTONEAREST */);
+                MONITORINFO mi = new MONITORINFO { cbSize = Marshal.SizeOf(typeof(MONITORINFO)) };
+                if (!GetMonitorInfoW(mon, ref mi)) return false;
+                return w.Left <= mi.rcMonitor.Left && w.Top <= mi.rcMonitor.Top &&
+                       w.Right >= mi.rcMonitor.Right && w.Bottom >= mi.rcMonitor.Bottom;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
     }
 }
 #endif
