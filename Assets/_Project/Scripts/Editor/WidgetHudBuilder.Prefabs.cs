@@ -486,6 +486,7 @@ namespace TrainIdle.EditorTools
                 theme.row, theme.rowHighlight, theme.arrowRight.normal, theme.arrowRight.pressed);
             row.ConfigureSizes(U, P(height), P(20f), titleLine, P(3f), P(iconSlot), P(6f), P(20f), P(99f), P(16f));
             row.ConfigureButtons(P(36f), P(28f), P(56f));
+            row.ConfigureTooltip(go.AddComponent<UiTooltipTarget>());
             // What an ordinary row shows: icon, texts, bar, one button.
             b.gameObject.SetActive(false);
             toggle.gameObject.SetActive(false);
@@ -502,9 +503,9 @@ namespace TrainIdle.EditorTools
             Place(rt, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, P(RailWidth, RailHeight));
             (WidgetPanelId id, Sprite icon, string name)[] buttons =
             {
-                (WidgetPanelId.Profile, theme.iconProfile, "ProfileButton"),
+                (WidgetPanelId.Quests, theme.iconQuests, "QuestsButton"),      // the star
                 (WidgetPanelId.Shop, theme.iconShop, "ShopButton"),
-                (WidgetPanelId.Quests, theme.iconQuests, "QuestsButton"),
+                (WidgetPanelId.Profile, theme.iconProfile, "ProfileButton"),   // the conductor's cap
                 (WidgetPanelId.Settings, theme.iconSettings, "SettingsButton"),
             };
             for (int i = 0; i < buttons.Length; i++)
@@ -748,6 +749,7 @@ namespace TrainIdle.EditorTools
         {
             panel.Configure(title, close, left, right);
             title.text = panel.Title;
+            AddHelp(rt, panel);
             SerializedObject so = new SerializedObject(panel);
             SerializedProperty dh = so.FindProperty("dragHandle");
             if (dh == null) return;
@@ -890,12 +892,12 @@ namespace TrainIdle.EditorTools
             else
             {
                 Place(track.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), Vector2.zero, P(4f, 0f));
-                handle = MakeImage("Handle", track.rectTransform, theme.scrollHandle.normal, false, raycast: true);
-                Place(handle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, P(16f, 10f));
+                handle = MakeImage("Handle", track.rectTransform, theme.sliderKnob.normal, false, raycast: true);
+                Place(handle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, P(10f, 10f));
             }
             UiScrollbar sb = bar.gameObject.AddComponent<UiScrollbar>();
             sb.Configure(scroll, track.rectTransform, handle.rectTransform, parts.gameObject, horizontal, P(horizontal ? GutterBelow : Gutter), U);
-            SwapSprites(sb, handle, horizontal ? theme.sliderKnob : theme.scrollHandle);
+            SwapSprites(sb, handle, theme.sliderKnob);
             bar.gameObject.AddComponent<UiDragCapture>();
         }
 
@@ -972,7 +974,7 @@ namespace TrainIdle.EditorTools
             }
 
             Text status = MakeText("Status", rt, "", Normal, theme.textMuted, TextAnchor.MiddleRight);
-            Place(status.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), P(-24f, -3f), P(-(TabsLeft + 3f * (TabWidth + 2f) + 4f + 24f), 12f)); // right of three tabs
+            Place(status.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), P(-43f, -3f), P(-(TabsLeft + 3f * (TabWidth + 2f) + 4f + 43f), 12f)); // right of three tabs, left of the i
             status.OneLine(cut: true);
 
             RectTransform grid = MakeList("TreeGrid", body, vertical: true, horizontal: true, out UnityEngine.UI.ScrollRect scroll, out RectTransform content);

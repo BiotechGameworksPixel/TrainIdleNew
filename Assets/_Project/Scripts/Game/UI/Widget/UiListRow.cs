@@ -28,6 +28,8 @@ namespace TrainIdle.Game.UI
         [Tooltip("Makes the whole row clickable when a click action is set.")]
         [SerializeField] private Button rowButton;
         [SerializeField] private UiHoverOutline hoverOutline;
+        [Tooltip("Text that comes up when the mouse stays on the row.")]
+        [SerializeField] private UiTooltipTarget tooltip;
         [Tooltip("Arrow at the right end of a row that opens something.")]
         [SerializeField] private Image openArrow;
         [Tooltip("Icon and texts: faded on a locked row. The buttons stay clear, you can still press them.")]
@@ -44,7 +46,7 @@ namespace TrainIdle.Game.UI
         [SerializeField] private float artPixel = 2f;
         [Tooltip("Lowest height of a row with an icon, a button or a bar. Rows with more text grow.")]
         [SerializeField] private float rowHeight = 60f;
-        [Tooltip("Lowest height of a row that only has text, or text with a checkbox, arrows or a slider.")]
+        [Tooltip("Lowest height of a row that only has text, or text with a checkbox, arrows or a slider, or a lone title with buttons.")]
         [SerializeField] private float plainRowHeight = 46f;
         [SerializeField] private float titleHeight = 18f;
         [Tooltip("Room under the text for the bar, while the bar shows.")]
@@ -77,13 +79,15 @@ namespace TrainIdle.Game.UI
             toggleSlotWidth = toggleSlot; stepperSlotWidth = stepperSlot; arrowSlotWidth = arrowSlot;
         }
 
+        public void ConfigureTooltip(UiTooltipTarget target) => tooltip = target;
+
         /// <summary>Narrowest button alone in its row, narrowest of two, and the widest a long label makes it.</summary>
         public void ConfigureButtons(float alone, float ofTwo, float widest)
         {
             buttonWidth = alone; buttonWidthOfTwo = ofTwo; buttonWidthMax = widest;
         }
 
-        private bool iconSet, textSet, barSet, buttonASet, buttonBSet, stateSet, toggleSet, stepperSet, clickSet;
+        private bool iconSet, textSet, barSet, buttonASet, buttonBSet, stateSet, toggleSet, stepperSet, clickSet, tooltipSet;
         private Action onRowClick;
         private bool rowWired;
 
@@ -93,7 +97,7 @@ namespace TrainIdle.Game.UI
         /// </summary>
         public UiListRow BeginFill()
         {
-            iconSet = textSet = barSet = buttonASet = buttonBSet = stateSet = toggleSet = stepperSet = clickSet = false;
+            iconSet = textSet = barSet = buttonASet = buttonBSet = stateSet = toggleSet = stepperSet = clickSet = tooltipSet = false;
             return this;
         }
 
@@ -108,6 +112,7 @@ namespace TrainIdle.Game.UI
             if (!stepperSet && stepper != null) stepper.Hide();
             if (!clickSet) SetClick(null);
             if (!stateSet) SetState(false);
+            if (!tooltipSet) SetTooltip(null);
             UpdateTextArea();
             RefreshHeight();
         }
@@ -136,6 +141,14 @@ namespace TrainIdle.Game.UI
                 bool show = !string.IsNullOrEmpty(subtitleText);
                 if (subtitle.gameObject.activeSelf != show) subtitle.gameObject.SetActive(show);
             }
+            return this;
+        }
+
+        /// <summary>Comes up when the mouse stays on the row for a second (see <see cref="UiTooltip"/>). Null = none.</summary>
+        public UiListRow SetTooltip(string text)
+        {
+            tooltipSet = true;
+            if (tooltip != null) tooltip.Text = text;
             return this;
         }
 
@@ -237,8 +250,8 @@ namespace TrainIdle.Game.UI
         {
             if (textArea == null) return;
             bool two = Active(buttonA) && Active(buttonB);
-            float room = PlaceButton(buttonA, two, 0f);
-            room += PlaceButton(buttonB, two, room);
+            float room = PlaceButton(buttonA, two, 0f, ref buttonAY);
+            room += PlaceButton(buttonB, two, room, ref buttonBY);
             float side = Active(stepper) ? stepperSlotWidth : Active(toggle) ? toggleSlotWidth
                 : openArrow != null && openArrow.gameObject.activeSelf ? arrowSlotWidth : 0f;
             bool hasIcon = icon != null && icon.gameObject.activeSelf;
@@ -268,7 +281,7 @@ namespace TrainIdle.Game.UI
         }
 
         /// <summary>Sizes a button to its label and puts it left of what is already there. Returns the room it takes.</summary>
-        private float PlaceButton(UiButton b, bool two, float taken)
+        private float PlaceButton(UiButton b, bool two, float taken, ref float ownY)
         {
             if (!Active(b)) return 0f;
             // Label plus 5 art pixels each side (a single sign gets a small square button), in steps of 4 so a ticking price doesn't make it twitch.
@@ -276,11 +289,18 @@ namespace TrainIdle.Game.UI
             float least = b.IsSign ? 16f * artPixel : two ? buttonWidthOfTwo : buttonWidth;
             float w = Mathf.Clamp(Mathf.Ceil((b.LabelWidth + 10f * artPixel) / step) * step, least, buttonWidthMax);
             RectTransform rt = (RectTransform)b.transform;
-            Vector2 size = new Vector2(w, rt.sizeDelta.y), pos = new Vector2(-3f * artPixel - taken, rt.anchoredPosition.y);
+            Vector2 size = new Vector2(w, rt.sizeDelta.y), pos = new Vector2(-3f * artPixel - taken, 0f);
+            if (float.IsNaN(ownY)) ownY = rt.anchoredPosition.y;
+            pos.y = OnlyTitle ? Mathf.Round((plainRowHeight - size.y) * 0.5f / artPixel) * artPixel : ownY; // beside a lone title: in the middle
             if (rt.sizeDelta != size) rt.sizeDelta = size;
             if (rt.anchoredPosition != pos) rt.anchoredPosition = pos;
             return w + artPixel;
         }
+
+        private float buttonAY = float.NaN, buttonBY = float.NaN; // where the prefab has them
+
+        /// <summary>Nothing but a title, and maybe buttons: a low row.</summary>
+        private bool OnlyTitle => !Active(subtitle) && !Active(bar) && (icon == null || !icon.gameObject.activeSelf);
 
         // ------------------------------------------------------------------ Height (asked for by the list's layout)
 
@@ -333,7 +353,7 @@ namespace TrainIdle.Game.UI
         }
 
         private float LowestHeight =>
-            (icon != null && icon.gameObject.activeSelf) || Active(bar) || Active(buttonA) || Active(buttonB) ? rowHeight : plainRowHeight;
+            (icon != null && icon.gameObject.activeSelf) || Active(bar) || ((Active(buttonA) || Active(buttonB)) && !OnlyTitle) ? rowHeight : plainRowHeight;
 
         public float minWidth => -1f;
         public float preferredWidth => -1f;

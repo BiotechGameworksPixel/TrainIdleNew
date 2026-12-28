@@ -763,7 +763,7 @@ namespace TrainIdle.EditorTools
             if (uses == null) return;
             if (uses.Count == 0) { GUILayout.Label("Not in the game yet: Put in the game ▾, top right.", Styles.HintWrap); return; }
             bool on = uses.All(u => u.layer < u.background.layers.Count && u.background.layers[u.layer].growWithTown);
-            bool now = GUILayout.Toggle(on, new GUIContent("Towns grow with their level", "A new town has a third of its houses, the ones in the middle. Every town level adds some, until all of them stand at the highest level."));
+            bool now = GUILayout.Toggle(on, new GUIContent("Towns grow with their level", "A new town is a few houses around its station. Every town level adds houses and spreads them further out, until all of them stand at the highest level."));
             if (now == on) return;
             foreach ((ParallaxBackgroundDef b, int i) in uses)
             {

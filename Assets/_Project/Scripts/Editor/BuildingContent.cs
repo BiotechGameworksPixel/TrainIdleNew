@@ -40,7 +40,7 @@ namespace TrainIdle.EditorTools
             name = back ? "Houses (back row)" : "Houses", mode = ParallaxLayerMode.Scatter, buildings = kit,
             parallax = back ? 0.68f : 0.86f, y = back ? 63f : 60f, gap = back ? 8f : 0f, gapMax = back ? 60f : 26f,
             tint = back ? new Color(0.82f, 0.76f, 0.82f) : Color.white,
-            townDensity = true, townInside = 1f, townOutside = 0f, townRange = back ? 800f : 1000f, shadeJitter = 0.04f, seed = UnityEngine.Random.Range(1, 9999),
+            townDensity = true, townInside = 1f, townOutside = 0f, townRange = back ? 1200f : 1500f, growWithTown = true, townFadeIn = back ? 7000f : 4000f, shadeJitter = 0.04f, seed = UnityEngine.Random.Range(1, 9999),
         };
 
         /// <summary>Every (background, layer number) that draws this kit.</summary>

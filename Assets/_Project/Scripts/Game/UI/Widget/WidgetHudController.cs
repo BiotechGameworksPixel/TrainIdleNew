@@ -338,6 +338,7 @@ namespace TrainIdle.Game.UI
                 next.Open();
                 KeepOffControls(next.Rect);
             }
+            else next.ShowHelp(false); // someone sent the player here to see something
             BringToFront(next);
             KeepOnScreen(next, false);
             RefreshRailStates();
@@ -562,6 +563,7 @@ namespace TrainIdle.Game.UI
             if (map != null)
             {
                 if (!map.IsOpen) OpenPanel(WidgetPanelId.Map);
+                map.ShowHelp(false);
                 map.AddStop(station);
                 return;
             }

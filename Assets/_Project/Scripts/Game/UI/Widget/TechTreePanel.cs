@@ -96,8 +96,7 @@ namespace TrainIdle.Game.UI
         {
             if (right == null) return;
             right.SetHeader("Research projects");
-            right.SetInfo($"Pick a box in the tree to see its model, what it needs and its upgrades.\n" +
-                          $"{tech.ResearchSlotCount} research slots run at the same time — offline too.");
+            right.SetInfo(null);
             right.ShowBar(false);
             right.BeginRows();
             foreach (ActiveResearch a in tech.Active)
@@ -217,7 +216,7 @@ namespace TrainIdle.Game.UI
         private void AddUpgradeRows(GameContext ctx, TechTreeManager tech, TechSlot slot)
         {
             if (slot.upgrades == null || slot.upgrades.Count == 0) return;
-            right.AddRow().SetText("Upgrades inside this model", "They apply to every copy you own.");
+            right.AddRow().SetText("Upgrades inside this model");
             foreach (TechUpgrade up in slot.upgrades)
             {
                 if (up == null) continue;

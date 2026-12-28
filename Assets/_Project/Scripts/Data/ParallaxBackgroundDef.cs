@@ -217,8 +217,23 @@ namespace TrainIdle.Data
         [Range(0f, 1f)] public float townOutside;
         [Tooltip("How far from a station (canvas pixels) the copies start to thicken. The count eases in and out over this distance.")]
         [Min(50f)] public float townRange = 900f;
-        [Tooltip("Houses from a building kit: a town starts with few of them and gets more with every town level.")]
+        [Tooltip("Houses from a building kit: a new town is a few houses around its station. Every town level adds houses and " +
+                 "spreads them further out, up to Town Range at the highest level.")]
         public bool growWithTown;
+        [Tooltip("Houses from a building kit: how far before the station (canvas pixels of track) the town starts to appear. " +
+                 "House by house it fades in until the train is close, and out again after it leaves. 0 = the town just scrolls in.")]
+        [Min(0f)] public float townFadeIn;
+
+        /// <summary>
+        /// 0..1: how much of a town is there with the train this far (pixels of track) from its station. On a short trip it
+        /// starts later, so the town left behind is gone before the next one appears.
+        /// </summary>
+        public float TownArrival(float distance, float trip)
+        {
+            if (townFadeIn <= 0f) return 1f;
+            float from = Mathf.Min(townFadeIn, Mathf.Max(1f, trip * 0.48f));
+            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from * 0.3f, from, Mathf.Abs(distance)));
+        }
 
         /// <summary>Share of copies shown at a town presence (0 = far away, 1 = at the station), eased.</summary>
         public float TownShare(float presence01)

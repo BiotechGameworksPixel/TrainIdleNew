@@ -820,15 +820,16 @@ namespace TrainIdle.EditorTools
         }
 
         /// <summary>
-        /// The part of the strip the game shows at its default scene zoom (zoom scales around the bottom centre),
+        /// The part of the strip the game shows at its default scene zoom (zoom scales around the rails),
         /// after Lower ground. Everything outside it is cropped in game.
         /// </summary>
         private void DrawGameFrame(GuiCanvas canvas)
         {
             float z = GameZoom;
-            float w = ViewW / z, h = ViewH / z;
-            // World y Drop..Drop+h is visible; strip rects are y-down from the top of the 230 strip.
-            Rect world = new Rect((ViewW - w) * 0.5f, ViewH - (Drop + h), w, h);
+            Vector2 seen = new StripCamera(z, 0f, TrainY, Drop).HeightsSeen(ParallaxValidation.StripHeight);
+            // Rects here are y-down from the top of the 230 px high preview.
+            float w = ViewW / z;
+            Rect world = new Rect((ViewW - w) * 0.5f, ViewH - seen.y, w, seen.y - seen.x);
             Rect g = canvas.ToGui(world);
             DrawOutline(g, new Color(1f, 0.85f, 0.25f, 0.9f), 1f);
             GUI.Label(new Rect(g.x + 4f, g.y + 2f, 260f, 16f), $"game view · zoom {z * 100f:0}%" + (Drop > 0f ? $" · ground lowered {Drop:0}" : ""), Styles.GuideLabel);
@@ -2193,8 +2194,10 @@ namespace TrainIdle.EditorTools
                 if (layer.buildings != null)
                 {
                     SerializedProperty grow = el.FindPropertyRelative("growWithTown");
-                    bool ng = EditorGUILayout.ToggleLeft(new GUIContent("Towns grow with their level", "A town starts with a third of its houses, the ones in the middle, and gets more with every town level (Lv.0 to its highest)."), grow.boolValue);
+                    bool ng = EditorGUILayout.ToggleLeft(new GUIContent("Towns grow with their level", "A new town is a few houses around its station. Every town level adds houses and spreads them further out, up to Town size at the highest level."), grow.boolValue);
                     if (ng != grow.boolValue) grow.boolValue = ng;
+                    SerializedProperty appear = el.FindPropertyRelative("townFadeIn");
+                    SetFloat(appear, Mathf.Max(0f, RangeRow(new GUIContent("Appears over", "How far before the station (pixels of track) the town starts to fade in, house by house, and how far after it the town is gone. 0 = it just scrolls in."), appear.floatValue, 0f, 10000f, 100f)));
                 }
                 EditorGUILayout.BeginHorizontal();
                 GUILayout.Label(new GUIContent("Preview towns every", "Ground pixels between the preview's pretend towns (simulator only)."), GUILayout.Width(LabelW));

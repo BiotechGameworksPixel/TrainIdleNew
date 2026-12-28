@@ -3408,7 +3408,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -425, y: 230}
+  m_SizeDelta: {x: -425, y: 200}
   m_Pivot: {x: 0, y: 0}
 --- !u!114 &7834373760340934318
 MonoBehaviour:
@@ -3446,7 +3446,6 @@ MonoBehaviour:
   - {fileID: 5126438468022848679}
   stationView: {fileID: 4874647796984926417}
   stationWildlife: {fileID: 4407186885485611096}
-  groundPickupView: {fileID: 0}
   breakdownBanner: {fileID: 8694329901514280326}
   payoutToastText: {fileID: 5366584167797160982}
   sleeperTiles:
@@ -3517,8 +3516,6 @@ MonoBehaviour:
   coveredRight: 215
   departedExitStationX: -240
   approachingEnterStationX: 1700
-  groundPickupEnterX: 1360
-  groundPickupExitX: 120
   generatedScreenWidths: 1.5
   dragToLookAround: 1
   lookReturnDelay: 1.5
@@ -3532,7 +3529,6 @@ MonoBehaviour:
   incomeToastColor: {r: 0.45, g: 1, b: 0.55, a: 1}
   townUpToastColor: {r: 0.98, g: 0.86, b: 0.36, a: 1}
   welfareUpToastColor: {r: 0.48, g: 0.88, b: 1, a: 1}
-  salvageToastColor: {r: 1, g: 0.82, b: 0.32, a: 1}
 --- !u!114 &5882085770701392129
 MonoBehaviour:
   m_ObjectHideFlags: 0

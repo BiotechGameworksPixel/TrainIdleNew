@@ -247,6 +247,7 @@ From the full review of 2026-12-25, in four phases:
 
 ## Phase 8 – UI, Audio & Polish (3–4 wks)
 - Final art pass: trains, wagons, stations, parallax layers.
+- ✅ Towns fade in house by house as the train arrives and grow outward from the station with their level; no name sign on stations (2026-12-28, 382/382 EditMode tests pass; not yet watched in Play mode or a Windows build).
 - ✅ Day, night, moon phases and weather in the strip (2026-12-28, 326/326 EditMode tests pass; not yet tried in Play mode or a Windows build).
 - Audio: ambience, train sounds, UI feedback.
 - Tutorial and onboarding (first 10 minutes), on a **short tutorial track** so the player maxes the Tier 0 set in a couple of minutes before moving to the real 5–10 minute legs.

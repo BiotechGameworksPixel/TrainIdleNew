@@ -162,11 +162,12 @@ namespace TrainIdle.Game.UI
             Shader.SetGlobalMatrix(ToPxId, toPx);
             Shader.SetGlobalMatrix(ToWorldId, toWorld);
 
-            // What shows of the world, all of it and the part between the buttons.
+            // What shows of the world: all of it, and the part between the buttons while the console's map is there. Sun and moon
+            // go by that part, so they stay where they are when the map slides away.
             RectTransform own = (RectTransform)transform;
             Rect r = own.rect;
             Vector3 a = toPx.MultiplyPoint3x4(own.TransformPoint(new Vector3(r.xMin, r.yMin))), b = toPx.MultiplyPoint3x4(own.TransformPoint(new Vector3(r.xMax, r.yMax)));
-            Vector3 left = toPx.MultiplyPoint3x4(own.TransformPoint(new Vector3(r.xMin + strip.CoveredLeft, r.yMin))), right = toPx.MultiplyPoint3x4(own.TransformPoint(new Vector3(r.xMax - strip.CoveredRight, r.yMin)));
+            Vector3 left = toPx.MultiplyPoint3x4(own.TransformPoint(new Vector3(r.xMin + strip.CoveredLeft, r.yMin))), right = toPx.MultiplyPoint3x4(own.TransformPoint(new Vector3(r.xMin + strip.RestWidth - strip.CoveredRight, r.yMin)));
             Rect all = Rect.MinMaxRect(a.x, a.y, b.x, b.y), open = Rect.MinMaxRect(left.x, a.y, Mathf.Max(left.x + 50f, right.x), b.y);
 
             Now(dt);
@@ -282,7 +283,7 @@ namespace TrainIdle.Game.UI
             lean = Mathf.Lerp(lean, Mathf.Clamp(speed * depth / fall, -0.45f, 0.45f), 1f - Mathf.Exp(-dt * 2f));
             worldTravel = Wrap(worldTravel + passed, 100000f);
             rainPast = Wrap(rainPast + passed * depth - lean * fall * dt, 100000f);
-            float look = Application.isPlaying ? strip.LookOffset : 0f;
+            float look = Application.isPlaying ? strip.ViewOffset : 0f;
             Lightning(m, dt, calm, out float flash, out float bolt);
 
             SkyState state = SkyState.Evaluate(def, new SkyInput
@@ -391,11 +392,14 @@ namespace TrainIdle.Game.UI
             return q;
         }
 
+        /// <summary>In steps, so zooming doesn't need a new texture every frame. What sticks out is cut off by the strip.</summary>
+        private static float RoundUp(float px) => Mathf.Ceil(px / 64f) * 64f;
+
         private static void Place(SkyQuad q, Rect at, bool show)
         {
             if (q.enabled != show) q.enabled = show;
             RectTransform rt = q.rectTransform;
-            Vector2 pos = new Vector2(Mathf.Floor(at.x) - 1f, Mathf.Floor(at.y) - 1f), size = new Vector2(Mathf.Ceil(at.width) + 3f, Mathf.Ceil(at.height) + 3f);
+            Vector2 pos = new Vector2(Mathf.Floor(at.x) - 1f, Mathf.Floor(at.y) - 1f), size = new Vector2(RoundUp(at.width + 3f), RoundUp(at.height + 3f));
             if (rt.anchoredPosition != pos) rt.anchoredPosition = pos;
             if (rt.sizeDelta != size) rt.sizeDelta = size;
         }

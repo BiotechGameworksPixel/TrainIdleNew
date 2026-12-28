@@ -1,0 +1,1417 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aed27541737c97e46a67b1f7eab53777, type: 3}
+  m_Name: Parallax_AutumnForest
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.ParallaxBackgroundDef
+  id: parallax_autumn_forest
+  displayName: Autumn Forest
+  description: Example background from the TrainIdler AutumnForest set.
+  icon: {fileID: 0}
+  pixelScale: 1
+  backgroundColor: {r: 0, g: 0, b: 0, a: 0}
+  snapToPixels: 0
+  layers:
+  - name: Sky
+    enabled: 1
+    mode: 1
+    buildings: {fileID: 0}
+    sprite: {fileID: 21300000, guid: cc8c562a804a0bc4d91f8c729847fab1, type: 3}
+    variants: []
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0
+    drift: 0
+    y: 0
+    scale: 1
+    gap: 0
+    gapMax: 400
+    startOffset: 0
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Clouds
+    enabled: 1
+    mode: 2
+    buildings: {fileID: 0}
+    sprite: {fileID: -1512234608, guid: 836cec281adb6c44184ac739764e8cb9, type: 3}
+    variants:
+    - {fileID: -993377725, guid: 836cec281adb6c44184ac739764e8cb9, type: 3}
+    - {fileID: -1394923370, guid: 836cec281adb6c44184ac739764e8cb9, type: 3}
+    - {fileID: -1532638524, guid: 836cec281adb6c44184ac739764e8cb9, type: 3}
+    - {fileID: 1010722959, guid: 836cec281adb6c44184ac739764e8cb9, type: 3}
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0.0121
+    drift: 4
+    y: 100
+    scale: 1
+    gap: 265
+    gapMax: 465
+    startOffset: 94
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Mountains
+    enabled: 1
+    mode: 2
+    buildings: {fileID: 0}
+    sprite: {fileID: 500093413, guid: c0b6ad94051ae004db696656464a3b74, type: 3}
+    variants:
+    - {fileID: 1128468570, guid: c0b6ad94051ae004db696656464a3b74, type: 3}
+    - {fileID: -704126099, guid: c0b6ad94051ae004db696656464a3b74, type: 3}
+    - {fileID: 701668058, guid: c0b6ad94051ae004db696656464a3b74, type: 3}
+    - {fileID: -1758029281, guid: c0b6ad94051ae004db696656464a3b74, type: 3}
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0.00545
+    drift: 0
+    y: 68
+    scale: 1
+    gap: 0
+    gapMax: 400
+    startOffset: 6
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Clouds
+    enabled: 1
+    mode: 2
+    buildings: {fileID: 0}
+    sprite: {fileID: -146363862, guid: caa8632f651f1df4bad37c022ba3fc19, type: 3}
+    variants:
+    - {fileID: 390887299, guid: caa8632f651f1df4bad37c022ba3fc19, type: 3}
+    - {fileID: 443589203, guid: caa8632f651f1df4bad37c022ba3fc19, type: 3}
+    - {fileID: -147137750, guid: caa8632f651f1df4bad37c022ba3fc19, type: 3}
+    - {fileID: 960769806, guid: caa8632f651f1df4bad37c022ba3fc19, type: 3}
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0.00423
+    drift: 9.5
+    y: 88
+    scale: 1
+    gap: 60
+    gapMax: 260
+    startOffset: 2
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Mountains
+    enabled: 1
+    mode: 2
+    buildings: {fileID: 0}
+    sprite: {fileID: -1165456719, guid: 624d062f63831634db3108262fc172e6, type: 3}
+    variants:
+    - {fileID: -2113206720, guid: 624d062f63831634db3108262fc172e6, type: 3}
+    - {fileID: -477778213, guid: 624d062f63831634db3108262fc172e6, type: 3}
+    - {fileID: -816425017, guid: 624d062f63831634db3108262fc172e6, type: 3}
+    - {fileID: 1596810435, guid: 624d062f63831634db3108262fc172e6, type: 3}
+    - {fileID: -613969135, guid: 624d062f63831634db3108262fc172e6, type: 3}
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0.011
+    drift: 0
+    y: 69
+    scale: 1
+    gap: 18
+    gapMax: 171
+    startOffset: -2
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Far birds
+    enabled: 1
+    mode: 3
+    buildings: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 9d8eaffba1859ad4780f644211006c4c, type: 3}
+    variants:
+    - {fileID: 21300000, guid: 54561d110a26259478affd724afdc515, type: 3}
+    - {fileID: 21300000, guid: b251561784617bc46a667e2d46fea1b0, type: 3}
+    - {fileID: 21300000, guid: 54561d110a26259478affd724afdc515, type: 3}
+    weights: []
+    pick: 3
+    frameRate: 5
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0.02
+    drift: 0
+    y: 165
+    scale: 1
+    gap: 0
+    gapMax: 400
+    startOffset: 0
+    flipAlternate: 0
+    seed: 1
+    yJitter: 20
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0.05
+    intervalMin: 30
+    intervalMax: 90
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 5
+    groupMax: 9
+    groupSpacing: 7
+    formation: 1
+    speedJitter: 0
+    climbMin: -0.5
+    climbMax: 1.5
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0
+    fadeOut: 0.5
+    moveSpeed: 24
+    moveDirection: 2
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 1
+    bobFrequency: 0.6
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Mountains
+    enabled: 1
+    mode: 0
+    buildings: {fileID: 0}
+    sprite: {fileID: -1092073547, guid: 1810ee06812df674ea5f238e71040942, type: 3}
+    variants:
+    - {fileID: -1792552372, guid: 1810ee06812df674ea5f238e71040942, type: 3}
+    - {fileID: -1410109190, guid: 1810ee06812df674ea5f238e71040942, type: 3}
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0.0429
+    drift: 0
+    y: 69
+    scale: 1
+    gap: 0
+    gapMax: 400
+    startOffset: 0
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Mountains
+    enabled: 1
+    mode: 0
+    buildings: {fileID: 0}
+    sprite: {fileID: -1439397387, guid: 57030f843ea925048875145b0dbbec25, type: 3}
+    variants:
+    - {fileID: -709084033, guid: 57030f843ea925048875145b0dbbec25, type: 3}
+    - {fileID: 1254315927, guid: 57030f843ea925048875145b0dbbec25, type: 3}
+    - {fileID: -81765840, guid: 57030f843ea925048875145b0dbbec25, type: 3}
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0.0438
+    drift: 0
+    y: 63
+    scale: 1
+    gap: 0
+    gapMax: 400
+    startOffset: 2
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Clouds
+    enabled: 1
+    mode: 2
+    buildings: {fileID: 0}
+    sprite: {fileID: -898529031, guid: f5880ce7c91f2f04ab21ce1c6c3ada5e, type: 3}
+    variants:
+    - {fileID: -2142171275, guid: f5880ce7c91f2f04ab21ce1c6c3ada5e, type: 3}
+    - {fileID: 1707669955, guid: f5880ce7c91f2f04ab21ce1c6c3ada5e, type: 3}
+    - {fileID: -1498092933, guid: f5880ce7c91f2f04ab21ce1c6c3ada5e, type: 3}
+    - {fileID: -1570236948, guid: f5880ce7c91f2f04ab21ce1c6c3ada5e, type: 3}
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0.0291
+    drift: 4
+    y: 90
+    scale: 1
+    gap: 60
+    gapMax: 485
+    startOffset: 74
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Mountains
+    enabled: 1
+    mode: 2
+    buildings: {fileID: 0}
+    sprite: {fileID: 303276570, guid: c6b0cd4763615f14b9454024f2c7cdcd, type: 3}
+    variants:
+    - {fileID: -88318135, guid: c6b0cd4763615f14b9454024f2c7cdcd, type: 3}
+    - {fileID: 1046607262, guid: c6b0cd4763615f14b9454024f2c7cdcd, type: 3}
+    - {fileID: 1367640376, guid: c6b0cd4763615f14b9454024f2c7cdcd, type: 3}
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0.1
+    drift: 0
+    y: 55
+    scale: 1
+    gap: 0
+    gapMax: 388
+    startOffset: 0
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Crows
+    enabled: 1
+    mode: 3
+    buildings: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 8753b3b57938b354386baefde2ca1443, type: 3}
+    variants:
+    - {fileID: 21300000, guid: d776f627becf2df4bb3266e8acdcb3d3, type: 3}
+    - {fileID: 21300000, guid: 26351b4d805c8d445b9f8330b6d2063c, type: 3}
+    - {fileID: 21300000, guid: d776f627becf2df4bb3266e8acdcb3d3, type: 3}
+    weights: []
+    pick: 3
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0.12
+    drift: 0
+    y: 125
+    scale: 1
+    gap: 0
+    gapMax: 400
+    startOffset: 0
+    flipAlternate: 0
+    seed: 1
+    yJitter: 25
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 30
+    intervalMax: 90
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 4
+    groupSpacing: 26
+    formation: 2
+    speedJitter: 0.15
+    climbMin: -4
+    climbMax: 6
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0
+    fadeOut: 0.5
+    moveSpeed: 55
+    moveDirection: 2
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 2
+    bobFrequency: 0.9
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Mountains
+    enabled: 1
+    mode: 2
+    buildings: {fileID: 0}
+    sprite: {fileID: -722629067, guid: 0ee5fc60048572a4a967fc3779d6b2a7, type: 3}
+    variants:
+    - {fileID: -606178861, guid: 0ee5fc60048572a4a967fc3779d6b2a7, type: 3}
+    - {fileID: 166713023, guid: 0ee5fc60048572a4a967fc3779d6b2a7, type: 3}
+    - {fileID: -16502404, guid: 0ee5fc60048572a4a967fc3779d6b2a7, type: 3}
+    - {fileID: 2004856961, guid: 0ee5fc60048572a4a967fc3779d6b2a7, type: 3}
+    - {fileID: 1571937578, guid: 0ee5fc60048572a4a967fc3779d6b2a7, type: 3}
+    - {fileID: -1219559335, guid: 0ee5fc60048572a4a967fc3779d6b2a7, type: 3}
+    - {fileID: -24826527, guid: 0ee5fc60048572a4a967fc3779d6b2a7, type: 3}
+    weights:
+    - 1
+    - 0.4
+    - 1
+    - 0.3
+    - 1
+    - 0.2
+    - 1
+    - 0.3
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0.201
+    drift: 0
+    y: 57
+    scale: 1
+    gap: 304
+    gapMax: 704
+    startOffset: 0
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Mountains
+    enabled: 1
+    mode: 0
+    buildings: {fileID: 0}
+    sprite: {fileID: -2032439655, guid: c32692e7189ada8459cd56924106c8b5, type: 3}
+    variants:
+    - {fileID: -1757673800, guid: c32692e7189ada8459cd56924106c8b5, type: 3}
+    - {fileID: -2099005582, guid: c32692e7189ada8459cd56924106c8b5, type: 3}
+    - {fileID: 1646723692, guid: c32692e7189ada8459cd56924106c8b5, type: 3}
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0.376
+    drift: 0
+    y: 62
+    scale: 1
+    gap: 0
+    gapMax: 400
+    startOffset: 0
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Mountains
+    enabled: 1
+    mode: 0
+    buildings: {fileID: 0}
+    sprite: {fileID: -1369725531, guid: 238abeadc33424346bf9a34d321d931a, type: 3}
+    variants:
+    - {fileID: 1326073962, guid: 238abeadc33424346bf9a34d321d931a, type: 3}
+    - {fileID: -1813363698, guid: 238abeadc33424346bf9a34d321d931a, type: 3}
+    - {fileID: -1133470420, guid: 238abeadc33424346bf9a34d321d931a, type: 3}
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0.376
+    drift: 0
+    y: 60
+    scale: 1
+    gap: 0
+    gapMax: 400
+    startOffset: 0
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Houses (back row)
+    enabled: 1
+    mode: 2
+    buildings: {fileID: 11400000, guid: 0aa858f232ecb2348a522a2656e3f2c7, type: 2}
+    sprite: {fileID: 0}
+    variants: []
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0.68
+    drift: 0
+    y: 63
+    scale: 1
+    gap: 8
+    gapMax: 60
+    startOffset: 0
+    flipAlternate: 0
+    seed: 21
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0.04
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    townDensity: 1
+    townInside: 1
+    townOutside: 0
+    townRange: 800
+    growWithTown: 0
+    tint: {r: 0.82, g: 0.76, b: 0.82, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Forest
+    enabled: 1
+    mode: 2
+    buildings: {fileID: 0}
+    sprite: {fileID: 1720914315, guid: 45869b517cd1bdc499df7a582426d77d, type: 3}
+    variants:
+    - {fileID: 949772084, guid: 45869b517cd1bdc499df7a582426d77d, type: 3}
+    - {fileID: 1797578306, guid: 45869b517cd1bdc499df7a582426d77d, type: 3}
+    - {fileID: -802858244, guid: 45869b517cd1bdc499df7a582426d77d, type: 3}
+    - {fileID: 80792445, guid: 45869b517cd1bdc499df7a582426d77d, type: 3}
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0.799
+    drift: 0
+    y: 52
+    scale: 1
+    gap: 0
+    gapMax: 400
+    startOffset: 128
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 1
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Houses
+    enabled: 1
+    mode: 2
+    buildings: {fileID: 11400000, guid: 0aa858f232ecb2348a522a2656e3f2c7, type: 2}
+    sprite: {fileID: 0}
+    variants: []
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0.86
+    drift: 0
+    y: 60
+    scale: 1
+    gap: 0
+    gapMax: 26
+    startOffset: 0
+    flipAlternate: 0
+    seed: 11
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0.04
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    townDensity: 1
+    townInside: 1
+    townOutside: 0
+    townRange: 1000
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Ground (lower)
+    enabled: 0
+    mode: 0
+    buildings: {fileID: 0}
+    sprite: {fileID: -206260048, guid: 5174f718f5770ed47a0d2d98363e93ff, type: 3}
+    variants: []
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 1
+    groundRole: 0
+    parallax: 1
+    drift: 0
+    y: -7
+    scale: 1.0500001
+    gap: 0
+    gapMax: 400
+    startOffset: 317
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: 31
+    solidSprite: {fileID: -206260048, guid: 5174f718f5770ed47a0d2d98363e93ff, type: 3}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Foreground
+    enabled: 1
+    mode: 0
+    buildings: {fileID: 0}
+    sprite: {fileID: -1746612571, guid: 5174f718f5770ed47a0d2d98363e93ff, type: 3}
+    variants:
+    - {fileID: -206260048, guid: 5174f718f5770ed47a0d2d98363e93ff, type: 3}
+    - {fileID: -141495310, guid: 5174f718f5770ed47a0d2d98363e93ff, type: 3}
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 1
+    groundRole: 0
+    parallax: 1
+    drift: 0
+    y: 25
+    scale: 1.0500001
+    gap: 0
+    gapMax: 400
+    startOffset: 17
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: 31
+    solidSprite: {fileID: -1746612571, guid: 5174f718f5770ed47a0d2d98363e93ff, type: 3}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Butterflies
+    enabled: 1
+    mode: 3
+    buildings: {fileID: 0}
+    sprite: {fileID: 21300000, guid: afb417c3a8dc81c40a05676921cea0da, type: 3}
+    variants:
+    - {fileID: 21300000, guid: 11ba60379febae145ac4bb9555467fc4, type: 3}
+    - {fileID: 21300000, guid: d8e8c939d4945454e9743bf3654c1c74, type: 3}
+    weights:
+    - 1
+    - 1
+    - 0.6
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims:
+    - frames:
+      - {fileID: 21300000, guid: 47b34d9e3624f3f4c8fcdf564df9c13d, type: 3}
+      fps: 7
+      pingPong: 0
+      randomStart: 1
+    - frames:
+      - {fileID: 21300000, guid: a20c7797c23de1445a72aa947eded32f, type: 3}
+      fps: 7
+      pingPong: 0
+      randomStart: 1
+    - frames:
+      - {fileID: 21300000, guid: 8a5372be2c9ba8c408508c1ed0912c4f, type: 3}
+      fps: 7
+      pingPong: 0
+      randomStart: 1
+    isGround: 0
+    groundRole: 0
+    parallax: 1
+    drift: 0
+    y: 45
+    scale: 1.9
+    gap: 0
+    gapMax: 400
+    startOffset: 0
+    flipAlternate: 0
+    seed: 1
+    yJitter: 16
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 5
+    intervalMax: 10
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 3
+    groupMin: 1
+    groupMax: 3
+    groupSpacing: 14
+    formation: 2
+    speedJitter: 0.4
+    climbMin: -1
+    climbMax: 10.5
+    spawnArea: 0
+    lifeMin: 27.9
+    lifeMax: 37.9
+    fadeIn: 0.6
+    fadeOut: 0.8
+    moveSpeed: 16
+    moveDirection: 2
+    faceMovement: 0
+    spritesFaceRight: 1
+    bobAmplitude: 5
+    bobFrequency: 1.8
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 1
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Foreground
+    enabled: 1
+    mode: 2
+    buildings: {fileID: 0}
+    sprite: {fileID: 53186058, guid: 0a59756661414344bbe309e9d350f0da, type: 3}
+    variants:
+    - {fileID: 1542307446, guid: 0a59756661414344bbe309e9d350f0da, type: 3}
+    - {fileID: 627776856, guid: 0a59756661414344bbe309e9d350f0da, type: 3}
+    - {fileID: 1300262260, guid: 0a59756661414344bbe309e9d350f0da, type: 3}
+    - {fileID: 1252487432, guid: 0a59756661414344bbe309e9d350f0da, type: 3}
+    - {fileID: 800573855, guid: 0a59756661414344bbe309e9d350f0da, type: 3}
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 1.32
+    drift: 0
+    y: -13
+    scale: 1
+    gap: 274
+    gapMax: 746
+    startOffset: 106
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 1
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  customGround: 1
+  hideGlobalTrack: 0
+  groundDrop: 39
+  keepPaintedSky: 0
+  greenAtNoon: 0
+  horizon: 0

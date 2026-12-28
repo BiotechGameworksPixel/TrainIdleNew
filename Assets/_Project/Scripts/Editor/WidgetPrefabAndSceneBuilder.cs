@@ -181,6 +181,7 @@ namespace TrainIdle.EditorTools
 
             StationVisualView view = go.AddComponent<StationVisualView>();
             view.ConfigureReferences(rt, bldg, signBg, signTxt);
+            signBg.gameObject.SetActive(false); // no names on the stations (the map shows them)
 
             return SaveAndReloadPrefab<StationVisualView>(go, StationViewPrefabPath);
         }

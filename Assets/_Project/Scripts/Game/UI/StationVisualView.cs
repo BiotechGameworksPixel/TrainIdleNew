@@ -13,6 +13,7 @@ namespace TrainIdle.Game.UI
         [Header("Station Depot References")]
         [SerializeField] private RectTransform rootRect;
         [SerializeField] private UnityEngine.UI.Image buildingImage;
+        [Tooltip("Plate with the station's name. Switched off in the scene (Sarp, 28 Dec): turn the object on to see names again.")]
         [SerializeField] private UnityEngine.UI.Image signBackground;
         [SerializeField] private TMP_Text signLabel;
 
@@ -23,12 +24,12 @@ namespace TrainIdle.Game.UI
         public UnityEngine.UI.Image BuildingImage => buildingImage;
         public TMP_Text SignLabel => signLabel;
 
-        /// <summary>Top edge of the name sign above the building's foot (0 without a sign).</summary>
+        /// <summary>Top edge of the name sign above the building's foot (0 without a sign, or with the sign switched off).</summary>
         public float SignTop
         {
             get
             {
-                if (signBackground == null) return 0f;
+                if (signBackground == null || !signBackground.gameObject.activeSelf) return 0f;
                 RectTransform s = signBackground.rectTransform;
                 return s.anchorMin.y * RootRect.rect.height + s.anchoredPosition.y + s.rect.height * (1f - s.pivot.y);
             }

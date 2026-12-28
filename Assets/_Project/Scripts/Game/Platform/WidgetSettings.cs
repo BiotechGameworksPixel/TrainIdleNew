@@ -264,7 +264,7 @@ namespace TrainIdle.Game
         public static readonly int[] OpacitySteps = { 30, 40, 50, 60, 70, 80, 90, 100 };
         public static readonly int[] IdleDelaySteps = { 3, 5, 10, 20, 30, 60 };
         /// <summary>Scene zoom choices in percent; 0 = the game's default.</summary>
-        public static readonly int[] SceneZoomSteps = { 0, 100, 125, 150, 175, 200, 250 };
+        public static readonly int[] SceneZoomSteps = { 0, 100, 125, 150, 175, 200, 250, 300 };
         public static readonly int[] WeatherDensitySteps = { 25, 50, 75, 100, 125, 150 };
         public static readonly int[] DayMinuteSteps = { 10, 20, 30, 45, 60, 120, 240 };
         public static readonly int[] ActiveFpsSteps = { 30, 60, 90, 120, 144, 0 };
@@ -300,7 +300,7 @@ namespace TrainIdle.Game
             if (!Enum.IsDefined(typeof(WidgetAlignment), alignment)) alignment = WidgetAlignment.Center;
             if (!Enum.IsDefined(typeof(WidgetScaleBasis), scaleBasis)) scaleBasis = WidgetScaleBasis.WindowsScaling;
             if (!Enum.IsDefined(typeof(BackgroundMotion), backgroundMotion)) backgroundMotion = BackgroundMotion.Full;
-            if (Array.IndexOf(SceneZoomSteps, sceneZoomPercent) < 0) sceneZoomPercent = 0;
+            if (sceneZoomPercent < 100 || sceneZoomPercent > 300) sceneZoomPercent = 0; // any value between: the mouse wheel sets it too
             if (!Enum.IsDefined(typeof(DayCycle), dayCycle)) dayCycle = DayCycle.Moving;
             if (!Enum.IsDefined(typeof(WeatherLevel), weather)) weather = WeatherLevel.All;
             dayMinutes = Mathf.Clamp(dayMinutes, 1, 1440);

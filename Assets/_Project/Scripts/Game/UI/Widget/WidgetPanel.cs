@@ -38,6 +38,14 @@ namespace TrainIdle.Game.UI
         [Tooltip("Header area you grab to move the panel (TrainIdle ▸ Scene ▸ Sync Scene With Game adds one).")]
         [SerializeField] private PanelDragHandle dragHandle;
 
+        [Header("Help (the i beside the close button)")]
+        [SerializeField] private UnityEngine.UI.Button helpButton;
+        [Tooltip("Page that takes the place of the window's contents. Its texts are normal objects: edit, add or remove topics in the prefab.")]
+        [SerializeField] private GameObject helpPage;
+        [SerializeField] private UiButton helpBackButton;
+        [Tooltip("Hidden while the help shows.")]
+        [SerializeField] private GameObject[] helpHides = new GameObject[0];
+
         private float refreshTimer;
 
         public abstract WidgetPanelId Id { get; }
@@ -58,6 +66,40 @@ namespace TrainIdle.Game.UI
             titleText = title; closeButton = close; left = leftColumn; right = rightColumn;
         }
 
+        public void ConfigureHelp(UnityEngine.UI.Button button, GameObject page, UiButton back, GameObject[] hides)
+        {
+            helpButton = button; helpPage = page; helpBackButton = back; helpHides = hides;
+        }
+
+        public bool HasHelp => helpButton != null && helpPage != null;
+        public bool IsHelpOpen => helpPage != null && helpPage.activeSelf;
+        public GameObject HelpPage => helpPage;
+
+        private Sprite helpButtonFace;
+
+        /// <summary>Shows the window's little tutorial instead of its contents, or the contents again.</summary>
+        public void ShowHelp(bool show)
+        {
+            if (!SetHelp(show)) return;
+            if (!show) RefreshNow();
+        }
+
+        private bool SetHelp(bool show)
+        {
+            if (helpPage == null || helpPage.activeSelf == show) return false;
+            helpPage.SetActive(show);
+            foreach (GameObject o in helpHides)
+                if (o != null) o.SetActive(!show);
+            // The i stays pressed in while its page shows.
+            if (helpButton != null && helpButton.image != null)
+            {
+                if (helpButtonFace == null) helpButtonFace = helpButton.image.sprite;
+                Sprite pressed = helpButton.spriteState.pressedSprite;
+                helpButton.image.sprite = show && pressed != null ? pressed : helpButtonFace;
+            }
+            return true;
+        }
+
         public void Initialize(WidgetHudController hud)
         {
             Hud = hud;
@@ -70,6 +112,12 @@ namespace TrainIdle.Game.UI
                 closeButton.onClick.RemoveAllListeners();
                 closeButton.onClick.AddListener(() => Hud?.ClosePanel(this));
             }
+            if (helpButton != null)
+            {
+                helpButton.onClick.RemoveAllListeners();
+                helpButton.onClick.AddListener(() => ShowHelp(!IsHelpOpen));
+            }
+            if (helpBackButton != null) helpBackButton.Set("Got it", () => ShowHelp(false), true, UiButtonStyle.Main);
         }
 
         public void Open()
@@ -82,6 +130,7 @@ namespace TrainIdle.Game.UI
         public void Close()
         {
             OnClosed();
+            SetHelp(false);
             if (gameObject.activeSelf) gameObject.SetActive(false);
         }
 
@@ -127,7 +176,7 @@ namespace TrainIdle.Game.UI
         private void Update()
         {
             refreshTimer -= Time.unscaledDeltaTime;
-            if (refreshTimer <= 0f) RefreshNow();
+            if (refreshTimer <= 0f && !IsHelpOpen) RefreshNow();
         }
     }
 }

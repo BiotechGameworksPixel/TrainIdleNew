@@ -421,5 +421,70 @@ namespace TrainIdle.Tests.EditMode
             Assert.Less(Count(0), Count(half));
             Assert.Less(Count(half), Count(t.MaxTownLevel));
         }
+
+        [Test]
+        public void ATownSpreadsFurtherFromItsStationWithEveryLevel()
+        {
+            BuildingKitDef k = TwoStyles();
+            ParallaxLayerDef layer = Layer(k);
+            layer.growWithTown = true;
+            layer.townRange = 1500f;
+            ParallaxBackgroundDef def = ScriptableObject.CreateInstance<ParallaxBackgroundDef>();
+            made.Add(def);
+            def.layers.Add(layer);
+            StationDef t = Town("delta");
+            (int count, float reach) At(int level)
+            {
+                ParallaxSimulation sim = new ParallaxSimulation();
+                List<ParallaxPlacement> list = new List<ParallaxPlacement>();
+                sim.SetTowns(ParallaxTown.At(600f, t, level), ParallaxTown.At(600f, t, level), 600f);
+                sim.GetPlacements(def, layer, 0f, 0f, -2000f, 3200f, 230f, list);
+                sim.Dispose();
+                return (list.Count, list.Count == 0 ? 0f : list.Max(p => Mathf.Abs(p.X + p.Width * 0.5f - 600f)));
+            }
+            (int count, float reach) small = At(0), middle = At(t.MaxTownLevel / 2), big = At(t.MaxTownLevel);
+            Assert.Greater(small.count, 0, "even a new town has a house");
+            Assert.Less(small.reach, 500f, "a new town stands close around its station");
+            Assert.Less(small.count, middle.count);
+            Assert.Less(middle.count, big.count);
+            Assert.Less(small.reach, middle.reach);
+            Assert.Less(middle.reach, big.reach);
+        }
+
+        [Test]
+        public void ATownAppearsGraduallyAsTheTrainArrivesAndGoesAfterIt()
+        {
+            BuildingKitDef k = TwoStyles();
+            ParallaxLayerDef layer = Layer(k);
+            layer.parallax = 0.4f; // a far row: without this it would stand in view for half the trip
+            layer.townFadeIn = 4000f;
+            ParallaxBackgroundDef def = ScriptableObject.CreateInstance<ParallaxBackgroundDef>();
+            made.Add(def);
+            def.layers.Add(layer);
+            StationDef a = Town("alpha"), b = Town("beta");
+            ParallaxSimulation sim = new ParallaxSimulation();
+            List<ParallaxPlacement> list = new List<ParallaxPlacement>();
+            const float trip = 30000f;
+            float Solid(float gone, bool wide = true)
+            {
+                sim.SetTowns(ParallaxTown.At(600f - gone, a), ParallaxTown.At(600f + trip - gone, b), 600f);
+                sim.GetPlacements(def, layer, gone, gone * 0.003f, wide ? -20000f : 0f, wide ? 20000f : 1264f, 230f, list);
+                return list.Sum(p => 1f - p.Fade);
+            }
+            Assert.Greater(Solid(0f), 3f, "the town is there at the station");
+            Assert.AreEqual(0f, Solid(trip * 0.5f), 1e-3f, "open country in between");
+            float before = Solid(trip - 4200f);
+            Assert.AreEqual(0f, before, 1e-3f, "not there yet");
+            float full = Solid(trip);
+            for (float d = 4200f; d >= 0f; d -= 20f)
+            {
+                float now = Solid(trip - d);
+                Assert.GreaterOrEqual(now, before - 1e-3f, "it only gets more while the train arrives");
+                Assert.Less(now - before, full * 0.12f, "no town popping up at once");
+                before = now;
+            }
+            Assert.AreEqual(full, before, 1e-3f);
+            sim.Dispose();
+        }
     }
 }

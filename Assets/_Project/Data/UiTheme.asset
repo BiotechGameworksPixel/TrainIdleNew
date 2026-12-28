@@ -18,6 +18,10 @@ MonoBehaviour:
     normal: {fileID: -307192977, guid: bdec4edf9d2fb484785408f1b139692e, type: 3}
     hover: {fileID: -1328130656, guid: bdec4edf9d2fb484785408f1b139692e, type: 3}
     pressed: {fileID: -1877071848, guid: bdec4edf9d2fb484785408f1b139692e, type: 3}
+  infoButton:
+    normal: {fileID: -307192977, guid: 06afcf6ff74d45f5b1654bd674532d5a, type: 3}
+    hover: {fileID: -1328130656, guid: 06afcf6ff74d45f5b1654bd674532d5a, type: 3}
+    pressed: {fileID: -1877071848, guid: 06afcf6ff74d45f5b1654bd674532d5a, type: 3}
   namePlate: {fileID: -215225177, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
   buttonGo:
     normal: {fileID: 1048853791, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
@@ -75,9 +79,9 @@ MonoBehaviour:
   outline: {fileID: 21300000, guid: 6e5a3087cce71184a8dd4f07eb5ff3c0, type: 3}
   badge: {fileID: 21300000, guid: bdbf80f48a771b9488bd4383752453de, type: 3}
   badgeSmall: {fileID: 21300000, guid: c955c911341a84e4f92ae15641326b11, type: 3}
-  iconProfile: {fileID: 1746611013, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
+  iconProfile: {fileID: -609528951, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   iconShop: {fileID: -340637059, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
-  iconQuests: {fileID: -609528951, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
+  iconQuests: {fileID: 1746611013, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   iconSettings: {fileID: 1372944373, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   iconMap: {fileID: -1378122274, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   iconLines: {fileID: -1545192193, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}

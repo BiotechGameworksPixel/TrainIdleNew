@@ -41,7 +41,9 @@ namespace TrainIdle.Data
         [Tooltip("UIBase: icon plate top left, title band, content area.")]
         public Sprite panelFrame;
         public UiStates closeButton;
-        [Tooltip("Copper plate with screws: money on the map, lane titles, messages.")]
+        [Tooltip("The i beside the close button: opens the window's help. Same size as the close button.")]
+        public UiStates infoButton;
+        [Tooltip("Copper plate with screws: money on the map, lane titles, messages, tooltips.")]
         public Sprite namePlate;
 
         [Header("Buttons")]
@@ -65,9 +67,10 @@ namespace TrainIdle.Data
         [Header("Checkbox, slider, scrollbar")]
         public Sprite checkboxOff;
         public Sprite checkboxOn;
-        [Tooltip("Knob on a slider (the slider's track is the empty bar, its filled part the bar fill).")]
+        [Tooltip("Knob on a slider (the slider's track is the empty bar, its filled part the bar fill) and on every scrollbar.")]
         public UiStates sliderKnob;
         public Sprite scrollTrack;
+        [Tooltip("Grip of the brake and speed levers. (The scrollbars use the slider knob.)")]
         public UiStates scrollHandle;
 
         [Header("Bars")]

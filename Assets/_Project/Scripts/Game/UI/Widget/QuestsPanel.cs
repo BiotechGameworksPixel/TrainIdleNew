@@ -97,7 +97,7 @@ namespace TrainIdle.Game.UI
             if (!ev.IsActive)
             {
                 right.ShowBar(false);
-                right.SetInfo("The line is clear. Events pop up while the train travels.");
+                right.SetInfo("The line is clear.");
                 right.HideFootersFrom(0);
                 return;
             }

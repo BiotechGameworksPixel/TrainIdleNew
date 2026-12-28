@@ -8,9 +8,10 @@ using UnityEngine;
 namespace TrainIdle.Game.UI
 {
     /// <summary>
-    /// Bottom-right framed mini-map device with 3 zoom states:
-    /// 0 = the whole world, shrunk to fit, 1 = the map at its own size around the selected train (pins, towns, live trains),
-    /// 2 = Close-Up Telemetry (condition, wear, speed, welfare).
+    /// Bottom-right framed mini-map device: the map around the selected train (pins, towns, live trains). The mouse wheel and
+    /// + / − zoom smoothly between the whole world and twice the map's own size; holding the left mouse button for a moment, or
+    /// the middle one, moves the map. After a while the view goes back to the train. One more + when it is closest shows the
+    /// Close-Up Telemetry (condition, wear, speed, welfare).
     /// All visual elements, prefabs, and colors are serialized in the Scene/Prefab for easy pixel-art replacement.
     /// </summary>
     public sealed class MiniMapWidgetView : MonoBehaviour
@@ -63,10 +64,21 @@ namespace TrainIdle.Game.UI
         [SerializeField] private RectTransform closeUpProgressBarFill;
 
         [Header("Fitting the map into the device's screen")]
-        [Tooltip("The − button shows the whole map on the small screen. The normal view shows it at Region Zoom and follows the selected train.")]
+        [Tooltip("The map starts at Region Zoom and follows the selected train; it can be zoomed out until the whole map fits the small screen.")]
         [SerializeField] private bool fitRegionToScreen = true;
         [Tooltip("Zoom of the normal view (1 = the map's own pixels). Never smaller than the whole map.")]
         [SerializeField, Min(0.1f)] private float regionZoom = 1f;
+        [Tooltip("Closest zoom (1 = the map's own pixels).")]
+        [SerializeField, Min(0.5f)] private float closestZoom = 2f;
+        [Tooltip("Zoom change of one press on + or −, and of one notch of the mouse wheel.")]
+        [SerializeField, Min(1.01f)] private float buttonStep = 1.25f;
+        [SerializeField, Min(1.01f)] private float wheelStep = 1.15f;
+        [Tooltip("How quickly the map eases to the new zoom (higher = snappier).")]
+        [SerializeField, Min(1f)] private float zoomSmoothing = 12f;
+        [Tooltip("Seconds the left mouse button is held before the map moves with the mouse (shorter = a click on a town). The middle button moves it at once.")]
+        [SerializeField, Min(0f)] private float holdToPan = 0.3f;
+        [Tooltip("Seconds after you last moved or zoomed the map (and left it with the mouse) before it goes back to the train.")]
+        [SerializeField, Min(0f)] private float backToTrainAfter = 4f;
         [Tooltip("The view moves in steps of this many UI units, so map pixels stay sharp.")]
         [SerializeField, Min(0.1f)] private float followStep = 2.5f;
         [Tooltip("Size of pins and trains while the whole world is shown.")]
@@ -202,15 +214,13 @@ namespace TrainIdle.Game.UI
             if (zoomInButton != null)
             {
                 zoomInButton.onClick.RemoveAllListeners();
-                zoomInButton.onClick.AddListener(() =>
-                    SetZoomState((MapZoomState)Mathf.Min((int)MapZoomState.CloseUp, (int)zoomState + 1)));
+                zoomInButton.onClick.AddListener(ZoomCloser);
             }
 
             if (zoomOutButton != null)
             {
                 zoomOutButton.onClick.RemoveAllListeners();
-                zoomOutButton.onClick.AddListener(() =>
-                    SetZoomState((MapZoomState)Mathf.Max((int)MapZoomState.Global, (int)zoomState - 1)));
+                zoomOutButton.onClick.AddListener(ZoomAway);
             }
 
             if (globalActiveRegionButton != null)
@@ -260,7 +270,7 @@ namespace TrainIdle.Game.UI
                     stationPinsById[pin.Station.Id] = pin;
 
                     int lv = ctx.Development.GetStationLevel(pin.Station);
-                    pin.Bind(pin.Station, lv, st => onStationClicked?.Invoke(st));
+                    pin.Bind(pin.Station, lv, OnPinClicked);
                 }
             }
 
@@ -276,7 +286,7 @@ namespace TrainIdle.Game.UI
                 MapStationPinView pinView = SpawnPinView(station, pinParent, pos);
                 if (pinView == null) continue;
                 int lv = ctx.Development.GetStationLevel(station);
-                pinView.Bind(station, lv, st => onStationClicked?.Invoke(st));
+                pinView.Bind(station, lv, OnPinClicked);
                 stationPinsById[station.Id] = pinView;
             }
 
@@ -362,38 +372,263 @@ namespace TrainIdle.Game.UI
         /// <summary>Scale of the region map on the small screen (1 = it fills the screen at its own size).</summary>
         public float RegionScale { get; private set; } = 1f;
 
-        /// <summary>The whole map filling the device's screen (−), or the map at its own size; pins and trains keep a readable size.</summary>
+        // The view: a point of the map (from its middle) in the middle of the screen, and a zoom. Both ease to where they are wanted.
+        private float zoomTo = 1f;
+        private Vector2 centre, centreTo, trainAt; // trainAt: where the selected train is
+        private bool following = true, settled;
+
+        /// <summary>The zoom at which the whole map just fills the small screen.</summary>
+        public float WholeScale
+        {
+            get
+            {
+                if (!(regionLayer != null && regionLayer.parent is RectTransform screen)) return 1f;
+                Vector2 have = screen.rect.size, map = regionLayer.rect.size;
+                return have.x > 1f && have.y > 1f && map.x > 1f && map.y > 1f ? Mathf.Max(have.x / map.x, have.y / map.y) : 1f;
+            }
+        }
+        private float ClosestScale => Mathf.Max(WholeScale, closestZoom);
+        public float ZoomTarget => zoomTo;
+        /// <summary>Is the view on the selected train (and not where the player moved it)?</summary>
+        public bool Following => following;
+        /// <summary>The point of the map (from its middle) in the middle of the screen.</summary>
+        public Vector2 Centre => centre;
+
+        /// <summary>Gives the map the zoom in use; pins and trains keep a readable size.</summary>
         private void FitRegion()
         {
-            RegionScale = 1f;
-            if (fitRegionToScreen && regionLayer != null && regionLayer.parent is RectTransform screen)
+            if (fitRegionToScreen && regionLayer != null)
             {
-                Vector2 have = screen.rect.size, map = regionLayer.rect.size;
-                if (have.x > 1f && have.y > 1f && map.x > 1f && map.y > 1f)
-                {
-                    float whole = Mathf.Max(have.x / map.x, have.y / map.y);
-                    RegionScale = zoomState == MapZoomState.Global ? whole : Mathf.Max(whole, regionZoom);
-                }
-                regionLayer.localScale = new Vector3(RegionScale, RegionScale, 1f);
+                Vector3 to = new Vector3(RegionScale, RegionScale, 1f);
+                if (regionLayer.localScale != to) regionLayer.localScale = to;
             }
             Vector3 pin = MarkerScale;
             foreach (KeyValuePair<string, MapStationPinView> kv in stationPinsById)
-                if (kv.Value != null) kv.Value.PinRect.localScale = pin;
+                if (kv.Value != null && kv.Value.PinRect.localScale != pin) kv.Value.PinRect.localScale = pin;
             if (trainMarker != null) trainMarker.localScale = pin;
             foreach (RectTransform other in otherTrainMarkers)
                 if (other != null) other.localScale = pin;
         }
 
-        /// <summary>Moves the map so <paramref name="at"/> (from the map's middle) is in the middle of the screen, without showing past its edges.</summary>
-        private void LookAt(Vector2 at)
+        /// <summary>The nearest point to <paramref name="at"/> that can be in the middle without showing past the map's edges.</summary>
+        private Vector2 Inside(Vector2 at, float scale)
         {
-            if (regionLayer == null || !(regionLayer.parent is RectTransform screen)) return;
-            Vector2 room = Vector2.Max(Vector2.zero, (regionLayer.rect.size * RegionScale - screen.rect.size) * 0.5f);
-            Vector2 to = -at * RegionScale;
-            to = new Vector2(Mathf.Clamp(to.x, -room.x, room.x), Mathf.Clamp(to.y, -room.y, room.y));
-            float step = Mathf.Max(0.1f, followStep);
-            to = new Vector2(Mathf.Round(to.x / step) * step, Mathf.Round(to.y / step) * step);
+            if (regionLayer == null || !(regionLayer.parent is RectTransform screen)) return at;
+            Vector2 room = Vector2.Max(Vector2.zero, (regionLayer.rect.size - screen.rect.size / Mathf.Max(0.01f, scale)) * 0.5f);
+            return new Vector2(Mathf.Clamp(at.x, -room.x, room.x), Mathf.Clamp(at.y, -room.y, room.y));
+        }
+
+        /// <summary>Puts the map where the view stands.</summary>
+        private void PlaceMap()
+        {
+            if (regionLayer == null) return;
+            centre = Inside(centre, RegionScale);
+            Vector2 to = -centre * RegionScale;
+            // Following the train at the map's own size: in whole map pixels, so they stay sharp.
+            if (settled && Mathf.Abs(RegionScale - Mathf.Round(RegionScale)) < 0.001f && RegionScale > 0.5f)
+            {
+                float step = Mathf.Max(0.1f, followStep);
+                to = new Vector2(Mathf.Round(to.x / step) * step, Mathf.Round(to.y / step) * step);
+            }
             if (regionLayer.anchoredPosition != to) regionLayer.anchoredPosition = to;
+        }
+
+        /// <summary>One frame of zooming and moving towards what is wanted.</summary>
+        public void StepView(float dt)
+        {
+            if (zoomState == MapZoomState.CloseUp || regionLayer == null) return;
+            zoomTo = Mathf.Clamp(zoomTo, WholeScale, ClosestScale);
+            bool still = WidgetSettingsStore.Current.reduceMotion;
+            float before = RegionScale;
+            RegionScale = still || Mathf.Abs(zoomTo - before) < 0.002f ? zoomTo : Mathf.Lerp(before, zoomTo, 1f - Mathf.Exp(-dt * zoomSmoothing));
+            if (panning) settled = false;
+            else
+            {
+                Vector2 goal = Inside(centreTo, RegionScale);
+                if (settled && following) centre = goal; // rides along
+                else
+                {
+                    // While zooming at the mouse, zoom and place arrive together, so the spot under it stays there.
+                    float k = still ? 1f : Mathf.Abs(before - zoomTo) > 0.002f && !following
+                        ? 1f - Mathf.InverseLerp(1f / zoomTo, 1f / before, 1f / RegionScale) : 1f - Mathf.Exp(-dt * 6f);
+                    centre = Vector2.Lerp(centre, goal, k);
+                    if ((centre - goal).sqrMagnitude * RegionScale * RegionScale < 0.3f) { centre = goal; settled = following; }
+                }
+            }
+            FitRegion();
+            PlaceMap();
+            RefreshZoomButtons();
+        }
+
+        /// <summary>Zooms by a factor. <paramref name="at"/>: the spot on the screen (from its middle, UI units) that stays where it is; null = the view's middle.</summary>
+        public void ZoomBy(float factor, Vector2? at = null)
+        {
+            if (zoomState == MapZoomState.CloseUp) return;
+            float to = Mathf.Clamp(zoomTo * factor, WholeScale, ClosestScale);
+            // The map's own size is on the way in and out, whatever the steps were; nearly closest or furthest = there.
+            bool nearer = Mathf.Abs(to - 1f) < Mathf.Abs(zoomTo - 1f);
+            if ((zoomTo - 1f) * (to - 1f) < 0f || (nearer && Mathf.Abs(to - 1f) < 0.05f)) to = Mathf.Clamp(1f, WholeScale, ClosestScale);
+            if (factor > 1f && to > ClosestScale * 0.95f) to = ClosestScale;
+            if (factor < 1f && to < WholeScale * 1.08f) to = WholeScale;
+            if (at.HasValue)
+            {
+                Vector2 spot = centre + at.Value / Mathf.Max(0.01f, RegionScale);
+                centreTo = Inside(spot - at.Value / to, to);
+                LeaveTrain();
+            }
+            zoomTo = to;
+            RefreshZoomTitle();
+        }
+
+        /// <summary>Moves the map with the mouse (UI units).</summary>
+        public void PanBy(Vector2 moved)
+        {
+            LeaveTrain();
+            centre = centreTo = Inside(centre - moved / Mathf.Max(0.01f, RegionScale), RegionScale);
+            PlaceMap();
+        }
+
+        private void LeaveTrain()
+        {
+            following = settled = false;
+            lastTouch = Time.unscaledTime;
+        }
+
+        /// <summary>The view goes back to the selected train.</summary>
+        public void FollowTrain()
+        {
+            if (following) return;
+            following = true;
+            settled = false;
+            centreTo = trainAt;
+        }
+
+        private void ZoomCloser()
+        {
+            DesktopWidgetWindow.Instance?.NoteActivity();
+            if (zoomTo >= ClosestScale - 0.001f) SetZoomState(MapZoomState.CloseUp);
+            else ZoomBy(buttonStep);
+            RefreshZoomTitle();
+        }
+
+        private void ZoomAway()
+        {
+            DesktopWidgetWindow.Instance?.NoteActivity();
+            if (zoomState == MapZoomState.CloseUp) ShowMap();
+            else ZoomBy(1f / buttonStep);
+        }
+
+        /// <summary>From the train's numbers back to the map, as it was.</summary>
+        private void ShowMap()
+        {
+            zoomState = MapZoomState.Region;
+            ShowLayers();
+        }
+
+        // ---- Mouse on the map ----
+
+        private bool panning, pressPending;
+        private bool panWithMiddle;
+        private float pressedAt, lastTouch = -99f;
+        private int panEnded = -99;
+        private Vector2 lastMouse;
+        private Canvas mapCanvas;
+        private static readonly List<UnityEngine.EventSystems.RaycastResult> mapHits = new List<UnityEngine.EventSystems.RaycastResult>();
+
+        /// <summary>A click on a town, unless the press moved the map.</summary>
+        private void OnPinClicked(StationDef station)
+        {
+            if (panning || Time.frameCount - panEnded <= 2) return;
+            onStationClicked?.Invoke(station);
+        }
+
+        private bool ToScreen(Vector2 mouse, out Vector2 at)
+        {
+            at = default;
+            if (!(regionLayer != null && regionLayer.parent is RectTransform screen)) return false;
+            if (mapCanvas == null) mapCanvas = GetComponentInParent<Canvas>();
+            Camera cam = mapCanvas != null && mapCanvas.rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? mapCanvas.rootCanvas.worldCamera : null;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(screen, mouse, cam, out at)) return false;
+            bool inside = screen.rect.Contains(at);
+            at -= screen.rect.center;
+            return inside;
+        }
+
+        /// <summary>Is the map itself on top there (no window over it, not + or −)?</summary>
+        private bool MapOnTop(Vector2 mouse)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (DebugMenu.ContainsScreenPoint(mouse)) return false;
+#endif
+            UnityEngine.EventSystems.EventSystem es = UnityEngine.EventSystems.EventSystem.current;
+            if (es == null) return true;
+            mapHits.Clear();
+            es.RaycastAll(new UnityEngine.EventSystems.PointerEventData(es) { position = mouse }, mapHits);
+            if (mapHits.Count == 0) return false;
+            Transform top = mapHits[0].gameObject.transform;
+            if (!top.IsChildOf(transform)) return false;
+            return !(zoomInButton != null && top.IsChildOf(zoomInButton.transform)) && !(zoomOutButton != null && top.IsChildOf(zoomOutButton.transform));
+        }
+
+        private void UpdateMouse()
+        {
+            UnityEngine.InputSystem.Mouse mouse = UnityEngine.InputSystem.Mouse.current;
+            if (mouse == null) { EndPan(); return; }
+            Vector2 now = mouse.position.ReadValue();
+            bool over = ToScreen(now, out Vector2 at);
+            float scroll = mouse.scroll.ReadValue().y;
+            bool left = mouse.leftButton.wasPressedThisFrame, middle = mouse.middleButton.wasPressedThisFrame;
+            if (over && !panning && (left || middle || Mathf.Abs(scroll) > 0.01f) && MapOnTop(now))
+            {
+                if (Mathf.Abs(scroll) > 0.01f)
+                {
+                    DesktopWidgetWindow.Instance?.NoteActivity();
+                    float notches = StripCamera.Notches(scroll);
+                    if (zoomState == MapZoomState.CloseUp) { if (notches < 0f) ShowMap(); }
+                    else ZoomBy(Mathf.Pow(wheelStep, notches), at);
+                }
+                if (zoomState != MapZoomState.CloseUp)
+                {
+                    if (left) { pressPending = true; pressedAt = Time.unscaledTime; }
+                    if (middle) StartPan(true, at);
+                }
+            }
+            if (pressPending && !mouse.leftButton.isPressed) pressPending = false;
+            if (pressPending && !panning && Time.unscaledTime - pressedAt >= holdToPan) StartPan(false, at);
+            if (panning)
+            {
+                bool held = panWithMiddle ? mouse.middleButton.isPressed : mouse.leftButton.isPressed;
+                if (!held) EndPan();
+                else
+                {
+                    if (at != lastMouse) PanBy(at - lastMouse);
+                    lastMouse = at;
+                    lastTouch = Time.unscaledTime;
+                }
+            }
+            if (over) lastTouch = Mathf.Max(lastTouch, following ? lastTouch : Time.unscaledTime); // still looking at it
+            if (!following && !panning && Time.unscaledTime - lastTouch > backToTrainAfter) FollowTrain();
+        }
+
+        private void StartPan(bool withMiddle, Vector2 at)
+        {
+            panning = true;
+            panWithMiddle = withMiddle;
+            pressPending = false;
+            lastMouse = at;
+            zoomTo = RegionScale; // a zoom under way stops where it is
+            DesktopWidgetWindow w = DesktopWidgetWindow.Instance;
+            if (w != null) { w.PointerCaptured = true; w.NoteActivity(); }
+        }
+
+        private void EndPan()
+        {
+            pressPending = false;
+            if (!panning) return;
+            panning = false;
+            panEnded = Time.frameCount;
+            DesktopWidgetWindow w = DesktopWidgetWindow.Instance;
+            if (w != null) w.PointerCaptured = false;
         }
 
         /// <summary>The open stations' middle: what the Editor scene shows, where no train runs.</summary>
@@ -413,11 +648,14 @@ namespace TrainIdle.Game.UI
         /// <summary>Same for the scene in the Editor (HUD builder).</summary>
         public void FitRegionNow()
         {
+            RegionScale = zoomTo = Mathf.Clamp(regionZoom, WholeScale, ClosestScale);
+            settled = true;
             FitRegion();
             if (preplacedStationPins == null) return;
             foreach (MapStationPinView pin in preplacedStationPins)
                 if (pin != null) pin.PinRect.localScale = MarkerScale;
-            LookAt(StartStationsMiddle());
+            centre = StartStationsMiddle();
+            PlaceMap();
         }
 
         /// <summary>Hooks up the parts of the device after its look was rebuilt (HUD builder).</summary>
@@ -432,7 +670,8 @@ namespace TrainIdle.Game.UI
         {
             get
             {
-                float k = (zoomState == MapZoomState.Global ? worldPinSize : pinSize) / Mathf.Max(0.01f, RegionScale);
+                // Smaller the further away, full size from the map's own size on.
+                float k = Mathf.Lerp(worldPinSize, pinSize, Mathf.InverseLerp(WholeScale, Mathf.Max(WholeScale + 0.01f, Mathf.Min(1f, regionZoom)), RegionScale)) / Mathf.Max(0.01f, RegionScale);
                 return new Vector3(k, k, 1f);
             }
         }
@@ -487,15 +726,34 @@ namespace TrainIdle.Game.UI
             return null;
         }
 
+        /// <summary>The whole world, the map at its usual size on the train, or the train's numbers. At once, without easing.</summary>
         public void SetZoomState(MapZoomState next)
         {
-            zoomState = next;
+            if (next == MapZoomState.CloseUp) { EndPan(); zoomState = next; ShowLayers(); return; }
+            zoomState = MapZoomState.Region;
+            RegionScale = zoomTo = Mathf.Clamp(next == MapZoomState.Global ? WholeScale : regionZoom, WholeScale, ClosestScale);
+            following = settled = true;
+            centreTo = trainAt;
+            ShowLayers();
+        }
+
+        private void ShowLayers()
+        {
             if (globalLayer != null) globalLayer.SetActive(false); // the old list of regions: the real map shows them now
             if (regionLayer != null) regionLayer.gameObject.SetActive(zoomState != MapZoomState.CloseUp);
-            FitRegion();
-            if (zoomState == MapZoomState.Global) LookAt(Vector2.zero);
             if (closeUpLayer != null) closeUpLayer.SetActive(zoomState == MapZoomState.CloseUp);
+            FitRegion();
+            PlaceMap();
             RefreshZoomTitle();
+        }
+
+        private bool AtWholeWorld => zoomTo <= WholeScale + 0.001f;
+
+        private void RefreshZoomButtons()
+        {
+            bool closer = zoomState != MapZoomState.CloseUp, away = zoomState == MapZoomState.CloseUp || !AtWholeWorld;
+            if (zoomInButton != null && zoomInButton.interactable != closer) zoomInButton.interactable = closer;
+            if (zoomOutButton != null && zoomOutButton.interactable != away) zoomOutButton.interactable = away;
         }
 
         private void RefreshZoomTitle()
@@ -513,14 +771,13 @@ namespace TrainIdle.Game.UI
                         break;
                     }
                     int welfare = GetCurrentRegionWelfare(out string regName);
-                    zoomTitleLabel.text = zoomState == MapZoomState.Global ? "World" : $"{regName}  ·  Welfare {welfare}";
+                    zoomTitleLabel.text = AtWholeWorld ? "World" : $"{regName}  ·  Welfare {welfare}";
                     break;
                 case MapZoomState.CloseUp:
                     zoomTitleLabel.text = "Train";
                     break;
             }
-            if (zoomInButton != null) zoomInButton.interactable = zoomState != MapZoomState.CloseUp;
-            if (zoomOutButton != null) zoomOutButton.interactable = zoomState != MapZoomState.Global;
+            RefreshZoomButtons();
         }
 
         private static int GetCurrentRegionWelfare(out string regionName)
@@ -556,9 +813,15 @@ namespace TrainIdle.Game.UI
             EventBus.Unsubscribe<TrackUnlocked>(OnTrackUnlocked);
             EventBus.Unsubscribe<SelectedTrainChanged>(OnSelectedTrainChanged);
             RoutePlanPreview.Changed -= RebuildActiveRouteHighlight;
+            EndPan();
         }
 
-        private void OnSelectedTrainChanged(SelectedTrainChanged _) => RebuildActiveRouteHighlight();
+        private void OnSelectedTrainChanged(SelectedTrainChanged _)
+        {
+            FollowTrain();
+            settled = false; // glides to the other train
+            RebuildActiveRouteHighlight();
+        }
 
         private void OnNetworkUnlocked(StationUnlocked _) => RefreshLockVisuals();
         private void OnTrackUnlocked(TrackUnlocked _) => RefreshLockVisuals();
@@ -711,14 +974,17 @@ namespace TrainIdle.Game.UI
             if (ctx == null || ctx.Fleet.Trains.Count == 0) return;
 
             TrainState train = ctx.Fleet.GetSelectedTrain();
+            UpdateMouse();
 
             if (zoomState != MapZoomState.CloseUp && trainMarker != null)
             {
                 if (TryGetMarkerPosition(ctx, train, out Vector2 pos))
                 {
                     trainMarker.anchoredPosition = pos;
-                    if (zoomState == MapZoomState.Region) LookAt(pos);
+                    trainAt = pos;
+                    if (following) centreTo = pos;
                 }
+                StepView(Time.unscaledDeltaTime);
                 UpdateOtherTrainMarkers(ctx, train);
                 UpdateAttentionBadges(ctx);
             }

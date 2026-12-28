@@ -918,7 +918,7 @@ GameObject:
   - component: {fileID: 2080304475084162405}
   - component: {fileID: 9003015894735337870}
   m_Layer: 0
-  m_Name: QuestsButton
+  m_Name: ProfileButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1055,7 +1055,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5187da7d0e5c2d246aa8324165549cb0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TrainIdle.Game::TrainIdle.Game.UI.WidgetRailButton
-  panel: 3
+  panel: 1
   action: 0
   button: {fileID: 8004733637773156663}
   background: {fileID: 3089466740264490276}
@@ -1235,7 +1235,7 @@ GameObject:
   - component: {fileID: 225442505597110779}
   - component: {fileID: 1364326398626616762}
   m_Layer: 0
-  m_Name: ProfileButton
+  m_Name: QuestsButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1372,7 +1372,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5187da7d0e5c2d246aa8324165549cb0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TrainIdle.Game::TrainIdle.Game.UI.WidgetRailButton
-  panel: 1
+  panel: 3
   action: 0
   button: {fileID: 7159661816713796606}
   background: {fileID: 1919988992733652283}

@@ -164,7 +164,8 @@ namespace TrainIdle.Data
                 Plan = plan, X = x, Width = w, Height = plan.height * pixels,
                 YOffset = Mathf.Round(y * layer.yJitter), Shade = shade * layer.shadeJitter,
                 Dice = dice,
-                BuiltAt = Mathf.Lerp(Mathf.Clamp01(Mathf.Abs(x + w * 0.5f) / range), order, 0.45f),
+                // From the station outwards, with a little chance in it so the edge of a growing town is loose.
+                BuiltAt = Mathf.Lerp(Mathf.Clamp01(Mathf.Abs(x + w * 0.5f) / range), order, 0.15f),
                 Moving = MovingPieces(kit, plan),
             });
         }
@@ -207,8 +208,8 @@ namespace TrainIdle.Data
         public bool Exists => !float.IsNaN(X);
         /// <summary>Which street this town has: always the same one, unless its number is changed in the Building Maker.</summary>
         public int Seed => Station == null ? 1 : unchecked(BuildingGenerator.Hash(Station.Id) + Station.BuildingSeed * 7907);
-        /// <summary>Share of its houses that stand at its level when a layer grows with the town.</summary>
-        public float Grown => Station == null ? 1f : Mathf.Lerp(0.3f, 1f, Mathf.Clamp01(Level / (float)Mathf.Max(1, Station.MaxTownLevel)));
+        /// <summary>Share of its houses that stand at its level when a layer grows with the town: the ones nearest to the station.</summary>
+        public float Grown => Station == null ? 1f : Mathf.Lerp(0.2f, 1f, Mathf.Clamp01(Level / (float)Mathf.Max(1, Station.MaxTownLevel)));
     }
 
     /// <summary>
@@ -290,7 +291,14 @@ namespace TrainIdle.Data
 
             bool one = previous.Exists && next.Exists && previous.Station == next.Station && Mathf.Abs(previous.X - next.X) < 1f;
             float fadePrevious = 1f, fadeNext = 1f;
-            if (previous.Exists && next.Exists && !one)
+            if (layer.townFadeIn > 0f)
+            {
+                // The town appears as the train arrives and goes after it has left.
+                float trip = previous.Exists && next.Exists && !one ? next.X - previous.X : float.MaxValue;
+                if (previous.Exists) fadePrevious = layer.TownArrival(previous.X - dockX, trip);
+                if (next.Exists) fadeNext = layer.TownArrival(next.X - dockX, trip);
+            }
+            else if (previous.Exists && next.Exists && !one)
             {
                 // Far, slow layers barely move on a trip: both towns would be in view at once, or one would jump in. They
                 // change over half way instead, house by house.

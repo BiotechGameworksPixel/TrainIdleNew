@@ -143,9 +143,7 @@ namespace TrainIdle.Game.UI
         /// <summary>World x (inside the zoomed container) → strip x, for UI that isn't zoomed (banner, toasts).</summary>
         private float ToStripX(float worldX)
         {
-            if (worldRoot == null) return worldX;
-            float half = ((RectTransform)transform).rect.width * 0.5f;
-            return half + (worldX - half) * sceneZoom;
+            return worldRoot == null ? worldX : view.X(worldX);
         }
 
         /// <summary>
@@ -155,17 +153,28 @@ namespace TrainIdle.Game.UI
         private float KeepInSight(RectTransform sign, float x)
         {
             float w = ((RectTransform)transform).rect.width, zero = w * (sign.anchorMin.x + sign.anchorMax.x) * 0.5f;
-            float left = coveredLeft + sign.rect.width * sign.pivot.x + 4f, right = w - coveredRight - sign.rect.width * (1f - sign.pivot.x) - 4f;
+            float left = coveredLeft + sign.rect.width * sign.pivot.x + 4f, right = w - CoveredNow - sign.rect.width * (1f - sign.pivot.x) - 4f;
             return left > right ? x : Mathf.Clamp(x + zero, left, right) - zero;
         }
 
         /// <summary>Zoom in use now: the player's Settings choice, else the strip's default.</summary>
         public float SceneZoom => sceneZoom;
 
-        // How far the train (and its docked station, banner and toasts) sits from where TrainVisual was placed.
+        // How far the train (and its docked station, banner and toasts) sits from where TrainVisual was placed. It stays there:
+        // when the console's map slides away or the train gets longer, the view moves, not the train.
         private float trainShift;
         private bool trainShiftKnown;
-        private float trainShiftWidth; // strip width the shift was worked out for
+        private float trainShiftWidth, trainShiftLength; // strip width and train length the shift was worked out for
+        private int trainShiftTrain = -1, trainShiftFresh;
+        private float seenMoved, grownLength; // eased: what the view makes up for
+        private StripCamera view = new StripCamera(1f, 0f, 0f, 0f);
+
+        /// <summary>How far the view stands to the side to have the train in the middle (world px).</summary>
+        private float Centring => view.CentreOnTrain(seenMoved, grownLength);
+        /// <summary>Where the view stands in all: on the train, plus looking around (world px, + = further ahead).</summary>
+        public float ViewOffset => lookOffset + Centring;
+        /// <summary>How far past the strip's edges the world is filled.</summary>
+        private float ViewMargin => lookMargin + Mathf.Abs(Centring);
 
         /// <summary>Where stations dock: the authored spot, moved with the train.</summary>
         private float DockX => dockedStationX + trainShift;
@@ -176,7 +185,20 @@ namespace TrainIdle.Game.UI
         // For the sky, the light and the weather (SkyView).
         public RectTransform TrainRoot => trainRoot;
         public float CoveredLeft => coveredLeft;
+        /// <summary>What the console covers with its map there.</summary>
         public float CoveredRight => coveredRight;
+        private float consoleGrown, consoleCovered = -1f;
+        private float CoveredNow => consoleCovered >= 0f ? consoleCovered : coveredRight;
+        /// <summary>The strip's width with the console's map there. Sun and moon keep to it, so they don't move when the map slides away.</summary>
+        public float RestWidth => ((RectTransform)transform).rect.width - consoleGrown;
+        private float RestMiddle => (coveredLeft + RestWidth - coveredRight) * 0.5f;
+
+        /// <summary>The console slides aside or back (MapDrawer): how much wider the strip is than usual, and what is covered now.</summary>
+        public void FollowConsole(float grown, float covered)
+        {
+            consoleGrown = Mathf.Max(0f, grown);
+            consoleCovered = Mathf.Max(0f, covered);
+        }
         /// <summary>How fast the ground moves now (world pixels per second).</summary>
         public float PixelSpeed => lastPixelSpeed;
         /// <summary>The climate where the train is.</summary>
@@ -304,7 +326,7 @@ namespace TrainIdle.Game.UI
 
         /// <summary>
         /// Puts the strip's world (parallax, ground, track, station, train, banner, toast) under one container
-        /// that scales around the strip's bottom centre. Same rect as the strip and the same child order, so at zoom 1
+        /// that scales around the rails (StripCamera). Same rect as the strip and the same child order, so at zoom 1
         /// nothing changes. The strip's mask still clips everything to the strip.
         /// </summary>
         private void EnsureWorldRoot()
@@ -314,11 +336,7 @@ namespace TrainIdle.Game.UI
             GameObject go = new GameObject("WorldZoom", typeof(RectTransform));
             worldRoot = (RectTransform)go.transform;
             worldRoot.SetParent(strip, false);
-            worldRoot.anchorMin = Vector2.zero;
-            worldRoot.anchorMax = Vector2.one;
-            worldRoot.pivot = new Vector2(0.5f, 0f);
-            worldRoot.offsetMin = Vector2.zero;
-            worldRoot.offsetMax = Vector2.zero;
+            LayWorld();
             List<Transform> move = new List<Transform>();
             Transform banner = breakdownBanner != null ? breakdownBanner.transform : null;
             Transform toast = payoutToastText != null ? payoutToastText.transform : null;
@@ -343,6 +361,7 @@ namespace TrainIdle.Game.UI
             EventBus.Unsubscribe<TownLevelChanged>(OnTownLevelChanged);
             EventBus.Unsubscribe<RegionWelfareChanged>(OnWelfareChanged);
             EventBus.Unsubscribe<StationUnlocked>(OnStationUnlocked);
+            if (zoomSaveIn > 0f) SaveZoom();
         }
 
         private void OnTrainArrived(TrainArrived e)
@@ -384,7 +403,7 @@ namespace TrainIdle.Game.UI
             if (payoutToastText == null) return;
             payoutToastText.text = text;
             payoutToastText.color = color;
-            payoutToastText.rectTransform.anchoredPosition = new Vector2(ToStripX(toastBasePosition.x + trainShift - lookOffset), toastBasePosition.y + (trainRaise - groundDrop) * sceneZoom);
+            PlaceToast(0f);
             payoutToastText.gameObject.SetActive(true);
             toastTimer = 2.2f;
         }
@@ -431,24 +450,20 @@ namespace TrainIdle.Game.UI
             sceneryScroll += pixelSpeed * dt * motion;
             sceneryTime += dt * motion;
 
-            sceneZoom = WidgetSettingsStore.Current.sceneZoomPercent > 0 ? WidgetSettingsStore.Current.sceneZoomPercent / 100f : defaultSceneZoom;
-            sceneZoom = Mathf.Clamp(sceneZoom, 0.5f, 4f);
-            if (worldRoot != null && !Mathf.Approximately(worldRoot.localScale.x, sceneZoom))
-                worldRoot.localScale = new Vector3(sceneZoom, sceneZoom, 1f);
+            UpdateZoom(dt);
             // Parallax editor ▸ Background ▸ Lower ground: the world sits lower (the strip's bottom crops the ground) and
             // reaches higher (the sky's Stretch layers fill the extra top), so more sky and scenery shows.
             ParallaxBackgroundDef activeBg = parallaxView != null ? parallaxView.Active : null;
             groundDrop = activeBg != null ? activeBg.GroundDrop : 0f;
-            if (worldRoot != null)
-            {
-                float bottom = -groundDrop * sceneZoom;
-                if (!Mathf.Approximately(worldRoot.offsetMin.y, bottom)) worldRoot.offsetMin = new Vector2(0f, bottom);
-            }
+            view = new StripCamera(worldRoot != null ? sceneZoom : 1f, RestMiddle,
+                ctx.Balance != null && ctx.Balance.trainLook != null ? ctx.Balance.trainLook.trainHeight : TrainLookDef.DefaultTrainHeight, groundDrop);
+            LayWorld();
+            UpdateTrainShift(train.id, dt);
             UpdateLookAround(dt);
             ApplyGeneratedArea();
             if (parallaxView != null)
             {
-                parallaxView.SetView(lookOffset, lookMargin);
+                parallaxView.SetView(ViewOffset, ViewMargin);
                 parallaxView.SetTowns(TownAt(ctx, townPrevId, townPrevX), TownAt(ctx, townNextId, townNextX), DockX, motion); // houses near stations
                 parallaxView.SetTrainLook(ctx.Balance != null ? ctx.Balance.trainLook : null); // global track
                 if (parallaxView.HasBackground) parallaxView.Tick(sceneryScroll, sceneryTime, scrollDistance);
@@ -476,18 +491,17 @@ namespace TrainIdle.Game.UI
             TrainVibration vibration = currentLoco != null ? currentLoco.VibrationOrDefault(look) : look.defaultVibration;
             float shake = WidgetSettingsStore.Current.reduceMotion ? 0f : (currentLoco != null ? currentLoco.ShakeAmount : 1f);
             trainMotion.Step(vibration, dt, groundSprite, isMoving, shake);
-            UpdateTrainShift(dt);
             trainRaise = look.trainHeight - TrainLookDef.DefaultTrainHeight;
-            trainRoot.anchoredPosition = new Vector2(trainRestingPosition.x + trainShift + trainMotion.TrainOffsetX() * k - lookOffset, look.trainHeight);
+            trainRoot.anchoredPosition = new Vector2(trainRestingPosition.x + trainShift + trainMotion.TrainOffsetX() * k - ViewOffset, look.trainHeight);
             if (bannerBaseKnown && breakdownBanner.activeSelf)
             {
                 // Above the locomotive and the height of the stations' name signs at any zoom, but never off the top of the strip.
                 RectTransform brt = (RectTransform)breakdownBanner.transform;
-                float locoTop = (look.trainHeight + (carRects.Count > 0 ? carRects[0].yMax : 76f) - groundDrop) * (worldRoot != null ? sceneZoom : 1f);
-                float signTop = stationView != null ? (StationY + stationView.SignTop - groundDrop) * (worldRoot != null ? sceneZoom : 1f) : 0f;
+                float locoTop = view.Y(look.trainHeight + (carRects.Count > 0 ? carRects[0].yMax : 76f));
+                float signTop = stationView != null ? view.Y(StationY + stationView.SignTop) : 0f;
                 float stripTop = ((RectTransform)transform).rect.height;
                 float y = Mathf.Min(Mathf.Max(bannerBasePosition.y, Mathf.Max(locoTop + 6f, signTop + 3f) + brt.rect.height * 0.5f), stripTop - brt.rect.height * 0.5f - 2f);
-                brt.anchoredPosition = new Vector2(KeepInSight(brt, ToStripX(bannerBasePosition.x + trainShift)) - lookOffset * (worldRoot != null ? sceneZoom : 1f), y);
+                brt.anchoredPosition = new Vector2(KeepInSight(brt, ToStripX(bannerBasePosition.x + trainShift - Centring)) - lookOffset * view.Zoom, y);
             }
             LayoutTrain(look, dt, groundSprite, isMoving);
 
@@ -500,7 +514,7 @@ namespace TrainIdle.Game.UI
             {
                 toastTimer -= dt;
                 float rise = WidgetSettingsStore.Current.reduceMotion ? 0f : (2.2f - toastTimer) * 18f;
-                payoutToastText.rectTransform.anchoredPosition = new Vector2(ToStripX(toastBasePosition.x + trainShift - lookOffset), toastBasePosition.y + rise + (trainRaise - groundDrop) * sceneZoom);
+                PlaceToast(rise);
                 if (toastTimer <= 0f) payoutToastText.gameObject.SetActive(false);
             }
         }
@@ -614,8 +628,8 @@ namespace TrainIdle.Game.UI
                 float arriveX = DockX + arriveRemainingPx;
                 // Appear / disappear outside the generated area, never where you can see it.
                 float stripWidth = ((RectTransform)transform).rect.width;
-                float exitX = Mathf.Min(departedExitStationX, -lookMargin - 260f);
-                float enterX = Mathf.Max(approachingEnterStationX, stripWidth + lookMargin + 260f);
+                float exitX = Mathf.Min(departedExitStationX, ViewOffset - ViewMargin - 260f);
+                float enterX = Mathf.Max(approachingEnterStationX, stripWidth + ViewOffset + ViewMargin + 260f);
                 if (departX > exitX) visibleStations.Add((fromId, departX));
                 if (arriveX < enterX && toId != fromId) visibleStations.Add((toId, arriveX));
                 // Towns for the parallax (even far off-screen: houses start to thicken before the station shows).
@@ -646,7 +660,7 @@ namespace TrainIdle.Game.UI
                 slot.Id = id;
                 ApplyStationVisual(ctx, id, slot.View);
                 RectTransform rt = slot.View.RootRect;
-                rt.anchoredPosition = new Vector2(x - lookOffset, StationY);
+                rt.anchoredPosition = new Vector2(x - ViewOffset, StationY);
                 if (!rt.gameObject.activeSelf) rt.gameObject.SetActive(true);
             }
             bool moving = !train.docked && ctx.Fleet.GetCurrentSpeed(train) > 0.1d;
@@ -703,23 +717,99 @@ namespace TrainIdle.Game.UI
         // ------------------------------------------------------------------ Generated area & looking around
 
         /// <summary>
-        /// Centres the whole train (locomotive + wagons) in the strip, so there's as much room to look back as ahead.
-        /// Eases when the train gets longer or shorter (wagons added / removed); jumps on the first frames and when the strip changes size.
+        /// Centres the whole train (locomotive + wagons) in the part of the strip you can see, so there's as much room to look
+        /// back as ahead. The train is placed once; what changes afterwards (the console's map sliding away, more or fewer
+        /// wagons) moves the view, and the landscape with it. Another train or another widget size places it anew.
         /// </summary>
-        private void UpdateTrainShift(float dt)
+        private void UpdateTrainShift(int trainId, float dt)
         {
-            float target = 0f, w = ((RectTransform)transform).rect.width;
-            if (!Mathf.Approximately(w, trainShiftWidth)) { trainShiftWidth = w; trainShiftKnown = false; }
-            if (centreTrain && carRects.Count > 0)
+            float middle = RestMiddle, width = RestWidth;
+            // carRects belong to the train shown last frame: another one is placed again once it has been measured.
+            if (trainId != trainShiftTrain) { trainShiftTrain = trainId; trainShiftFresh = 2; }
+            if (trainShiftFresh > 0 || Mathf.Abs(width - trainShiftWidth) > 0.5f) { trainShiftKnown = false; trainShiftFresh = Mathf.Max(0, trainShiftFresh - 1); }
+            float length = carRects.Count > 0 ? -carRects[carRects.Count - 1].xMin : 0f; // nose to the back of the last wagon
+            float moved = centreTrain ? (coveredLeft + ((RectTransform)transform).rect.width - CoveredNow) * 0.5f - middle : 0f;
+            if (!trainShiftKnown)
             {
-                float length = -carRects[carRects.Count - 1].xMin;              // nose to the back of the last wagon
-                float seen = (coveredLeft - coveredRight) * 0.5f / Mathf.Max(0.01f, sceneZoom); // middle of the part you can see
-                float nose = w * 0.5f + seen + length * 0.5f + centreOffset;
-                nose = Mathf.Clamp(nose, length * 0.5f, w - 40f);
-                target = nose - trainRestingPosition.x;
+                seenMoved = moved;
+                grownLength = 0f;
+                if (carRects.Count == 0) return;
+                trainShiftKnown = true;
+                trainShiftWidth = width;
+                trainShiftLength = length;
+                trainShift = centreTrain ? middle + length * 0.5f + centreOffset - trainRestingPosition.x : 0f;
+                return;
             }
-            if (!trainShiftKnown && carRects.Count > 0) { trainShift = target; trainShiftKnown = true; }
-            else trainShift = Mathf.Lerp(trainShift, target, 1f - Mathf.Exp(-dt * 3f));
+            seenMoved = Ease(seenMoved, moved, 1f - Mathf.Exp(-dt * 7f));
+            grownLength = Ease(grownLength, centreTrain ? length - trainShiftLength : 0f, 1f - Mathf.Exp(-dt * 3f));
+        }
+
+        private static float Ease(float from, float to, float k) => Mathf.Abs(to - from) < 0.05f ? to : Mathf.Lerp(from, to, k);
+
+        // ------------------------------------------------------------------ Zoom
+
+        private float zoomWish, zoomSaveIn; // the mouse wheel's zoom until it is in the settings
+        private bool zoomKnown;
+
+        /// <summary>The mouse wheel over the strip zooms the scenery; the strip's borders stay, the rails stay at their height.</summary>
+        private void UpdateZoom(float dt)
+        {
+            int saved = WidgetSettingsStore.Current.sceneZoomPercent;
+            float set = Mathf.Clamp(saved > 0 ? saved / 100f : defaultSceneZoom, StripCamera.Furthest, StripCamera.Closest);
+            UnityEngine.InputSystem.Mouse mouse = UnityEngine.InputSystem.Mouse.current;
+            float raw = mouse != null ? mouse.scroll.ReadValue().y : 0f;
+            if (Mathf.Abs(raw) > 0.01f)
+            {
+                Vector2 at = mouse.position.ReadValue();
+                if (PointOnStrip(at) && !PointOverControl(at))
+                {
+                    zoomWish = StripCamera.Wheel(zoomSaveIn > 0f ? zoomWish : set, StripCamera.Notches(raw));
+                    zoomSaveIn = 0.6f;
+                    DesktopWidgetWindow.Instance?.NoteActivity();
+                }
+            }
+            if (zoomSaveIn > 0f)
+            {
+                set = zoomWish;
+                zoomSaveIn -= dt;
+                if (zoomSaveIn <= 0f) SaveZoom(); // once, not at every notch
+            }
+            sceneZoom = zoomKnown && Mathf.Abs(set - sceneZoom) > 0.002f && !WidgetSettingsStore.Current.reduceMotion
+                ? Mathf.Lerp(sceneZoom, set, 1f - Mathf.Exp(-dt * 12f)) : set;
+            zoomKnown = true;
+        }
+
+        private void SaveZoom()
+        {
+            zoomSaveIn = 0f;
+            int percent = Mathf.RoundToInt(zoomWish * 100f);
+            if (percent != WidgetSettingsStore.Current.sceneZoomPercent) WidgetSettingsStore.Edit(s => s.sceneZoomPercent = percent);
+        }
+
+        /// <summary>The world inside the strip: as wide as the strip, high enough for the sky, scaled around the rails.</summary>
+        private void LayWorld()
+        {
+            if (worldRoot == null) return;
+            if (worldRoot.pivot != Vector2.zero || worldRoot.anchorMax != Vector2.right)
+            {
+                worldRoot.anchorMin = Vector2.zero;
+                worldRoot.anchorMax = Vector2.right;
+                worldRoot.pivot = Vector2.zero;
+            }
+            Vector2 size = new Vector2(0f, ((RectTransform)transform).rect.height + groundDrop);
+            if (worldRoot.sizeDelta != size) worldRoot.sizeDelta = size;
+            if (worldRoot.anchoredPosition != view.Origin) worldRoot.anchoredPosition = view.Origin;
+            if (!Mathf.Approximately(worldRoot.localScale.x, view.Zoom)) worldRoot.localScale = new Vector3(view.Zoom, view.Zoom, 1f);
+        }
+
+        /// <summary>The "+$" over the train, never off the strip's top.</summary>
+        private void PlaceToast(float rise)
+        {
+            RectTransform rt = payoutToastText.rectTransform;
+            float above = toastBasePosition.y - TrainLookDef.DefaultTrainHeight; // over the wheels
+            float top = ((RectTransform)transform).rect.height - rt.rect.height * (1f - rt.pivot.y);
+            float y = Mathf.Min(view.Y(TrainLookDef.DefaultTrainHeight + trainRaise) + above * Mathf.Min(view.Zoom, 1.5f), top - 24f);
+            rt.anchoredPosition = new Vector2(ToStripX(toastBasePosition.x + trainShift - ViewOffset), Mathf.Min(y + rise, top));
         }
 
         /// <summary>Current look-around offset in canvas px (+ = looking ahead). 0 = centred on the train.</summary>
@@ -756,7 +846,7 @@ namespace TrainIdle.Game.UI
             // Enough sleepers to cover the wider area (plus one step either side for wrapping).
             if (sleeperTiles.Count > 0 && sleeperTiles[0] != null && sleeperTileStep > 0.1f && sleeperTiles[0].gameObject.activeInHierarchy)
             {
-                int needed = Mathf.CeilToInt((w + lookMargin * 2f) / sleeperTileStep) + 3;
+                int needed = Mathf.CeilToInt((w + ViewMargin * 2f) / sleeperTileStep) + 3;
                 while (sleeperTiles.Count < needed)
                 {
                     RectTransform t = Instantiate(sleeperTiles[0], sleeperTiles[0].parent, false);
@@ -766,12 +856,12 @@ namespace TrainIdle.Game.UI
             }
         }
 
-        /// <summary>Full-width ground piece: reaches lookMargin past both strip edges and moves with the view.</summary>
+        /// <summary>Full-width ground piece: reaches ViewMargin past both strip edges and moves with the view.</summary>
         private void Stretch(RectTransform rt)
         {
             if (rt == null || rt.anchorMin.x != 0f || rt.anchorMax.x != 1f) return;
-            Vector2 min = new Vector2(-lookMargin - lookOffset, rt.offsetMin.y);
-            Vector2 max = new Vector2(lookMargin - lookOffset, rt.offsetMax.y);
+            Vector2 min = new Vector2(-ViewMargin - ViewOffset, rt.offsetMin.y);
+            Vector2 max = new Vector2(ViewMargin - ViewOffset, rt.offsetMax.y);
             if (rt.offsetMin != min) rt.offsetMin = min;
             if (rt.offsetMax != max) rt.offsetMax = max;
         }

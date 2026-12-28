@@ -32,7 +32,7 @@ namespace TrainIdle.Game.UI
             if (left == null) return;
             left.SetHeader("Level Upgrades");
             left.ShowBar(false);
-            left.SetInfo("Each model levels up to its own cap. The Tech button shows the upgrades you can research for it.");
+            left.SetInfo(null);
 
             left.BeginRows();
             if (loco != null)

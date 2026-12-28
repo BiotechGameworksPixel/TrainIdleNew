@@ -87,8 +87,7 @@ namespace TrainIdle.Game.UI
             if (buildAt == null && ctx.Balance != null) buildAt = ctx.Balance.starterRouteFrom;
             right.SetHeader($"Locomotives  ·  lines {ctx.Fleet.Trains.Count}/{ctx.Fleet.MaxTrains}");
             right.ShowBar(false);
-            right.SetInfo($"Build = a NEW train line at {(buildAt != null ? buildAt.DisplayName : "the depot")}. " +
-                          $"Swap = put it in front of {train.name} instead (old locomotive traded in for {ctx.Fleet.TradeInRate * 100f:0}%, wagons and route kept).");
+            right.SetInfo(null);
 
             List<LocomotiveDef> locos = new List<LocomotiveDef>();
             if (ctx.Definitions != null) locos.AddRange(ctx.Definitions.All<LocomotiveDef>());

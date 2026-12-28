@@ -136,7 +136,7 @@ namespace TrainIdle.Game.UI
                 RectTransform rt = (RectTransform)strip.transform;
                 (float edge, float covered) = WidgetLayoutMath.StripBesideConsole(stripRest, coveredRest, shift);
                 rt.offsetMax = new Vector2(edge, rt.offsetMax.y);
-                strip.ConfigureCovered(strip.CoveredLeft, covered);
+                strip.FollowConsole(edge - stripRest, covered);
             }
             if (map == null) return;
             map.anchoredPosition = mapRest + right;

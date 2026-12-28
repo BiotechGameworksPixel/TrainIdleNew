@@ -9,7 +9,7 @@ using UnityEngine;
 namespace TrainIdle.Editor
 {
     /// <summary>
-    /// Runs every NUnit [Test] / [TestCase] in TrainIdle.Tests.EditMode synchronously, without the Test Runner
+    /// Runs every NUnit [Test] / [TestCase] in TrainIdle.Tests.EditMode (also with [Values]) synchronously, without the Test Runner
     /// window, and writes a report to Temp/TrainIdleTestResults.txt. Handy for automation and quick checks.
     /// Supports [SetUp] / [TearDown]; does not support async or UnityTest coroutines.
     /// </summary>
@@ -53,7 +53,11 @@ namespace TrainIdle.Editor
                         .Where(a => a.GetType().Name == "TestCaseAttribute")
                         .Select(a => (object[])a.GetType().GetProperty("Arguments")?.GetValue(a))
                         .ToList();
-                    if (HasAttribute(method, "TestAttribute")) cases.Add(null);
+                    if (HasAttribute(method, "TestAttribute"))
+                    {
+                        if (method.GetParameters().Length == 0) cases.Add(null);
+                        else cases.AddRange(Combinations(method)); // [Values(…)] on its parameters
+                    }
 
                     foreach (object[] args in cases)
                     {
@@ -90,6 +94,22 @@ namespace TrainIdle.Editor
             string report = $"[HeadlessTestRunner] {pass} passed, {fail} failed, {skipped} skipped ({DateTime.Now:HH:mm:ss})\n{failures}";
             File.WriteAllText(ResultPath, report);
             return report;
+        }
+
+        /// <summary>Every combination of the [Values] given for the parameters.</summary>
+        private static System.Collections.Generic.IEnumerable<object[]> Combinations(MethodInfo method)
+        {
+            var all = new System.Collections.Generic.List<object[]> { new object[0] };
+            foreach (ParameterInfo p in method.GetParameters())
+            {
+                object given = p.GetCustomAttributes(true).FirstOrDefault(a => a.GetType().Name == "ValuesAttribute");
+                object[] values = null;
+                for (Type t = given?.GetType(); t != null && values == null; t = t.BaseType)
+                    values = t.GetField("data", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(given) as object[];
+                if (values == null || values.Length == 0) values = new[] { p.ParameterType.IsValueType ? Activator.CreateInstance(p.ParameterType) : null };
+                all = all.SelectMany(before => values.Select(v => before.Append(v).ToArray())).ToList();
+            }
+            return all;
         }
 
         private static bool HasAttribute(MemberInfo member, string attributeName) =>

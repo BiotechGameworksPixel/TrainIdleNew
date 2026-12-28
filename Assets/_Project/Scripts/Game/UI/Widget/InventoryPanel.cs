@@ -122,7 +122,7 @@ namespace TrainIdle.Game.UI
             right.SetHeader("Universal Storage");
             right.ShowBar(false);
 
-            right.SetInfo("Shared by every station. Load items onto a docked train.");
+            right.SetInfo(null);
 
             right.BeginRows();
             IReadOnlyList<ResourceStack> stacks = ctx.Inventory.UniversalStacks;

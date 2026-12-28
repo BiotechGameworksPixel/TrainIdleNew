@@ -40,7 +40,7 @@ namespace TrainIdle.EditorTools
         public const string MapPanelName = "Map";
 
         /// <summary>Height of the train strip in UI units. It has its own world and pixel size, so it doesn't follow the kit's.</summary>
-        private const float StripHeight = 230f;
+        private const float StripHeight = ParallaxValidation.StripHeight;
 
         // Everything below is in art pixels; the console's parts are the kit's own sizes (ConsolenMap).
         private const float RailWidth = 29f, RailHeight = 105f;
@@ -83,6 +83,9 @@ namespace TrainIdle.EditorTools
             ("closeButton.normal", KitDir + "/Close.png", "Close_0"),
             ("closeButton.hover", KitDir + "/Close.png", "Close_1"),
             ("closeButton.pressed", KitDir + "/Close.png", "Close_2"),
+            ("infoButton.normal", ExtrasDir + "/InfoButton.png", "InfoButton_0"),
+            ("infoButton.hover", ExtrasDir + "/InfoButton.png", "InfoButton_1"),
+            ("infoButton.pressed", ExtrasDir + "/InfoButton.png", "InfoButton_2"),
             ("namePlate", KitDir + "/GeneralComponents.png", "GeneralComponents_12"),
 
             ("buttonNeutral.normal", KitDir + "/Buttons.png", "Buttons_0"),
@@ -136,11 +139,11 @@ namespace TrainIdle.EditorTools
             ("badgeSmall", ExtrasDir + "/BadgeSmall.png", null),
 
             // The kit's icon sheet follows the rails: left column = left rail, right column = right rail, top to bottom.
-            ("iconProfile", KitDir + "/Icons.png", "Icons_0"),
+            ("iconQuests", KitDir + "/Icons.png", "Icons_0"),
             ("iconMap", KitDir + "/Icons.png", "Icons_1"),
             ("iconShop", KitDir + "/Icons.png", "Icons_2"),
             ("iconLines", KitDir + "/Icons.png", "Icons_3"),
-            ("iconQuests", KitDir + "/Icons.png", "Icons_4"),
+            ("iconProfile", KitDir + "/Icons.png", "Icons_4"),
             ("iconInventory", KitDir + "/Icons.png", "Icons_5"),
             ("iconSettings", KitDir + "/Icons.png", "Icons_6"),
             ("iconResearch", KitDir + "/Icons.png", "Icons_7"),
@@ -379,6 +382,7 @@ namespace TrainIdle.EditorTools
             Stretch(toastText.rectTransform, P(8f, 2f), P(-8f, -1f));
             toastText.OneLine(cut: true);
             toast.gameObject.SetActive(false);
+            BuildTooltip(hud);
 
             List<WidgetRailButton> rails = new List<WidgetRailButton>();
             if (leftRail != null) rails.AddRange(leftRail.GetComponentsInChildren<WidgetRailButton>(true));

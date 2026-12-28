@@ -122,8 +122,7 @@ namespace TrainIdle.Game.UI
             right.SetHeader($"{m.Title} — Manager Lv.{m.Level}/{m.MaxLevel}");
             int researchSlots = ctx.Tech != null ? ctx.Tech.ResearchSlotCount : 0;
             right.SetInfo($"Train lines {ctx.Fleet.Trains.Count}/{ctx.Fleet.MaxTrains} · research slots {researchSlots}" +
-                          (m.ResearchSpeedBonus > 0f ? $" · research +{m.ResearchSpeedBonus * 100f:0}% faster" : "") +
-                          $"\nXP from trips, deliveries, contracts, research, new lines and welfare.");
+                          (m.ResearchSpeedBonus > 0f ? $" · research +{m.ResearchSpeedBonus * 100f:0}% faster" : ""));
 
             right.ShowBar(true);
             if (right.Bar != null)

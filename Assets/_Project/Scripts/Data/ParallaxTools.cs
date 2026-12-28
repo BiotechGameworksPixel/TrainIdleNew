@@ -102,7 +102,8 @@ namespace TrainIdle.Data
     public static class ParallaxValidation
     {
         public const float StripWidth = 1264f;
-        public const float StripHeight = 230f;
+        /// <summary>How high the train strip is in the game (UI units).</summary>
+        public const float StripHeight = 200f;
 
         public static void FindProblems(ParallaxBackgroundDef def, List<ParallaxProblem> results)
         {
@@ -155,7 +156,7 @@ namespace TrainIdle.Data
                 Vector2 size = def.SpriteSize(l);
                 if (l.mode != ParallaxLayerMode.Stretch)
                 {
-                    if (l.y >= StripHeight) Add(ParallaxProblemLevel.Warning, $"Y {l.y:0} is above the strip (230): invisible.");
+                    if (l.y >= StripHeight) Add(ParallaxProblemLevel.Warning, $"Y {l.y:0} is above the strip ({StripHeight:0}): invisible (Lower ground can bring it in).");
                     else if (l.y + size.y <= 0f) Add(ParallaxProblemLevel.Warning, "Entirely below the strip: invisible.");
                     float total = def.pixelScale * l.scale;
                     if (Mathf.Abs(total - Mathf.Round(total)) > 0.01f && total > 0.99f)

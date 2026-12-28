@@ -22,8 +22,9 @@
 
 ## 3. UI & Map States
 The widget sits along the bottom of the desktop, left to right:
-1. **Left rail (global):** Profile (also lists your train lines), Shop (wagons for the selected train, locomotives that start new lines), Quests (badge for claimable contracts / events), Settings.
+1. **Left rail (global):** Contracts (the star; badge for claimable contracts / events), Shop (wagons for the selected train, locomotives that start new lines), Profile (the conductor's cap; also lists your train lines), Settings.
 2. **Bottom train strip:** the current train with parallax, stations, day and night and weather.
+   - **Towns:** open country between stations. As the train arrives, a town appears house by house, first in the distance, then beside the track, and thins out again after it leaves. A new town (Lv.0) is a few houses at its station; every town level adds houses and spreads them further out, until a Lv.10 town fills the whole strip. Stations carry no name sign (names are on the map).
    - **Day, night and weather:** a day takes 30 minutes (or follows the PC's clock with the real moon), with golden hour, full moon and 8 moon phases; clear, fair, cloudy, windy, rain, storm, snow (more in real winter and cold regions) and fog. Only for the eye, it never changes income. Can be calmed or switched off in Settings ▸ Look.
 3. **Train rail (selected train):** Inventory (cargo hold + Universal Storage), Train & Upgrades (level upgrades, condition, maintenance, wagons), **Fleet & Manager** (all lines + Manager level; small arrow = next line; badge "2/3" or "!N" lines needing attention), **Research** (the tech tree window, see §4.5).
 4. **Control panel:** drives the selected train. Knob on top = trip progress, left lever = brake, right lever = speed (section 5, Driving by hand), arrows and plate = train line.

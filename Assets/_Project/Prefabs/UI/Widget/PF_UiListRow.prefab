@@ -1532,6 +1532,7 @@ GameObject:
   - component: {fileID: 530516583001354355}
   - component: {fileID: 8619730071198622486}
   - component: {fileID: 8775794509369846840}
+  - component: {fileID: 820621961517048993}
   m_Layer: 0
   m_Name: PF_UiListRow
   m_TagString: Untagged
@@ -1685,6 +1686,7 @@ MonoBehaviour:
   stepper: {fileID: 6537037220082517591}
   rowButton: {fileID: 530516583001354355}
   hoverOutline: {fileID: 8619730071198622486}
+  tooltip: {fileID: 820621961517048993}
   openArrow: {fileID: 3271289092741014131}
   group: {fileID: 1373191547494264260}
   lockedAlpha: 0.65
@@ -1705,6 +1707,19 @@ MonoBehaviour:
   toggleSlotWidth: 50
   stepperSlotWidth: 247.5
   arrowSlotWidth: 40
+--- !u!114 &820621961517048993
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5931841503057205111}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e56b33bc753f43459d5e2a34f59f4ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TrainIdle.Game::TrainIdle.Game.UI.UiTooltipTarget
+  text: 
 --- !u!1 &6094489608848330614
 GameObject:
   m_ObjectHideFlags: 0
