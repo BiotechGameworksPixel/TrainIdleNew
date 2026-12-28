@@ -157,19 +157,15 @@ namespace TrainIdle.Data
         [Range(0.05f, 1f)] public float overhaulWearMultiplier = 0.50f;
 
         [Header("Cargo, Overloading & Encounters")]
-        [Tooltip("Extra cargo weight ratio allowed above normal capacity when picking up items mid-route (0.10 = +10% overload; pickups beyond this throw out equal-weight deliveries).")]
+        [Tooltip("Extra cargo weight ratio allowed above normal capacity for items from travel events (0.10 = +10% overload; anything beyond this throws out equal-weight deliveries).")]
         [Range(0f, 0.25f)] public float overloadBufferRatio = 0.10f;
         [Tooltip("Bonus delivery payout multiplier when a destination station explicitly demands that resource.")]
         [Range(1f, 2f)] public float demandedDeliveryBonus = 1.25f;
-        [Tooltip("Seconds of active train travel between trackside ground pickups spawning.")]
-        [Min(3f)] public float groundPickupIntervalSeconds = 11f;
-        [Tooltip("Seconds a trackside ground pickup stays clickable before scrolling past.")]
-        [Min(4f)] public float groundPickupLifetimeSeconds = 16f;
         [Tooltip("Seconds of active train travel between random travel event prompts.")]
         [Min(8f)] public float travelEventIntervalSeconds = 28f;
         [Tooltip("Seconds a travel event prompt stays open before safely auto-resolving Choice B.")]
         [Min(8f)] public float travelEventExpirySeconds = 35f;
-        [Tooltip("Seconds of travel (per running train, live or offline) per passive salvage roll: +1 upgrade material into Universal Storage. Keeps idle players progressing; clicking trackside pickups is the faster, active way.")]
+        [Tooltip("Seconds of travel (per running train, live or offline) per passive salvage roll: +1 upgrade material into Universal Storage. The main source of materials, next to travel events and contracts.")]
         [FormerlySerializedAs("offlineSecondsPerSalvageRoll")]
         [Min(10f)] public float salvageTravelSecondsPerRoll = 90f;
 

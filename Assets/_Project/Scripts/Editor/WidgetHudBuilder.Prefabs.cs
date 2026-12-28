@@ -99,7 +99,7 @@ namespace TrainIdle.EditorTools
 
         public static string PanelPrefabPath(string name) => $"{WidgetPrefabDir}/PF_Panel_{name}.prefab";
 
-        // ------------------------------------------------------------------ Map device, strip, pickup (existing prefabs)
+        // ------------------------------------------------------------------ Map device, strip (existing prefabs)
 
         /// <summary>
         /// The kit's map device around the existing map: body, see-through screen, rim on top, money plate, map icon,
@@ -136,7 +136,7 @@ namespace TrainIdle.EditorTools
 
                 // The region map keeps the size it is drawn at; the view scales it down to the screen.
                 if (screen.Find("RegionLayer") is RectTransform region)
-                    Place(region, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(408f, 247f));
+                    Place(region, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, MapContent.MapSize());
 
                 Image rim = EnsureImage(device, "Rim", theme.consoleMapRim, true, false);
                 Stretch(rim.rectTransform, Vector2.zero, Vector2.zero);
@@ -214,9 +214,9 @@ namespace TrainIdle.EditorTools
                     view.ConfigureDevice(rim, badgeImg, title);
                     SerializedObject so = new SerializedObject(view);
                     SetColor(so, "defaultTrackColor", Color.white);
-                    SetColor(so, "scenicTrackColor", new Color(0.70f, 1.00f, 0.75f, 1f));
+                    SetColor(so, "scenicTrackColor", new Color(0.90f, 1.00f, 0.88f, 1f));
                     SetColor(so, "activeRouteHighlightColor", Color.white);
-                    SetColor(so, "lockedTrackColor", new Color(1f, 1f, 1f, 0.25f));
+                    SetColor(so, "lockedTrackColor", new Color(1f, 1f, 1f, 0.5f));
                     so.ApplyModifiedPropertiesWithoutUndo();
                     view.FitRegionNow();
                 }
@@ -406,31 +406,6 @@ namespace TrainIdle.EditorTools
                 sign.sizeDelta = P(112f, 14f) / StripZoom;
                 sign.anchoredPosition = new Vector2(0f, StationSignY);
                 Text label = sign.GetComponentInChildren<Text>(true);
-                Style(label, Normal, theme.textOnPlate, TextAnchor.MiddleCenter, zoom: StripZoom, face: Face.Head);
-                label.OneLine(cut: true);
-                Stretch(label.rectTransform, P(4f, 2f) / StripZoom, P(-4f, -1f) / StripZoom);
-                PrefabUtility.SaveAsPrefabAsset(root, path);
-            }
-            finally
-            {
-                PrefabUtility.UnloadPrefabContents(root);
-            }
-        }
-
-        /// <summary>"★ 1x Brass Gears" over a trackside crate: on a name plate.</summary>
-        private static void DressGroundPickupPrefab()
-        {
-            string path = WidgetPrefabAndSceneBuilder.GroundPickupPrefabPath;
-            if (!File.Exists(path)) return;
-            GameObject root = PrefabUtility.LoadPrefabContents(path);
-            try
-            {
-                if (!(root.transform.Find("CalloutBadge") is RectTransform badge)) return;
-                SetSprite(badge, theme.namePlate, true);
-                badge.GetComponent<Image>().pixelsPerUnitMultiplier = theme.pixelsPerUnitMultiplier * StripZoom;
-                badge.anchoredPosition = P(0f, 3f) / StripZoom;
-                badge.sizeDelta = P(90f, 14f) / StripZoom;
-                Text label = badge.GetComponentInChildren<Text>(true);
                 Style(label, Normal, theme.textOnPlate, TextAnchor.MiddleCenter, zoom: StripZoom, face: Face.Head);
                 label.OneLine(cut: true);
                 Stretch(label.rectTransform, P(4f, 2f) / StripZoom, P(-4f, -1f) / StripZoom);
@@ -1040,7 +1015,7 @@ namespace TrainIdle.EditorTools
             viewImg.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
             MapZoomPan zoomPan = viewImg.gameObject.AddComponent<MapZoomPan>();
             RectTransform content = MakeRect("Content", viewImg.rectTransform);
-            Center(content, new Vector2(408f, 247f)); // the map's own size (Map Maker)
+            Center(content, MapContent.MapSize());
             zoomPan.Content = content;
 
             Image rim = MakeImage("Rim", mapView, theme.consoleScreen, true);
@@ -1062,7 +1037,7 @@ namespace TrainIdle.EditorTools
             Image hintBg = MakeImage("Hint", mapView, theme.namePlate, true);
             Vector2 bottomRight = new Vector2(1f, 0f); // the names of stations low on the left stay free
             Place(hintBg.rectTransform, bottomRight, bottomRight, bottomRight, P(-9f, 6f), P(200f, 14f));
-            Text hint = MakeText("Text", hintBg.rectTransform, "Click stations to plan · scroll to zoom · drag to move", Normal, theme.textOnPlate, TextAnchor.MiddleCenter);
+            Text hint = MakeText("Text", hintBg.rectTransform, "Click stations to plan or open · scroll to zoom", Normal, theme.textOnPlate, TextAnchor.MiddleCenter);
             Stretch(hint.rectTransform, P(5f, 2f), P(-5f, -1f));
             hint.OneLine(cut: true);
 

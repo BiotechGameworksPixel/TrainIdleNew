@@ -6,7 +6,7 @@ namespace TrainIdle.Game.UI
 {
     /// <summary>
     /// Inventory (train rail button 1): the train's cargo hold with its weight / overload bar on the left,
-    /// the station Universal Storage and the trackside salvage pickup on the right.
+    /// the station Universal Storage on the right.
     /// </summary>
     public sealed class InventoryPanel : WidgetPanel
     {
@@ -122,10 +122,7 @@ namespace TrainIdle.Game.UI
             right.SetHeader("Universal Storage");
             right.ShowBar(false);
 
-            ActiveGroundPickup pickup = ctx.Encounters != null ? ctx.Encounters.CurrentPickup : default;
-            right.SetInfo(pickup.IsActive
-                ? $"Trackside: {pickup.Amount}x {pickup.Resource.DisplayName} — {pickup.RemainingSeconds:0}s left!"
-                : "Shared by every station. Load items onto a docked train.");
+            right.SetInfo("Shared by every station. Load items onto a docked train.");
 
             right.BeginRows();
             IReadOnlyList<ResourceStack> stacks = ctx.Inventory.UniversalStacks;
@@ -148,13 +145,7 @@ namespace TrainIdle.Game.UI
             }
             right.EndRows("Storage is empty. Store materials at a station.");
 
-            right.SetFooter(0, pickup.IsActive ? $"Grab {pickup.Resource.DisplayName}" : "No trackside salvage", () =>
-            {
-                if (ctx.Encounters != null && !ctx.Encounters.TryCollectGroundPickup(train.id, out string msg))
-                    Toast(msg);
-                RefreshNow();
-            }, pickup.IsActive, UiButtonStyle.Main);
-            right.HideFootersFrom(1);
+            right.HideFootersFrom(0);
         }
     }
 }

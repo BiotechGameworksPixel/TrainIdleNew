@@ -42,6 +42,22 @@ MonoBehaviour:
   wagonWearPerSlot: 0.06
   speedLossPerConditionLost: 0.5
   wornThreshold: 0.75
+  slowestSpeed: 0.5
+  fastestSpeed: 1.5
+  brakeStrength: 0.75
+  speedWearExponent: 1.5
+  hotAboveSpeed: 1.25
+  minutesToBreakdown: 15
+  minutesToCoolDown: 10
+  breakdownStopSeconds: 60
+  slowBelowSpeed: 0.75
+  slowPatienceMinutes: 2
+  slowFullMinutes: 12
+  boredFareLoss: 0.3
+  boredPassengerLoss: 0.4
+  lateFreightLoss: 0.1
+  spoiledFreightLoss: 0.9
+  delicateCareNeed: 1
   restMinutes: 20
   finishRestPrice: 0.8
   autoRepairRestTime: 0.5
@@ -58,12 +74,10 @@ MonoBehaviour:
   overhaulWearMultiplier: 0.5
   overloadBufferRatio: 0.1
   demandedDeliveryBonus: 1.25
-  groundPickupIntervalSeconds: 40
-  groundPickupLifetimeSeconds: 20
   travelEventIntervalSeconds: 150
   travelEventExpirySeconds: 60
   salvageTravelSecondsPerRoll: 90
-  previewUnlockAll: 1
+  previewUnlockAll: 0
   awayRewards:
   - hours: 0
     pace: 1

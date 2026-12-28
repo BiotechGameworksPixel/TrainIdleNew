@@ -349,7 +349,7 @@ namespace TrainIdle.EditorTools
         private void LightAndShadow()
         {
             foldLight = Fold(foldLight, "Light and shadow");
-            if (foldLight) Props("sunRays", "cloudShadows", "castShadows", "greenAtNoon", "lamp");
+            if (foldLight) Props("sunRays", "windowGlow", "cloudShadows", "castShadows", "greenAtNoon", "lamp");
         }
 
         /// <summary>What the light does with each layer of the background on the strip.</summary>

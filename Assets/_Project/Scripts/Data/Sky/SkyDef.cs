@@ -128,6 +128,8 @@ namespace TrainIdle.Data
         [Header("Light and shadow")]
         [Tooltip("Rays fanning out from the sun while it is low, behind clouds and mountains. 0 = none.")]
         [Range(0f, 1.5f)] public float sunRays = 1f;
+        [Tooltip("Warm light around the lit windows of the train and the stations at night. 0 = only the glass is lit.")]
+        [Range(0f, 1.5f)] public float windowGlow = 1f;
         [Tooltip("Shadows of clouds wandering over the hills.")]
         [Range(0f, 1f)] public float cloudShadows = 0.85f;
         [Tooltip("Shadows of the train, trees and fences on the ground.")]
@@ -159,6 +161,8 @@ namespace TrainIdle.Data
         public Shader skyShader;
         public Shader shadowShader;
         public Shader lightMapShader;
+        public Shader glowShader;
+        public Shader glowMapShader;
 
         /// <summary>The hours at which dawn, day, evening and night begin (for the shares above).</summary>
         public const float DawnAt = 4.6f, DayAt = 8f, EveningAt = 16.4f, NightAt = 20.5f;

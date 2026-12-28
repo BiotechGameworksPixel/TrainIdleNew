@@ -30,7 +30,7 @@ namespace TrainIdle.Game.UI
         [Header("Smooth movement")]
         [Tooltip("Shader material that lets pixel art glide between pixels (TrainIdle/UI/Pixel Art Smooth). Empty = whole-pixel steps.")]
         [SerializeField] private Material smoothMaterial;
-        [Tooltip("Other moving things in the strip that should glide too (the station, pickups). Their images get the smooth material.")]
+        [Tooltip("Other moving things in the strip that should glide too (the station). Their images get the smooth material.")]
         [SerializeField] private List<GameObject> smoothExtras = new List<GameObject>();
 
 #pragma warning disable CS0414 // used by the Edit-mode preview only (not in builds)

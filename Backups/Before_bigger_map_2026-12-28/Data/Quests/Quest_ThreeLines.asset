@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b601fc1485690c14682717e1c8aa5570, type: 3}
+  m_Name: Quest_ThreeLines
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.QuestDef
+  id: three_lines
+  displayName: Three Lines Running
+  description: Run three train lines at once.
+  icon: {fileID: 21300000, guid: 0f17d87608a96774090a155a94acf63b, type: 3}
+  prerequisites:
+  - {fileID: 11400000, guid: 58c8547599acbff43a1eba48d788eb6f, type: 2}
+  objectives:
+  - type: 5
+    resource: {fileID: 0}
+    amount: 2
+  consumeGatheredResourcesOnClaim: 0
+  rewardMoney: 12000
+  rewardXp: 40
+  rewardResources:
+  - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+    amount: 6

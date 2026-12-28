@@ -44,7 +44,7 @@ namespace TrainIdle.Game
     /// <summary>
     /// Manages global Universal Storage (accessible when trains are docked at stations),
     /// per-train cargo hold weight &amp; +5–10% overload calculations, delivery jettison on excess
-    /// mid-route pickups, and material spending for crafting/upgrades/quests.
+    /// finds from travel events, and material spending for crafting/upgrades/quests.
     /// </summary>
     public sealed class InventoryManager : ISaveable
     {
@@ -241,9 +241,9 @@ namespace TrainIdle.Game
             GetTrainTotalWeight(train) > Mathf.Max(0f, normalCapacity) + 1e-3f;
 
         /// <summary>
-        /// Loads ground pickups or travel-event salvage into a train's cargo hold.
+        /// Loads what a travel event gives into a train's cargo hold.
         /// Allows total weight up to <c>normalCapacity * (1 + overloadBufferRatio)</c>.
-        /// Beyond that limit, each pickup throws out carried <see cref="ResourceCategory.Delivery"/> items
+        /// Beyond that limit, each find throws out carried <see cref="ResourceCategory.Delivery"/> items
         /// equal in weight to the excess. If packed with materials alone, excess cannot fit.
         /// </summary>
         public bool TryAddPickupToTrain(
@@ -261,13 +261,13 @@ namespace TrainIdle.Game
 
             if (train == null || item == null || amount <= 0L)
             {
-                feedback = "Invalid pickup.";
+                feedback = "Nothing to load.";
                 return false;
             }
 
             if (normalCapacity <= 0.01f)
             {
-                feedback = "Attach a Cargo Wagon to carry trackside pickups!";
+                feedback = "Attach a Cargo Wagon to take finds along!";
                 return false;
             }
 

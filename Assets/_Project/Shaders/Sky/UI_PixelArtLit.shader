@@ -104,6 +104,27 @@ Shader "TrainIdle/UI/Pixel Art Lit"
                 return OUT;
             }
 
+            // Light streaks and dark corners painted on window glass belong to the window: from such a pixel straight on to
+            // clear blue glass, without crossing the frame.
+            float Pane(float2 at, float2 size, float2 low, float2 high)
+            {
+                const float2 ways[4] = { float2(1, 0), float2(-1, 0), float2(0, 1), float2(0, -1) };
+                float3 c = TI_In(_MainTex.SampleLevel(sampler_point_clamp, at / size, 0).rgb);
+                if (!TI_MayBeGlass(c)) return 0.0;
+                [loop] for (int i = 0; i < 4; i++)
+                    [loop] for (int k = 1; k < 7; k++)
+                    {
+                        float2 p = at + ways[i] * k;
+                        if (any(p < low) || any(p > high)) break;
+                        float4 q = _MainTex.SampleLevel(sampler_point_clamp, p / size, 0);
+                        q.rgb = TI_In(q.rgb);
+                        if (q.a < 0.5) break;
+                        if (TI_IsGlass(q.rgb)) return 1.0;
+                        if (!TI_MayBeGlass(q.rgb)) break;
+                    }
+                return 0.0;
+            }
+
             float4 frag(v2f IN) : SV_Target
             {
                 float2 size = _MainTex_TexelSize.zw, texel = IN.texcoord * size;
@@ -113,18 +134,20 @@ Shader "TrainIdle/UI/Pixel Art Lit"
 
                 if (_Layer.w > 0.0)
                 {
-                    float high = _LightMap.SampleLevel(sampler_point_clamp, (floor(texel) + 0.5) / size, 0).a * 128.0;
-                    texel.x += TI_Sway(land, high, _Layer.w) * flip;
+                    float tall = _LightMap.SampleLevel(sampler_point_clamp, (floor(texel) + 0.5) / size, 0).a * 128.0;
+                    texel.x += TI_Sway(land, tall, _Layer.w) * flip;
                 }
 
                 // Texels stay sharp; only the last screen pixel between two of them is mixed.
                 float2 base = floor(texel - 0.5) + 0.5;
                 float2 f = saturate((texel - base - 0.5) / w + 0.5);
                 float2 spot = base + f, at = floor(texel) + 0.5;
+                float2 low = float2(0.5, 0.5), high = size - 0.5;
                 if (IN.edges.z > IN.edges.x)
                 {
                     // Never into the sprite next to it on the sheet.
-                    float2 low = IN.edges.xy * size + 0.5, high = IN.edges.zw * size - 0.5;
+                    low = IN.edges.xy * size + 0.5;
+                    high = IN.edges.zw * size - 0.5;
                     spot = clamp(spot, low, high);
                     at = clamp(at, low, high);
                 }
@@ -136,7 +159,9 @@ Shader "TrainIdle/UI/Pixel Art Lit"
                 clip(art.a - 0.002);
 
                 float4 open = _LightMap.SampleLevel(sampler_point_clamp, at / size, 0);
-                float4 c = TI_Light(float4(TI_In(art.rgb), art.a), open, flip, _Layer.x, _Layer.y, land, at, world, _Layer.z, 1.0);
+                float pane = 0.0;
+                [branch] if (_Layer.x > 0.5 && _Layer.x < 1.5 && _TIAmbient.w + _TIWeather.x * 0.12 > 0.18) pane = Pane(at, size, low, high);
+                float4 c = TI_Light(float4(TI_In(art.rgb), art.a), open, flip, _Layer.x, _Layer.y, land, at, world, _Layer.z, pane);
                 return float4(TI_Out(c.rgb), c.a);
             }
         ENDCG

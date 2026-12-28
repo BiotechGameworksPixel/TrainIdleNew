@@ -19,6 +19,8 @@ namespace TrainIdle.Game.UI
         [SerializeField] private UnityEngine.UI.Button pinButton;
         [SerializeField] private UnityEngine.UI.Image pinIconImage;
         [SerializeField] private TMP_Text cityNameLabel;
+        [Tooltip("Pin of a station that isn't open yet. Empty = the normal pin, faded.")]
+        [SerializeField] private Sprite lockedSprite;
 
         public StationDef Station => station;
         public RectTransform PinRect => pinRect != null ? pinRect : (RectTransform)transform;
@@ -58,6 +60,16 @@ namespace TrainIdle.Game.UI
             }
         }
 
+        private bool brief;
+
+        /// <summary>Only the name, without its second line (level, price): a map seen from far away.</summary>
+        public void SetBrief(bool on)
+        {
+            if (brief == on) return;
+            brief = on;
+            RefreshLabel(lastTownLevel);
+        }
+
         private string lockTag;
         private int lastTownLevel;
 
@@ -65,6 +77,7 @@ namespace TrainIdle.Game.UI
         {
             lastTownLevel = townLevel;
             if (cityNameLabel == null || station == null) return;
+            if (brief) { cityNameLabel.text = station.DisplayName; return; }
             if (!string.IsNullOrEmpty(lockTag))
                 cityNameLabel.text = $"{station.DisplayName}\n({lockTag})";
             else
@@ -82,9 +95,11 @@ namespace TrainIdle.Game.UI
         {
             lockTag = tag;
             dimmed = tag != null && dim;
-            float alpha = IsLocked ? 0.4f : 1f;
+            float alpha = IsLocked && lockedSprite == null ? 0.4f : 1f;
             if (pinIconImage != null)
             {
+                if (IsLocked && lockedSprite != null) pinIconImage.sprite = lockedSprite;
+                else if (station != null && station.MapPinSprite != null) pinIconImage.sprite = station.MapPinSprite;
                 Color c = station != null ? station.MapPinColor : pinIconImage.color;
                 c.a *= alpha;
                 pinIconImage.color = c;
@@ -92,7 +107,7 @@ namespace TrainIdle.Game.UI
             if (cityNameLabel != null)
             {
                 Color lc = cityNameLabel.color;
-                lc.a = IsLocked ? 0.55f : 1f;
+                lc.a = IsLocked ? 0.8f : 1f;
                 cityNameLabel.color = lc;
             }
             RefreshLabel(lastTownLevel);

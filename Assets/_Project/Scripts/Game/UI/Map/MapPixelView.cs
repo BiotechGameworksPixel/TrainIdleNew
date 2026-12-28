@@ -134,7 +134,11 @@ namespace TrainIdle.Game.UI
                 return;
             }
             int hash = ContentHash();
-            if (map.version == lastVersion && Mathf.Approximately(map.pixelSize, lastPixelSize) && map.size == lastSize && hash == lastHash && tex != null) return;
+            if (map.version == lastVersion && Mathf.Approximately(map.pixelSize, lastPixelSize) && map.size == lastSize && hash == lastHash && tex != null)
+            {
+                MapFilter.Apply(image, tex, map.pixelSize);
+                return;
+            }
             lastVersion = map.version;
             lastPixelSize = map.pixelSize;
             lastSize = map.size;
@@ -145,11 +149,11 @@ namespace TrainIdle.Game.UI
             if (tex == null || tex.width != raster.Width || tex.height != raster.Height)
             {
                 if (tex != null) { if (Application.isPlaying) Destroy(tex); else DestroyImmediate(tex); }
-                tex = new Texture2D(raster.Width, raster.Height, TextureFormat.RGBA32, false)
+                tex = new Texture2D(raster.Width, raster.Height, TextureFormat.RGBA32, true)
                 { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave, name = "MapPixels" };
             }
             tex.SetPixels32(raster.Pixels);
-            tex.Apply(false);
+            tex.Apply(true);
 
             RectTransform irt = image.rectTransform;
             irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 0.5f);
@@ -161,6 +165,7 @@ namespace TrainIdle.Game.UI
             image.color = Color.white;
             image.raycastTarget = false;
             image.enabled = true;
+            MapFilter.Apply(image, tex, map.pixelSize);
             if (legacyBackground != null) legacyBackground.enabled = false;
             if (matchTrackPixelSize && trackRenderer != null) trackRenderer.SetPixelSize(map.pixelSize);
         }
@@ -175,13 +180,25 @@ namespace TrainIdle.Game.UI
                 h = h * 31 + map.lines.Count;
                 h = h * 31 + map.props.Count;
                 h = h * 31 + map.labels.Count;
-                for (int i = 0; i < map.props.Count && i < 64; i++)
-                {
-                    Sprite s = map.props[i]?.sprite;
-                    if (s != null && s.texture != null) h = h * 31 + (int)s.texture.updateCount;
-                }
+                foreach (Texture2D t in UsedTextures())
+                    if (t != null) h = h * 31 + (int)t.updateCount;
                 return h;
             }
+        }
+
+        private readonly HashSet<Texture2D> used = new HashSet<Texture2D>();
+        private int usedVersion = -1, usedCount = -1;
+
+        /// <summary>Every picture on the map once, so a repainted PNG shows at once, whichever sprite it is.</summary>
+        private HashSet<Texture2D> UsedTextures()
+        {
+            if (usedVersion == map.version && usedCount == map.props.Count && !used.Contains(null)) return used;
+            usedVersion = map.version;
+            usedCount = map.props.Count;
+            used.Clear();
+            foreach (MapProp p in map.props)
+                if (p != null && p.sprite != null && p.sprite.texture != null) used.Add(p.sprite.texture);
+            return used;
         }
 
         private void EnsureImage()

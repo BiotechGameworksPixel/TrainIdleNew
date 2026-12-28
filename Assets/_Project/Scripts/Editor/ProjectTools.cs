@@ -354,7 +354,7 @@ namespace TrainIdle.EditorTools
 
             CreateOrUpdate<QuestDef>(
                 DataRoot + "/Quests/Quest_TracksideSalvage.asset",
-                "trackside_salvage", "Trackside Salvage", "Gather Scrap Steel from trackside crates, travel encounters, or rewards.",
+                "trackside_salvage", "Trackside Salvage", "Gather Scrap Steel. Running trains find some along the way; travel events and contracts give it too.",
                 overwriteExistingStats,
                 configureStats: so =>
                 {
@@ -624,8 +624,6 @@ namespace TrainIdle.EditorTools
                 balance.wornThreshold = 0.75f;
                 balance.speedLossPerConditionLost = 0.5f;
                 balance.autoRepairUnlockedAtStart = false; // Manager Lv.4
-                balance.groundPickupIntervalSeconds = 40f;
-                balance.groundPickupLifetimeSeconds = 20f;
                 balance.travelEventIntervalSeconds = 150f;
                 balance.travelEventExpirySeconds = 60f;
                 balance.salvageTravelSecondsPerRoll = 90f;

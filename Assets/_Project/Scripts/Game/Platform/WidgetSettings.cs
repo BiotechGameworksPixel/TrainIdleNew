@@ -52,7 +52,6 @@ namespace TrainIdle.Game
         Research,
         LevelUps,
         Contracts,
-        Salvage,
         /// <summary>A line needs you (worn, idle, full hold).</summary>
         Attention,
         /// <summary>New stations, welfare and town levels, new sets.</summary>
@@ -198,7 +197,7 @@ namespace TrainIdle.Game
         public int weatherDensity = 100;
         /// <summary>How big the scenery, track and train are drawn in the strip (percent). 0 = the game's default.</summary>
         public int sceneZoomPercent;
-        /// <summary>Accessibility: no train shake, no bobbing pickups, no rising pop-ups.</summary>
+        /// <summary>Accessibility: no train shake, no rising pop-ups.</summary>
         public bool reduceMotion;
 
         // ---- Notifications
@@ -210,7 +209,6 @@ namespace TrainIdle.Game
         public bool notifyResearch = true;
         public bool notifyLevelUps = true;
         public bool notifyContracts = true;
-        public bool notifySalvage = true;
         public bool notifyAttention = true;
         public bool notifyWorld = true;
         public bool notifyWelcomeBack = true;
@@ -347,7 +345,6 @@ namespace TrainIdle.Game
                 case NotifyKind.Research: return notifyResearch;
                 case NotifyKind.LevelUps: return notifyLevelUps;
                 case NotifyKind.Contracts: return notifyContracts;
-                case NotifyKind.Salvage: return notifySalvage;
                 case NotifyKind.Attention: return notifyAttention;
                 case NotifyKind.World: return notifyWorld;
                 case NotifyKind.WelcomeBack: return notifyWelcomeBack;

@@ -240,7 +240,8 @@ From the full review of 2026-12-25, in four phases:
 3. **Tier balance** ⬅ now (*decided 2026-12-28: before the bigger map*): each tier = grind for its wagons → min-max the routes → grind to the next; income grows with tier × upgrades × number of lines.
    - ✅ **Busy towns and wagon numbers (2026-12-28):** crowded towns pay less; Vault, Tourist and Sleeper effects lowered, no second scenic bonus, Electric Commuter 48 → 120 seats, fares ×2. Best Tier 4 fleet: 1 → 7 different lines, 1 → 3 locomotives. The bot ends on 7 routes instead of 2.
    - Next: a swap keeps part of the level (the bot still ends with ten Metro Sprinters); wagons dearer, levels cheaper (wagons are 0.6% of spending); test runs and shorter research so the tiers fit their open hours; Tier 0 as a tutorial.
-4. **Bigger map:** other regions shown without their stations, locked stations only next to unlocked ones, how busy each town is, `previewUnlockAll` off, easy unlocks for now.
+4. ✅ **Bigger map (2026-12-28):** one painted world of 692 × 424 px (was 109 × 66); Pine Valley grew from 7 to 22 towns and 7 to 37 tracks; four later regions show as land with a name, no stations; locked stations show only next to open ones and are bought on the map ($500 to $40K); `previewUnlockAll` is off; busy towns are marked on the map. Bot, 14 days: every town open after 3 h, tiers unchanged (2.7 / 3.3 / 11.7 / 18.3 open hours), day-14 income $0.92M → $1.92M/min (less crowding), 7 → 10 different routes.
+   - Next: real prices once the tier balance is done; the later regions as playable ones (Phase 9).
 
 ---
 

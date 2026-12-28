@@ -11,7 +11,7 @@ namespace TrainIdle.Game.UI
     /// <summary>
     /// Day and night and the weather of the train strip. Works out what the sky looks like now (<see cref="SkyClock"/>,
     /// <see cref="SkyState"/>), hands it to the shaders, draws the sky, the sun's glow, rain, snow, leaves and mist, the
-    /// locomotive's lamp and the train's shadow, and lights the train, the station and the pickups.
+    /// locomotive's lamp and the train's shadow, and lights the train, the station.
     /// The layers of the landscape are lit by <see cref="ParallaxBackgroundView"/> with materials from here.
     /// Everything it adds is made while running (or for the edited scene) and never saved.
     /// </summary>
@@ -28,7 +28,7 @@ namespace TrainIdle.Game.UI
         private static readonly int
             LightMapId = Shader.PropertyToID("_LightMap"), LayerId = Shader.PropertyToID("_Layer"), ShiftId = Shader.PropertyToID("_Shift"),
             RailId = Shader.PropertyToID("_RailY"), BeamId = Shader.PropertyToID("_BeamAt"), BaseId = Shader.PropertyToID("_Base"),
-            ToPxId = Shader.PropertyToID("_TIWorldToPx"), ToWorldId = Shader.PropertyToID("_TIPxToWorld");
+            ToPxId = Shader.PropertyToID("_TIWorldToPx"), ToWorldId = Shader.PropertyToID("_TIPxToWorld"), WindowGlowId = Shader.PropertyToID("_TIWindowGlow");
 
         private BottomStripWorldView strip;
         private ParallaxBackgroundView land;
@@ -39,6 +39,9 @@ namespace TrainIdle.Game.UI
         private Material groundShadow, trainShadow;
         private RectTransform trainShadows;
         private readonly List<SkyShadow> carShadows = new List<SkyShadow>();
+        private RectTransform trainGlows;
+        private readonly List<SkyGlow> carGlows = new List<SkyGlow>();
+        private readonly List<StationVisualView> stations = new List<StationVisualView>();
         private readonly Vector3[] corners = new Vector3[4];
 
         private readonly SkyGround ground = new SkyGround();
@@ -48,7 +51,7 @@ namespace TrainIdle.Game.UI
         private WeatherKind? testKind;
         private WeatherMix testFrom;
         private float testSince;
-        private float seconds, windTravel, rainTravel, snowTravel, airTravel, lean, sweepIn;
+        private float seconds, windTravel, rainTravel, snowTravel, airTravel, worldTravel, rainPast, lean, sweepIn;
         private float boltAge = 99f, boltIn = 5f, boltAt, boltShape;
         private float testHour;
         private Matrix4x4 toPx = Matrix4x4.identity, toWorld = Matrix4x4.identity;
@@ -168,8 +171,9 @@ namespace TrainIdle.Game.UI
 
             Now(dt);
             Evaluate(open, dt);
+            SkyNoise.Apply();
             State.Apply();
-            DrawQuads(all);
+            DrawQuads(all, dt);
             LightThings();
             sweepIn -= dt;
             if (sweepIn <= 0f) { sweepIn = 20f; Sweep(); }
@@ -268,10 +272,17 @@ namespace TrainIdle.Game.UI
             float blow = (6f + 90f * Mathf.Abs(m.wind)) * (m.wind < 0f ? -1f : 1f);
             seconds = Wrap(seconds + dt, 100000f);
             windTravel = Wrap(windTravel + blow * dt, 1000000f);
-            rainTravel = Wrap(rainTravel + 190f * dt, 1000000f);
+            rainTravel = Wrap(rainTravel + SkyState.RainFall * dt, 1000000f);
             snowTravel = Wrap(snowTravel + 17f * dt, 1000000f);
-            airTravel = Wrap(airTravel + (blow + 2f + speed * 0.8f) * dt, 1000000f);
-            lean = Mathf.Lerp(lean, Mathf.Clamp(speed * 0.0016f, -0.9f, 0.9f), 1f - Mathf.Exp(-dt * 2f));
+            airTravel = Wrap(airTravel + (blow + 2f) * dt, 100000f);
+            // The weather hangs in the world, not on the camera: it passes like the land when the train drives and when you look
+            // around. Rain shows driving as a slant (so its streaks point where it falls), and beyond that slant by moving along.
+            float passed = Application.isPlaying ? speed * Time.unscaledDeltaTime : 0f;
+            const float fall = SkyState.RainFall, depth = SkyState.RainDepth;
+            lean = Mathf.Lerp(lean, Mathf.Clamp(speed * depth / fall, -0.45f, 0.45f), 1f - Mathf.Exp(-dt * 2f));
+            worldTravel = Wrap(worldTravel + passed, 100000f);
+            rainPast = Wrap(rainPast + passed * depth - lean * fall * dt, 100000f);
+            float look = Application.isPlaying ? strip.LookOffset : 0f;
             Lightning(m, dt, calm, out float flash, out float bolt);
 
             SkyState state = SkyState.Evaluate(def, new SkyInput
@@ -279,7 +290,7 @@ namespace TrainIdle.Game.UI
                 Hour = Hour, Moon = Moon, Weather = m, Wet = ground.Wet, White = ground.White, Rainbow = ground.Rainbow,
                 Flash = flash, Bolt = bolt, BoltAt = boltAt, BoltShape = boltShape, Aurora = NorthernLights(m), Green = def.greenAtNoon * land.Active.greenAtNoon, Density = Density,
                 View = open, Horizon = SkyLayers.HorizonOf(land.Active),
-                Time = seconds, WindTravel = windTravel, RainTravel = rainTravel, SnowTravel = snowTravel, AirTravel = airTravel, Lean = lean,
+                Time = seconds, WindTravel = windTravel, RainTravel = rainTravel, SnowTravel = snowTravel, AirTravel = airTravel, Lean = lean, World = worldTravel + look, RainPast = rainPast + look * SkyState.RainDepth,
             });
             if (SkyTest.NoCloudShadows) state.CloudDark.w = 0f;
             if (SkyTest.NoGroundShadows) { state.Shadow.z = 0f; state.ShadowColor.a = 0f; }
@@ -319,7 +330,7 @@ namespace TrainIdle.Game.UI
 
         // ------------------------------------------------------------------ Pictures
 
-        private void DrawQuads(Rect all)
+        private void DrawQuads(Rect all, float dt)
         {
             WeatherMix m = Mix;
             bool far = m.rain > 0.005f || m.snow > 0.005f || m.fog > 0.005f || m.leaves > 0.005f, near = far || Mathf.Abs(m.wind) > 0.36f;
@@ -328,10 +339,24 @@ namespace TrainIdle.Game.UI
             Place(Quad(Far, land.BackRoot, false), all, far);
             Place(Quad(Near, land.FrontRoot != null ? land.FrontRoot : land.BackRoot, false), all, near);
             materials[Near].SetFloat(RailId, land.GroundLine);
+            // The sky changes slowly and doesn't move with the view, so it is painted less often than the weather.
+            bool moving = Application.isPlaying, flash = State.SkyLow.w > 0.001f || State.Bolt.z > 0.001f || SkyTest.Any;
+            PaintQuad(Sky, dt, moving && !flash ? 30f : 0f);
+            PaintQuad(Veil, dt, moving && !flash ? 15f : 0f);
+            PaintQuad(Far, dt, moving ? 75f : 0f);
+            PaintQuad(Near, dt, moving ? 75f : 0f);
             quads[Sky].rectTransform.SetAsFirstSibling();
             KeepLast(quads[Veil], 1);
             KeepLast(quads[Far], 0);
             KeepLast(quads[Near], 0);
+        }
+
+        private void PaintQuad(int part, float dt, float perSecond)
+        {
+            SkyQuad q = quads[part];
+            if (!q.enabled) { q.Age = 1f; return; }
+            RectTransform rt = q.rectTransform;
+            q.Paint(materials[part], new Rect(rt.anchoredPosition, rt.sizeDelta), dt, perSecond);
         }
 
         private static void KeepLast(SkyQuad q, int before)
@@ -348,6 +373,7 @@ namespace TrainIdle.Game.UI
                 materials[part] = new Material(def.skyShader) { name = "Sky " + Parts[part], hideFlags = HideFlags.HideAndDontSave };
                 foreach (string p in Parts) materials[part].DisableKeyword(p);
                 materials[part].EnableKeyword(Parts[part]);
+                if (part == Beam) { materials[part].SetFloat("_From", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); materials[part].SetFloat("_Onto", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha); }
             }
             SkyQuad q = quads[part];
             if (q == null)
@@ -361,7 +387,7 @@ namespace TrainIdle.Game.UI
                 quads[part] = q = go.AddComponent<SkyQuad>();
                 q.raycastTarget = false;
             }
-            if (q.material != materials[part]) q.material = materials[part];
+            if (part == Beam && q.material != materials[part]) q.material = materials[part];
             return q;
         }
 
@@ -374,7 +400,7 @@ namespace TrainIdle.Game.UI
             if (rt.sizeDelta != size) rt.sizeDelta = size;
         }
 
-        // ------------------------------------------------------------------ Train, station, pickups
+        // ------------------------------------------------------------------ Train, station
 
         private void LightThings()
         {
@@ -384,6 +410,7 @@ namespace TrainIdle.Game.UI
             if (Application.isPlaying) ForExtras(dress ??= Dress);
             DrawBeam();
             DrawTrainShadows();
+            DrawWindowGlows();
         }
 
         private Action<Image> dress;
@@ -442,6 +469,79 @@ namespace TrainIdle.Game.UI
             Vector3 p = train.InverseTransformPoint(toWorld.MultiplyPoint3x4(new Vector3(lamp.x - 1f, lamp.y - 65f)));
             rt.localPosition = new Vector3(p.x, p.y, 0f);
             KeepLast(q, 0);
+        }
+
+        // ------------------------------------------------------------------ Light around the windows
+
+        /// <summary>The same moment as in the shader (TI_WindowsOn).</summary>
+        private bool WindowsLit => def.windowGlow > 0.01f && def.glowShader != null && State.Night + Mix.rain * 0.12f > 0.18f;
+
+        private void DrawWindowGlows()
+        {
+            bool lit = WindowsLit;
+            Shader.SetGlobalFloat(WindowGlowId, def.windowGlow);
+
+            // Over all cars, so the light of one also falls on the end of the next.
+            RectTransform train = strip.TrainRoot;
+            if (lit && train != null && trainGlows == null)
+            {
+                GameObject go = new GameObject("SkyTrainGlow", typeof(RectTransform));
+                go.hideFlags = Application.isPlaying ? HideFlags.None : HideFlags.HideAndDontSave;
+                trainGlows = (RectTransform)go.transform;
+                trainGlows.SetParent(train, false);
+                trainGlows.anchorMin = trainGlows.anchorMax = trainGlows.pivot = Vector2.zero;
+                trainGlows.sizeDelta = Vector2.zero;
+                carGlows.Clear();
+            }
+            if (trainGlows != null)
+            {
+                if (trainGlows.gameObject.activeSelf != lit) trainGlows.gameObject.SetActive(lit);
+                if (lit)
+                {
+                    int last = trainGlows.parent.childCount - 1;
+                    if (quads[Beam] != null && quads[Beam].transform.parent == trainGlows.parent) last--; // the lamp stays in front
+                    if (trainGlows.GetSiblingIndex() != last) trainGlows.SetSiblingIndex(last);
+                    for (int i = 0; i < Mathf.Max(cars.Count, carGlows.Count); i++)
+                    {
+                        if (i == carGlows.Count) carGlows.Add(SkyGlow.Make(trainGlows));
+                        Glow(carGlows[i], i < cars.Count ? cars[i] : null);
+                    }
+                }
+            }
+
+            // Between the building and its name plate.
+            stations.Clear();
+            foreach (GameObject g in land.SmoothExtras) AddStation(g);
+            AddStation(strip.StationCopy);
+            foreach (StationVisualView s in stations)
+            {
+                Image building = s.BuildingImage;
+                if (building == null) continue;
+                Transform parent = building.transform.parent, there = parent.Find(SkyGlow.ObjectName); // a copied station brings its own
+                SkyGlow glow = there != null ? there.GetComponent<SkyGlow>() : null;
+                if (glow == null)
+                {
+                    if (!lit) continue;
+                    glow = SkyGlow.Make(parent);
+                    glow.transform.SetSiblingIndex(building.transform.GetSiblingIndex() + 1);
+                }
+                Glow(glow, lit ? building : null);
+            }
+        }
+
+        private void AddStation(GameObject g)
+        {
+            if (g == null || !g.activeInHierarchy) return;
+            StationVisualView s = g.GetComponentInChildren<StationVisualView>();
+            if (s != null && !stations.Contains(s)) stations.Add(s);
+        }
+
+        private void Glow(SkyGlow glow, Image over)
+        {
+            if (glow == null) return;
+            Material look = over != null && over.isActiveAndEnabled ? SkyGlowMaps.For(over.sprite, def.glowShader, def.glowMapShader) : null;
+            if (look == null) { if (glow.enabled) glow.enabled = false; }
+            else glow.Over(over, look);
         }
 
         private void DrawTrainShadows()
@@ -519,6 +619,7 @@ namespace TrainIdle.Game.UI
         private void Sweep()
         {
             SkyLightMaps.Sweep();
+            SkyGlowMaps.Sweep();
             List<Texture> gone = null;
             foreach (KeyValuePair<Texture, Material> kv in things) if (kv.Key == null) (gone ??= new List<Texture>()).Add(kv.Key);
             if (gone == null) return;
@@ -551,11 +652,16 @@ namespace TrainIdle.Game.UI
             Remove(trainShadows != null ? trainShadows.gameObject : null);
             trainShadows = null;
             carShadows.Clear();
+            Remove(trainGlows != null ? trainGlows.gameObject : null);
+            trainGlows = null;
+            carGlows.Clear();
+            foreach (SkyGlow g in GetComponentsInChildren<SkyGlow>(true)) Remove(g.gameObject);
             foreach (Material m in things.Values) Kill(m);
             things.Clear();
             Kill(groundShadow); Kill(trainShadow);
             groundShadow = trainShadow = null;
             SkyLightMaps.Clear();
+            SkyGlowMaps.Clear();
         }
 
         /// <summary>Objects can't be destroyed while the edited scene is being switched off: a moment later then.</summary>
@@ -578,9 +684,10 @@ namespace TrainIdle.Game.UI
                 for (int i = root.childCount - 1; i >= 0; i--)
                 {
                     GameObject c = root.GetChild(i).gameObject;
-                    if ((c.hideFlags & HideFlags.DontSaveInEditor) != 0 && (c.name.StartsWith("Sky_PART") || c.name == "SkyTrainShadow")) DestroyImmediate(c);
+                    if ((c.hideFlags & HideFlags.DontSaveInEditor) != 0 && (c.name.StartsWith("Sky_PART") || c.name == "SkyTrainShadow" || c.name == "SkyTrainGlow")) DestroyImmediate(c);
                 }
             }
+            foreach (SkyGlow g in GetComponentsInChildren<SkyGlow>(true)) if (g != null) DestroyImmediate(g.gameObject);
         }
 
         private static void Kill(UnityEngine.Object o)

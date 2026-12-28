@@ -14,19 +14,19 @@ namespace TrainIdle.Game.UI
     {
         private enum Category { Window, Panels, SizeAndPosition, Look, Notifications, Performance, Audio, Game, Hotkeys, Controls, Saves }
 
-        private static readonly (Category id, string title, string info)[] Categories =
+        private static readonly (Category id, string title)[] Categories =
         {
-            (Category.Window, "Window", "How the widget sits on your desktop."),
-            (Category.Panels, "Panels", "Pop-up windows: drag them by the header, open several side by side."),
-            (Category.SizeAndPosition, "Size and position", "How big the widget is and where it sits along the bottom of the screen."),
-            (Category.Look, "Look", "Transparency, fading, movement, day and weather."),
-            (Category.Notifications, "Notifications", "Messages in the widget and from Windows."),
-            (Category.Performance, "Performance", "The widget lowers its frame rate when you're not using it, to save power."),
-            (Category.Audio, "Audio", "Master volume applies now; music and effect volumes are kept for when audio arrives."),
-            (Category.Game, "Game", "Numbers and saving."),
-            (Category.Hotkeys, "Hotkeys", "These work even while another app is focused."),
-            (Category.Controls, "Controls", "Keyboard shortcuts while the game has focus. Change, then press a key (Esc cancels)."),
-            (Category.Saves, "Saves", "Three games side by side. Each keeps dated backups: one at every start and every hour, and one before anything risky."),
+            (Category.Window, "Window"),
+            (Category.Panels, "Panels"),
+            (Category.SizeAndPosition, "Size and position"),
+            (Category.Look, "Look"),
+            (Category.Notifications, "Notifications"),
+            (Category.Performance, "Performance"),
+            (Category.Audio, "Audio"),
+            (Category.Game, "Game"),
+            (Category.Hotkeys, "Hotkeys"),
+            (Category.Controls, "Controls"),
+            (Category.Saves, "Saves"),
         };
 
         public override WidgetPanelId Id => WidgetPanelId.Settings;
@@ -57,14 +57,14 @@ namespace TrainIdle.Game.UI
             if (left == null) return;
             left.SetHeader("Settings");
             left.ShowBar(false);
-            left.SetInfo("Changes are saved right away.");
+            left.SetInfo(null);
             left.BeginRows();
-            foreach ((Category id, string title, string _) in Categories)
+            foreach ((Category id, string title) in Categories)
             {
                 Category c = id;
                 bool on = c == category;
                 left.AddRow()
-                    .SetText(title, Summary(c))
+                    .SetText(title)
                     .SetClick(() => { category = c; RefreshNow(); })
                     .SetState(on);
             }
@@ -72,36 +72,15 @@ namespace TrainIdle.Game.UI
             left.HideFootersFrom(0);
         }
 
-        private static string Summary(Category c)
-        {
-            WidgetSettings s = S;
-            switch (c)
-            {
-                case Category.Window:
-                    return $"{(s.displayMode == WidgetDisplayMode.DesktopWidget ? "Desktop widget" : "Window")}{(s.alwaysOnTop ? ", on top" : "")}{(s.locked ? ", locked" : "")}";
-                case Category.Panels: return $"{(s.allowMultiplePanels ? "Several open" : "One at a time")}{(s.rememberPanelPositions ? ", remembered" : "")}{(s.snapPanels ? ", snap" : "")}";
-                case Category.SizeAndPosition: return $"{s.uiSizePercent}% size, {s.widthPercent}% wide";
-                case Category.Look: return $"{s.opacityPercent}% opaque{(s.fadeWhenIdle ? ", fades" : "")}, zoom {(s.sceneZoomPercent > 0 ? s.sceneZoomPercent + "%" : "default")}, motion {s.backgroundMotion}";
-                case Category.Notifications: return s.toasts ? "Messages on" : "Messages off";
-                case Category.Performance: return $"{Fps(s.activeFps)} / {Fps(s.idleFps)} when idle";
-                case Category.Audio: return $"Master {s.masterVolume}%";
-                case Category.Game: return $"{NotationExample(s.numberFormat)}, autosave {s.autosaveSeconds}s";
-                case Category.Hotkeys: return s.globalHotkeys ? $"Show / hide: {s.hotkeyShowHide}" : "Off";
-                case Category.Controls: return $"{KeyBindings.Actions.Count} shortcuts{(s.keyBindings.Count > 0 ? $", {s.keyBindings.Count} changed" : "")}";
-                case Category.Saves: return $"Playing slot {SaveSlots.Game.Current}";
-                default: return "";
-            }
-        }
-
         // ------------------------------------------------------------------ Options
 
         private void RefreshOptions(GameContext ctx)
         {
             if (right == null) return;
-            (Category _, string title, string info) = Array.Find(Categories, c => c.id == category);
+            (Category _, string title) = Array.Find(Categories, c => c.id == category);
             right.SetHeader(title);
             right.ShowBar(false);
-            right.SetInfo(info);
+            right.SetInfo(null);
             right.BeginRows();
             switch (category)
             {
@@ -225,7 +204,7 @@ namespace TrainIdle.Game.UI
             Choice("Scene zoom", zoomText, "How big the scenery, rails and train are drawn in the strip.",
                 () => Edit(st => st.sceneZoomPercent = WidgetSettings.Step(WidgetSettings.SceneZoomSteps, st.sceneZoomPercent, -1)),
                 () => Edit(st => st.sceneZoomPercent = WidgetSettings.Step(WidgetSettings.SceneZoomSteps, st.sceneZoomPercent, 1)));
-            Toggle("Reduce motion", "No train shake, no bobbing pickups, no rising pop-ups, no lightning. (Scenery speed is the next option.)",
+            Toggle("Reduce motion", "No train shake, no rising pop-ups, no lightning. (Scenery speed is the next option.)",
                 s.reduceMotion, (st, v) => st.reduceMotion = v);
             Cycle("Scenery motion", s.backgroundMotion.ToString(),
                 s.backgroundMotion == BackgroundMotion.Full ? "The landscape moves with the train." :
@@ -284,7 +263,6 @@ namespace TrainIdle.Game.UI
             Toggle("Research done", "When a research slot finishes.", s.notifyResearch, (st, v) => st.notifyResearch = v, s.toasts);
             Toggle("Level-ups", "Manager levels and their rewards.", s.notifyLevelUps, (st, v) => st.notifyLevelUps = v, s.toasts);
             Toggle("Contracts", "Contracts ready to claim.", s.notifyContracts, (st, v) => st.notifyContracts = v, s.toasts);
-            Toggle("Trackside salvage", "Pickups next to the rails.", s.notifySalvage, (st, v) => st.notifySalvage = v);
             Toggle("Lines needing you", "Lines without a route or with a full hold (also the taskbar flash).", s.notifyAttention, (st, v) => st.notifyAttention = v);
             Toggle("New stations and levels", "Stations opening, town and welfare levels, new train sets.", s.notifyWorld, (st, v) => st.notifyWorld = v);
             Toggle("Welcome back", "What happened while the game was closed.", s.notifyWelcomeBack, (st, v) => st.notifyWelcomeBack = v, s.toasts);

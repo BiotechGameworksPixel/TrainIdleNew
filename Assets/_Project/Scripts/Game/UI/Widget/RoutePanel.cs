@@ -120,6 +120,7 @@ namespace TrainIdle.Game.UI
             right.BeginRows();
             foreach (StationDef st in ctx.Network.Stations)
             {
+                if (ctx.Access != null && !ctx.Access.IsStationVisible(st)) continue;
                 StationDef station = st;
                 string lockReason = ctx.Access != null ? ctx.Access.GetStationLockReason(st) : null;
                 string lockTag = ctx.Access != null ? ctx.Access.GetStationLockTag(st) : null;

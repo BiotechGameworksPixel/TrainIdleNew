@@ -214,7 +214,7 @@ namespace TrainIdle.EditorTools
             return list;
         }
 
-        /// <summary>Every line there and back with up to six towns, and every loop (all tracks open).</summary>
+        /// <summary>Every line there and back with up to six towns (three on a big map, or it takes hours), and every loop (all tracks open).</summary>
         private static List<RouteData> AllLines(RailNetwork network)
         {
             List<RouteData> lines = new List<RouteData>();
@@ -225,6 +225,7 @@ namespace TrainIdle.EditorTools
                     if (!next.TryGetValue(a, out List<string> to)) next[a] = to = new List<string>();
                     to.Add(b);
                 }
+            int longest = next.Count > 10 ? 3 : 6;
             void Walk(List<string> way)
             {
                 foreach (string to in next[way[way.Count - 1]])
@@ -234,7 +235,7 @@ namespace TrainIdle.EditorTools
                     if (way.Contains(to)) continue;
                     way.Add(to);
                     if (string.CompareOrdinal(way[0], to) < 0) lines.Add(new RouteData { mode = RouteMode.PingPong, stops = new List<string>(way) });
-                    if (way.Count < 6) Walk(way);
+                    if (way.Count < longest) Walk(way);
                     way.RemoveAt(way.Count - 1);
                 }
             }

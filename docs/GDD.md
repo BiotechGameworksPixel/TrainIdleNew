@@ -11,7 +11,7 @@
 
 ## 2. Core Gameplay Loop
 1. **Acquire & Route:** Start with the first train (`1 Locomotive + 1 Passenger Wagon + 1 Cargo Wagon`). Set a route between stations (`Ping-Pong A ↔ B ↔ C` or `Loop A → B → C → A`). A train that gets a new route finishes its trip, then drives empty to the new first stop and starts there.
-2. **Travel, Pickups & Events:** While travelling, the train accelerates, cruises, and brakes along track segments. The player can click trackside ground salvage crates or resolve 2-choice travel encounters—or leave the game idling (events safely auto-resolve Choice B when AFK, and offline catch-up rolls bounded salvage).
+2. **Travel & Events:** While travelling, the train accelerates, cruises, and brakes along track segments. The player can resolve 2-choice travel encounters—or leave the game idling (events safely auto-resolve Choice B when AFK, and offline catch-up rolls bounded salvage).
 3. **Dock & Earn:** At each station stop:
    - **Passengers** disembark and pay money based on `Capacity × Distance × Comfort × Region Suitability × Town Development`.
    - **Deliveries** unload for money (`+25%` bonus if matching the station's `Demands`) and build up **Town Development** and **Region Welfare**.
@@ -23,17 +23,17 @@
 ## 3. UI & Map States
 The widget sits along the bottom of the desktop, left to right:
 1. **Left rail (global):** Profile (also lists your train lines), Shop (wagons for the selected train, locomotives that start new lines), Quests (badge for claimable contracts / events), Settings.
-2. **Bottom train strip:** the current train with parallax, stations and clickable trackside salvage.
+2. **Bottom train strip:** the current train with parallax, stations, day and night and weather.
    - **Day, night and weather:** a day takes 30 minutes (or follows the PC's clock with the real moon), with golden hour, full moon and 8 moon phases; clear, fair, cloudy, windy, rain, storm, snow (more in real winter and cold regions) and fog. Only for the eye, it never changes income. Can be calmed or switched off in Settings ▸ Look.
 3. **Train rail (selected train):** Inventory (cargo hold + Universal Storage), Train & Upgrades (level upgrades, condition, maintenance, wagons), **Fleet & Manager** (all lines + Manager level; small arrow = next line; badge "2/3" or "!N" lines needing attention), **Research** (the tech tree window, see §4.5).
 4. **Control panel:** drives the selected train. Knob on top = trip progress, left lever = brake, right lever = speed (section 5, Driving by hand), arrows and plate = train line.
-5. **Map device (always open):** money and income tab on top (opens Profile), +/− zoom, and a route icon top-left that opens the Route builder; clicking a station pin adds it to the draft route.
+5. **Map device (always open):** money and income tab on top (opens Profile), +/− zoom, and a route icon top-left that opens the Route builder; clicking a station pin adds it to the draft route. It shows the map at its own size and follows the selected train; − shows the whole world.
 
 Buttons open one pop-up panel at a time above the strip. Every visual comes from a named sprite slot in `UiTheme`, so art can be swapped without code.
    - **Map Zoom States:**
      1. **Close-Up Train View** (telemetry)
      2. **Main Region Map** (stations, tracks, welfare progress, live train marker)
-     3. **Zoomed-Out Global Map** (multi-region overview) — *later, once more regions exist (see §9)*
+     3. **Whole world** (Pine Valley with its open towns and their neighbours, and the later regions under a haze, named but without stations)
 
 ---
 
@@ -48,7 +48,7 @@ Buttons open one pop-up panel at a time above the strip. Every visual comes from
 - **Tier rule:** a locomotive can pull wagons of its own tier or older (older wagons stay capped at their old set limit), never newer. So the new tier's locomotive must come first.
 - **Crafting & Sets:**
   - Crafted and upgraded using special resources (`Scrap Steel`, `Brass Gears`, etc.) and can only be crafted in cities that are developed enough—requiring trips back to major hubs.
-  - **Material costs:** upgrade levels 1–2 cost money only (easy start). From **Lv.3 upward**, every locomotive and wagon upgrade also costs materials, and **all crafting** (new wagons and locomotives) costs materials. This gives trackside pickups, events and Universal Storage a purpose from the first session.
+  - **Material costs:** upgrade levels 1–2 cost money only (easy start). From **Lv.3 upward**, every locomotive and wagon upgrade also costs materials, and **all crafting** (new wagons and locomotives) costs materials. This gives passive salvage, events and Universal Storage a purpose from the first session.
   - **Locomotive Sets & Upgrade Wall:** Upgrading all parts in a set hits the set's level cap (`Set Upgrade Wall`). Crafting the next set's locomotive unlocks the next tier of wagons.
 - **Locomotive Types (`LocomotiveRole`):**
   - **Heavy Hauler:** Carries more cargo wagons, fewer passenger wagons.
@@ -69,12 +69,12 @@ Buttons open one pop-up panel at a time above the strip. Every visual comes from
 ### 4.3 Cargo Wagons
 - **Primary Purpose:** Build Town Development & Region Welfare to unlock new routes/regions, while providing steady base delivery income.
 - **Shared Weight Capacity:** Cargo max weight is shared between:
-  - **Special Resources (`UpgradeMaterial`):** Upgrade and crafting materials (`Scrap Steel`, `Brass Gears`) gathered from trackside pickups, random events, and quests.
+  - **Special Resources (`UpgradeMaterial`):** Upgrade and crafting materials (`Scrap Steel`, `Brass Gears`) gathered by running trains (passive salvage), from random events, and quests.
   - **Deliveries (`Delivery`):** Commercial freight (`General Crates`, `Resin Lumber`) automatically restocked to fill remaining normal capacity when docked at a station.
 - **Overloading (`+5–10%` Buffer & Jettison):**
   - While docked, the train auto-loads deliveries up to `100%` normal capacity.
   - While travelling, picking up items from the ground can overload the cargo hold up to `+10%` (`110%` max weight).
-  - Beyond `+10%`, each additional pickup from the ground throws out carried `Deliveries` equal in weight to the excess.
+  - Beyond `+10%`, each additional item from a travel event throws out carried `Deliveries` equal in weight to the excess.
 - **Cargo Wagon Types:**
   - **Heavy Flatbed:** Higher weight capacity, each one slows the train 5%.
   - **Liquid Tanker:** Its cargo grows towns +100–160% faster (Water Tanker at Tier 1, Oil, Chemical).
@@ -133,8 +133,9 @@ Buttons open one pop-up panel at a time above the strip. Every visual comes from
   - Each train has its own onboard storage limited by its cargo wagons.
   - At station stops, the player can move excess upgrade materials into **Universal Storage** so they are safe and available for crafting/upgrades across all cities.
 - **Current scope:** the game launches development with **one region (Pine Valley)**. The world map and further regions come later (see §9).
-- **Unlocks inside a region:** stations open at a region **Welfare Level** or after claiming a **contract**; tracks also need the region's **Railroad Level**; locomotives need the Railroad Level and the right biome. Locked stations show on the map and route builder with what they need, and the game announces each new station.
-- **Pine Valley today:** Oakridge Depot, Lakeside Crossing, Millbrook Mill, Watchtower Pass (open), Cedar Falls (Welfare 1), Ironvale Quarry (contract "Survey the Quarry Line"), Summit Lodge (Welfare 2, reached by an 18-min scenic Rail Lv.2 track).
+- **Unlocks inside a region (2026-12-28):** the map shows open stations and the locked ones a track joins to them, nothing further away. A locked neighbour is **opened by clicking it on the big map and paying its price** (easy for now: $500 to $40K, by distance; `StationDef.openPrice`). Reaching a station's **Welfare Level** or claiming its **contract** opens it for free. A station that only a track with a higher **Railroad Level** leads to can't be bought yet. Locomotives need the Railroad Level and the right biome. The game announces each new station; older saves keep every station they already used.
+- **Pine Valley today: 22 towns, 37 tracks.** Open at the start: Oakridge Depot, Lakeside Crossing, Millbrook Mill, Watchtower Pass. Next to them: Fernhill, Goldenfield, Willow Bend, Ironvale Quarry (or contract "Survey the Quarry Line"), Cedar Falls (or Welfare 1), Northgate, Copperton, Highmoor, Summit Lodge (or Welfare 2; the direct 18-min scenic track needs Rail Lv.2). Further out: Foxhollow, Maple Junction, Westport, Sunnyside, Stillwater, Eastbrook Market, Amberley, Thornbury, Rosewater Spa.
+- **Later regions on the map:** Frosthorn Range (north, cold), Redrock Mesa (east, hot), Greywall Highlands (south, mountain), Saltwind Coast (west). Names are placeholders.
 - **Passenger mix per station:** each station favours seat volume (Coaches) or comfort (Parlors). Mill and quarry towns favour Coaches; Watchtower Pass and especially Summit Lodge favour Parlors. This gives different lines a different "best train".
 
 ---
@@ -150,11 +151,11 @@ Buttons open one pop-up panel at a time above the strip. Every visual comes from
 - Stations are **5–10 min apart** at base speed; longer tracks take up to **~20 min**.
 - Example: a ping-pong line visiting 5 stations takes **about 1 hour one way**.
 - Faster trains (upgrades, Express locomotives) shorten these times. Wear-slowdown lengthens them, which is why maintenance matters.
-- Trips are long, so pickups, travel events and the parallax view fill the time between stations.
+- Trips are long, so travel events and the parallax view fill the time between stations.
 - The curve is slightly exponential, offset by the player running **more train lines** as they progress, so total progress speeds up even as each tier costs more.
-- Idle (AFK/offline) play should always make progress. Active play (pickups, events, contracts, ending rests early) should be faster but never required.
+- Idle (AFK/offline) play should always make progress. Active play (events, contracts, ending rests early) should be faster but never required.
 - **Time away** (game closed or PC asleep): the trains do 100% of their work for the first 2 h, then less and less: 50% at 8 h, nothing more after 24 h. The curve is on GameBalance ▸ Away Rewards. Coming back opens a **Welcome back** window: money, trips, materials, towns, research, contracts.
-- **Passive salvage:** every running train slowly collects upgrade materials while travelling (live and offline, currently 1 per 90 s of travel) straight into Universal Storage. Clicking trackside pickups is the faster, active way to get materials.
+- **Passive salvage:** every running train slowly collects upgrade materials while travelling (live and offline, currently 1 per 90 s of travel) straight into Universal Storage. Travel events and contracts give more. (Clickable trackside pickups were removed on 2026-12-28.)
 
 ---
 

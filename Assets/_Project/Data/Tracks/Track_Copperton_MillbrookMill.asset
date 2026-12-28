@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4dc7072c06ea3c74e98682660ade2488, type: 3}
+  m_Name: Track_Copperton_MillbrookMill
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.TrackDef
+  id: track_copperton_millbrook
+  displayName: "Copperton \u2013 Millbrook Mill"
+  description: 
+  icon: {fileID: 0}
+  stationA: {fileID: 11400000, guid: 54d4b356fe8c3ca498dcb3bd1ad7aec4, type: 2}
+  stationB: {fileID: 11400000, guid: c8d6233153b7a67499cc4b8f2e052b9c, type: 2}
+  length: 6600
+  requiredRailLevel: 0
+  scenic: 0
+  mapLineThickness: 5
+  customMapColor: {r: 0, g: 0, b: 0, a: 0}
+  useMapShape: 0
+  curveMode: 0
+  curveTension: 0.35
+  curveBend: 0
+  handleA: {x: 35, y: 0}
+  handleB: {x: -35, y: 0}
+  mapStyle: {fileID: 0}
+  designSeconds: 0

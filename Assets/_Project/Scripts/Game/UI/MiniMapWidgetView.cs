@@ -9,7 +9,7 @@ namespace TrainIdle.Game.UI
 {
     /// <summary>
     /// Bottom-right framed mini-map device with 3 zoom states:
-    /// 0 = Global Map, 1 = Main Region Map (with editable city pins, Town Lv badges &amp; live train marker),
+    /// 0 = the whole world, shrunk to fit, 1 = the map at its own size around the selected train (pins, towns, live trains),
     /// 2 = Close-Up Telemetry (condition, wear, speed, welfare).
     /// All visual elements, prefabs, and colors are serialized in the Scene/Prefab for easy pixel-art replacement.
     /// </summary>
@@ -63,8 +63,14 @@ namespace TrainIdle.Game.UI
         [SerializeField] private RectTransform closeUpProgressBarFill;
 
         [Header("Fitting the map into the device's screen")]
-        [Tooltip("Shrinks the region map so all of it shows on the small screen. The map itself keeps its own size (Map Maker).")]
+        [Tooltip("The − button shows the whole map on the small screen. The normal view shows it at Region Zoom and follows the selected train.")]
         [SerializeField] private bool fitRegionToScreen = true;
+        [Tooltip("Zoom of the normal view (1 = the map's own pixels). Never smaller than the whole map.")]
+        [SerializeField, Min(0.1f)] private float regionZoom = 1f;
+        [Tooltip("The view moves in steps of this many UI units, so map pixels stay sharp.")]
+        [SerializeField, Min(0.1f)] private float followStep = 2.5f;
+        [Tooltip("Size of pins and trains while the whole world is shown.")]
+        [SerializeField, Min(0.1f)] private float worldPinSize = 0.5f;
         [Tooltip("Size of pins and trains on the small screen (1 = the size in their prefab).")]
         [SerializeField, Min(0.25f)] private float pinSize = 1f;
         [Tooltip("Station names on the small screen. Off: point at a pin and its name shows on the device; the big map always has them.")]
@@ -92,7 +98,7 @@ namespace TrainIdle.Game.UI
         private readonly Dictionary<string, MapStationPinView> stationPinsById = new Dictionary<string, MapStationPinView>();
         private readonly Dictionary<TrackDef, CurvedTrackGraphic> trackCurves = new Dictionary<TrackDef, CurvedTrackGraphic>();
         private readonly Dictionary<string, CurvedTrackGraphic> trackByPair = new Dictionary<string, CurvedTrackGraphic>();
-        [SerializeField] private Color lockedTrackColor = new Color(1f, 1f, 1f, 0.25f);
+        [SerializeField] private Color lockedTrackColor = new Color(1f, 1f, 1f, 0.5f);
         private readonly List<GameObject> dynamicRouteLines = new List<GameObject>();
 
         private Action onTabClicked;
@@ -274,6 +280,7 @@ namespace TrainIdle.Game.UI
                 stationPinsById[station.Id] = pinView;
             }
 
+            BindTowns(ctx);
             FitRegion();
             foreach (KeyValuePair<string, MapStationPinView> kv in stationPinsById)
             {
@@ -328,6 +335,21 @@ namespace TrainIdle.Game.UI
             RefreshLockVisuals();
         }
 
+        private readonly Dictionary<string, MapTownView> townsById = new Dictionary<string, MapTownView>();
+
+        /// <summary>One picture per town under the tracks: the scene's own, and new ones for stations that have none yet.</summary>
+        private void BindTowns(GameContext ctx)
+        {
+            townsById.Clear();
+            RectTransform layer = MapTownView.EnsureLayer(regionLayer, tracksContainer);
+            foreach (MapTownView town in layer.GetComponentsInChildren<MapTownView>(true))
+                if (town.Station != null) townsById[town.Station.Id] = town;
+            MapPixelView art = regionLayer.GetComponentInChildren<MapPixelView>(true);
+            float pixel = art != null && art.Map != null ? art.Map.pixelSize : followStep;
+            foreach (StationDef st in ctx.Network.Stations)
+                if (!townsById.ContainsKey(st.Id) && st.MapTownSprites.Count > 0) townsById[st.Id] = MapTownView.Create(st, layer, pixel);
+        }
+
         private StationDef hoveredStation;
 
         private void OnPinHover(MapPinHover pin, bool over)
@@ -340,7 +362,7 @@ namespace TrainIdle.Game.UI
         /// <summary>Scale of the region map on the small screen (1 = it fills the screen at its own size).</summary>
         public float RegionScale { get; private set; } = 1f;
 
-        /// <summary>Makes the whole region map fill the device's screen; pins and trains keep a readable size.</summary>
+        /// <summary>The whole map filling the device's screen (−), or the map at its own size; pins and trains keep a readable size.</summary>
         private void FitRegion()
         {
             RegionScale = 1f;
@@ -348,13 +370,44 @@ namespace TrainIdle.Game.UI
             {
                 Vector2 have = screen.rect.size, map = regionLayer.rect.size;
                 if (have.x > 1f && have.y > 1f && map.x > 1f && map.y > 1f)
-                    RegionScale = Mathf.Max(have.x / map.x, have.y / map.y);
+                {
+                    float whole = Mathf.Max(have.x / map.x, have.y / map.y);
+                    RegionScale = zoomState == MapZoomState.Global ? whole : Mathf.Max(whole, regionZoom);
+                }
                 regionLayer.localScale = new Vector3(RegionScale, RegionScale, 1f);
             }
             Vector3 pin = MarkerScale;
             foreach (KeyValuePair<string, MapStationPinView> kv in stationPinsById)
                 if (kv.Value != null) kv.Value.PinRect.localScale = pin;
             if (trainMarker != null) trainMarker.localScale = pin;
+            foreach (RectTransform other in otherTrainMarkers)
+                if (other != null) other.localScale = pin;
+        }
+
+        /// <summary>Moves the map so <paramref name="at"/> (from the map's middle) is in the middle of the screen, without showing past its edges.</summary>
+        private void LookAt(Vector2 at)
+        {
+            if (regionLayer == null || !(regionLayer.parent is RectTransform screen)) return;
+            Vector2 room = Vector2.Max(Vector2.zero, (regionLayer.rect.size * RegionScale - screen.rect.size) * 0.5f);
+            Vector2 to = -at * RegionScale;
+            to = new Vector2(Mathf.Clamp(to.x, -room.x, room.x), Mathf.Clamp(to.y, -room.y, room.y));
+            float step = Mathf.Max(0.1f, followStep);
+            to = new Vector2(Mathf.Round(to.x / step) * step, Mathf.Round(to.y / step) * step);
+            if (regionLayer.anchoredPosition != to) regionLayer.anchoredPosition = to;
+        }
+
+        /// <summary>The open stations' middle: what the Editor scene shows, where no train runs.</summary>
+        private Vector2 StartStationsMiddle()
+        {
+            Vector2 sum = Vector2.zero;
+            int n = 0;
+            foreach (MapStationPinView pin in preplacedStationPins)
+            {
+                if (pin == null || pin.Station == null || pin.Station.OpenPrice > 0d) continue;
+                sum += pin.PinRect.anchoredPosition;
+                n++;
+            }
+            return n > 0 ? sum / n : Vector2.zero;
         }
 
         /// <summary>Same for the scene in the Editor (HUD builder).</summary>
@@ -364,6 +417,7 @@ namespace TrainIdle.Game.UI
             if (preplacedStationPins == null) return;
             foreach (MapStationPinView pin in preplacedStationPins)
                 if (pin != null) pin.PinRect.localScale = MarkerScale;
+            LookAt(StartStationsMiddle());
         }
 
         /// <summary>Hooks up the parts of the device after its look was rebuilt (HUD builder).</summary>
@@ -378,12 +432,12 @@ namespace TrainIdle.Game.UI
         {
             get
             {
-                float k = Mathf.Approximately(RegionScale, 1f) ? 1f : pinSize / Mathf.Max(0.01f, RegionScale);
+                float k = (zoomState == MapZoomState.Global ? worldPinSize : pinSize) / Mathf.Max(0.01f, RegionScale);
                 return new Vector3(k, k, 1f);
             }
         }
 
-        /// <summary>Dims locked stations and tracks (Phase 4 unlock gates) and restores them once open.</summary>
+        /// <summary>Shows open stations and their locked neighbours (greyed, with what opens them); everything further away is hidden.</summary>
         private void RefreshLockVisuals()
         {
             GameContext ctx = GameContext.Current;
@@ -393,6 +447,14 @@ namespace TrainIdle.Game.UI
             {
                 if (kv.Value == null) continue;
                 StationDef st = ctx.Network.GetStation(kv.Key);
+                bool visible = ctx.Access.IsStationVisible(st);
+                if (kv.Value.gameObject.activeSelf != visible) kv.Value.gameObject.SetActive(visible);
+                if (townsById.TryGetValue(kv.Key, out MapTownView town) && town != null)
+                {
+                    if (town.gameObject.activeSelf != visible) town.gameObject.SetActive(visible);
+                    town.Refresh(ctx.Development.GetStationLevel(st), !ctx.Access.IsStationUnlocked(st), kv.Value.PinRect.anchoredPosition);
+                }
+                if (!visible) continue;
                 string lockTag = ctx.Access.GetStationLockTag(st);
                 if (lockTag != null) { kv.Value.SetLocked(lockTag); continue; }
                 double bonus = ctx.NewLines != null ? ctx.NewLines.GetBonus(kv.Key) : 0d;
@@ -403,6 +465,8 @@ namespace TrainIdle.Game.UI
             {
                 TrackDef t = kv.Key;
                 if (kv.Value == null || t == null) continue;
+                bool visible = ctx.Access.IsTrackVisible(t);
+                if (kv.Value.gameObject.activeSelf != visible) kv.Value.gameObject.SetActive(visible);
                 Color open = t.CustomMapColor.a > 0.01f ? t.CustomMapColor : (t.Scenic ? scenicTrackColor : defaultTrackColor);
                 kv.Value.color = ctx.Access.IsTrackUnlocked(t) ? open : lockedTrackColor;
             }
@@ -426,8 +490,10 @@ namespace TrainIdle.Game.UI
         public void SetZoomState(MapZoomState next)
         {
             zoomState = next;
-            if (globalLayer != null) globalLayer.SetActive(zoomState == MapZoomState.Global);
-            if (regionLayer != null) regionLayer.gameObject.SetActive(zoomState == MapZoomState.Region);
+            if (globalLayer != null) globalLayer.SetActive(false); // the old list of regions: the real map shows them now
+            if (regionLayer != null) regionLayer.gameObject.SetActive(zoomState != MapZoomState.CloseUp);
+            FitRegion();
+            if (zoomState == MapZoomState.Global) LookAt(Vector2.zero);
             if (closeUpLayer != null) closeUpLayer.SetActive(zoomState == MapZoomState.CloseUp);
             RefreshZoomTitle();
         }
@@ -438,8 +504,6 @@ namespace TrainIdle.Game.UI
             switch (zoomState)
             {
                 case MapZoomState.Global:
-                    zoomTitleLabel.text = "World";
-                    break;
                 case MapZoomState.Region:
                     if (hoveredStation != null)
                     {
@@ -449,7 +513,7 @@ namespace TrainIdle.Game.UI
                         break;
                     }
                     int welfare = GetCurrentRegionWelfare(out string regName);
-                    zoomTitleLabel.text = $"{regName}  ·  Welfare {welfare}";
+                    zoomTitleLabel.text = zoomState == MapZoomState.Global ? "World" : $"{regName}  ·  Welfare {welfare}";
                     break;
                 case MapZoomState.CloseUp:
                     zoomTitleLabel.text = "Train";
@@ -517,6 +581,7 @@ namespace TrainIdle.Game.UI
                 int lv = ctx.Development.GetStationLevel(st);
                 pin.RefreshLabel(lv);
             }
+            RefreshLockVisuals(); // towns grow with their level
             RefreshZoomTitle();
         }
 
@@ -647,9 +712,13 @@ namespace TrainIdle.Game.UI
 
             TrainState train = ctx.Fleet.GetSelectedTrain();
 
-            if (zoomState == MapZoomState.Region && trainMarker != null)
+            if (zoomState != MapZoomState.CloseUp && trainMarker != null)
             {
-                if (TryGetMarkerPosition(ctx, train, out Vector2 pos)) trainMarker.anchoredPosition = pos;
+                if (TryGetMarkerPosition(ctx, train, out Vector2 pos))
+                {
+                    trainMarker.anchoredPosition = pos;
+                    if (zoomState == MapZoomState.Region) LookAt(pos);
+                }
                 UpdateOtherTrainMarkers(ctx, train);
                 UpdateAttentionBadges(ctx);
             }
@@ -765,6 +834,7 @@ namespace TrainIdle.Game.UI
                 {
                     RectTransform clone = Instantiate(trainMarker, trainMarker.parent, false);
                     clone.name = "OtherTrainMarker";
+                    clone.localScale = MarkerScale;
                     var img = clone.GetComponent<UnityEngine.UI.Image>();
                     if (img != null) img.color = new Color(1f, 1f, 1f, 0.55f);
                     otherTrainMarkers.Add(clone);

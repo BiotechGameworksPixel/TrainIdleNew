@@ -18,6 +18,7 @@ namespace TrainIdle.Game.UI
             public int Height;
         }
 
+        private static float[] near = new float[0], nearS = new float[0], nearSide = new float[0]; // per pixel of a track's box
         private static float[] segX = new float[64], segY = new float[64], segLen2 = new float[64], segLen = new float[64];
 
         /// <summary>
@@ -69,34 +70,47 @@ namespace TrainIdle.Game.UI
             Vector2 start = pts[0], end = pts[n - 1];
             Vector2 startDir = (pts[1] - start).normalized, endDir = (end - pts[n - 2]).normalized;
 
+            // Nearest point of the curve for each pixel: every piece of the curve only looks at the pixels around it.
+            int bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+            if (bw <= 0 || bh <= 0) return 0;
+            if (near.Length < bw * bh) { near = new float[bw * bh]; nearS = new float[bw * bh]; nearSide = new float[bw * bh]; }
+            for (int i = 0; i < bw * bh; i++) near[i] = float.MaxValue;
+            for (int i = 0; i < segs; i++)
+            {
+                float l2 = segLen2[i];
+                if (l2 < 1e-8f) continue;
+                Vector2 a = pts[i], b = pts[i + 1];
+                int sx0 = Mathf.Max(x0, Mathf.FloorToInt(Mathf.Min(a.x, b.x) - halfAll - 1f)), sx1 = Mathf.Min(x1, Mathf.CeilToInt(Mathf.Max(a.x, b.x) + halfAll + 1f));
+                int sy0 = Mathf.Max(y0, Mathf.FloorToInt(Mathf.Min(a.y, b.y) - halfAll - 1f)), sy1 = Mathf.Min(y1, Mathf.CeilToInt(Mathf.Max(a.y, b.y) + halfAll + 1f));
+                for (int y = sy0; y <= sy1; y++)
+                    for (int x = sx0; x <= sx1; x++)
+                    {
+                        float rx = x + 0.5f - a.x, ry = y + 0.5f - a.y;
+                        float raw = (rx * segX[i] + ry * segY[i]) / l2;
+                        float t = raw < 0f ? 0f : raw > 1f ? 1f : raw;
+                        float qx = rx - segX[i] * t, qy = ry - segY[i] * t;
+                        float d2 = qx * qx + qy * qy;
+                        int k = (y - y0) * bw + x - x0;
+                        if (d2 >= near[k]) continue;
+                        near[k] = d2;
+                        nearS[k] = dist[i] + t * segLen[i];
+                        nearSide[k] = segX[i] * ry - segY[i] * rx;
+                    }
+            }
+
             for (int y = y0; y <= y1; y++)
             {
                 float py = y + 0.5f;
                 for (int x = x0; x <= x1; x++)
                 {
+                    int at = (y - y0) * bw + x - x0;
+                    float best = near[at];
+                    if (best > lim2) continue;
+                    float bestS = nearS[at], bestSide = nearSide[at];
                     float px = x + 0.5f;
                     // Flat ends: nothing behind the first station or past the last one.
                     if ((px - start.x) * startDir.x + (py - start.y) * startDir.y < 0f) continue;
                     if ((px - end.x) * endDir.x + (py - end.y) * endDir.y > 0f) continue;
-                    float best = float.MaxValue, bestS = 0f, bestSide = 0f;
-                    for (int i = 0; i < segs; i++)
-                    {
-                        float l2 = segLen2[i];
-                        if (l2 < 1e-8f) continue;
-                        Vector2 a = pts[i];
-                        float rx = px - a.x, ry = py - a.y;
-                        float raw = (rx * segX[i] + ry * segY[i]) / l2;
-                        float t = raw < 0f ? 0f : raw > 1f ? 1f : raw;
-                        float qx = rx - segX[i] * t, qy = ry - segY[i] * t;
-                        float d2 = qx * qx + qy * qy;
-                        if (d2 < best)
-                        {
-                            best = d2;
-                            bestS = dist[i] + t * segLen[i];
-                            bestSide = segX[i] * ry - segY[i] * rx;
-                        }
-                    }
-                    if (best > lim2) continue;
 
                     float off = Mathf.Sqrt(best) * (bestSide >= 0f ? 1f : -1f);
                     if (off < -halfAll || off >= halfAll) continue;

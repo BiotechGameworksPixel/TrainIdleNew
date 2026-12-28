@@ -56,6 +56,29 @@ namespace TrainIdle.Game.UI
             minZoom = Mathf.Clamp(minRelativeZoom, 0.5f, 1f);
         }
 
+        private float homeScale;
+        private Vector2 homePoint;
+
+        /// <summary>
+        /// The view the map opens with: this scale (1 = the map at its own size) around a point of the content.
+        /// 0 = the whole map. The Fit button always shows the whole map.
+        /// </summary>
+        public void SetHome(float scale, Vector2 contentLocal)
+        {
+            homeScale = scale;
+            homePoint = contentLocal;
+        }
+
+        private void GoHome()
+        {
+            Fit(true);
+            if (homeScale <= 0f || content == null) return;
+            CenterOn(homePoint, homeScale / FitScale);
+            zoom = targetZoom;
+            pan = targetPan;
+            Apply();
+        }
+
         /// <summary>Whole map in view.</summary>
         public void Fit(bool instant = false)
         {
@@ -80,7 +103,7 @@ namespace TrainIdle.Game.UI
         private void LateUpdate()
         {
             if (content == null) return;
-            if (!initialised) { initialised = true; Fit(true); }
+            if (!initialised) { initialised = true; GoHome(); }
             float k = 1f - Mathf.Exp(-Time.unscaledDeltaTime * smoothing);
             zoom = Mathf.Abs(zoom - targetZoom) < 1e-4f ? targetZoom : Mathf.Lerp(zoom, targetZoom, k);
             pan = (pan - targetPan).sqrMagnitude < 0.01f ? targetPan : Vector2.Lerp(pan, targetPan, k);

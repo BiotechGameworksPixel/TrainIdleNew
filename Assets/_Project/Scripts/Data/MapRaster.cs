@@ -102,6 +102,8 @@ namespace TrainIdle.Data
         private void FillArea(MapArea a, int id, IMapPixelSource src)
         {
             if (a == null || a.hidden || a.points == null || a.points.Count < 3) return;
+            // Nothing to see (an area that only names a region over a painted ground): don't test every pixel for it.
+            if (a.fill.a <= 0f && a.pattern == null && a.border.a <= 0.001f && a.shore.a <= 0.001f) return;
             MapGeometry.Outline(a.points, a.smooth, 8, poly);
             Rect b = BoundsOf(poly);
             float wob = a.edgeWobble * PixelSize;

@@ -35,8 +35,12 @@ namespace TrainIdle.Game.UI
         [SerializeField, Min(0f)] private float nameMargin = 8f;
         [Tooltip("Closest zoom, as a multiple of the zoom that fits the whole map.")]
         [SerializeField, Min(1f)] private float maxZoom = 6f;
+        [Tooltip("Zoom the map opens with, around the selected line (1 = the map's own pixels, 0 = the whole map).")]
+        [SerializeField, Min(0f)] private float openingZoom = 1f;
+        [Tooltip("Zoomed out further than this, stations show only their name (no level or price).")]
+        [SerializeField, Min(0f)] private float detailsFromZoom = 0.75f;
         [Tooltip("Tint of tracks you can't use yet.")]
-        [SerializeField] private Color lockedTrackColor = new Color(1f, 1f, 1f, 0.25f);
+        [SerializeField] private Color lockedTrackColor = new Color(1f, 1f, 1f, 0.5f);
 
         private readonly List<string> draft = new List<string>();
         private RouteMode draftMode = RouteMode.PingPong;
@@ -44,6 +48,7 @@ namespace TrainIdle.Game.UI
 
         private RectTransform mapCopy;
         private readonly Dictionary<string, MapStationPinView> pins = new Dictionary<string, MapStationPinView>();
+        private readonly Dictionary<string, MapTownView> towns = new Dictionary<string, MapTownView>();
         private readonly Dictionary<MapStationPinView, float> nameX = new Dictionary<MapStationPinView, float>(); // where each name sits by itself
         private readonly Dictionary<string, CurvedTrackGraphic> trackByPair = new Dictionary<string, CurvedTrackGraphic>();
         private readonly Dictionary<CurvedTrackGraphic, (TrackDef track, Color open)> curves = new Dictionary<CurvedTrackGraphic, (TrackDef, Color)>();
@@ -80,7 +85,14 @@ namespace TrainIdle.Game.UI
             GameContext ctx = GameContext.Current;
             if (station == null || ctx == null) return;
             string locked = ctx.Access?.GetStationLockReason(station);
-            if (locked != null) { Toast(locked); return; }
+            if (locked != null)
+            {
+                // A click on a locked neighbour opens it (the card says for how much); the HUD announces it.
+                if (!ctx.Access.TryOpenStation(station, ctx.Wallet, out string why)) Toast(why);
+                RefreshPins(ctx);
+                if (hovered != null) ShowCard(hovered);
+                return;
+            }
 
             if (draft.Count == 0)
             {
@@ -177,8 +189,25 @@ namespace TrainIdle.Game.UI
         {
             WireButtons();
             EnsureMap();
+            if (zoomPan != null) zoomPan.SetHome(openingZoom, LineMiddle(GameContext.Current));
             RoutePlanPreview.Set(draft, draftMode);
             UpdateSelection();
+        }
+
+        /// <summary>Middle of the selected line's stations, or of every open station when it has no line yet.</summary>
+        private Vector2 LineMiddle(GameContext ctx)
+        {
+            if (ctx == null) return Vector2.zero;
+            RouteData line = ctx.Fleet.Trains.Count > 0 ? FleetManager.LineOf(ctx.Fleet.GetSelectedTrain()) : null;
+            Vector2 min = Vector2.positiveInfinity, max = Vector2.negativeInfinity;
+            foreach (KeyValuePair<string, MapStationPinView> kv in pins)
+            {
+                bool counts = line != null ? line.stops.Contains(kv.Key) : ctx.Access.IsStationUnlocked(kv.Key);
+                if (!counts || kv.Value == null) continue;
+                min = Vector2.Min(min, kv.Value.PinRect.anchoredPosition);
+                max = Vector2.Max(max, kv.Value.PinRect.anchoredPosition);
+            }
+            return min.x <= max.x ? (min + max) * 0.5f : Vector2.zero;
         }
 
         protected override void OnClosed()
@@ -216,7 +245,7 @@ namespace TrainIdle.Game.UI
             if (lineStepper != null)
                 lineStepper.SetChoice(train.name, () => ControlPanelView.StepLine(-1), () => ControlPanelView.StepLine(1), ctx.Fleet.Trains.Count > 1);
             if (hintText != null)
-                hintText.text = "Click stations to plan · scroll to zoom · drag to move";
+                hintText.text = "Click stations to plan or open · scroll to zoom";
             RefreshColumn(ctx, train);
         }
 
@@ -330,6 +359,15 @@ namespace TrainIdle.Game.UI
                 hover.Changed = OnPinHover;
             }
 
+            // Southern stations over northern ones: a name hangs below its pin and must not cover the next pin.
+            List<MapStationPinView> bySouth = new List<MapStationPinView>(pins.Values);
+            bySouth.Sort((a, b) => b.PinRect.anchoredPosition.y.CompareTo(a.PinRect.anchoredPosition.y));
+            foreach (MapStationPinView pin in bySouth) pin.transform.SetAsLastSibling();
+
+            towns.Clear();
+            foreach (MapTownView town in mapCopy.GetComponentsInChildren<MapTownView>(true))
+                if (town.Station != null) towns[town.Station.Id] = town;
+
             trackByPair.Clear();
             curves.Clear();
             foreach (MapTrackView view in mapCopy.GetComponentsInChildren<MapTrackView>(true))
@@ -366,18 +404,36 @@ namespace TrainIdle.Game.UI
             {
                 StationDef st = kv.Value.Station;
                 if (st == null) continue;
+                bool visible = ctx.Access == null || ctx.Access.IsStationVisible(st);
+                if (kv.Value.gameObject.activeSelf != visible) kv.Value.gameObject.SetActive(visible);
+                if (towns.TryGetValue(kv.Key, out MapTownView town) && town != null)
+                {
+                    if (town.gameObject.activeSelf != visible) town.gameObject.SetActive(visible);
+                    town.Refresh(ctx.Development.GetStationLevel(st), ctx.Access != null && !ctx.Access.IsStationUnlocked(st), kv.Value.PinRect.anchoredPosition);
+                }
+                if (!visible) continue;
                 string tag = ctx.Access != null ? ctx.Access.GetStationLockTag(st) : null;
                 double bonus = ctx.NewLines != null ? ctx.NewLines.GetBonus(st.Id) : 0d;
                 if (tag != null) kv.Value.SetLocked(tag);
-                else kv.Value.SetLocked(bonus > 0.005d ? $"NEW +{bonus * 100d:0}%" : null, dim: false);
+                else kv.Value.SetLocked(bonus > 0.005d ? $"NEW +{bonus * 100d:0}%" : BusyTag(ctx, st), dim: false);
                 kv.Value.RefreshLabel(ctx.Development.GetStationLevel(st));
             }
             foreach (KeyValuePair<CurvedTrackGraphic, (TrackDef track, Color open)> kv in curves)
             {
                 if (kv.Key == null) continue;
+                bool visible = ctx.Access == null || ctx.Access.IsTrackVisible(kv.Value.track);
+                if (kv.Key.gameObject.activeSelf != visible) kv.Key.gameObject.SetActive(visible);
                 Color c = ctx.Access == null || ctx.Access.IsTrackUnlocked(kv.Value.track) ? kv.Value.open : lockedTrackColor;
                 if (kv.Key.color != c) kv.Key.color = c;
             }
+        }
+
+        /// <summary>"Busy -20%" when your lines crowd a town (the worse of passengers and freight), else null.</summary>
+        private static string BusyTag(GameContext ctx, StationDef st)
+        {
+            TownTraffic here = ctx.Fleet.GetTownTraffic(st.Id);
+            double less = 1d - System.Math.Min(ctx.Fleet.GetBusyPay(here.Passengers), ctx.Fleet.GetBusyPay(here.Freight));
+            return less >= 0.05d ? $"Busy -{less * 100d:0}%" : null;
         }
 
         /// <summary>The plan (marching ants) or, with no plan, the line's active route (solid outline).</summary>
@@ -454,6 +510,7 @@ namespace TrainIdle.Game.UI
             {
                 if (kv.Value == null) continue;
                 if (kv.Value.PinRect.localScale != s) kv.Value.PinRect.localScale = s;
+                kv.Value.SetBrief(zoomPan.Scale < detailsFromZoom);
                 KeepNameInView(kv.Value);
             }
 

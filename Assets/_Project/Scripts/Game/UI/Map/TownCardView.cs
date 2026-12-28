@@ -1,4 +1,5 @@
 using TMPro;
+using TrainIdle.Core;
 using TrainIdle.Data;
 using UnityEngine;
 using UnityEngine.UI;
@@ -36,6 +37,11 @@ namespace TrainIdle.Game.UI
             if (people != null) people.Set(st.PassengerLeanAt(level), st.PassengerDemand);
             if (cargo != null) cargo.Set(st.CargoLean, st.CargoDemand);
             string locked = ctx.Access != null ? ctx.Access.GetStationLockReason(st) : null;
+            if (locked != null && ctx.Access.CanBeBought(st))
+            {
+                BigNumber price = new BigNumber(st.OpenPrice);
+                locked = ctx.Wallet.CanAfford(price) ? $"Click to open this station for ${price}" : $"Opens for ${price}: you have ${ctx.Wallet.Money}";
+            }
             string busy = UiFormat.Busy(ctx.Fleet, ctx.Fleet.GetTownTraffic(st.Id));
             if (busy.Length > 0) busy = "\n" + busy;
             if (fit != null) fit.text = locked ?? (train != null ? $"{UiFormat.Fit(ctx.Fleet.GetTownFit(train, st))} · click to add{busy}" : "click to add");

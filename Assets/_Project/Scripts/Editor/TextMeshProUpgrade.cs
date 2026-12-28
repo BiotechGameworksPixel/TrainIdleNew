@@ -26,7 +26,6 @@ namespace TrainIdle.EditorTools
             (typeof(MiniMapWidgetView), "zoomTitleLabel", "ZoomBadge"),
             (typeof(MiniMapWidgetView), "closeUpInfoText", "TelemetryText"),
             (typeof(MapStationPinView), "cityNameLabel", "CityName"),
-            (typeof(GroundPickupVisualView), "promptLabel", "CalloutBadge"),
             (typeof(StationVisualView), "signLabel", "StationSign"),
         };
 
@@ -42,7 +41,7 @@ namespace TrainIdle.EditorTools
             List<string> paths = new List<string>
             {
                 WidgetPrefabAndSceneBuilder.MapPinPrefabPath, WidgetPrefabAndSceneBuilder.StationViewPrefabPath,
-                WidgetPrefabAndSceneBuilder.GroundPickupPrefabPath, WidgetPrefabAndSceneBuilder.LocoViewPrefabPath,
+                WidgetPrefabAndSceneBuilder.LocoViewPrefabPath,
                 WidgetPrefabAndSceneBuilder.WagonViewPrefabPath,
             };
             foreach (string p in PixelFontMaker.PrefabPaths())

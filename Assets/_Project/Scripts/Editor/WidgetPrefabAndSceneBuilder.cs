@@ -10,7 +10,7 @@ namespace TrainIdle.EditorTools
     /// <summary>
     /// Builds modular, pixel-art-ready Prefabs under Assets/_Project/Prefabs/ and populates
     /// WidgetCanvas in Bootstrap.unity with real Prefab instances and [SerializeField] references
-    /// so every train, wagon, city, trackside salvage crate, parallax layer and mini-map element
+    /// so every train, wagon, city, parallax layer and mini-map element
     /// is visible and directly editable in Edit Mode. The HUD itself (rails, panels) comes from
     /// <see cref="WidgetHudBuilder"/>.
     /// </summary>
@@ -23,7 +23,6 @@ namespace TrainIdle.EditorTools
         public const string LocoViewPrefabPath = TrainsPrefabDir + "/PF_LocomotiveView.prefab";
         public const string WagonViewPrefabPath = TrainsPrefabDir + "/PF_WagonView.prefab";
         public const string StationViewPrefabPath = WorldPrefabDir + "/PF_StationDepotView.prefab";
-        public const string GroundPickupPrefabPath = WorldPrefabDir + "/PF_GroundPickupView.prefab";
         public const string BottomStripPrefabPath = WorldPrefabDir + "/PF_BottomTrainStrip.prefab";
 
         public const string MapPinPrefabPath = UiPrefabDir + "/PF_MapStationPin.prefab";
@@ -34,7 +33,6 @@ namespace TrainIdle.EditorTools
             public LocomotiveVisualView LocoViewPrefab;
             public WagonVisualView WagonViewPrefab;
             public StationVisualView StationViewPrefab;
-            public GroundPickupVisualView GroundPickupPrefab;
             public BottomStripWorldView BottomStripPrefab;
 
             public MapStationPinView MapPinPrefab;
@@ -54,11 +52,10 @@ namespace TrainIdle.EditorTools
             LocomotiveVisualView locoPf = CreateLocoViewPrefab(sprites);
             WagonVisualView wagonPf = CreateWagonViewPrefab(sprites);
             StationVisualView stationPf = CreateStationViewPrefab(sprites);
-            GroundPickupVisualView pickupPf = CreateGroundPickupPrefab(sprites);
             MapStationPinView pinPf = CreateMapStationPinPrefab(sprites);
 
             // 2. Composite Prefabs (using nested leaf prefabs!)
-            CreateBottomStripPrefab(sprites, locoPf, wagonPf, stationPf, pickupPf, balance);
+            CreateBottomStripPrefab(sprites, locoPf, wagonPf, stationPf, balance);
             CreateMiniMapPrefab(sprites, pinPf, db);
 
             AssetDatabase.SaveAssets();
@@ -72,7 +69,6 @@ namespace TrainIdle.EditorTools
                 LocoViewPrefab = AssetDatabase.LoadAssetAtPath<LocomotiveVisualView>(LocoViewPrefabPath),
                 WagonViewPrefab = AssetDatabase.LoadAssetAtPath<WagonVisualView>(WagonViewPrefabPath),
                 StationViewPrefab = AssetDatabase.LoadAssetAtPath<StationVisualView>(StationViewPrefabPath),
-                GroundPickupPrefab = AssetDatabase.LoadAssetAtPath<GroundPickupVisualView>(GroundPickupPrefabPath),
                 BottomStripPrefab = AssetDatabase.LoadAssetAtPath<BottomStripWorldView>(BottomStripPrefabPath),
                 MapPinPrefab = AssetDatabase.LoadAssetAtPath<MapStationPinView>(MapPinPrefabPath),
                 MiniMapPrefab = AssetDatabase.LoadAssetAtPath<MiniMapWidgetView>(MiniMapPrefabPath)
@@ -189,48 +185,6 @@ namespace TrainIdle.EditorTools
             return SaveAndReloadPrefab<StationVisualView>(go, StationViewPrefabPath);
         }
 
-        private static GroundPickupVisualView CreateGroundPickupPrefab(PlaceholderPixelArtGenerator.SpriteBundle sprites)
-        {
-            GameObject go = new GameObject("PF_GroundPickupView", typeof(RectTransform));
-            RectTransform rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0f, 0f);
-            rt.anchorMax = new Vector2(0f, 0f);
-            rt.pivot = new Vector2(0.5f, 0f);
-            rt.anchoredPosition = new Vector2(920f, 56f);
-            rt.sizeDelta = new Vector2(148f, 58f);
-
-            UnityEngine.UI.Image hitArea = go.AddComponent<UnityEngine.UI.Image>();
-            hitArea.sprite = sprites.UiWhitePixel;
-            hitArea.color = new Color(1f, 1f, 1f, 0.01f);
-            hitArea.raycastTarget = true;
-
-            UnityEngine.UI.Button btn = go.AddComponent<UnityEngine.UI.Button>();
-            btn.targetGraphic = hitArea;
-
-            UnityEngine.UI.Image crateImg = UiBuilder.CreatePanel("SalvageCrateSprite", rt, Color.white,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(56f, 36f),
-                new Vector2(0.5f, 0f), raycastTarget: false, sprite: sprites.WorldGroundSalvage);
-            crateImg.preserveAspect = true;
-
-            UnityEngine.UI.Image itemOverlay = UiBuilder.CreatePanel("ItemIconOverlay", crateImg.transform, Color.white,
-                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(4f, 4f), new Vector2(18f, 18f),
-                new Vector2(1f, 1f), raycastTarget: false, sprite: sprites.ResScrapSteel);
-            itemOverlay.preserveAspect = true;
-
-            UnityEngine.UI.Image badgeBg = UiBuilder.CreatePanel("CalloutBadge", rt,
-                new Color(0.24f, 0.19f, 0.11f, 0.96f),
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero,
-                new Vector2(146f, 20f), new Vector2(0.5f, 1f), raycastTarget: false,
-                sprite: sprites.UiCard9Slice, sliced: true);
-            TMPro.TextMeshProUGUI promptLbl = UiBuilder.CreateText("PromptLabel", badgeBg.transform, "★ 1x Scrap Steel", 10,
-                new Color(1.00f, 0.88f, 0.36f, 1f), TextAnchor.MiddleCenter);
-
-            GroundPickupVisualView view = go.AddComponent<GroundPickupVisualView>();
-            view.ConfigureReferences(rt, btn, crateImg, itemOverlay, badgeBg, promptLbl);
-
-            return SaveAndReloadPrefab<GroundPickupVisualView>(go, GroundPickupPrefabPath);
-        }
-
         private static MapStationPinView CreateMapStationPinPrefab(PlaceholderPixelArtGenerator.SpriteBundle sprites)
         {
             GameObject go = new GameObject("PF_MapStationPin", typeof(RectTransform));
@@ -269,7 +223,6 @@ namespace TrainIdle.EditorTools
             LocomotiveVisualView locoPf,
             WagonVisualView wagonPf,
             StationVisualView stationPf,
-            GroundPickupVisualView pickupPf,
             GameBalance balance)
         {
             GameObject go = new GameObject("PF_BottomTrainStrip", typeof(RectTransform));
@@ -321,12 +274,6 @@ namespace TrainIdle.EditorTools
             UnityEngine.UI.Image rail = UiBuilder.CreatePanel("SteelRail", root, Color.white,
                 new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 56f), new Vector2(0f, 4f), new Vector2(0f, 0f),
                 raycastTarget: false, sprite: sprites.BgSteelRail);
-
-            // 6. Trackside Ground Salvage Pickup (Nested Prefab Instance right on the rails!)
-            GroundPickupVisualView pickupInst = InstantiatePrefabComponent(pickupPf, root);
-            pickupInst.name = "GroundPickup";
-            pickupInst.RootRect.anchoredPosition = new Vector2(920f, 56f);
-            pickupInst.gameObject.SetActive(false);
 
             // 7. Train Container with Pre-Placed Starter Locomotive + Starter Wagons (Visible in Edit Mode!)
             RectTransform trainRt = UiBuilder.CreateRect("TrainVisual", root,
@@ -385,7 +332,7 @@ namespace TrainIdle.EditorTools
             BottomStripWorldView stripView = go.AddComponent<BottomStripWorldView>();
             stripView.ConfigureSceneReferences(
                 locoPf, wagonPf, trainRt, locoInst, wagonsRt, initialWagons, stationInst,
-                bdBg.gameObject, toastTxt, mountains, clouds, trees, sleepers, grass, ballast, rail, pickupInst);
+                bdBg.gameObject, toastTxt, mountains, clouds, trees, sleepers, grass, ballast, rail);
 
             return SaveAndReloadPrefab<BottomStripWorldView>(go, BottomStripPrefabPath);
         }

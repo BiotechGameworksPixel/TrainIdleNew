@@ -225,7 +225,6 @@ namespace TrainIdle.EditorTools
             DressPinPrefab();
             DressMiniMapPrefab();
             DressBottomStripPrefab();
-            DressGroundPickupPrefab();
             DressStationPrefab();
 
             UiListRow row = BuildRowPrefab();

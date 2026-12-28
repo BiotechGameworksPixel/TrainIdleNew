@@ -22,13 +22,13 @@ namespace TrainIdle.EditorTools
         public float checkInMinutes = 20f;
         [Tooltip("Extra early check-ins (minutes between them) for the first hour, like a new player exploring.")]
         public float firstHourCheckInMinutes = 3f;
-        [Tooltip("Clicks trackside pickups and answers events when glancing.")]
-        public bool collectsPickups = true;
+        [Tooltip("Answers travel events when glancing.")]
+        public bool answersEvents = true;
         public int days = 7;
 
         public static PlaytestProfile WidgetWorker => new PlaytestProfile();
         public static PlaytestProfile Engaged => new PlaytestProfile { name = "Engaged", liveHoursPerDay = 12f, checkInMinutes = 6f, firstHourCheckInMinutes = 1f };
-        public static PlaytestProfile Casual => new PlaytestProfile { name = "Casual", liveHoursPerDay = 6f, checkInMinutes = 90f, firstHourCheckInMinutes = 10f, collectsPickups = false };
+        public static PlaytestProfile Casual => new PlaytestProfile { name = "Casual", liveHoursPerDay = 6f, checkInMinutes = 90f, firstHourCheckInMinutes = 10f, answersEvents = false };
     }
 
     /// <summary>
@@ -311,12 +311,11 @@ namespace TrainIdle.EditorTools
             {
                 Report.CheckIns++;
                 int actions = 0;
-                if (p.collectsPickups)
+                if (p.answersEvents)
                 {
                     TrainState first = ctx.Fleet.Trains.FirstOrDefault();
                     if (first != null)
                     {
-                        if (ctx.Encounters.CurrentPickup.IsActive && ctx.Encounters.TryCollectGroundPickup(first.id, out _)) actions++;
                         if (ctx.Encounters.CurrentEvent.IsActive && ctx.Encounters.TryResolveTravelEvent(first.id, true, out _)) actions++;
                     }
                 }
@@ -331,6 +330,7 @@ namespace TrainIdle.EditorTools
                 }
 
                 actions += Track("research", DoResearch);
+                actions += Track("stations", DoStations);
                 actions += Track("lines", DoNewLines);
                 foreach (TrainState t in ctx.Fleet.Trains.ToList())
                 {
@@ -481,6 +481,14 @@ namespace TrainIdle.EditorTools
                 return c;
             }
 
+            /// <summary>Opens the cheapest neighbouring station once it costs less than a fifth of the money.</summary>
+            private int DoStations()
+            {
+                StationDef next = ctx.Network.Stations.Where(ctx.Access.CanBeBought).OrderBy(s => s.OpenPrice).FirstOrDefault();
+                if (next == null || next.OpenPrice > ctx.Wallet.Money.ToDouble() * 0.2d) return 0;
+                return ctx.Access.TryOpenStation(next, ctx.Wallet, out _) ? 1 : 0;
+            }
+
             private double Income(TrainState probe) => ctx.Fleet.EstimateIncomePerMinute(probe).ToDouble();
 
             private int DoRoute(TrainState t, bool force = false)
@@ -505,7 +513,12 @@ namespace TrainIdle.EditorTools
             private List<RouteData> lines;
             private int linesFor = -1;
 
-            /// <summary>Every line a player could plan: there and back along any way with up to six stations, and every loop.</summary>
+            private int longest;
+
+            /// <summary>
+            /// Every line a player could plan: there and back along any way with up to six stations, and every loop.
+            /// With many open towns that is thousands, so then only up to four stations.
+            /// </summary>
             private List<RouteData> Lines()
             {
                 int open = ctx.Network.Tracks.Count(ctx.Access.IsTrackUnlocked);
@@ -522,6 +535,7 @@ namespace TrainIdle.EditorTools
                         list.Add(b);
                     }
                 }
+                longest = next.Count > 10 ? 4 : 6;
                 foreach (string from in next.Keys) Walk(new List<string> { from }, next);
                 return lines;
             }
@@ -535,7 +549,7 @@ namespace TrainIdle.EditorTools
                     if (way.Contains(to)) continue;
                     way.Add(to);
                     if (string.CompareOrdinal(way[0], to) < 0) lines.Add(new RouteData { mode = RouteMode.PingPong, stops = new List<string>(way) }); // not both directions
-                    if (way.Count < 6) Walk(way, next);
+                    if (way.Count < longest) Walk(way, next);
                     way.RemoveAt(way.Count - 1);
                 }
             }

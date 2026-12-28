@@ -15,6 +15,8 @@ namespace TrainIdle.Data
         [SerializeField] private Sprite mapPinSprite;
         [Tooltip("Tint color of this city's pin on the mini-map.")]
         [SerializeField] private Color mapPinColor = Color.white;
+        [Tooltip("The town drawn on the map behind the pin, smallest first: it grows with the town level. One picture = always the same.")]
+        [SerializeField] private List<Sprite> mapTownSprites = new List<Sprite>();
 
         [Header("Bottom Strip Station Building Visuals")]
         [Tooltip("Pixel-art depot/city building sprite shown in the bottom train strip when approaching or docked.")]
@@ -59,6 +61,9 @@ namespace TrainIdle.Data
         [SerializeField, Min(0)] private int requiredWelfareLevel;
         [Tooltip("Contracts that must be claimed before this station opens.")]
         [SerializeField] private List<QuestDef> unlockQuests = new List<QuestDef>();
+        [Tooltip("Money that opens this station on the map once a neighbouring station is open (0 = not for sale: open from the start, or by the rules above). " +
+                 "With a welfare level or contracts set too, reaching those opens it for free.")]
+        [SerializeField, Min(0f)] private double openPrice;
 
         [Header("Town character (what this town pays for)")]
         [Tooltip("Labels for the town (Trade hub, Artisan town, Commuter town…). Right-click the asset ▸ Apply Town Trait Presets " +
@@ -87,6 +92,17 @@ namespace TrainIdle.Data
         public Vector2 MapPosition => mapPosition;
         public Sprite MapPinSprite => mapPinSprite;
         public Color MapPinColor => mapPinColor;
+        public IReadOnlyList<Sprite> MapTownSprites => mapTownSprites;
+        public double OpenPrice => openPrice > 0d ? openPrice : 0d;
+
+        /// <summary>The town's picture on the map at this level (null = none).</summary>
+        public Sprite MapTownSpriteAt(int townLevel)
+        {
+            int n = mapTownSprites.Count;
+            if (n == 0) return null;
+            int most = Mathf.Max(1, maxTownLevel);
+            return mapTownSprites[Mathf.Clamp(townLevel * n / most, 0, n - 1)];
+        }
         public Sprite BuildingSprite => buildingSprite;
         public GameObject BuildingPrefabOverride => buildingPrefabOverride;
         public Vector2 BuildingSize => buildingSize.sqrMagnitude > 1f ? buildingSize : new Vector2(261f, 93f);

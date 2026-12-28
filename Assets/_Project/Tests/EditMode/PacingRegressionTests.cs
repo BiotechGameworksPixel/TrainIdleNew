@@ -144,7 +144,6 @@ namespace TrainIdle.Tests
 
                 if (active)
                 {
-                    if (ctx.Encounters.CurrentPickup.IsActive) ctx.Encounters.TryCollectGroundPickup(train.id, out _);
                     if (ctx.Encounters.CurrentEvent.IsActive) ctx.Encounters.TryResolveTravelEvent(train.id, true, out _);
                 }
 

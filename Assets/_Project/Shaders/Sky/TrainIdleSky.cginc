@@ -1,5 +1,6 @@
 #ifndef TRAINIDLE_SKY
 #define TRAINIDLE_SKY
+#define TI_NOISE_MAP
 
 // ---------------------------------------------------------------------------------------------------------------
 // Sky, light and weather of the train strip. One art pixel = one unit; everything is worked out per art pixel, so
@@ -23,7 +24,8 @@ uniform float4 _TICloudLit; // rgb, w cloud cover 0-1
 uniform float4 _TICloudDark;// rgb, w cloud shadows on the land 0-1
 uniform float4 _TIWeather;  // x rain 0-1, y snowfall 0-1, z wind -1..1, w fog 0-1
 uniform float4 _TIGround;   // x wet 0-1, y snow lying 0-1, z leaves in the wind 0-1, w rainbow 0-1
-uniform float4 _TIAir;      // x how far the air moved past the train (px: wind and driving), y how much rain and snow lean because of the driving, z how far the land turns green at noon (0 = keeps its painted colours), w rays of the sun
+uniform float4 _TIAir;      // x how far the wind carried things in the air (px), y how much rain and snow lean because of the driving, z how far the land turns green at noon (0 = keeps its painted colours), w rays of the sun
+uniform float4 _TIWorld;    // x how far the ground came past (px: driving and looking around), y the same for rain, as far as its slant doesn't show it already
 uniform float4 _TIBolt;     // x where (px), y shape number, z strength 0-1, w northern lights 0-1
 
 float TI_Hash(float2 p)
@@ -35,12 +37,20 @@ float TI_Hash(float2 p)
 
 float TI_Hash1(float n) { return TI_Hash(float2(n, n * 0.731 + 17.0)); }
 
+#ifdef TI_NOISE_MAP
+sampler2D _TINoise; // the same dice as TI_Hash, thrown once (SkyNoise): one look-up in place of four dice per pixel
+#endif
+
 float TI_Noise(float2 p)
 {
     float2 i = floor(p), f = p - i;
     f = f * f * (3.0 - 2.0 * f);
+#ifdef TI_NOISE_MAP
+    return tex2Dlod(_TINoise, float4((i + f + 0.5) / 256.0, 0.0, 0.0)).a;
+#else
     float a = TI_Hash(i), b = TI_Hash(i + float2(1.0, 0.0)), c = TI_Hash(i + float2(0.0, 1.0)), d = TI_Hash(i + float2(1.0, 1.0));
     return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
+#endif
 }
 
 float TI_Fbm(float2 p) { return TI_Noise(p) * 0.55 + TI_Noise(p * 2.1 + 7.3) * 0.3 + TI_Noise(p * 4.3 + 3.1) * 0.15; }
@@ -52,6 +62,11 @@ float TI_Bayer(float2 a) { return TI_Bayer2(a * 0.5) * 0.25 + TI_Bayer2(a) + 0.0
 float TI_Steps(float v, float n, float dither) { return floor(saturate(v) * n + dither) / n; }
 
 float TI_Lum(float3 c) { return dot(c, float3(0.299, 0.587, 0.114)); }
+
+// Window glass by its painted colour: clear blue, and the paler or darker blues that count only next to clear blue.
+bool TI_IsGlass(float3 c) { return c.b - c.r > 0.225; }
+bool TI_MayBeGlass(float3 c) { return c.g - c.r > 0.03 && c.b - c.r > 0.10 && TI_Lum(c) > 0.24; }
+float TI_WindowsOn() { return smoothstep(0.18, 0.5, _TIAmbient.w + _TIWeather.x * 0.12); }
 
 float3 TI_ToHsv(float3 c)
 {
@@ -337,7 +352,7 @@ float4 TI_LightCloud(float4 art, float4 open, float flip, float far, float2 worl
     
 }
 
-float4 TI_LightThing(float4 art, float4 open, float flip, float kind, float far, float2 land, float2 texel, float2 world, float ground, float green)
+float4 TI_LightThing(float4 art, float4 open, float flip, float kind, float far, float2 land, float2 texel, float2 world, float ground, float pane)
 {
     float3 c = art.rgb;
     float a = art.a;
@@ -348,10 +363,9 @@ float4 TI_LightThing(float4 art, float4 open, float flip, float kind, float far,
     // Lamps: their painted glow only shows in the dark.
     float lamp = 0.0;
     if (kind < 0.5 && a < 0.97 && a > 0.001 && TI_Lum(c) > 0.78) { lamp = 1.0; a = saturate(a * 1.7) * smoothstep(0.12, 0.5, night); }
-    float glass = kind > 0.5 ? smoothstep(0.20, 0.25, c.b - c.r) : 0.0;
-    float3 glassArt = c;
+    float glass = kind > 0.5 ? max(smoothstep(0.20, 0.25, c.b - c.r), pane) : 0.0; // pane: a reflection painted on glass, found by the shader
 
-    if (kind < 0.5) c = lerp(c, TI_Midday(c), _TISkyTop.w * green);
+    if (kind < 0.5 && _TISkyTop.w > 0.002) c = lerp(c, TI_Midday(c), _TISkyTop.w);
 
     // Snow lies where the pixel is open to the sky, first on what is painted light.
     float snow = _TIGround.y;
@@ -423,9 +437,8 @@ float4 TI_LightThing(float4 art, float4 open, float flip, float kind, float far,
     lite = lerp(lite, art.rgb * float3(1.0, 0.94, 0.86), yellow * smoothstep(0.10, 0.45, night));
     if (glass > 0.0)
     {
-        float on = smoothstep(0.18, 0.5, night + _TIWeather.x * 0.12) * glass;
-        float3 warm = lerp(float3(1.0, 0.70, 0.30), float3(1.0, 0.92, 0.62), smoothstep(0.55, 0.85, TI_Lum(glassArt)));
-        lite = lerp(lite, warm, on);
+        float on = TI_WindowsOn() * glass;
+        lite = lerp(lite, float3(1.0, 0.74, 0.36), on); // one colour: the reflections of the day are gone when it shines from inside
     }
     if (lamp > 0.5) lite = float3(1.0, 0.86, 0.56);
 
@@ -442,11 +455,11 @@ float4 TI_LightThing(float4 art, float4 open, float flip, float kind, float far,
     return float4(max(lite, 0.012), a);
 }
 
-float4 TI_Light(float4 art, float4 open, float flip, float kind, float far, float2 land, float2 texel, float2 world, float ground, float green)
+float4 TI_Light(float4 art, float4 open, float flip, float kind, float far, float2 land, float2 texel, float2 world, float ground, float pane)
 {
     float4 r;
     if (kind > 1.5) r = TI_LightCloud(art, open, flip, far, world);
-    else r = TI_LightThing(art, open, flip, kind, far, land, texel, world, ground, green);
+    else r = TI_LightThing(art, open, flip, kind, far, land, texel, world, ground, pane);
     return r;
 }
 
@@ -477,7 +490,7 @@ float4 TI_SunVeil(float2 px)
 float TI_RainSheet(float2 px, float size, float len, float speed, float seed, float amount)
 {
     float slant = clamp(_TIWeather.z * 0.55 + _TIAir.y, -1.15, 1.15) + 0.04;
-    float x = px.x - (px.y - _TIView.y) * slant;
+    float x = px.x + _TIWorld.y * speed - (px.y - _TIView.y) * slant; // near rain passes faster than far rain, like the land
     float col = floor(x);
     float h = TI_Hash1(col + seed * 113.0);
     float y = px.y + _TITime.z * speed * (0.86 + 0.28 * h) + h * 977.0;
@@ -495,9 +508,9 @@ float TI_Splash(float2 px, float amount, float seed)
     float2 cell = floor(px / size);
     float off = TI_Hash(cell + seed);
     float t = beat + off * 7.0, turn = floor(t), age = t - turn;
-    if (TI_Hash(cell + turn * 3.1 + seed) > amount * 0.55) return 0.0;
+    if (TI_Hash(cell + turn * 3.1 + seed) > amount * 0.26) return 0.0;
     float2 at = float2(2.0 + floor(TI_Hash(cell + turn + 1.0) * 5.0), floor(TI_Hash(cell + turn + 2.0) * 3.0));
-    float2 q = px - cell * size - at;
+    float2 q = floor(px) - cell * size - at;
     if (age < 0.3) return step(abs(q.x), 0.4) * step(abs(q.y), 0.4);
     if (age < 0.65) return step(abs(abs(q.x) - 1.0), 0.4) * step(abs(q.y - 1.0), 0.4);
     return 0.0;
@@ -506,7 +519,7 @@ float TI_Splash(float2 px, float amount, float seed)
 float TI_SnowSheet(float2 px, float size, float big, float speed, float seed, float amount)
 {
     float2 p = px;
-    p.x += _TIAir.x * speed * 0.8 + sin(_TITime.x * 0.7 + seed) * 3.0;
+    p.x += _TIAir.x * speed * 0.8 + _TIWorld.x * (0.25 + 0.75 * speed) + sin(_TITime.x * 0.7 + seed) * 3.0;
     p.y += _TITime.w * speed;
     float2 cell = floor(p / size);
     float h = TI_Hash(cell + seed);
@@ -521,7 +534,7 @@ float TI_SnowSheet(float2 px, float size, float big, float speed, float seed, fl
 float4 TI_Leaves(float2 px, float speed, float size, float seed, float amount)
 {
     float2 p = px;
-    p.x += _TIAir.x * speed;
+    p.x += _TIAir.x * speed + _TIWorld.x * (0.2 + 0.8 * speed);
     float2 cell = floor(p / size);
     float h = TI_Hash(cell + seed);
     if (h > amount) return float4(0.0, 0.0, 0.0, 0.0);
@@ -546,6 +559,7 @@ float TI_WindLines(float2 px, float seed)
 {
     float w = saturate((abs(_TIWeather.z) - 0.35) * 1.7);
     if (w < 0.01) return 0.0;
+    px.x += _TIWorld.x;
     float y0 = px.y + sin((px.x + _TIAir.x * 1.4) * 0.028 + seed) * 4.0;
     float lane = floor(y0 / 13.0), f = floor(y0 - lane * 13.0);
     float x = px.x + _TIAir.x * (1.5 + 0.7 * TI_Hash1(lane + seed));
@@ -556,9 +570,9 @@ float TI_WindLines(float2 px, float seed)
     return step(TI_Bayer(px), a) * 0.34 * w;
 }
 
-float TI_Mist(float2 px, float scale, float rise, float seed)
+float TI_Mist(float2 px, float scale, float rise, float seed, float deep)
 {
-    float n = TI_Fbm(float2((px.x + _TIAir.x * 0.12 * scale) * 0.010 / scale + seed, px.y * 0.045 / scale - seed));
+    float n = TI_Fbm(float2((px.x + _TIAir.x * 0.12 * scale + _TIWorld.x * deep) * 0.010 / scale + seed, px.y * 0.045 / scale - seed));
     float low = saturate(1.0 - (px.y - rise) / 62.0);
     return saturate((n * 1.3 - 0.35) * low * 1.5 + low * low * 0.35);
 }
@@ -571,14 +585,14 @@ float4 TI_WeatherFar(float2 px)
     float fog = _TIWeather.w;
     if (fog > 0.01)
     {
-        float m = TI_Steps(TI_Mist(px, 1.6, _TILightDir.z - 34.0, 2.0) * fog * 1.15, 8.0, TI_Bayer(px));
+        float m = TI_Steps(TI_Mist(px, 1.6, _TILightDir.z - 34.0, 2.0, 0.45) * fog * 1.15, 8.0, TI_Bayer(px));
         o = float4(lerp(_TIHaze.rgb, _TISkyLow.rgb, 0.35), m * 0.88);
     }
     float rain = _TIWeather.x;
     if (rain > 0.01)
     {
-        float gust = 0.72 + 0.5 * TI_Noise(float2(px.x * 0.006 + _TIAir.x * 0.004, _TITime.x * 0.35));
-        float veil = TI_Steps(TI_Noise(float2((px.x - px.y * (_TIWeather.z * 0.55 + _TIAir.y + 0.04)) * 0.018 + _TIAir.x * 0.004, _TITime.x * 0.12)) * rain * 0.55, 6.0, TI_Bayer(px));
+        float gust = 0.72 + 0.5 * TI_Noise(float2((px.x + _TIWorld.x * 0.6) * 0.006 + _TIAir.x * 0.004, _TITime.x * 0.35));
+        float veil = TI_Steps(TI_Noise(float2((px.x + _TIWorld.x * 0.5 - px.y * (_TIWeather.z * 0.55 + _TIAir.y + 0.04)) * 0.018 + _TIAir.x * 0.004, _TITime.x * 0.12)) * rain * 0.55, 6.0, TI_Bayer(px));
         o = lerp(o, float4(_TIHaze.rgb, 1.0), veil * 0.42 * (1.0 - o.a));
         o.a = max(o.a, veil * 0.42);
         float r = max(TI_RainSheet(px, 26.0, 4.0, 0.62, 1.0, rain * 0.62 * gust) * 0.30, TI_RainSheet(px, 34.0, 6.0, 0.80, 2.0, rain * 0.55 * gust) * 0.42);
@@ -604,15 +618,15 @@ float4 TI_WeatherNear(float2 px, float railY)
     float fog = _TIWeather.w;
     if (fog > 0.01)
     {
-        float m = TI_Steps(TI_Mist(px, 2.6, 6.0, 7.0) * fog * 0.62, 20.0, TI_Bayer(px));
+        float m = TI_Steps(TI_Mist(px, 2.6, 6.0, 7.0, 1.0) * fog * 0.62, 20.0, TI_Bayer(px));
         o = float4(lerp(_TIHaze.rgb, _TISkyLow.rgb, 0.3), m * 0.8);
     }
     float rain = _TIWeather.x;
     if (rain > 0.01)
     {
-        float gust = 0.72 + 0.5 * TI_Noise(float2(px.x * 0.006 + _TIAir.x * 0.004 + 3.0, _TITime.x * 0.35));
+        float gust = 0.72 + 0.5 * TI_Noise(float2((px.x + _TIWorld.x) * 0.006 + _TIAir.x * 0.004 + 3.0, _TITime.x * 0.35));
         float r = max(TI_RainSheet(px, 62.0, 11.0, 1.15, 3.0, rain * 0.46 * gust) * 0.46, TI_RainSheet(px, 90.0, 17.0, 1.5, 4.0, rain * 0.30 * gust) * 0.42);
-        if (px.y < railY + 3.0) r = max(r, TI_Splash(px, rain, 31.0) * 0.72);
+        if (px.y < railY + 3.0) r = max(r, TI_Splash(float2(floor(px.x + _TIWorld.x) + 0.5, px.y), rain, 31.0) * 0.72);
         if (r > 0.02) o = float4(bright, max(o.a, r));
     }
     float snow = _TIWeather.y;
@@ -636,7 +650,7 @@ float4 TI_Beam(float2 p)
     if (on < 0.01 || p.x < 0.0) return float4(0.0, 0.0, 0.0, 0.0);
     float w = 2.0 + p.x * 0.20;
     float across = abs(p.y + p.x * 0.05) / w;
-    float v = saturate(1.0 - across) * exp(-p.x / 82.0);
+    float v = saturate(1.0 - across) * exp(-p.x / 82.0) * saturate((262.0 - p.x) / 110.0); // gone before the picture ends
     float thick = 0.42 + 0.30 * _TIWeather.w + 0.22 * _TIWeather.x + 0.15 * _TIWeather.y;
     float core = exp(-dot(p, p) / 30.0);
     v = TI_Steps(saturate(v * thick + core * 0.9), 10.0, TI_Bayer(p));

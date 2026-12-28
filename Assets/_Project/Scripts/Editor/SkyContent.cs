@@ -75,6 +75,8 @@ namespace TrainIdle.EditorTools
             def.skyShader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderDir + "UI_Sky.shader");
             def.shadowShader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderDir + "UI_SunShadow.shader");
             def.lightMapShader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderDir + "BakeLightMap.shader");
+            def.glowShader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderDir + "UI_WindowGlow.shader");
+            def.glowMapShader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderDir + "BakeWindowGlow.shader");
             if (def.keys.Count < 2 || def.weathers.Count == 0) FillDefaults(def);
             EditorUtility.SetDirty(def);
             AssetDatabase.SaveAssetIfDirty(def);

@@ -18,10 +18,16 @@ namespace TrainIdle.Data
         public float Horizon;
         /// <summary>Seconds, how far wind / rain / snow / air came (px), and how much falling things lean because the train drives.</summary>
         public float Time, WindTravel, RainTravel, SnowTravel, AirTravel, Lean;
+        /// <summary>How far the ground came past the picture (px; driving and looking around), and the part of it that the rain's slant doesn't show.</summary>
+        public float World, RainPast;
     }
 
     public struct SkyState
     {
+        /// <summary>How fast rain falls (px a second) and how far it moves with the land at that speed; nearer sheets do both faster.</summary>
+        public const float RainFall = 190f, RainDepth = 0.87f;
+
+        public Vector4 World;
         public Vector4 Time, View, Sun, Moon, LightDir, Key, Ambient, Haze, SkyTop, SkyMid, SkyLow, Glow, CloudLit, CloudDark, Weather, Ground, Air, Bolt;
         /// <summary>Shadows on the ground: x how far they lean per px of height, y how long per px of height, z how dark.</summary>
         public Vector4 Shadow;
@@ -37,7 +43,7 @@ namespace TrainIdle.Data
             IdDir = Shader.PropertyToID("_TILightDir"), IdKey = Shader.PropertyToID("_TIKey"), IdAmbient = Shader.PropertyToID("_TIAmbient"), IdHaze = Shader.PropertyToID("_TIHaze"),
             IdTop = Shader.PropertyToID("_TISkyTop"), IdMid = Shader.PropertyToID("_TISkyMid"), IdLow = Shader.PropertyToID("_TISkyLow"), IdGlow = Shader.PropertyToID("_TIGlow"),
             IdLit = Shader.PropertyToID("_TICloudLit"), IdDark = Shader.PropertyToID("_TICloudDark"), IdWeather = Shader.PropertyToID("_TIWeather"), IdGround = Shader.PropertyToID("_TIGround"),
-            IdAir = Shader.PropertyToID("_TIAir"), IdBolt = Shader.PropertyToID("_TIBolt"), IdShadow = Shader.PropertyToID("_TIShadow"), IdShadowColor = Shader.PropertyToID("_TIShadowColor");
+            IdAir = Shader.PropertyToID("_TIAir"), IdBolt = Shader.PropertyToID("_TIBolt"), IdWorld = Shader.PropertyToID("_TIWorld"), IdShadow = Shader.PropertyToID("_TIShadow"), IdShadowColor = Shader.PropertyToID("_TIShadowColor");
 
         public void Apply()
         {
@@ -45,7 +51,7 @@ namespace TrainIdle.Data
             Shader.SetGlobalVector(IdDir, LightDir); Shader.SetGlobalVector(IdKey, Key); Shader.SetGlobalVector(IdAmbient, Ambient); Shader.SetGlobalVector(IdHaze, Haze);
             Shader.SetGlobalVector(IdTop, SkyTop); Shader.SetGlobalVector(IdMid, SkyMid); Shader.SetGlobalVector(IdLow, SkyLow); Shader.SetGlobalVector(IdGlow, Glow);
             Shader.SetGlobalVector(IdLit, CloudLit); Shader.SetGlobalVector(IdDark, CloudDark); Shader.SetGlobalVector(IdWeather, Weather); Shader.SetGlobalVector(IdGround, Ground);
-            Shader.SetGlobalVector(IdAir, Air); Shader.SetGlobalVector(IdBolt, Bolt); Shader.SetGlobalVector(IdShadow, Shadow);
+            Shader.SetGlobalVector(IdAir, Air); Shader.SetGlobalVector(IdBolt, Bolt); Shader.SetGlobalVector(IdWorld, World); Shader.SetGlobalVector(IdShadow, Shadow);
             Shader.SetGlobalVector(IdShadowColor, new Vector4(ShadowColor.r, ShadowColor.g, ShadowColor.b, ShadowColor.a)); // as sRGB numbers, like all of these
         }
 
@@ -101,6 +107,7 @@ namespace TrainIdle.Data
             s.SunUp = up;
             s.Time = new Vector4(i.Time, i.WindTravel, i.RainTravel, i.SnowTravel);
             s.Air = new Vector4(i.AirTravel, Mathf.Clamp(i.Lean, -0.9f, 0.9f), i.Green, def.sunRays);
+            s.World = new Vector4(i.World, i.RainPast, 0f, 0f);
             s.View = new Vector4(v.x, v.y, v.width, v.height);
             s.Sun = new Vector4(sunX, sunY, up, sunSeen);
             s.Moon = new Vector4(moonX, moonY, i.Moon, moonSeen);

@@ -222,7 +222,6 @@ namespace TrainIdle.Game.UI
             EventBus.Subscribe<TravelEventChanged>(OnTravelEventChanged);
             EventBus.Subscribe<TrainArrived>(OnTrainArrived);
             EventBus.Subscribe<TrainTrouble>(OnTrainTrouble);
-            EventBus.Subscribe<GroundPickupCollected>(OnGroundPickupCollected);
             EventBus.Subscribe<AwayReportReady>(OnAwayReport);
             EventBus.Subscribe<GameEvents.SaveFailed>(OnSaveFailed);
             EventBus.Subscribe<StationUnlocked>(OnStationUnlocked);
@@ -242,7 +241,6 @@ namespace TrainIdle.Game.UI
             EventBus.Unsubscribe<TravelEventChanged>(OnTravelEventChanged);
             EventBus.Unsubscribe<TrainArrived>(OnTrainArrived);
             EventBus.Unsubscribe<TrainTrouble>(OnTrainTrouble);
-            EventBus.Unsubscribe<GroundPickupCollected>(OnGroundPickupCollected);
             EventBus.Unsubscribe<AwayReportReady>(OnAwayReport);
             EventBus.Unsubscribe<GameEvents.SaveFailed>(OnSaveFailed);
             EventBus.Unsubscribe<StationUnlocked>(OnStationUnlocked);
@@ -712,7 +710,6 @@ namespace TrainIdle.Game.UI
                     : $"${ctx.Wallet.Money}   +${net}/min");
             }
 
-            ActiveGroundPickup pickup = ctx.Encounters != null ? ctx.Encounters.CurrentPickup : default;
             ActiveTravelEvent ev = ctx.Encounters != null ? ctx.Encounters.CurrentEvent : default;
             int claimable = ctx.Quests != null ? ctx.Quests.CountClaimableQuests() : 0;
             if (lastClaimable >= 0 && claimable > lastClaimable)
@@ -739,7 +736,7 @@ namespace TrainIdle.Game.UI
                         rb.SetBadge(ev.IsActive ? "!" : (claimable > 0 ? claimable.ToString() : null));
                         break;
                     case WidgetPanelId.Inventory:
-                        rb.SetBadge(pickup.IsActive || overloaded ? "!" : null);
+                        rb.SetBadge(overloaded ? "!" : null);
                         break;
                     case WidgetPanelId.Research:
                         rb.SetBadge(ResearchIdle(ctx) ? "!" : null);
@@ -805,8 +802,6 @@ namespace TrainIdle.Game.UI
             RefreshOpenPanel();
         }
 
-        // The strip already floats the pickup summary above the train; just refresh here.
-        private void OnGroundPickupCollected(GroundPickupCollected _) => RefreshOpenPanel();
 
         /// <summary>The PC slept while the game was running.</summary>
         private void OnAwayReport(AwayReportReady _)

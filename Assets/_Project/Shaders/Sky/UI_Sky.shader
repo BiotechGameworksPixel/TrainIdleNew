@@ -1,5 +1,6 @@
 // The sky, the glow of the sun over the hills, the weather behind and in front of the train, and the locomotive's lamp:
-// five full-strip pictures drawn by one shader (SkyView makes a material for each).
+// five pictures by one shader (SkyView makes a material for each). All but the lamp are painted into a small texture with
+// one texel per art pixel, which the strip then shows enlarged: the same picture, whatever the screen's resolution.
 Shader "TrainIdle/UI/Sky"
 {
     Properties
@@ -8,6 +9,9 @@ Shader "TrainIdle/UI/Sky"
         _Color ("Tint", Color) = (1,1,1,1)
         _RailY ("Height of the rails (px)", Float) = 30
         _BeamAt ("The lamp (px)", Vector) = (0,0,0,0)
+        _Paint ("Part of the world in the texture (px)", Vector) = (0,0,1,1)
+        _From ("", Float) = 1
+        _Onto ("", Float) = 0
 
         _StencilComp ("Stencil Comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
@@ -41,7 +45,7 @@ Shader "TrainIdle/UI/Sky"
         Lighting Off
         ZWrite Off
         ZTest [unity_GUIZTestMode]
-        Blend SrcAlpha OneMinusSrcAlpha
+        Blend [_From] [_Onto]
         ColorMask [_ColorMask]
 
         Pass
@@ -62,6 +66,7 @@ Shader "TrainIdle/UI/Sky"
             {
                 float4 vertex   : POSITION;
                 float4 color    : COLOR;
+                float2 texcoord : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -78,6 +83,7 @@ Shader "TrainIdle/UI/Sky"
             float4 _ClipRect;
             float _RailY;
             float4 _BeamAt;
+            float4 _Paint;
 
             v2f vert(appdata_t v)
             {
@@ -86,8 +92,13 @@ Shader "TrainIdle/UI/Sky"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(OUT);
                 OUT.worldPosition = v.vertex;
                 OUT.vertex = UnityObjectToClipPos(v.vertex);
+                #if defined(_PART_BEAM)
                 OUT.px = mul(_TIWorldToPx, float4(mul(unity_ObjectToWorld, v.vertex).xyz, 1.0)).xy;
                 OUT.color = v.color * _Color;
+                #else
+                OUT.px = _Paint.xy + v.texcoord * _Paint.zw;
+                OUT.color = 1.0;
+                #endif
                 return OUT;
             }
 
@@ -110,7 +121,9 @@ Shader "TrainIdle/UI/Sky"
                 #ifdef UNITY_UI_CLIP_RECT
                 c.a *= UnityGet2DClipping(IN.worldPosition.xy, _ClipRect);
                 #endif
+                #if defined(_PART_BEAM)
                 clip(c.a - 0.002);
+                #endif
                 return float4(TI_Out(c.rgb), c.a);
             }
         ENDCG

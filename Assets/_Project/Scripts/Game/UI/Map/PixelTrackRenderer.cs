@@ -113,6 +113,13 @@ namespace TrainIdle.Game.UI
         /// <summary>Redraws on the next update even if nothing seems to have changed.</summary>
         public void MarkDirty() => lastHash = 0;
 
+        /// <summary>Reads the pattern PNGs again (they were repainted).</summary>
+        public void ForgetPatterns()
+        {
+            patterns.Clear();
+            lastHash = 0;
+        }
+
         // ------------------------------------------------------------------ Lifecycle
 
         private void OnEnable()
@@ -152,6 +159,7 @@ namespace TrainIdle.Game.UI
             Collect();
             UpdateSelectionMaterial();
             int hash = ComputeHash(out int w, out int h);
+            MapFilter.Apply(tracksImage, colorTex, PixelSize);
             if (hash == lastHash && colorTex != null) return;
             lastHash = hash;
             Render(w, h);
@@ -251,7 +259,7 @@ namespace TrainIdle.Game.UI
             {
                 Release(ref colorTex);
                 Release(ref maskTex);
-                colorTex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave, name = "PixelTracks" };
+                colorTex = new Texture2D(w, h, TextureFormat.RGBA32, true) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave, name = "PixelTracks" };
                 maskTex = new Texture2D(w, h, TextureFormat.Alpha8, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave, name = "TrackSelectionMask" };
                 colors = new Color32[w * h];
                 mask = new byte[w * h];
@@ -275,7 +283,7 @@ namespace TrainIdle.Game.UI
                     t.EffectiveTint, t.FitWholeTiles, st != null ? st.underlayPixels : 0, st != null ? st.underlayColor : Color.clear);
             }
             colorTex.SetPixels32(colors);
-            colorTex.Apply(false);
+            colorTex.Apply(true);
             maskTex.LoadRawTextureData(mask);
             maskTex.Apply(false);
 

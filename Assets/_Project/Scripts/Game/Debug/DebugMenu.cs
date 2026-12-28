@@ -15,7 +15,7 @@ namespace TrainIdle.Game
     /// F1 debug menu (Editor and Development builds only). Tabs:
     /// Game (time speed, fast-forward, welcome-back test), Money (money, materials), Trains (arrive / leave now, wear,
     /// levels, free locomotives), World (town levels, region welfare, new-line bonus, locks), Progress (manager XP,
-    /// research, contracts), Events (pickups, travel events, parallax events, station birds, notifications),
+    /// research, contracts), Events (travel events, parallax events, station birds, notifications),
     /// Save (save, reload, backup / restore, wipe and start fresh, open folder, reset settings) and View (menu size,
     /// stats HUD, station height, widget mode) and Sky (hours, moon, weather, a tour through everything, what comes next).
     /// Creates itself; nothing to place in the scene.
@@ -430,6 +430,13 @@ namespace TrainIdle.Game
             }
 
             H("Stations (town level)", header);
+            if (B("Open all stations", 160f))
+            {
+                foreach (StationDef s in ctx.Network.Stations) ctx.Access.KeepOpen(s.Id);
+                ctx.Access.ResetBaseline(); // no message for each of them
+                EventBus.Publish(new FleetChanged());
+                Say("All stations are open");
+            }
             TrainState train = ctx.Fleet.GetSelectedTrain();
             StationDef here = train != null ? ctx.Fleet.GetCurrentStation(train) : null;
             foreach (StationDef s in ctx.Network.Stations.OrderBy(s => s.DisplayName))
@@ -515,10 +522,6 @@ namespace TrainIdle.Game
 
         private void EventsTab(GameContext ctx)
         {
-            H("Ground pickups", header);
-            List<ResourceDef> res = ctx.Definitions.All<ResourceDef>().OrderBy(r => r.DisplayName).ToList();
-            Grid(res, r => r.DisplayName, r => { ctx.Encounters.ForceSpawnGroundPickup(r, 25); Say($"Pickup: 25 {r.DisplayName}"); });
-
             H("Travel events", header);
             List<TravelEventDef> evs = ctx.Definitions.All<TravelEventDef>().ToList();
             if (evs.Count == 0) GUILayout.Label("No travel events defined.", small);
@@ -631,7 +634,7 @@ namespace TrainIdle.Game
             }
             GUILayout.EndHorizontal();
 
-            H("Stations and pickups: height (only to try, not saved)", header);
+            H("Stations: height (only to try, not saved)", header);
             UI.BottomStripWorldView strip = FindFirstObjectByType<UI.BottomStripWorldView>();
             if (strip == null) GUILayout.Label("No train strip.", small);
             else

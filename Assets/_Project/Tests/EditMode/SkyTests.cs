@@ -204,10 +204,111 @@ namespace TrainIdle.Tests
         {
             SkyDef sky = AssetDatabase.LoadAssetAtPath<SkyDef>(SkyContent.SkyPath);
             Assert.IsNotNull(sky, "TrainIdle > Setup > Ensure Sky And Weather");
-            Assert.IsTrue(sky.IsComplete, "all four shaders");
-            foreach (Shader s in new[] { sky.litShader, sky.skyShader, sky.shadowShader, sky.lightMapShader }) Assert.IsFalse(ShaderUtil.ShaderHasError(s), s.name);
+            Assert.IsTrue(sky.IsComplete, "all shaders");
+            Assert.IsTrue(sky.glowShader != null && sky.glowMapShader != null, "window glow");
+            foreach (Shader s in new[] { sky.litShader, sky.skyShader, sky.shadowShader, sky.lightMapShader, sky.glowShader, sky.glowMapShader }) Assert.IsFalse(ShaderUtil.ShaderHasError(s), s.name);
             GameObject strip = AssetDatabase.LoadAssetAtPath<GameObject>(WidgetPrefabAndSceneBuilder.BottomStripPrefabPath);
             Assert.IsTrue(strip.TryGetComponent(out SkyView view) && view.Def == sky);
+        }
+
+        private static Color[] Read(RenderTexture t)
+        {
+            RenderTexture was = RenderTexture.active;
+            RenderTexture.active = t;
+            Texture2D copy = new Texture2D(t.width, t.height, TextureFormat.RGBAFloat, false, true);
+            copy.ReadPixels(new Rect(0, 0, t.width, t.height), 0, 0);
+            RenderTexture.active = was;
+            Color[] px = copy.GetPixels();
+            UnityEngine.Object.DestroyImmediate(copy);
+            return px;
+        }
+
+        [Test]
+        public void WindowGlow_ComesFromBlueGlassOnly()
+        {
+            SkyDef sky = AssetDatabase.LoadAssetAtPath<SkyDef>(SkyContent.SkyPath);
+            Color32 wall = new Color32(120, 40, 40, 255), frame = new Color32(40, 40, 60, 255), glass = new Color32(108, 156, 192, 255), shine = new Color32(201, 232, 239, 255);
+            float[] close = new float[2], mark = new float[2];
+            for (int n = 0; n < 2; n++)
+            {
+                Texture2D t = new Texture2D(40, 30, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+                for (int y = 0; y < 30; y++)
+                    for (int x = 0; x < 40; x++)
+                    {
+                        bool f = x >= 14 && x < 26 && y >= 9 && y < 21, g = x >= 15 && x < 25 && y >= 10 && y < 20;
+                        t.SetPixel(x, y, n == 1 && g ? (x == y ? shine : glass) : n == 1 && f ? frame : wall);
+                    }
+                t.Apply();
+                Sprite s = Sprite.Create(t, new Rect(0, 0, 40, 30), new Vector2(0.5f, 0.5f), 1f);
+                try
+                {
+                    Assert.IsNotNull(SkyGlowMaps.For(s, sky.glowShader, sky.glowMapShader));
+                    RenderTexture map = SkyGlowMaps.MapOf(s);
+                    Color[] px = Read(map);
+                    Color At(int x, int y) => px[(y + SkyGlowMaps.Margin) * map.width + x + SkyGlowMaps.Margin];
+                    close[n] = At(12, 15).r;
+                    mark[n] = At(16, 16).b;
+                    if (n == 1)
+                    {
+                        Assert.Greater(At(12, 15).r, At(4, 15).r, "brightest next to the window");
+                        Assert.Greater(At(-4, 15).g, 0.005f, "a soft shine past the wall");
+                        Assert.Less(At(12, 15).b, 0.01f, "the wall is not glass");
+                    }
+                }
+                finally
+                {
+                    SkyGlowMaps.Clear();
+                    UnityEngine.Object.DestroyImmediate(s);
+                    UnityEngine.Object.DestroyImmediate(t);
+                }
+            }
+            Assert.AreEqual(0f, close[0], 1e-4f, "a red wall without glass");
+            Assert.Greater(close[1], 0.05f);
+            Assert.Greater(mark[1], 0.99f, "the painted reflection belongs to the glass");
+        }
+
+        [Test]
+        public void Weather_PassesWithTheGround()
+        {
+            // Far less than a drop's width of the pattern may change when the world moves on and the picture with it.
+            SkyDef sky = AssetDatabase.LoadAssetAtPath<SkyDef>(SkyContent.SkyPath);
+            Material m = new Material(sky.skyShader);
+            GameObject go = new GameObject("quad", typeof(RectTransform));
+            try
+            {
+                m.DisableKeyword("_PART_SKY");
+                m.EnableKeyword("_PART_NEAR");
+                m.SetFloat("_RailY", 500f); // splashes all over: they lie on the ground
+                SkyQuad quad = go.AddComponent<SkyQuad>();
+                SkyNoise.Apply();
+                Color[] Paint(float world)
+                {
+                    SkyInput i = new SkyInput { Hour = 12f, Moon = 0.5f, Density = 1f, View = new Rect(0, 0, 200, 100), Horizon = 60f, Time = 10f, World = world, RainPast = world };
+                    i.Weather.rain = 1f;
+                    i.Weather.cover = 1f;
+                    SkyState.Evaluate(sky, i).Apply();
+                    quad.Paint(m, new Rect(0, 0, 200, 100), 1f, 0f);
+                    return Read(quad.Picture);
+                }
+                Color[] a = Paint(0f), b = Paint(20f);
+                int same = 0, other = 0, still = 0;
+                for (int y = 0; y < 100; y++)
+                    for (int x = 0; x < 180; x++)
+                    {
+                        if (a[y * 200 + x + 20].a < 0.7f) continue; // a splash, 20 px further on
+                        if (b[y * 200 + x].a > 0.6f) same++; else other++;
+                        if (b[y * 200 + x + 20].a > 0.6f) still++;
+                    }
+                Assert.Greater(same, 20);
+                Assert.Greater(same, other * 5, "splashes stay on their spot of ground");
+                Assert.Less(still, same / 2, "and not on their spot of the screen");
+                Assert.AreEqual(200, quad.Picture.width, "one texel per art pixel");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+                UnityEngine.Object.DestroyImmediate(m);
+            }
         }
 
         [Test]

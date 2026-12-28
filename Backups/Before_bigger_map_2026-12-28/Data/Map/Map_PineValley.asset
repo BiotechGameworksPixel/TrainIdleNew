@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb09612234ae39e45abe8b45711e8142, type: 3}
+  m_Name: Map_PineValley
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.MapDef
+  displayName: Pine Valley
+  size: {x: 408, y: 247}
+  pixelSize: 3.75
+  spriteUnits: 1.5
+  background: {r: 0.53, g: 0.68, b: 0.38, a: 1}
+  backgroundPattern: {fileID: 0}
+  outlineColor: {r: 0.14, g: 0.12, b: 0.12, a: 1}
+  depthSortProps: 1
+  alphaCutoff: 0.5
+  posterize: 0
+  brightness: 0
+  saturation: 1
+  areas: []
+  lines: []
+  props:
+  - sprite: {fileID: 21300000, guid: a5dd53f9a2316e444adc485325e10b67, type: 3}
+    position: {x: -1.5, y: -127.25}
+    scale: 1.5454545
+    flipX: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    layer: 0
+    outline: 0
+    hidden: 0
+    locked: 0
+  labels: []
+  referenceLocomotive: {fileID: 11400000, guid: 31bb6a9ee23feb643a438335b69cba46, type: 2}
+  defaultTrackStyle: {fileID: 11400000, guid: 896ae7ee1f1fdbf4983e00f727433a93, type: 2}
+  palette:
+  - {fileID: 21300000, guid: 5650d1e0e6844b94ebe4e386a9023e0e, type: 3}
+  - {fileID: 21300000, guid: a4898d82307196e49a3ae8fbdfb9a7f1, type: 3}
+  - {fileID: 21300000, guid: 47b5624e6c54dee40b61b9f0a471be3f, type: 3}
+  - {fileID: 21300000, guid: be24e24abdde7134bb5b7796ba5b67ab, type: 3}
+  - {fileID: 21300000, guid: fe5352a81352e674cbc55550dc704f01, type: 3}
+  - {fileID: 21300000, guid: 6ac29266f6adedf42aa8d9fb27e325fc, type: 3}
+  - {fileID: 21300000, guid: c7d9145a5abd6914ea782edf09dbc8fe, type: 3}
+  - {fileID: 21300000, guid: 7ecb1e1893450034eb9b8b7a6c878067, type: 3}
+  - {fileID: 21300000, guid: 63d5ba1e0eabc464a8ea48cfadcbf4fc, type: 3}
+  - {fileID: 21300000, guid: b5b154eb28e3e124fa734728b0c0bad6, type: 3}
+  - {fileID: 21300000, guid: 289b755b9d35dbf4da48b4d4c6930440, type: 3}
+  - {fileID: 21300000, guid: 191271b1146f43649a97c2371485b362, type: 3}
+  - {fileID: 21300000, guid: 550dd52044fbe5f4f831afe3ad045bca, type: 3}
+  - {fileID: 21300000, guid: f288b0649ebdb814393a3ecb63a4ab11, type: 3}
+  - {fileID: 21300000, guid: c64a202b03b26cb41b01439b26c7b63c, type: 3}
+  - {fileID: 21300000, guid: 46cd0f7255d9f2b4dbbb225f5a57cf7f, type: 3}

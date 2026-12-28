@@ -1971,7 +1971,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 408, y: 247}
+  m_SizeDelta: {x: 1730, y: 1060}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &6239925925372426251
 GameObject:
@@ -2436,19 +2436,22 @@ MonoBehaviour:
   closeUpInfoText: {fileID: 2774319594473175368}
   closeUpProgressBarFill: {fileID: 6618800654042533699}
   fitRegionToScreen: 1
+  regionZoom: 1
+  followStep: 2.5
+  worldPinSize: 0.5
   pinSize: 1
   showPinNames: 0
   defaultZoomState: 1
   preferScenePinPositions: 1
   defaultTrackColor: {r: 1, g: 1, b: 1, a: 1}
-  scenicTrackColor: {r: 0.7, g: 1, b: 0.75, a: 1}
+  scenicTrackColor: {r: 0.9, g: 1, b: 0.88, a: 1}
   activeRouteHighlightColor: {r: 1, g: 1, b: 1, a: 1}
   activeRouteThickness: 3
   routeHighlightPadding: 3
   routeScrollSpeed: 1.5
   newTrackThickness: 8
   defaultTrackStyle: {fileID: 0}
-  lockedTrackColor: {r: 1, g: 1, b: 1, a: 0.25}
+  lockedTrackColor: {r: 1, g: 1, b: 1, a: 0.5}
 --- !u!1 &7169971141535297486
 GameObject:
   m_ObjectHideFlags: 0

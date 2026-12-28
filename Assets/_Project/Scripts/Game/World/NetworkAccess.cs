@@ -22,13 +22,15 @@ namespace TrainIdle.Game
     /// <summary>
     /// Decides which parts of the rail network the player may use, and explains why something is locked:
     /// <list type="bullet">
-    /// <item>Stations open at a region Welfare Level and/or after claiming specific contracts.</item>
+    /// <item>Stations open at a region Welfare Level and/or after claiming specific contracts, or are bought on the map
+    /// (StationDef ▸ Open Price) once a neighbouring station is open.</item>
     /// <item>Tracks need both stations open and the region's Railroad Level (from Welfare).</item>
     /// <item>Locomotives need the region's Railroad Level and must support the region's biome.</item>
     /// </list>
-    /// Unlock state is derived from Welfare and claimed contracts (both saved), so it needs no save data itself.
+    /// Welfare and claimed contracts are saved elsewhere; this saves only the stations that were bought.
+    /// The map shows open stations and their neighbours, nothing further away.
     /// </summary>
-    public sealed class NetworkAccess : IDisposable
+    public sealed class NetworkAccess : IDisposable, ISaveable
     {
         private readonly RailNetwork network;
         private readonly DevelopmentManager development;
@@ -36,6 +38,7 @@ namespace TrainIdle.Game
 
         private readonly HashSet<string> knownOpenStations = new HashSet<string>();
         private readonly HashSet<string> knownOpenTracks = new HashSet<string>();
+        private readonly HashSet<string> opened = new HashSet<string>(); // bought, or already in use in an older save
         private bool subscribed;
 
         /// <summary>
@@ -85,7 +88,12 @@ namespace TrainIdle.Game
 
         // ---- Stations ----
 
-        public bool IsStationUnlocked(StationDef station) => GetStationLockReason(station) == null;
+        public bool IsStationUnlocked(StationDef station)
+        {
+            if (station == null) return false;
+            if (UnlockAll || opened.Contains(station.Id)) return true;
+            return GetGateReason(station, out bool hasGate) == null && (hasGate || station.OpenPrice <= 0d);
+        }
 
         public bool IsStationUnlocked(string stationId) => IsStationUnlocked(network.GetStation(stationId));
 
@@ -95,10 +103,24 @@ namespace TrainIdle.Game
             if (station == null) return "Unknown station.";
             if (UnlockAll) return null;
 
+            if (opened.Contains(station.Id)) return null;
+
+            string gate = GetGateReason(station, out bool hasGate);
+            if (station.OpenPrice <= 0d) return gate;
+            if (hasGate && gate == null) return null;
+            string railNeeded = GetRailReason(station);
+            return railNeeded ?? $"{station.DisplayName} opens for ${new BigNumber(station.OpenPrice)}: click it on the map.";
+        }
+
+        /// <summary>The welfare level / contract rule of a station: null when met (or when it has none).</summary>
+        private string GetGateReason(StationDef station, out bool hasGate)
+        {
+            hasGate = false;
             RegionDef region = station.Region;
             int needWelfare = station.RequiredWelfareLevel;
             if (needWelfare > 0)
             {
+                hasGate = true;
                 int welfare = development != null && region != null ? development.GetRegionWelfareLevel(region) : 0;
                 if (welfare < needWelfare)
                     return $"{station.DisplayName} opens at {RegionName(region)} Welfare Lv.{needWelfare} (now Lv.{welfare}).";
@@ -111,6 +133,7 @@ namespace TrainIdle.Game
                 {
                     QuestDef q = quests[i];
                     if (q == null) continue;
+                    hasGate = true;
                     bool done = isQuestCompleted != null && isQuestCompleted(q.Id);
                     if (!done)
                         return $"{station.DisplayName} opens after the contract '{q.DisplayName}'.";
@@ -123,13 +146,108 @@ namespace TrainIdle.Game
         /// <summary>Short tag for buttons and map pins, e.g. "Welfare 2" or "Contract". Null if open.</summary>
         public string GetStationLockTag(StationDef station)
         {
-            if (station == null || UnlockAll) return null;
+            if (station == null || IsStationUnlocked(station)) return null;
+            if (station.OpenPrice > 0d)
+                return GetRailReason(station) != null ? $"Rail {LowestRail(station)}" : $"${new BigNumber(station.OpenPrice)}";
             if (station.RequiredWelfareLevel > 0)
             {
                 int welfare = development != null && station.Region != null ? development.GetRegionWelfareLevel(station.Region) : 0;
                 if (welfare < station.RequiredWelfareLevel) return $"Welfare {station.RequiredWelfareLevel}";
             }
             return IsStationUnlocked(station) ? null : "Contract";
+        }
+
+        // ---- What the map shows ----
+
+        /// <summary>Open stations, and locked ones a track joins to an open one.</summary>
+        public bool IsStationVisible(StationDef station)
+        {
+            if (station == null) return false;
+            if (IsStationUnlocked(station)) return true;
+            foreach (TrackDef t in network.Tracks)
+                if (Joins(t, station, out StationDef other) && IsStationUnlocked(other)) return true;
+            return false;
+        }
+
+        /// <summary>Tracks that start at an open station.</summary>
+        public bool IsTrackVisible(TrackDef track) =>
+            track != null && (IsStationUnlocked(track.StationA) || IsStationUnlocked(track.StationB));
+
+        // ---- Opening a station for money ----
+
+        /// <summary>A locked neighbour with a price and a track trains may use: only the money is missing.</summary>
+        public bool CanBeBought(StationDef station) =>
+            station != null && station.OpenPrice > 0d && !IsStationUnlocked(station) && IsStationVisible(station) && GetRailReason(station) == null;
+
+        /// <summary>Opens a neighbouring station for its price. False with a player-facing reason when that isn't possible.</summary>
+        public bool TryOpenStation(StationDef station, Wallet wallet, out string reason)
+        {
+            reason = null;
+            if (station == null) { reason = "Unknown station."; return false; }
+            if (IsStationUnlocked(station)) { reason = $"{station.DisplayName} is already open."; return false; }
+            if (station.OpenPrice <= 0d) { reason = GetStationLockReason(station); return false; }
+            if (!IsStationVisible(station)) { reason = $"Open a station next to {station.DisplayName} first."; return false; }
+            reason = GetRailReason(station);
+            if (reason != null) return false;
+            BigNumber price = new BigNumber(station.OpenPrice);
+            if (wallet == null || !wallet.TrySpend(price))
+            {
+                reason = $"{station.DisplayName} costs ${price} to open.";
+                return false;
+            }
+            opened.Add(station.Id);
+            AnnounceNewUnlocks();
+            return true;
+        }
+
+        /// <summary>Opens a station without paying (stations an older save already used, the debug menu). Not announced after ResetBaseline.</summary>
+        public void KeepOpen(string stationId)
+        {
+            if (!string.IsNullOrEmpty(stationId)) opened.Add(stationId);
+        }
+
+        /// <summary>Set when every track to an open neighbour still needs a higher Rail Level: the station would be cut off.</summary>
+        private string GetRailReason(StationDef station)
+        {
+            int need = LowestRail(station);
+            return need == 0 ? null
+                : $"{station.DisplayName} needs Rail Lv.{need} (now Lv.{GetRailLevel(station.Region)}): raise {RegionName(station.Region)} Welfare, or reach it another way.";
+        }
+
+        /// <summary>0 when a usable track leads to an open neighbour (or there is no open neighbour), else the lowest Rail Level that would do.</summary>
+        private int LowestRail(StationDef station)
+        {
+            int lowest = 0;
+            foreach (TrackDef t in network.Tracks)
+            {
+                if (!Joins(t, station, out StationDef other) || !IsStationUnlocked(other)) continue;
+                if (GetRailLevel(RegionOf(t)) >= t.RequiredRailLevel) return 0;
+                lowest = lowest == 0 ? t.RequiredRailLevel : Math.Min(lowest, t.RequiredRailLevel);
+            }
+            return lowest;
+        }
+
+        private static bool Joins(TrackDef t, StationDef station, out StationDef other)
+        {
+            other = t.StationA == station ? t.StationB : t.StationB == station ? t.StationA : null;
+            return other != null;
+        }
+
+        // ---- Saving ----
+
+        [Serializable]
+        private class Snapshot { public List<string> opened = new List<string>(); }
+
+        public string SaveKey => "network";
+
+        public string Capture() => UnityEngine.JsonUtility.ToJson(new Snapshot { opened = new List<string>(opened) });
+
+        public void Restore(string json)
+        {
+            opened.Clear();
+            Snapshot snap = UnityEngine.JsonUtility.FromJson<Snapshot>(json);
+            if (snap?.opened == null) return;
+            foreach (string id in snap.opened) KeepOpen(id);
         }
 
         // ---- Tracks ----

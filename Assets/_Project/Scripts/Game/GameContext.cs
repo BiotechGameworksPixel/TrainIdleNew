@@ -73,6 +73,7 @@ namespace TrainIdle.Game
             Saves.Register(Fleet);
             Saves.Register(Tech); // after Fleet: restoring re-applies tech unlocks (e.g. Auto-Repair) to the fleet
             Saves.Register(Quests);
+            Saves.Register(Access);
             Saves.Register(NewLines);
             Saves.Register(Manager); // last: old saves rebuild Manager XP from the restored fleet, research and contracts
 
@@ -117,6 +118,7 @@ namespace TrainIdle.Game
             Watch<ManagerLevelUp>(on, OnManagerLevelUp);
             Watch<RegionWelfareChanged>(on, OnWelfareChanged);
             Watch<ResearchChanged>(on, OnResearchChanged);
+            Watch<StationUnlocked>(on, OnStationUnlocked);
         }
 
         private static void Watch<T>(bool on, Action<T> handler) where T : struct
@@ -132,6 +134,20 @@ namespace TrainIdle.Game
         private void OnManagerLevelUp(ManagerLevelUp _) => Saves.RequestSave();
         private void OnWelfareChanged(RegionWelfareChanged _) => Saves.RequestSave();
         private void OnResearchChanged(ResearchChanged _) => Saves.RequestSave();
+        private void OnStationUnlocked(StationUnlocked _) => Saves.RequestSave();
+
+        /// <summary>
+        /// Saves from before stations had a price: every station a line stops at, or that already got freight, stays open.
+        /// Harmless for newer saves (a locked station can have neither).
+        /// </summary>
+        public void KeepUsedStationsOpen()
+        {
+            foreach (TrainState t in Fleet.Trains)
+                if (t.route != null && t.route.stops != null)
+                    foreach (string id in t.route.stops) Access.KeepOpen(id);
+            foreach (StationDef s in Network.Stations)
+                if (!Access.IsStationUnlocked(s) && Development.GetStationCargo(s.Id) > 0d) Access.KeepOpen(s.Id);
+        }
 
         public void Dispose()
         {

@@ -6052,7 +6052,9 @@ MonoBehaviour:
   pinScreenScale: 1
   nameMargin: 8
   maxZoom: 6
-  lockedTrackColor: {r: 1, g: 1, b: 1, a: 0.25}
+  openingZoom: 1
+  detailsFromZoom: 0.75
+  lockedTrackColor: {r: 1, g: 1, b: 1, a: 0.5}
 --- !u!1 &8373594088186908491
 GameObject:
   m_ObjectHideFlags: 0
@@ -6647,7 +6649,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Click stations to plan \xB7 scroll to zoom \xB7 drag to move"
+  m_text: "Click stations to plan or open \xB7 scroll to zoom"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 0c4b4f0805932d54b88b9c990e3eb56f, type: 2}
   m_sharedMaterial: {fileID: 7163576461422973830, guid: 0c4b4f0805932d54b88b9c990e3eb56f, type: 2}

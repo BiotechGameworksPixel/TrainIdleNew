@@ -425,18 +425,15 @@ namespace TrainIdle.Tests
         }
 
         [Test]
-        public void Encounters_GroundPickupsTravelEventChoicesAfkSafeExpiryAndOfflineSalvage()
+        public void Encounters_TravelEventChoicesAfkSafeExpiryAndOfflineSalvage()
         {
             using Phase3Rig rig = new Phase3Rig();
             rig.Fleet.EnsureStarterFleet(grantStartingMoney: true);
             TrainState train = rig.Fleet.Trains[0];
             rig.Fleet.Simulate(3d); // In transit
 
-            // 1. Ground pickup collection
-            rig.Encounters.ForceSpawnGroundPickup(rig.Gears, 2L);
-            Assert.IsTrue(rig.Encounters.CurrentPickup.IsActive);
-            Assert.IsTrue(rig.Encounters.TryCollectGroundPickup(train.id, out _));
-            Assert.IsFalse(rig.Encounters.CurrentPickup.IsActive);
+            // 1. Something is aboard already
+            Assert.IsTrue(rig.Inv.TryAddPickupToTrain(train, 20f, 0.10f, rig.Gears, 2L, out _, out _, out _));
             Assert.AreEqual(2L, InventoryManager.GetTrainCargoAmount(train, "gears"));
 
             // 2. Travel Event Choice A (-$10, -5% condition, +1x Scrap Steel)

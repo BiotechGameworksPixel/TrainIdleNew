@@ -231,6 +231,8 @@ MonoBehaviour:
     midday: 0.75
     stars: 1
     night: 1
+  sunRays: 1
+  windowGlow: 1
   cloudShadows: 0.85
   castShadows: 1
   greenAtNoon: 1
@@ -374,3 +376,5 @@ MonoBehaviour:
   skyShader: {fileID: 4800000, guid: 6e91ea695e4d4a643b661764c096c4bf, type: 3}
   shadowShader: {fileID: 4800000, guid: 6eb3432aaf270e8419bd74ace5646087, type: 3}
   lightMapShader: {fileID: 4800000, guid: ec993042d2e8e244c9695686a58f14b6, type: 3}
+  glowShader: {fileID: 4800000, guid: 81eb0ce5455b5e249a34ba1acfbe39ac, type: 3}
+  glowMapShader: {fileID: 4800000, guid: c1e2bdeeadbc5874ba128f35e803460b, type: 3}

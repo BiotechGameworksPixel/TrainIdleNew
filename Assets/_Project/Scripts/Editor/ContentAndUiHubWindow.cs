@@ -448,7 +448,6 @@ namespace TrainIdle.EditorTools
             AddSceneSelectButton(selectRow1, "Select BottomTrainStrip", "WidgetCanvas/BottomTrainStrip");
             AddSceneSelectButton(selectRow1, "Select Train & Wagons", "WidgetCanvas/BottomTrainStrip/TrainVisual");
             AddSceneSelectButton(selectRow1, "Select Station Depot", "WidgetCanvas/BottomTrainStrip/StationDepot");
-            AddSceneSelectButton(selectRow1, "Select Trackside Ground Pickup", "WidgetCanvas/BottomTrainStrip/GroundPickup");
             AddSceneSelectButton(selectRow1, "Select Widget HUD", "WidgetCanvas/WidgetHud");
             AddSceneSelectButton(selectRow1, "Select Pop-up Panels", "WidgetCanvas/WidgetHud/Panels");
             AddSceneSelectButton(selectRow1, "Select Mini-Map Device", "WidgetCanvas/MiniMapDevice");
@@ -523,7 +522,6 @@ namespace TrainIdle.EditorTools
             AddOpenPrefabButton(pfGrid, "PF_LocomotiveView", WidgetPrefabAndSceneBuilder.LocoViewPrefabPath);
             AddOpenPrefabButton(pfGrid, "PF_WagonView", WidgetPrefabAndSceneBuilder.WagonViewPrefabPath);
             AddOpenPrefabButton(pfGrid, "PF_StationDepotView", WidgetPrefabAndSceneBuilder.StationViewPrefabPath);
-            AddOpenPrefabButton(pfGrid, "PF_GroundPickupView", WidgetPrefabAndSceneBuilder.GroundPickupPrefabPath);
             AddOpenPrefabButton(pfGrid, "PF_BottomTrainStrip", WidgetPrefabAndSceneBuilder.BottomStripPrefabPath);
             AddOpenPrefabButton(pfGrid, "PF_MiniMapDevice", WidgetPrefabAndSceneBuilder.MiniMapPrefabPath);
             AddOpenPrefabButton(pfGrid, "PF_MapStationPin", WidgetPrefabAndSceneBuilder.MapPinPrefabPath);

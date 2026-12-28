@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4dc7072c06ea3c74e98682660ade2488, type: 3}
+  m_Name: Track_Oakridge_Ironvale
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.TrackDef
+  id: track_oakridge_ironvale
+  displayName: "Oakridge \u2013 Ironvale Quarry"
+  description: 
+  icon: {fileID: 0}
+  stationA: {fileID: 11400000, guid: 684fed6509a2c8142863a302bead25c0, type: 2}
+  stationB: {fileID: 11400000, guid: bde59cdb72579fb49919cba68d314a25, type: 2}
+  length: 6000
+  requiredRailLevel: 0
+  scenic: 0
+  mapLineThickness: 5
+  customMapColor: {r: 0, g: 0, b: 0, a: 0}

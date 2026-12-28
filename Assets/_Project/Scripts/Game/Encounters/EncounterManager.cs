@@ -7,29 +7,6 @@ using UnityEngine;
 
 namespace TrainIdle.Game
 {
-    public readonly struct ActiveGroundPickup
-    {
-        public readonly ResourceDef Resource;
-        public readonly long Amount;
-        public readonly float RemainingSeconds;
-        public readonly float TotalSeconds;
-
-        public bool IsActive => Resource != null && Amount > 0L && RemainingSeconds > 0f;
-
-        /// <summary>1.0 at spawn (right edge of strip) scrolling smoothly to 0.0 (left edge).</summary>
-        public float NormalizedScrollX => TotalSeconds > 0.01f
-            ? Mathf.Clamp01(RemainingSeconds / TotalSeconds)
-            : 0.5f;
-
-        public ActiveGroundPickup(ResourceDef resource, long amount, float remainingSeconds, float totalSeconds)
-        {
-            Resource = resource;
-            Amount = amount;
-            RemainingSeconds = remainingSeconds;
-            TotalSeconds = totalSeconds;
-        }
-    }
-
     public readonly struct ActiveTravelEvent
     {
         public readonly TravelEventDef Definition;
@@ -46,27 +23,10 @@ namespace TrainIdle.Game
         }
     }
 
-    public readonly struct GroundPickupCollected
-    {
-        public readonly ResourceDef Resource;
-        public readonly long AddedAmount;
-        public readonly long JettisonedDeliveries;
-        public readonly string Summary;
-
-        public GroundPickupCollected(ResourceDef resource, long added, long jettisoned, string summary)
-        {
-            Resource = resource;
-            AddedAmount = added;
-            JettisonedDeliveries = jettisoned;
-            Summary = summary;
-        }
-    }
-
     public readonly struct TravelEventChanged { }
 
     /// <summary>
-    /// Spawns clickable trackside ground pickups along the bottom train strip and random 2-choice
-    /// <see cref="TravelEventDef"/> encounters while trains are moving, plus passive salvage that running trains collect while travelling (live and offline).
+    /// Random 2-choice <see cref="TravelEventDef"/> encounters while trains are moving, plus passive salvage that running trains collect while travelling (live and offline).
     /// Designed for an AFK desktop widget: trains never freeze when an event appears, and unclicked
     /// events safely auto-resolve Choice B upon expiry.
     /// </summary>
@@ -79,9 +39,7 @@ namespace TrainIdle.Game
         private readonly FleetManager fleet;
         private readonly System.Random rng;
 
-        private ActiveGroundPickup currentPickup;
         private ActiveTravelEvent currentEvent;
-        private double pickupSpawnTimer;
         private double eventSpawnTimer;
         private bool subscribed;
 
@@ -106,14 +64,11 @@ namespace TrainIdle.Game
             this.fleet = fleet ?? throw new ArgumentNullException(nameof(fleet));
             rng = seed.HasValue ? new System.Random(seed.Value) : new System.Random();
 
-            // Spawn the very first trackside pickup fairly quickly so players see it right away!
-            pickupSpawnTimer = Math.Min(4.5d, GetPickupInterval() * 0.45d);
             eventSpawnTimer = GetEventInterval() * 0.65d;
 
             SubscribeEvents();
         }
 
-        public ActiveGroundPickup CurrentPickup => currentPickup;
         public ActiveTravelEvent CurrentEvent => currentEvent;
         public string LastOfflineSalvageSummary { get; private set; }
 
@@ -131,8 +86,6 @@ namespace TrainIdle.Game
             EventBus.Unsubscribe<GameEvents.OfflineProgressApplied>(OnOfflineProgressApplied);
         }
 
-        private float GetPickupInterval() => balance != null ? Mathf.Max(3f, balance.groundPickupIntervalSeconds) : 11f;
-        private float GetPickupLifetime() => balance != null ? Mathf.Max(4f, balance.groundPickupLifetimeSeconds) : 16f;
         private float GetEventInterval() => balance != null ? Mathf.Max(8f, balance.travelEventIntervalSeconds) : 28f;
         private float GetEventExpiry() => balance != null ? Mathf.Max(8f, balance.travelEventExpirySeconds) : 35f;
         private float GetOverloadRatio() => balance != null ? Mathf.Clamp(balance.overloadBufferRatio, 0f, 0.25f) : 0.10f;
@@ -150,27 +103,6 @@ namespace TrainIdle.Game
             TrainState movingTrain = FindMovingTrain();
             bool anyMoving = movingTrain != null;
 
-            // 1. Trackside Ground Pickup timer
-            if (currentPickup.IsActive)
-            {
-                // Scroll faster while moving, hold steady briefly if docked right as you reach a station
-                float drain = anyMoving ? (float)deltaSeconds : (float)deltaSeconds * 0.35f;
-                float nextRem = currentPickup.RemainingSeconds - drain;
-                currentPickup = nextRem > 0f
-                    ? new ActiveGroundPickup(currentPickup.Resource, currentPickup.Amount, nextRem, currentPickup.TotalSeconds)
-                    : default;
-            }
-            else if (anyMoving)
-            {
-                pickupSpawnTimer -= deltaSeconds;
-                if (pickupSpawnTimer <= 0d)
-                {
-                    SpawnRandomGroundPickup();
-                    pickupSpawnTimer = GetPickupInterval();
-                }
-            }
-
-            // 2. Random Travel Event timer
             if (currentEvent.IsActive)
             {
                 float nextRem = currentEvent.RemainingSeconds - (float)deltaSeconds;
@@ -213,50 +145,12 @@ namespace TrainIdle.Game
             return null;
         }
 
-        public void ForceSpawnGroundPickup(ResourceDef resource, long amount)
-        {
-            if (resource == null || amount <= 0L) return;
-            float life = GetPickupLifetime();
-            currentPickup = new ActiveGroundPickup(resource, amount, life, life);
-        }
-
         public void ForceSpawnTravelEvent(TravelEventDef eventDef)
         {
             if (eventDef == null) return;
             float exp = GetEventExpiry();
             currentEvent = new ActiveTravelEvent(eventDef, exp, exp);
             EventBus.Publish(new TravelEventChanged());
-        }
-
-        private void SpawnRandomGroundPickup()
-        {
-            if (definitions == null) return;
-
-            List<ResourceDef> materials = new List<ResourceDef>();
-            List<ResourceDef> deliveries = new List<ResourceDef>();
-            foreach (ResourceDef r in definitions.All<ResourceDef>())
-            {
-                if (r == null) continue;
-                if (r.Category == ResourceCategory.UpgradeMaterial) materials.Add(r);
-                else deliveries.Add(r);
-            }
-
-            ResourceDef chosen = null;
-            long amount = 1L;
-
-            if (materials.Count > 0 && (deliveries.Count == 0 || rng.NextDouble() < 0.78d))
-            {
-                chosen = materials[rng.Next(materials.Count)];
-                amount = chosen.WeightPerUnit <= 1.2f ? rng.Next(1, 3) : 1L;
-            }
-            else if (deliveries.Count > 0)
-            {
-                chosen = deliveries[rng.Next(deliveries.Count)];
-                amount = rng.Next(1, 3);
-            }
-
-            if (chosen != null)
-                ForceSpawnGroundPickup(chosen, amount);
         }
 
         private void SpawnRandomTravelEvent()
@@ -288,37 +182,6 @@ namespace TrainIdle.Game
             }
 
             ForceSpawnTravelEvent(picked);
-        }
-
-        public bool TryCollectGroundPickup(int trainId, out string summary)
-        {
-            if (!currentPickup.IsActive)
-            {
-                summary = "That trackside crate already rolled past!";
-                return false;
-            }
-
-            TrainState train = fleet.GetTrain(trainId);
-            if (train == null)
-            {
-                summary = "Train not found.";
-                return false;
-            }
-
-            ActiveGroundPickup pickup = currentPickup;
-            float normalCap = Mathf.Max(0f, fleet.GetStats(train).CargoCapacity);
-
-            if (!inventory.TryAddPickupToTrain(
-                    train, normalCap, GetOverloadRatio(), pickup.Resource, pickup.Amount,
-                    out long added, out long jettisoned, out summary))
-            {
-                return false;
-            }
-
-            currentPickup = default;
-            pickupSpawnTimer = GetPickupInterval();
-            EventBus.Publish(new GroundPickupCollected(pickup.Resource, added, jettisoned, summary));
-            return true;
         }
 
         public bool TryResolveTravelEvent(int trainId, bool chooseOptionA, out string summary)

@@ -72,6 +72,7 @@ namespace TrainIdle.Game
             if (context.Saves.Load())
             {
                 context.Fleet.EnsureStarterFleet(grantStartingMoney: false);
+                context.KeepUsedStationsOpen();
                 // Stations already open in the save shouldn't be announced again; ones that open while away are.
                 context.Access.ResetBaseline();
                 context.Saves.Files.Backup(); // the save as it was before this session

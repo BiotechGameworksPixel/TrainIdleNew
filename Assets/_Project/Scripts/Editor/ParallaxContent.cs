@@ -194,9 +194,7 @@ namespace TrainIdle.EditorTools
                 RectTransform front = FindOrMakeLayerRoot(rt, "ParallaxFront");
                 if (!front.TryGetComponent(out UnityEngine.UI.RectMask2D _)) front.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
                 Transform train = rt.Find("TrainVisual");
-                Transform pickup = rt.Find("GroundPickup");
                 int frontIndex = train != null ? train.GetSiblingIndex() + 1 : rt.childCount - 1;
-                if (pickup != null) frontIndex = Mathf.Max(frontIndex, pickup.GetSiblingIndex() + 1);
                 front.SetSiblingIndex(Mathf.Min(frontIndex, rt.childCount - 1));
 
                 if (!back.TryGetComponent(out ParallaxBackgroundView view)) view = back.gameObject.AddComponent<ParallaxBackgroundView>();
@@ -259,9 +257,8 @@ namespace TrainIdle.EditorTools
             RectTransform ground = FindOrMakeLayerRoot(strip, "ParallaxGround");
             if (!ground.TryGetComponent(out UnityEngine.UI.RectMask2D _)) ground.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
             Transform grass = strip.Find("GrassStrip");
-            Transform pickup = strip.Find("GroundPickup");
             Transform train = strip.Find("TrainVisual");
-            Transform anchor = grass != null ? grass : (pickup != null ? pickup : train);
+            Transform anchor = grass != null ? grass : train;
             if (anchor != null)
             {
                 int target = anchor.GetSiblingIndex();
@@ -295,14 +292,14 @@ namespace TrainIdle.EditorTools
         }
 
         /// <summary>
-        /// Smooth scrolling in the strip: the parallax containers, the built-in ground, the station and the pickup get a
+        /// Smooth scrolling in the strip: the parallax containers, the built-in ground, and the station get a
         /// nested canvas with Pixel Perfect off (the main canvas snaps to whole pixels) and the Pixel Art Smooth material.
         /// </summary>
         private static void WireSmooth(RectTransform strip, ParallaxBackgroundView view)
         {
             Material mat = EnsureSmoothMaterial();
             List<GameObject> extras = new List<GameObject>();
-            foreach (string name in new[] { "StationDepot", "GroundPickup" })
+            foreach (string name in new[] { "StationDepot" })
             {
                 Transform t = strip.Find(name);
                 if (t != null) extras.Add(t.gameObject);

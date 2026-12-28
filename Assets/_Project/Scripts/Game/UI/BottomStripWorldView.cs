@@ -26,7 +26,6 @@ namespace TrainIdle.Game.UI
         [SerializeField] private StationVisualView stationView;
         [Tooltip("Birds on the station building (on the station root). Found automatically when empty.")]
         [SerializeField] private StationWildlifeView stationWildlife;
-        [SerializeField] private GroundPickupVisualView groundPickupView;
         [SerializeField] private GameObject breakdownBanner;
         [SerializeField] private TMP_Text payoutToastText;
 
@@ -65,8 +64,6 @@ namespace TrainIdle.Game.UI
         [SerializeField] private float coveredRight;
         [SerializeField] private float departedExitStationX = -240f;
         [SerializeField] private float approachingEnterStationX = 1700f;
-        [SerializeField] private float groundPickupEnterX = 1360f;
-        [SerializeField] private float groundPickupExitX = 120f;
 
         [Header("Generated area & looking around")]
         [Tooltip("How wide the area kept filled with scenery, rails, sleepers and stations is, in screen widths (centred on the strip). Nothing appears or disappears inside it.")]
@@ -92,9 +89,8 @@ namespace TrainIdle.Game.UI
         [SerializeField] private Color incomeToastColor = new Color(0.45f, 1.00f, 0.55f, 1f);
         [SerializeField] private Color townUpToastColor = new Color(0.98f, 0.86f, 0.36f, 1f);
         [SerializeField] private Color welfareUpToastColor = new Color(0.48f, 0.88f, 1.00f, 1f);
-        [SerializeField] private Color salvageToastColor = new Color(1.00f, 0.82f, 0.32f, 1f);
 
-        /// <summary>F1 menu ▸ View: another height for the stations (pickups follow), to try out (not saved).</summary>
+        /// <summary>F1 menu ▸ View: another height for the stations, to try out (not saved).</summary>
         public static float? StationHeightTest;
         /// <summary>How high stations stand (world pixels): on the ground of whatever background is shown, a little into it.</summary>
         public float StationHeight => Mathf.Round((parallaxView != null ? parallaxView.GroundSurface : 35f) - 2f + stationLift);
@@ -205,7 +201,7 @@ namespace TrainIdle.Game.UI
 #if UNITY_EDITOR
         private float editorTrainY = float.NaN, editorStationY = float.NaN;
 
-        /// <summary>Edit mode: the station and the pickup stand on the ground like in the game. Moving the station by hand changes Station Lift.</summary>
+        /// <summary>Edit mode: the station stands on the ground like in the game. Moving the station by hand changes Station Lift.</summary>
         public void FollowGround()
         {
             if (Application.isPlaying || stationView == null || parallaxView == null) return;
@@ -222,8 +218,6 @@ namespace TrainIdle.Game.UI
                 station.anchoredPosition = new Vector2(station.anchoredPosition.x, want);
             }
             editorStationY = want;
-            if (groundPickupView != null && !Mathf.Approximately(groundPickupView.RootRect.anchoredPosition.y, want))
-                groundPickupView.RootRect.anchoredPosition = new Vector2(groundPickupView.RootRect.anchoredPosition.x, want);
         }
 
         /// <summary>
@@ -265,8 +259,7 @@ namespace TrainIdle.Game.UI
             List<RectTransform> sleepers,
             UnityEngine.UI.Image grass,
             UnityEngine.UI.Image ballast,
-            UnityEngine.UI.Image rail,
-            GroundPickupVisualView pickupInstance = null)
+            UnityEngine.UI.Image rail)
         {
             defaultLocomotivePrefab = locoPrefab;
             defaultWagonPrefab = wagonPrefab;
@@ -275,7 +268,6 @@ namespace TrainIdle.Game.UI
             wagonsContainer = wagonsRt;
             wagonViews = initialWagons ?? new List<WagonVisualView>();
             stationView = stationInstance;
-            groundPickupView = pickupInstance;
             breakdownBanner = bdBanner;
             payoutToastText = toastTxt;
             // mountains / clouds / trees: the old single-sprite scenery, replaced by the parallax background.
@@ -305,19 +297,13 @@ namespace TrainIdle.Game.UI
             if (!IsPrebuilt)
                 BuildFallbackRuntimeHierarchy(transform.parent != null ? transform.parent : transform);
 
-            if (groundPickupView != null)
-            {
-                groundPickupView.BindClick(OnClickGroundPickupInStrip);
-                groundPickupView.gameObject.SetActive(false);
-            }
-
             if (breakdownBanner != null) breakdownBanner.SetActive(false);
             if (payoutToastText != null) payoutToastText.gameObject.SetActive(false);
             EnsureWorldRoot();
         }
 
         /// <summary>
-        /// Puts the strip's world (parallax, ground, track, station, train, pickups, banner, toast) under one container
+        /// Puts the strip's world (parallax, ground, track, station, train, banner, toast) under one container
         /// that scales around the strip's bottom centre. Same rect as the strip and the same child order, so at zoom 1
         /// nothing changes. The strip's mask still clips everything to the strip.
         /// </summary>
@@ -348,7 +334,6 @@ namespace TrainIdle.Game.UI
             EventBus.Subscribe<TrainArrived>(OnTrainArrived);
             EventBus.Subscribe<TownLevelChanged>(OnTownLevelChanged);
             EventBus.Subscribe<RegionWelfareChanged>(OnWelfareChanged);
-            EventBus.Subscribe<GroundPickupCollected>(OnGroundPickupCollected);
             EventBus.Subscribe<StationUnlocked>(OnStationUnlocked);
         }
 
@@ -357,7 +342,6 @@ namespace TrainIdle.Game.UI
             EventBus.Unsubscribe<TrainArrived>(OnTrainArrived);
             EventBus.Unsubscribe<TownLevelChanged>(OnTownLevelChanged);
             EventBus.Unsubscribe<RegionWelfareChanged>(OnWelfareChanged);
-            EventBus.Unsubscribe<GroundPickupCollected>(OnGroundPickupCollected);
             EventBus.Unsubscribe<StationUnlocked>(OnStationUnlocked);
         }
 
@@ -367,11 +351,6 @@ namespace TrainIdle.Game.UI
             if (GameContext.Current != null && e.TrainId != GameContext.Current.Fleet.SelectedTrainId) return;
             if (!Allowed(NotifyKind.Arrivals) || e.Income.IsZero) return;
             ShowToast($"+${e.Income}", incomeToastColor);
-        }
-
-        private void OnGroundPickupCollected(GroundPickupCollected e)
-        {
-            if (Allowed(NotifyKind.Salvage)) ShowToast(e.Summary, salvageToastColor);
         }
 
         private static bool Allowed(NotifyKind kind)
@@ -387,14 +366,6 @@ namespace TrainIdle.Game.UI
             GameContext ctx = GameContext.Current;
             string name = ctx != null ? ctx.Network.Name(e.StationId) : e.StationId;
             if (Allowed(NotifyKind.World)) ShowToast($"New station: {name}!", welfareUpToastColor);
-        }
-
-        private void OnClickGroundPickupInStrip()
-        {
-            GameContext ctx = GameContext.Current;
-            if (ctx == null || ctx.Encounters == null || ctx.Fleet.Trains.Count == 0) return;
-            if (!ctx.Encounters.TryCollectGroundPickup(ctx.Fleet.SelectedTrainId, out string reason))
-                ShowToast(reason, new Color(1f, 0.52f, 0.36f, 1f));
         }
 
         private void OnTownLevelChanged(TownLevelChanged e)
@@ -524,7 +495,6 @@ namespace TrainIdle.Game.UI
                 locomotiveView.AnimateSteam(Time.unscaledTime, isMoving, false, smokeBase);
 
             UpdateStationPosition(ctx, train);
-            UpdateGroundPickupPosition(ctx);
 
             if (toastTimer > 0f && payoutToastText != null)
             {
@@ -710,30 +680,6 @@ namespace TrainIdle.Game.UI
             if (loco == null) return Vector3.zero;
             loco.GetWorldCorners(noseCorners);
             return new Vector3(noseCorners[2].x, (noseCorners[0].y + noseCorners[2].y) * 0.5f, noseCorners[0].z);
-        }
-
-        private void UpdateGroundPickupPosition(GameContext ctx)
-        {
-            if (groundPickupView == null || ctx.Encounters == null) return;
-
-            ActiveGroundPickup pickup = ctx.Encounters.CurrentPickup;
-            if (!pickup.IsActive)
-            {
-                if (groundPickupView.gameObject.activeSelf)
-                    groundPickupView.gameObject.SetActive(false);
-                return;
-            }
-
-            if (!groundPickupView.gameObject.activeSelf)
-                groundPickupView.gameObject.SetActive(true);
-
-            groundPickupView.ApplyPickup(pickup.Resource, pickup.Amount);
-
-            // Crates come in from just past the strip's right edge (not popping up inside it).
-            float enter = Mathf.Max(groundPickupEnterX, ((RectTransform)transform).rect.width + 90f);
-            float x = Mathf.Lerp(groundPickupExitX, enter, pickup.NormalizedScrollX) - lookOffset;
-            float pulseY = WidgetSettingsStore.Current.reduceMotion ? 0f : Mathf.Round(Mathf.Sin(Time.unscaledTime * 5f) * 2f);
-            groundPickupView.RootRect.anchoredPosition = new Vector2(Mathf.Round(x), StationY + pulseY);
         }
 
         private void ApplyStationVisual(GameContext ctx, string stationId) => ApplyStationVisual(ctx, stationId, stationView);

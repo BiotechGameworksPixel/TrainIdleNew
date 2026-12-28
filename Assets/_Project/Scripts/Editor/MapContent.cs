@@ -37,6 +37,13 @@ namespace TrainIdle.EditorTools
             return list;
         }
 
+        /// <summary>The map's own size in map units (the region layer and the big map's content are this big).</summary>
+        public static Vector2 MapSize()
+        {
+            MapDef m = FindDefaultMap();
+            return m != null ? m.size : new Vector2(408f, 247f);
+        }
+
         public static MapDef FindDefaultMap()
         {
             MapDef m = AssetDatabase.LoadAssetAtPath<MapDef>(DefaultMapPath);
@@ -333,6 +340,29 @@ namespace TrainIdle.EditorTools
                 pin.Bind(s, 0, null);
             }
             so.ApplyModifiedProperties();
+
+            // Towns behind the pins, under the tracks
+            if (layer != null)
+            {
+                RectTransform townsRt = MapTownView.EnsureLayer(layer, tracksRt);
+                Dictionary<StationDef, MapTownView> townOf = new Dictionary<StationDef, MapTownView>();
+                foreach (MapTownView t in townsRt.GetComponentsInChildren<MapTownView>(true))
+                {
+                    if (t.Station == null) Undo.DestroyObjectImmediate(t.gameObject); // its station was deleted
+                    else townOf[t.Station] = t;
+                }
+                foreach (StationDef s in stations)
+                {
+                    if (s == null || s.MapTownSprites.Count == 0 || !pinOf.TryGetValue(s, out MapStationPinView at)) continue;
+                    if (!townOf.TryGetValue(s, out MapTownView town))
+                    {
+                        town = MapTownView.Create(s, townsRt, map != null ? map.pixelSize : 2.5f);
+                        Undo.RegisterCreatedObjectUndo(town.gameObject, "Place town");
+                    }
+                    town.Refresh(0, false, at.PinRect.anchoredPosition);
+                    EditorUtility.SetDirty(town);
+                }
+            }
 
             // Tracks
             if (tracksRt != null)

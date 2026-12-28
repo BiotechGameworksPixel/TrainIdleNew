@@ -17,9 +17,11 @@ MonoBehaviour:
   description: Granite quarry that ships crates out and needs timber for scaffolding.
   icon: {fileID: 21300000, guid: dfae56dcbd7c57f449aa887fc20721c4, type: 3}
   region: {fileID: 11400000, guid: a557a0a0813b7a04580c228fd4902dc2, type: 2}
-  mapPosition: {x: -174, y: -86}
+  mapPosition: {x: -350, y: -110}
   mapPinSprite: {fileID: 21300000, guid: dfae56dcbd7c57f449aa887fc20721c4, type: 3}
   mapPinColor: {r: 1, g: 1, b: 1, a: 1}
+  mapTownSprites:
+  - {fileID: 21300000, guid: 3e1d588a6c1de494fb1f698607c8ca25, type: 3}
   buildingSprite: {fileID: 21300000, guid: 56c53661ed0ce674a99fe23ec8002d39, type: 3}
   buildingPrefabOverride: {fileID: 0}
   buildingSize: {x: 261, y: 93}
@@ -41,6 +43,7 @@ MonoBehaviour:
   requiredWelfareLevel: 0
   unlockQuests:
   - {fileID: 11400000, guid: 3ea665bcded833c48b5b58b7284110f3, type: 2}
+  openPrice: 2000
   townTraits: 08000000
   passengerLean: 0.5
   cargoLean: 1
