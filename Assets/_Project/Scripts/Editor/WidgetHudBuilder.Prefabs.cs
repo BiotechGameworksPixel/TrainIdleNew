@@ -40,8 +40,11 @@ namespace TrainIdle.EditorTools
         /// <summary>Height of a line of normal text in art pixels, room for tails and accents included.</summary>
         private static float Line => theme.font != null ? theme.font.faceInfo.lineHeight * theme.textPixel : 8f;
 
-        /// <summary>How a text is drawn: plain, with a dark shadow (on buttons and metal), or with a dark line all around (on scenery).</summary>
-        private enum Ink { Plain, Edge, Outline }
+        /// <summary>
+        /// How a text is drawn: plain, with a dark shadow (on buttons and metal), with a dark line all around (on scenery), or with
+        /// a white one (window titles and headings).
+        /// </summary>
+        private enum Ink { Plain, Edge, Outline, Contour }
 
         /// <summary>Which of the theme's two fonts: Head for titles, headings, names, buttons and plates, Text for everything you read.</summary>
         private enum Face { Text, Head }
@@ -386,6 +389,9 @@ namespace TrainIdle.EditorTools
             }
         }
 
+        /// <summary>The name plate hangs on the roof, clear of the windows (px above the building's foot).</summary>
+        private const float StationSignY = 70f;
+
         /// <summary>The station's name on its building: on a name plate.</summary>
         private static void DressStationPrefab()
         {
@@ -398,6 +404,7 @@ namespace TrainIdle.EditorTools
                 SetSprite(sign, theme.namePlate, true);
                 sign.GetComponent<Image>().pixelsPerUnitMultiplier = theme.pixelsPerUnitMultiplier * StripZoom;
                 sign.sizeDelta = P(112f, 14f) / StripZoom;
+                sign.anchoredPosition = new Vector2(0f, StationSignY);
                 Text label = sign.GetComponentInChildren<Text>(true);
                 Style(label, Normal, theme.textOnPlate, TextAnchor.MiddleCenter, zoom: StripZoom, face: Face.Head);
                 label.OneLine(cut: true);
@@ -604,15 +611,20 @@ namespace TrainIdle.EditorTools
             Center(tripKnob.rectTransform, P(10f, 10f));
             tripKnob.rectTransform.anchoredPosition = P(0f, 0.5f); // 10 high on a bar of 3: on whole pixels again
 
+            // Left = brake (up is off), right = speed (middle is normal).
+            Image brakeTrack = MakeImage("BrakeTrack", rt, theme.scrollTrack, true);
+            Place(brakeTrack.rectTransform, topLeft, topLeft, topLeft, P(10f, -22f), P(4f, 44f));
+            Image brake = MakeImage("Lever", brakeTrack.rectTransform, theme.scrollHandle.normal, false);
+            Center(brake.rectTransform, P(16f, 10f));
+            brake.rectTransform.anchoredPosition = P(0f, 22f);
+
             Image speedTrack = MakeImage("SpeedTrack", rt, theme.scrollTrack, true);
-            Place(speedTrack.rectTransform, topLeft, topLeft, topLeft, P(10f, -22f), P(4f, 44f));
+            Place(speedTrack.rectTransform, topLeft, topLeft, topLeft, P(31f, -22f), P(4f, 44f));
             Image speed = MakeImage("Lever", speedTrack.rectTransform, theme.scrollHandle.normal, false);
             Center(speed.rectTransform, P(16f, 10f));
 
-            Image conditionTrack = MakeImage("ConditionTrack", rt, theme.scrollTrack, true);
-            Place(conditionTrack.rectTransform, topLeft, topLeft, topLeft, P(31f, -22f), P(4f, 44f));
-            Image condition = MakeImage("Lever", conditionTrack.rectTransform, theme.scrollHandle.normal, false);
-            Center(condition.rectTransform, P(16f, 10f));
+            ControlPanelView view = go.AddComponent<ControlPanelView>();
+            DressLevers(view, brakeTrack, brake, speedTrack, speed);
 
             Button previous = MakeArrow("PreviousLine", rt, theme.arrowLeft);
             Place((RectTransform)previous.transform, topLeft, topLeft, topLeft, P(4f, -73f), P(12f, 17f));
@@ -628,9 +640,68 @@ namespace TrainIdle.EditorTools
             Stretch(line.rectTransform, P(3f, 2f), P(-3f, -1f));
             line.OneLine(cut: true);
 
-            ControlPanelView view = go.AddComponent<ControlPanelView>();
-            view.Configure(tripKnob.rectTransform, speed.rectTransform, condition.rectTransform, previous, next, line, count, U);
+            view.Configure(tripKnob.rectTransform, brakeTrack.GetComponent<UiLever>(), speedTrack.GetComponent<UiLever>(),
+                speedTrack.transform.Find("HotMark") as RectTransform, speedTrack.transform.Find("SlowMark") as RectTransform, previous, next, line, count, U);
             SavePrefab<RectTransform>(go, ControlPanelPrefabPath);
+        }
+
+        /// <summary>
+        /// Makes the two handles draggable and paints the speed track: red where the engine gets hot, blue where
+        /// passengers get bored, a light notch at normal speed.
+        /// </summary>
+        private static void DressLevers(ControlPanelView view, Image brakeTrack, Image brake, Image speedTrack, Image speed)
+        {
+            UiLever Lever(Image track, Image grip)
+            {
+                track.raycastTarget = true;
+                track.raycastPadding = new Vector4(-6f, -5f, -6f, -5f) * U; // the handle is wider than its track
+                UiLever lever = track.GetComponent<UiLever>();
+                if (lever == null) lever = track.gameObject.AddComponent<UiLever>();
+                lever.Configure(grip.rectTransform, theme.scrollHandle, U);
+                return lever;
+            }
+
+            RectTransform Mark(string name, Color color, float edge, Vector2 size)
+            {
+                Transform old = speedTrack.transform.Find(name);
+                Image m = old != null ? old.GetComponent<Image>() : MakeImage(name, speedTrack.rectTransform, null, false);
+                m.color = color;
+                Vector2 at = new Vector2(0.5f, edge);
+                Place(m.rectTransform, at, at, at, Vector2.zero, size);
+                m.transform.SetAsFirstSibling(); // under the handle
+                return m.rectTransform;
+            }
+
+            RectTransform hot = Mark("HotMark", new Color32(0xE8, 0x3B, 0x2E, 0xFF), 1f, P(2f, 11f));
+            RectTransform slow = Mark("SlowMark", new Color32(0x4F, 0x8F, 0xD6, 0xFF), 0f, P(2f, 11f));
+            Mark("NormalMark", theme.textLight, 0.5f, P(8f, 2f));
+            view.ConfigureLevers(Lever(brakeTrack, brake), Lever(speedTrack, speed), hot, slow);
+        }
+
+        /// <summary>
+        /// Turns the two instruments of an existing control panel prefab into levers, without rebuilding it: hand edits to its
+        /// look and places stay.
+        /// </summary>
+        public static bool AddConsoleLevers()
+        {
+            GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(ControlPanelPrefabPath);
+            if (asset == null || asset.GetComponentInChildren<UiLever>(true) != null) return false;
+            if (theme == null) theme = AssetDatabase.LoadAssetAtPath<UiTheme>(ThemeAssetPath);
+            GameObject root = PrefabUtility.LoadPrefabContents(ControlPanelPrefabPath);
+            try
+            {
+                Transform left = root.transform.Find("SpeedTrack"), right = root.transform.Find("ConditionTrack");
+                ControlPanelView view = root.GetComponent<ControlPanelView>();
+                if (left == null || right == null || view == null) return false;
+                left.name = "BrakeTrack";
+                right.name = "SpeedTrack";
+                Image brake = left.Find("Lever").GetComponent<Image>(), speed = right.Find("Lever").GetComponent<Image>();
+                brake.rectTransform.anchoredPosition = new Vector2(brake.rectTransform.anchoredPosition.x, ((RectTransform)left).rect.height * 0.5f);
+                DressLevers(view, left.GetComponent<Image>(), brake, right.GetComponent<Image>(), speed);
+                PrefabUtility.SaveAsPrefabAsset(root, ControlPanelPrefabPath);
+                return true;
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
         // ------------------------------------------------------------------ Windows
@@ -662,7 +733,7 @@ namespace TrainIdle.EditorTools
             Place(icon.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), P(2f, -6f), P(18f, 18f));
             icon.preserveAspect = true;
 
-            title = MakeText("Title", rt, titleText, Big, theme.textMain, TextAnchor.MiddleLeft, face: Face.Head);
+            title = MakeText("Title", rt, titleText, Big, theme.textTitle, TextAnchor.MiddleLeft, Ink.Contour, Face.Head);
             Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), P(27f, -3f), P(150f, 12f));
             title.OneLine(cut: false);
 
@@ -726,7 +797,7 @@ namespace TrainIdle.EditorTools
             vl.childForceExpandWidth = true;
             vl.childForceExpandHeight = false;
 
-            Text header = MakeText("Header", rt, "Header", Normal, theme.textAccent, TextAnchor.MiddleLeft, face: Face.Head);
+            Text header = MakeText("Header", rt, "Header", Normal, theme.textTitle, TextAnchor.MiddleLeft, Ink.Contour, Face.Head);
             LayoutHeight(header.gameObject, P(Line));
             header.OneLine(cut: true);
 
@@ -1018,7 +1089,7 @@ namespace TrainIdle.EditorTools
             Image icon = MakeImage("Icon", rt, theme.iconMap, false);
             Place(icon.rectTransform, topLeft, topLeft, topLeft, P(3f, -7f), P(16f, 16f));
             icon.preserveAspect = true;
-            Text title = MakeText("Title", rt, "Station  Lv.1", Big, theme.textMain, TextAnchor.MiddleLeft, face: Face.Head);
+            Text title = MakeText("Title", rt, "Station  Lv.1", Big, theme.textTitle, TextAnchor.MiddleLeft, Ink.Contour, Face.Head);
             Place(title.rectTransform, topLeft, topRight, topLeft, P(27f, -3f), P(-33f, 12f));
             title.OneLine(cut: true);
 
@@ -1354,7 +1425,9 @@ namespace TrainIdle.EditorTools
             TMP_FontAsset font = FontOf(face);
             Material plain = font != null ? font.material : null;
             bool thin = font != theme.font;
-            Material m = ink == Ink.Edge ? (thin ? theme.textFontEdge : theme.fontEdge) : ink == Ink.Outline ? (thin ? theme.textFontOutline : theme.fontOutline) : plain;
+            Material m = ink == Ink.Edge ? (thin ? theme.textFontEdge : theme.fontEdge)
+                : ink == Ink.Outline ? (thin ? theme.textFontOutline : theme.fontOutline)
+                : ink == Ink.Contour ? (thin ? theme.textFontContour : theme.fontContour) : plain;
             return m != null ? m : plain;
         }
 

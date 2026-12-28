@@ -20,9 +20,9 @@ MonoBehaviour:
   starterRouteFrom: {fileID: 11400000, guid: 684fed6509a2c8142863a302bead25c0, type: 2}
   starterRouteTo: {fileID: 11400000, guid: 79233ceab3e5c1f49b9cf9f3a525b0b8, type: 2}
   trainLook: {fileID: 11400000, guid: 0676879979562af4d9ecc953743c7d5a, type: 2}
-  passengerFarePerUnit: 0.00625
-  scenicComfortBonus: 0.35
-  cargoRatePerUnit: 0.0045
+  passengerFarePerUnit: 0.0125
+  scenicComfortBonus: 0
+  cargoRatePerUnit: 0.009
   defaultDelivery: {fileID: 11400000, guid: 8b4a35c0477397545b01a8bf70ff2bca, type: 2}
   dockSeconds: 8
   arrivalBrakeSeconds: 4
@@ -49,6 +49,9 @@ MonoBehaviour:
   autoRepairUnlockedAtStart: 0
   stationBonusMax: 0.6
   stationBonusStep: 0.35
+  trafficPerLine: 2
+  townFreeTraffic: 1
+  busyTownPenalty: 0.5
   overhaulMinutes: 30
   overhaulPriceMinutes: 5
   overhaulSpeedBonus: 0.12

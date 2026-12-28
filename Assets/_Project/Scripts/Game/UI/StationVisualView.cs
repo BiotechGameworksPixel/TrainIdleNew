@@ -17,6 +17,7 @@ namespace TrainIdle.Game.UI
         [SerializeField] private TMP_Text signLabel;
 
         private StationDef lastStation;
+        private float signWidth; // the widest it may get: as made in the prefab
 
         public RectTransform RootRect => rootRect != null ? rootRect : (RectTransform)transform;
         public UnityEngine.UI.Image BuildingImage => buildingImage;
@@ -44,8 +45,18 @@ namespace TrainIdle.Game.UI
 
         public void ApplyStation(StationDef station, string titleText)
         {
-            if (signLabel != null)
+            if (signLabel != null && signLabel.text != titleText)
+            {
                 signLabel.text = titleText;
+                // The plate is as wide as the name, so more of the building shows.
+                if (signBackground != null)
+                {
+                    if (signWidth <= 0f) signWidth = signBackground.rectTransform.sizeDelta.x;
+                    float edges = signBackground.rectTransform.rect.width - signLabel.rectTransform.rect.width;
+                    float width = Mathf.Min(signWidth, Mathf.Ceil((signLabel.GetPreferredValues(titleText).x + edges + 6f) * 0.5f) * 2f);
+                    signBackground.rectTransform.sizeDelta = new Vector2(width, signBackground.rectTransform.sizeDelta.y);
+                }
+            }
 
             if (station == null || station == lastStation) return;
             lastStation = station;

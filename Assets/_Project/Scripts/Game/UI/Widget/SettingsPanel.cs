@@ -19,7 +19,7 @@ namespace TrainIdle.Game.UI
             (Category.Window, "Window", "How the widget sits on your desktop."),
             (Category.Panels, "Panels", "Pop-up windows: drag them by the header, open several side by side."),
             (Category.SizeAndPosition, "Size and position", "How big the widget is and where it sits along the bottom of the screen."),
-            (Category.Look, "Look", "Transparency, fading and how lively the scenery is."),
+            (Category.Look, "Look", "Transparency, fading, movement, day and weather."),
             (Category.Notifications, "Notifications", "Messages in the widget and from Windows."),
             (Category.Performance, "Performance", "The widget lowers its frame rate when you're not using it, to save power."),
             (Category.Audio, "Audio", "Master volume applies now; music and effect volumes are kept for when audio arrives."),
@@ -225,12 +225,48 @@ namespace TrainIdle.Game.UI
             Choice("Scene zoom", zoomText, "How big the scenery, rails and train are drawn in the strip.",
                 () => Edit(st => st.sceneZoomPercent = WidgetSettings.Step(WidgetSettings.SceneZoomSteps, st.sceneZoomPercent, -1)),
                 () => Edit(st => st.sceneZoomPercent = WidgetSettings.Step(WidgetSettings.SceneZoomSteps, st.sceneZoomPercent, 1)));
-            Toggle("Reduce motion", "No train shake, no bobbing pickups, no rising pop-ups. (Scenery speed is the next option.)",
+            Toggle("Reduce motion", "No train shake, no bobbing pickups, no rising pop-ups, no lightning. (Scenery speed is the next option.)",
                 s.reduceMotion, (st, v) => st.reduceMotion = v);
             Cycle("Scenery motion", s.backgroundMotion.ToString(),
                 s.backgroundMotion == BackgroundMotion.Full ? "The landscape moves with the train." :
                 s.backgroundMotion == BackgroundMotion.Calm ? "Slower background, less distracting." : "Still background; the train and rails still move.",
                 (st, dir) => st.backgroundMotion = WidgetSettings.Cycle(st.backgroundMotion, dir));
+            Cycle("Day and night", DayText(s.dayCycle), DayHint(s.dayCycle), (st, dir) => st.dayCycle = WidgetSettings.Cycle(st.dayCycle, dir));
+            Choice("Length of a day", s.dayMinutes >= 120 ? $"{s.dayMinutes / 60} hours" : $"{s.dayMinutes} min", "How long a day and a night take together.",
+                () => Edit(st => st.dayMinutes = WidgetSettings.Step(WidgetSettings.DayMinuteSteps, st.dayMinutes, -1)),
+                () => Edit(st => st.dayMinutes = WidgetSettings.Step(WidgetSettings.DayMinuteSteps, st.dayMinutes, 1)), s.dayCycle == DayCycle.Moving);
+            Cycle("Weather", s.weather == WeatherLevel.All ? "Everything" : s.weather.ToString(),
+                s.weather == WeatherLevel.All ? "Rain, storms, snow, wind and fog come and go. Only for the eye." :
+                s.weather == WeatherLevel.Gentle ? "Light rain and snow, no storms." : "Always fair.",
+                (st, dir) => st.weather = WidgetSettings.Cycle(st.weather, dir), s.dayCycle != DayCycle.Painted);
+            Slide("Weather density", $"{s.weatherDensity}%", "How thick rain, snow, fog and clouds are.",
+                WidgetSettings.WeatherDensitySteps, s.weatherDensity, (st, v) => st.weatherDensity = v, s.dayCycle != DayCycle.Painted && s.weather != WeatherLevel.Off);
+        }
+
+        public static string DayText(DayCycle d)
+        {
+            switch (d)
+            {
+                case DayCycle.MyClock: return "My clock";
+                case DayCycle.AlwaysDay: return "Day";
+                case DayCycle.AlwaysGolden: return "Golden hour";
+                case DayCycle.AlwaysNight: return "Night";
+                case DayCycle.Painted: return "Off";
+                default: return "Moving";
+            }
+        }
+
+        private static string DayHint(DayCycle d)
+        {
+            switch (d)
+            {
+                case DayCycle.MyClock: return "The same time as on your PC, with the real moon.";
+                case DayCycle.AlwaysDay: return "It stays late morning.";
+                case DayCycle.AlwaysGolden: return "It stays evening.";
+                case DayCycle.AlwaysNight: return "It stays night, with a full moon.";
+                case DayCycle.Painted: return "No day, no night, no weather.";
+                default: return "Days and nights go by.";
+            }
         }
 
         private void NotificationOptions()

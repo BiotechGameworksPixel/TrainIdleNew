@@ -22,7 +22,7 @@ namespace TrainIdle.Data
         [Tooltip("Optional custom depot prefab override (must have StationVisualView).")]
         [SerializeField] private GameObject buildingPrefabOverride;
         [Tooltip("On-screen building size in reference UI pixels.")]
-        [SerializeField] private Vector2 buildingSize = new Vector2(248f, 112f);
+        [SerializeField] private Vector2 buildingSize = new Vector2(261f, 93f);
         [Tooltip("Color tint multiplied over the building sprite (use White for pure pixel-art colors).")]
         [SerializeField] private Color buildingTint = Color.white;
 
@@ -89,7 +89,7 @@ namespace TrainIdle.Data
         public Color MapPinColor => mapPinColor;
         public Sprite BuildingSprite => buildingSprite;
         public GameObject BuildingPrefabOverride => buildingPrefabOverride;
-        public Vector2 BuildingSize => buildingSize.sqrMagnitude > 1f ? buildingSize : new Vector2(248f, 112f);
+        public Vector2 BuildingSize => buildingSize.sqrMagnitude > 1f ? buildingSize : new Vector2(261f, 93f);
         public Color BuildingTint => buildingTint;
         public BuildingKitDef BuildingKit => buildingKit;
         public IReadOnlyList<string> BuildingStyles => buildingStyles;

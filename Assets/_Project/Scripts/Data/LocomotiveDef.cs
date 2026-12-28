@@ -19,6 +19,8 @@ namespace TrainIdle.Data
         [SerializeField] private TrainSpriteLook look = new TrainSpriteLook();
         [Tooltip("Where chimney smoke starts, in sprite pixels from the sprite's bottom-left. (-1, -1) = use Smoke Emitter Offset.")]
         [SerializeField] private Vector2 smokePointPx = new Vector2(-1f, -1f);
+        [Tooltip("Where the headlamp shines from at night, in sprite pixels from the sprite's bottom-left. (-1, -1) = the usual place (Sky And Weather ▸ Light and shadow).")]
+        [SerializeField] private Vector2 lampPointPx = new Vector2(-1f, -1f);
         [Tooltip("How much this locomotive shakes: 0 = not at all (bullet train), 1 = normal, 2 = double. Multiplies the vibration.")]
         [SerializeField, Range(0f, 2f)] private float shakeAmount = 1f;
         [Tooltip("Off = the shared vibration in TrainLook. On = this locomotive's own vibration below.")]
@@ -85,6 +87,8 @@ namespace TrainIdle.Data
         public TrainSpriteLook Look => look ??= new TrainSpriteLook();
         public bool HasSmokePoint => smokePointPx.x >= 0f && smokePointPx.y >= 0f;
         public Vector2 SmokePointPx => smokePointPx;
+        public bool HasLampPoint => lampPointPx.x >= 0f && lampPointPx.y >= 0f;
+        public Vector2 LampPointPx => lampPointPx;
         public bool CustomVibration => customVibration;
         /// <summary>0 = no shaking, 1 = normal, 2 = double (multiplies the vibration).</summary>
         public float ShakeAmount => Mathf.Clamp(shakeAmount, 0f, 2f);
@@ -103,6 +107,7 @@ namespace TrainIdle.Data
         }
 
         public void SetSmokePointPx(Vector2 p) => smokePointPx = p;
+        public void SetLampPointPx(Vector2 p) => lampPointPx = p;
         public void SetCustomVibration(bool on) => customVibration = on;
         public GameObject VisualPrefabOverride => visualPrefabOverride;
         public Vector2 VisualSize => visualSize.sqrMagnitude > 1f ? visualSize : new Vector2(132f, 76f);

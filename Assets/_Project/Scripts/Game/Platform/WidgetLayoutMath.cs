@@ -133,6 +133,18 @@ namespace TrainIdle.Game
         }
 
         /// <summary>
+        /// The train strip while the console stands <paramref name="shift"/> to the right of its usual place: its right edge
+        /// (from the widget's right edge, so 0 or less) and how much of its right side the console covers. It grows with the
+        /// free room but never past the widget's edge.
+        /// </summary>
+        public static (float right, float covered) StripBesideConsole(float restRight, float restCovered, float shift)
+        {
+            float wanted = restRight + Mathf.Max(0f, shift);
+            float right = Mathf.Min(wanted, Mathf.Max(0f, restRight));
+            return (right, Mathf.Max(0f, restCovered - (wanted - right)));
+        }
+
+        /// <summary>
         /// How far to slide a station's name sideways so it stays inside the map view (<paramref name="min"/> to
         /// <paramref name="max"/>). <paramref name="x"/> is the pin, <paramref name="half"/> half the name's width.
         /// The name never leaves its pin: when the pin itself is out of view, it goes with it.

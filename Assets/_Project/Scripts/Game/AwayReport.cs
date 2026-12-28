@@ -20,6 +20,8 @@ namespace TrainIdle.Game
         /// <summary>New region Welfare level, 0 when it didn't change.</summary>
         public int NewWelfareLevel { get; internal set; }
         public readonly List<(ResourceDef resource, long amount)> Materials = new List<(ResourceDef, long)>();
+        /// <summary>Trains that were driven too fast and broke down.</summary>
+        public readonly List<string> BrokeDown = new List<string>();
         public readonly List<string> Research = new List<string>();
         public readonly List<string> NewStations = new List<string>();
         /// <summary>Station id → its town level now, for towns that grew.</summary>
@@ -56,6 +58,7 @@ namespace TrainIdle.Game
             EventBus.Subscribe<ResearchChanged>(OnResearch);
             EventBus.Subscribe<StationUnlocked>(OnStation);
             EventBus.Subscribe<TownLevelChanged>(OnTown);
+            EventBus.Subscribe<TrainTrouble>(OnTrouble);
             EventBus.Subscribe<RegionWelfareChanged>(OnWelfare);
         }
 
@@ -67,6 +70,7 @@ namespace TrainIdle.Game
             EventBus.Unsubscribe<ResearchChanged>(OnResearch);
             EventBus.Unsubscribe<StationUnlocked>(OnStation);
             EventBus.Unsubscribe<TownLevelChanged>(OnTown);
+            EventBus.Unsubscribe<TrainTrouble>(OnTrouble);
             EventBus.Unsubscribe<RegionWelfareChanged>(OnWelfare);
         }
 
@@ -89,6 +93,11 @@ namespace TrainIdle.Game
         private void OnDelivered(ResourceDelivered e) => report.Cargo += e.Weight;
         private void OnResearch(ResearchChanged e) { if (e.Completed) report.Research.Add(e.Title); }
         private void OnStation(StationUnlocked e) => report.NewStations.Add(ctx.Network.Name(e.StationId));
+        private void OnTrouble(TrainTrouble e)
+        {
+            TrainState train = e.Kind == TroubleKind.BrokeDown ? ctx.Fleet.GetTrain(e.TrainId) : null;
+            if (train != null) report.BrokeDown.Add(train.name);
+        }
         private void OnTown(TownLevelChanged e) => report.Towns[e.StationId] = e.NewLevel;
         private void OnWelfare(RegionWelfareChanged e) => report.NewWelfareLevel = e.NewWelfareLevel;
     }

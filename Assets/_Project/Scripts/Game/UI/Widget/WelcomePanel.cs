@@ -62,6 +62,8 @@ namespace TrainIdle.Game.UI
         {
             if (away.Trips > 0)
                 left.AddRow().SetText($"+${away.Earned}", $"{UiFormat.Count(away.Trips)} trips · {UiFormat.Count(away.Passengers)} passengers · {UiFormat.Count(away.Cargo)} t of freight").SetState(true);
+            if (away.BrokeDown.Count > 0)
+                left.AddRow().SetText("Broke down on the way", $"{string.Join(", ", away.BrokeDown)}: driven too fast for too long. The load was lost and the speed lever is back in the middle.");
             if (away.Materials.Count > 0)
                 left.AddRow().SetIcon(away.Materials[0].resource.Icon)
                     .SetText("Collected on the way", string.Join(", ", away.Materials.Select(m => $"{UiFormat.Count(m.amount)} {m.resource.DisplayName}")));

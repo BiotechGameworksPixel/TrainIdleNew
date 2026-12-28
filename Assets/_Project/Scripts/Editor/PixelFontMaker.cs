@@ -100,16 +100,17 @@ namespace TrainIdle.EditorTools
             if (theme == null) return "No UI theme found.";
             TMP_FontAsset oldFont = titles ? theme.font : theme.textFont;
             Material oldEdge = titles ? theme.fontEdge : theme.textFontEdge, oldOutline = titles ? theme.fontOutline : theme.textFontOutline;
+            Material oldContour = titles ? theme.fontContour : theme.textFontContour;
             if (oldFont == (titles ? theme.textFont : theme.font)) return "Titles and descriptions share one font. Run TrainIdle ▸ UI ▸ Rebuild Widget UI first, it gives them two.";
-            if (!Make(source, out TMP_FontAsset font, out Material edge, out Material outline, theme.textEdge))
+            if (!Make(source, out TMP_FontAsset font, out Material edge, out Material outline, out Material contour, theme.textEdge, theme.textContour))
                 return $"\"{source.name}\" could not be read. Turn on Include Font Data in its import settings.";
-            SetTheme(theme, titles, font, edge, outline);
+            SetTheme(theme, titles, font, edge, outline, contour);
 
             int count = 0;
             bool Swap(TMP_Text t)
             {
                 if (t.font == font || t.font != oldFont) return false;
-                Material m = t.fontSharedMaterial, look = m != null && m == oldEdge ? edge : m != null && m == oldOutline ? outline : font.material;
+                Material m = t.fontSharedMaterial, look = m != null && m == oldEdge ? edge : m != null && m == oldOutline ? outline : m != null && m == oldContour ? contour : font.material;
                 t.font = font;
                 t.fontSharedMaterial = look;
                 EditorUtility.SetDirty(t);
@@ -141,8 +142,8 @@ namespace TrainIdle.EditorTools
         public static void EnsureThemeFont(UiTheme theme)
         {
             if (theme == null) return;
-            if (theme.font == null || theme.fontEdge == null || theme.fontOutline == null) Fill(theme, true, HeadFontPath);
-            if (theme.textFont == null || theme.textFontEdge == null || theme.textFontOutline == null) Fill(theme, false, TextFontPath);
+            if (theme.font == null || theme.fontEdge == null || theme.fontOutline == null || theme.fontContour == null) Fill(theme, true, HeadFontPath);
+            if (theme.textFont == null || theme.textFontEdge == null || theme.textFontOutline == null || theme.textFontContour == null) Fill(theme, false, TextFontPath);
         }
 
         private static void Fill(UiTheme theme, bool titles, string path)
@@ -153,13 +154,14 @@ namespace TrainIdle.EditorTools
                 Debug.LogWarning($"[TrainIdle] {path} not found: {(titles ? "the texts keep TextMeshPro's own font" : "descriptions use the font of the titles")}.");
                 return;
             }
-            if (Make(source, out TMP_FontAsset font, out Material edge, out Material outline, theme.textEdge)) SetTheme(theme, titles, font, edge, outline);
+            if (Make(source, out TMP_FontAsset font, out Material edge, out Material outline, out Material contour, theme.textEdge, theme.textContour))
+                SetTheme(theme, titles, font, edge, outline, contour);
         }
 
-        private static void SetTheme(UiTheme theme, bool titles, TMP_FontAsset font, Material edge, Material outline)
+        private static void SetTheme(UiTheme theme, bool titles, TMP_FontAsset font, Material edge, Material outline, Material contour)
         {
-            if (titles) { theme.font = font; theme.fontEdge = edge; theme.fontOutline = outline; }
-            else { theme.textFont = font; theme.textFontEdge = edge; theme.textFontOutline = outline; }
+            if (titles) { theme.font = font; theme.fontEdge = edge; theme.fontOutline = outline; theme.fontContour = contour; }
+            else { theme.textFont = font; theme.textFontEdge = edge; theme.textFontOutline = outline; theme.textFontContour = contour; }
             EditorUtility.SetDirty(theme);
             AssetDatabase.SaveAssetIfDirty(theme);
 
@@ -180,11 +182,11 @@ namespace TrainIdle.EditorTools
         // ------------------------------------------------------------------ Font asset
 
         /// <summary>
-        /// Creates "&lt;name&gt; Pixel.asset" and its two looks next to the font, or updates them in place (what uses them keeps working).
+        /// Creates "&lt;name&gt; Pixel.asset" and its three looks next to the font, or updates them in place (what uses them keeps working).
         /// </summary>
-        public static bool Make(Font source, out TMP_FontAsset font, out Material edge, out Material outline, Color edgeColor)
+        public static bool Make(Font source, out TMP_FontAsset font, out Material edge, out Material outline, out Material contour, Color edgeColor, Color contourColor)
         {
-            font = null; edge = null; outline = null;
+            font = null; edge = null; outline = null; contour = null;
             Shader shader = Shader.Find(ShaderName);
             int height = PixelHeight(source);
             if (source == null || shader == null || height <= 0) return false;
@@ -238,6 +240,7 @@ namespace TrainIdle.EditorTools
             // TextMeshPro lists materials whose name starts like the font under "Material Preset".
             edge = Look($"{dir}/{name} - Edge.mat", shader, atlas, 1f, edgeColor);
             outline = Look($"{dir}/{name} - Outline.mat", shader, atlas, 2f, edgeColor);
+            contour = Look($"{dir}/{name} - Contour.mat", shader, atlas, 2f, contourColor);
             AssetDatabase.SaveAssets();
             return true;
         }

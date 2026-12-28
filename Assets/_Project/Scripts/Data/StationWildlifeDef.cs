@@ -53,11 +53,11 @@ namespace TrainIdle.Data
         [Tooltip("A fleeing bird is gone once it's this far above the building's bottom (pixels): a little above the strip.")]
         [Min(50f)] public float goneHeight = 240f;
 
-        /// <summary>Roof spots of the default depot (Spr_Station_Depot): the two lower eaves and the raised ridge.</summary>
+        /// <summary>Roof spots of the default depot (Spr_Station_Depot): the slopes on both sides and the ridge.</summary>
         public static readonly Vector2[] DefaultPerches =
         {
-            new Vector2(0.09f, 0.82f), new Vector2(0.15f, 0.82f), new Vector2(0.28f, 0.965f), new Vector2(0.42f, 0.965f),
-            new Vector2(0.58f, 0.965f), new Vector2(0.72f, 0.965f), new Vector2(0.87f, 0.82f),
+            new Vector2(0.107f, 0.775f), new Vector2(0.199f, 0.905f), new Vector2(0.30f, 1f), new Vector2(0.44f, 1f),
+            new Vector2(0.60f, 1f), new Vector2(0.74f, 1f), new Vector2(0.889f, 0.85f),
         };
 
         public float Weight(int i) => weights == null || i >= weights.Count ? 1f : Mathf.Max(0f, weights[i]);

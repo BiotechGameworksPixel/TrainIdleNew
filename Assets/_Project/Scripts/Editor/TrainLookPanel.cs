@@ -28,7 +28,7 @@ namespace TrainIdle.EditorTools
         private float speedUi = 300f;      // ground speed in UI px / s (the strip's top speeds are ~250–800)
         private int userZoom;               // 0 = fit
         private bool showJoins = true;
-        private bool pickSmoke;
+        private bool pickSmoke; private bool pickLamp;
         private LocomotiveDef previewLoco;
         private readonly List<WagonDef> previewWagons = new List<WagonDef>();
         private int previewWagonCopies = 2;
@@ -319,6 +319,17 @@ namespace TrainIdle.EditorTools
                 Vector2 p = SmokePointUi(sl, rects[0].size, k) / k * zoom;
                 Rect m = new Rect(locoRect.x + p.x - 3f, locoRect.yMax - p.y - 3f, 6f, 6f);
                 EditorGUI.DrawRect(m, pickSmoke ? new Color(1f, 0.5f, 0.2f) : new Color(1f, 1f, 1f, 0.8f));
+                if (sl.HasLampPoint)
+                    EditorGUI.DrawRect(new Rect(locoRect.x + sl.LampPointPx.x * zoom - 3f, locoRect.yMax - sl.LampPointPx.y * zoom - 3f, 6f, 6f), pickLamp ? new Color(1f, 0.5f, 0.2f) : new Color(1f, 0.85f, 0.3f, 0.9f));
+                if (pickLamp && e.type == EventType.MouseDown && e.button == 0 && locoRect.Contains(e.mousePosition))
+                {
+                    Undo.RecordObject(sl, "Set lamp");
+                    sl.SetLampPointPx(new Vector2(Mathf.Round((e.mousePosition.x - locoRect.x) / zoom), Mathf.Round((locoRect.yMax - e.mousePosition.y) / zoom)));
+                    EditorUtility.SetDirty(sl);
+                    so.Update();
+                    pickLamp = false;
+                    e.Use();
+                }
                 if (pickSmoke && e.type == EventType.MouseDown && e.button == 0 && locoRect.Contains(e.mousePosition))
                 {
                     Vector2 px = new Vector2(Mathf.Round((e.mousePosition.x - locoRect.x) / zoom), Mathf.Round((locoRect.yMax - e.mousePosition.y) / zoom));
@@ -332,7 +343,7 @@ namespace TrainIdle.EditorTools
             }
 
             GUI.Label(new Rect(6f, 4f, area.width - 12f, 18f),
-                $"{zoom}× · {(isMoving ? $"{speedUi:0} px/s" : "stopped")}{(motion.ShudderActive(rects.Count) ? " · shudder" : "")}{(pickSmoke ? " · click the locomotive to set the smoke point" : "")}",
+                $"{zoom}× · {(isMoving ? $"{speedUi:0} px/s" : "stopped")}{(motion.ShudderActive(rects.Count) ? " · shudder" : "")}{(pickSmoke ? " · click the locomotive to set the smoke point" : pickLamp ? " · click the locomotive's lamp" : "")}",
                 EditorStyles.whiteMiniLabel);
             GUI.EndGroup();
 
@@ -583,6 +594,11 @@ namespace TrainIdle.EditorTools
                 EditorGUILayout.BeginHorizontal();
                 EditorGUILayout.PropertyField(so.FindProperty("smokePointPx"), new GUIContent("Smoke point (px)", "From the sprite's bottom-left. (-1, -1) = old Smoke Emitter Offset."));
                 pickSmoke = GUILayout.Toggle(pickSmoke, new GUIContent("Pick", "Then click the locomotive in the preview."), EditorStyles.miniButton, GUILayout.Width(40f));
+                EditorGUILayout.EndHorizontal();
+                EditorGUILayout.BeginHorizontal();
+                EditorGUILayout.PropertyField(so.FindProperty("lampPointPx"), new GUIContent("Headlamp (px)", "From the sprite's bottom-left: where the light shines from at night. (-1, -1) = the usual place."));
+                pickLamp = GUILayout.Toggle(pickLamp, new GUIContent("Pick", "Then click the lamp in the preview."), EditorStyles.miniButton, GUILayout.Width(40f));
+                if (pickLamp) pickSmoke = false;
                 EditorGUILayout.EndHorizontal();
                 if (!loco.HasSmokePoint) EditorGUILayout.LabelField("   Using the old Smoke Emitter Offset (scaled).", EditorStyles.miniLabel);
             }

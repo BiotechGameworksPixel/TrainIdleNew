@@ -247,21 +247,28 @@ namespace TrainIdle.Game.UI
                 else if (plan.IsValid)
                 {
                     info.Append($"+${plan.NetPerMinute}/min{(now.IsValid ? $" ({UiFormat.Change(now.NetPerMinute, plan.NetPerMinute)})" : "")} · {UiFormat.Line(plan)}");
+                    double others = ctx.Fleet.EstimateOtherLinesChange(train, line);
+                    if (System.Math.Abs(others) >= 0.5d)
+                        info.Append($"\nYour other lines: {(others < 0d ? "-" : "+")}${new TrainIdle.Core.BigNumber(System.Math.Abs(others))}/min");
                     if (plan.WornOut) info.Append("\nToo long for this locomotive: it is worn out before it can rest.");
                 }
             }
             col.SetInfo(info.ToString());
 
+            // How busy each town is with this plan running.
+            Dictionary<string, TownTraffic> traffic = ctx.Fleet.GetTraffic(train, draft.Count >= 2 ? PlannedLine(ctx) : null);
             col.BeginRows();
             for (int i = 0; i < draft.Count; i++)
             {
                 int index = i;
                 StationDef st = ctx.Network.GetStation(draft[i]);
                 int level = st != null ? ctx.Development.GetStationLevel(st) : 0;
+                traffic.TryGetValue(draft[i], out TownTraffic here);
+                string busy = UiFormat.Busy(ctx.Fleet, here);
                 col.AddRow()
                     .SetIcon(st != null ? st.Icon : null)
                     .SetText($"{i + 1}. {(st != null ? st.DisplayName : draft[i])}",
-                        st != null ? $"Wants {st.Wants(level)}\n{(level > 0 ? $"Town Lv.{level}, " : "")}{UiFormat.FitShort(ctx.Fleet.GetTownFit(train, st))}" : null)
+                        st != null ? $"Wants {st.Wants(level)}\n{(level > 0 ? $"Town Lv.{level}, " : "")}{UiFormat.FitShort(ctx.Fleet.GetTownFit(train, st))}{(busy.Length > 0 ? "\n" + busy : "")}" : null)
                     .SetButtonA("✗", () => RemoveStopAt(index), true, UiButtonStyle.Danger)
                     .SetState(i == 0);
             }

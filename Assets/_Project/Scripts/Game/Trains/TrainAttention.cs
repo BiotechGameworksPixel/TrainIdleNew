@@ -20,6 +20,12 @@ namespace TrainIdle.Game
         Overloaded = 1 << 3,
         /// <summary>Upgrade materials fill a big share of the hold (GameBalance.attentionMaterialsShare): store them.</summary>
         HoldClogged = 1 << 4,
+        /// <summary>Driven so fast that it breaks down soon.</summary>
+        RunningHot = 1 << 5,
+        /// <summary>Driven so slowly that passengers and freight pay less.</summary>
+        TooSlow = 1 << 6,
+        /// <summary>Broke down and goes back to the start of its line: nothing to do, it starts again by itself.</summary>
+        BrokenDown = 1 << 7,
     }
 
     /// <summary>Evaluates <see cref="TrainAttention"/> flags for the Fleet panel, rail badge and map markers.</summary>
@@ -35,6 +41,10 @@ namespace TrainIdle.Game
 
             if (!FleetManager.HasLine(train)) flags |= TrainAttention.NoRoute;
             else if (fleet.EstimateLine(train).WornOut) flags |= TrainAttention.LineTooLong;
+
+            if (train.brokenDown) flags |= TrainAttention.BrokenDown;
+            else if (train.engineHeat >= FleetManager.HotWarning && fleet.LeverSpeed(train.speedLever) > (bal != null ? bal.hotAboveSpeed : 1.25f)) flags |= TrainAttention.RunningHot;
+            else if (fleet.GetBoredom(train) > 0d && fleet.LeverSpeed(train.speedLever) < (bal != null ? bal.slowBelowSpeed : 0.75f)) flags |= TrainAttention.TooSlow;
 
             TrainStats stats = fleet.GetStats(train);
             if ((bal == null || bal.attentionFreeWagonSlot) && train.wagons.Count < stats.WagonSlots) flags |= TrainAttention.FreeWagonSlot;
@@ -52,13 +62,16 @@ namespace TrainIdle.Game
 
         /// <summary>Flags that should light the rail badge / map marker (free wagon slots are only a hint).</summary>
         public static bool IsUrgent(TrainAttention flags) =>
-            (flags & (TrainAttention.NoRoute | TrainAttention.Overloaded | TrainAttention.HoldClogged)) != 0;
+            (flags & (TrainAttention.NoRoute | TrainAttention.Overloaded | TrainAttention.HoldClogged | TrainAttention.RunningHot | TrainAttention.TooSlow)) != 0;
 
         public static string Describe(TrainAttention flags)
         {
             if (flags == TrainAttention.None) return "";
             List<string> parts = new List<string>();
             if ((flags & TrainAttention.NoRoute) != 0) parts.Add("no route");
+            if ((flags & TrainAttention.BrokenDown) != 0) parts.Add("broke down");
+            if ((flags & TrainAttention.RunningHot) != 0) parts.Add("runs hot, slow down");
+            if ((flags & TrainAttention.TooSlow) != 0) parts.Add("too slow, passengers are bored");
             if ((flags & TrainAttention.LineTooLong) != 0) parts.Add("worn out before it can rest");
             if ((flags & TrainAttention.Overloaded) != 0) parts.Add("overloaded");
             if ((flags & TrainAttention.HoldClogged) != 0) parts.Add("materials in hold");

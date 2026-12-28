@@ -170,7 +170,7 @@ namespace TrainIdle.EditorTools
             rt.anchorMax = new Vector2(0f, 0f);
             rt.pivot = new Vector2(0.5f, 0f);
             rt.anchoredPosition = new Vector2(580f, 56f);
-            rt.sizeDelta = new Vector2(248f, 112f);
+            rt.sizeDelta = new Vector2(261f, 93f);
 
             UnityEngine.UI.Image bldg = UiBuilder.CreatePanel("BuildingSprite", rt, Color.white,
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, raycastTarget: false, sprite: sprites.StationDepot);

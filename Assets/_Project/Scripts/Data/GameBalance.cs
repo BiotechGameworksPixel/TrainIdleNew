@@ -84,6 +84,40 @@ namespace TrainIdle.Data
         [Tooltip("UI only: below this condition a train is shown as 'worn' (warning colours).")]
         [Range(0.05f, 0.99f)] public float wornThreshold = 0.75f;
 
+        [Header("Driving by hand (the console's levers)")]
+        [Tooltip("Speed with the speed lever at the bottom (0.5 = half the normal speed). The middle is always the normal speed.")]
+        [Range(0.05f, 1f)] public float slowestSpeed = 0.5f;
+        [Tooltip("Speed with the speed lever at the top (1.5 = half as fast again).")]
+        [Range(1f, 3f)] public float fastestSpeed = 1.5f;
+        [Tooltip("How much speed the brake takes away when it is pulled all the way (0.75 = 75% slower). It never stops the train.")]
+        [Range(0f, 0.95f)] public float brakeStrength = 0.75f;
+        [Tooltip("Wear per distance = speed to the power of this (1.5: 150% speed wears 1.8x as fast, 75% speed only 0.65x). Rests grow with the square of the wear.")]
+        [Range(0f, 4f)] public float speedWearExponent = 1.5f;
+        [Tooltip("Above this speed the engine gets hot (1.25 = the upper half of the way to 150%).")]
+        [Min(1f)] public float hotAboveSpeed = 1.25f;
+        [Tooltip("Minutes of driving at the fastest speed until the train breaks down; a bit slower takes longer. 0 = trains never break down.")]
+        [Min(0f)] public float minutesToBreakdown = 15f;
+        [Tooltip("Minutes until a hot engine is cool again, once the speed lever is out of the red.")]
+        [Min(0.1f)] public float minutesToCoolDown = 10f;
+        [Tooltip("Seconds a broken-down train stands on the track before it drives back, empty, to the first station of its line.")]
+        [Min(0f)] public float breakdownStopSeconds = 60f;
+        [Tooltip("Below this speed passengers get bored and freight comes late (0.75 = 75% of the normal speed). Wear doesn't count, only the levers.")]
+        [Range(0f, 1f)] public float slowBelowSpeed = 0.75f;
+        [Tooltip("Minutes of going too slow before anybody minds: time for a picture.")]
+        [Min(0f)] public float slowPatienceMinutes = 2f;
+        [Tooltip("Minutes of going too slow until the losses below are complete.")]
+        [Min(0f)] public float slowFullMinutes = 12f;
+        [Tooltip("Bored passengers pay this much less.")]
+        [Range(0f, 1f)] public float boredFareLoss = 0.3f;
+        [Tooltip("And this share of them doesn't come any more.")]
+        [Range(0f, 1f)] public float boredPassengerLoss = 0.4f;
+        [Tooltip("Ordinary freight loses this much of its value when it comes late.")]
+        [Range(0f, 1f)] public float lateFreightLoss = 0.1f;
+        [Tooltip("Delicate freight goes bad and loses this much.")]
+        [Range(0f, 1f)] public float spoiledFreightLoss = 0.9f;
+        [Tooltip("Freight for towns whose need for careful handling is at least this is delicate (ordinary town 0.5, all the way to Careful 2).")]
+        [Min(0f)] public float delicateCareNeed = 1f;
+
         [Header("Rest at the end of the line")]
         [Tooltip("Minutes a locomotive rests when it arrives at 40% condition. Twice as worn = four times as long, so 70% needs a quarter of this. " +
                  "Locomotives with their own Rest Minutes use those. 0 = no resting, a worn train stays worn.")]
@@ -102,6 +136,15 @@ namespace TrainIdle.Data
         [Min(0f)] public float stationBonusMax = 0.6f;
         [Tooltip("How much of what is still missing to that each station after the second adds (0.35: 3 stations +21%, 4 +35%, 5 +44%).")]
         [Range(0f, 1f)] public float stationBonusStep = 0.35f;
+
+        [Header("Busy towns")]
+        [Tooltip("Traffic points every line brings, split into passengers and freight by its wagons and over its stops by how often it calls there. " +
+                 "A two-town line with as many passenger as cargo wagons brings 0.5 of each to both towns.")]
+        [Min(0f)] public float trafficPerLine = 2f;
+        [Tooltip("This many points of passengers, and as many of freight, are paid in full at a town.")]
+        [Min(0f)] public float townFreeTraffic = 1f;
+        [Tooltip("Above that, pay there is divided by 1 + this × the extra points (0.5: one point too many = 33% less). 0 = towns are never busy.")]
+        [Min(0f)] public float busyTownPenalty = 0.5f;
 
         [Header("Check-Up (a paid boost)")]
         [Tooltip("Minutes of driving a check-up lasts.")]

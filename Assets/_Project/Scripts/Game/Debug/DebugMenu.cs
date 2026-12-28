@@ -17,11 +17,12 @@ namespace TrainIdle.Game
     /// levels, free locomotives), World (town levels, region welfare, new-line bonus, locks), Progress (manager XP,
     /// research, contracts), Events (pickups, travel events, parallax events, station birds, notifications),
     /// Save (save, reload, backup / restore, wipe and start fresh, open folder, reset settings) and View (menu size,
-    /// stats HUD, widget mode). Creates itself; nothing to place in the scene.
+    /// stats HUD, station height, widget mode) and Sky (hours, moon, weather, a tour through everything, what comes next).
+    /// Creates itself; nothing to place in the scene.
     /// </summary>
     public sealed class DebugMenu : MonoBehaviour
     {
-        private enum Tab { Game, Money, Trains, World, Progress, Events, Save, View }
+        private enum Tab { Game, Money, Trains, World, Progress, Events, Save, View, Sky }
 
         public static DebugMenu Instance { get; private set; }
         public static bool IsOpen => Instance != null && Instance.open;
@@ -32,11 +33,11 @@ namespace TrainIdle.Game
         /// <summary>Open or close the menu from code (tests, other tools).</summary>
         public static void SetOpen(bool value) { if (Instance != null) Instance.open = value; }
 
-        /// <summary>Tab shown: 0 Game, 1 Money, 2 Trains, 3 World, 4 Progress, 5 Events, 6 Save, 7 View.</summary>
+        /// <summary>Tab shown: 0 Game, 1 Money, 2 Trains, 3 World, 4 Progress, 5 Events, 6 Save, 7 View, 8 Sky.</summary>
         public static int CurrentTab
         {
             get => Instance != null ? (int)Instance.tab : 0;
-            set { if (Instance != null) { Instance.tab = (Tab)Mathf.Clamp(value, 0, 7); Instance.scroll = Vector2.zero; } }
+            set { if (Instance != null) { Instance.tab = (Tab)Mathf.Clamp(value, 0, 8); Instance.scroll = Vector2.zero; } }
         }
 
         /// <summary>Exceptions caught while drawing a tab since start (a tab that throws shows the error inline too).</summary>
@@ -73,7 +74,7 @@ namespace TrainIdle.Game
             Instance = this;
             scale = PlayerPrefs.GetFloat(PrefScale, 1f);
             showHud = PlayerPrefs.GetInt(PrefHud, 0) == 1;
-            tab = (Tab)Mathf.Clamp(PlayerPrefs.GetInt(PrefTab, 0), 0, 7);
+            tab = (Tab)Mathf.Clamp(PlayerPrefs.GetInt(PrefTab, 0), 0, 8);
             DesktopWidgetWindow.ExtraInteractive = IsOverMenu;
         }
 
@@ -101,6 +102,7 @@ namespace TrainIdle.Game
             f1WasDown = down;
 #endif
             if (pressed) open = !open;
+            StepSky();
             if (open && DesktopWidgetWindow.Instance != null) DesktopWidgetWindow.Instance.NoteActivity();
         }
 
@@ -125,13 +127,14 @@ namespace TrainIdle.Game
 
         private void OnGUI()
         {
-            if (!open && !showHud) return;
+            if (!open && !showHud && !touring) return;
             EnsureStyles();
             float s = Scale;
             Matrix4x4 old = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1f));
             GameContext ctx = GameContext.Current;
             if (showHud && ctx != null) DrawHud(ctx);
+            if (touring && tourStep >= 0 && tourStep < Tour.Length) GUI.Box(new Rect(8f, showHud ? 36f : 8f, 520f, 24f), $"Sky {tourStep + 1} of {Tour.Length}: {Tour[tourStep].label}  (stop: F1 ▸ Sky)", statusStyle);
             if (open)
             {
                 window.width = Mathf.Clamp(window.width, 420f, Screen.width / s);
@@ -165,16 +168,14 @@ namespace TrainIdle.Game
         private void DrawWindow(int id)
         {
             GameContext ctx = GameContext.Current;
-            GUILayout.BeginHorizontal();
             string[] names = Enum.GetNames(typeof(Tab));
-            int nt = GUILayout.Toolbar((int)tab, names, GUILayout.Height(24f));
+            int nt = GUILayout.SelectionGrid((int)tab, names, 5, GUILayout.Height(50f)); // two rows, so none is cut off
             if (nt != (int)tab) { tab = (Tab)nt; PlayerPrefs.SetInt(PrefTab, nt); scroll = Vector2.zero; }
-            GUILayout.EndHorizontal();
 
             if (Time.unscaledTime < statusUntil && !string.IsNullOrEmpty(status)) GUILayout.Box(status, statusStyle);
 
             scroll = GUILayout.BeginScrollView(scroll);
-            if (ctx == null && tab != Tab.View)
+            if (ctx == null && tab != Tab.View && tab != Tab.Sky)
             {
                 GUILayout.Label("No game running (GameContext is empty). Enter Play mode from the Bootstrap scene.", small);
             }
@@ -192,6 +193,7 @@ namespace TrainIdle.Game
                         case Tab.Events: EventsTab(ctx); break;
                         case Tab.Save: SaveTab(ctx); break;
                         case Tab.View: ViewTab(); break;
+                        case Tab.Sky: SkyTab(); break;
                     }
                 }
                 catch (ExitGUIException) { throw; }
@@ -330,6 +332,18 @@ namespace TrainIdle.Game
             if (B("Halfway") && !train.docked) { var p = fleet.GetCurrentProfile(train); train.segmentTime = p.TimeAtPosition(p.Distance * 0.5d); Say("Jumped to halfway"); }
             GUILayout.EndHorizontal();
             if (B("Shudder now (vibration test)")) { foreach (BottomStripWorldView v in FindObjectsByType<BottomStripWorldView>(FindObjectsSortMode.None)) v.TriggerShudder(); Say("Shudder"); }
+
+            H("Driving", header);
+            GUILayout.Label($"speed {FleetManager.Drive(train) * 100d:0}% · lever {fleet.LeverSpeed(train.speedLever) * 100f:0}% · brake {train.brake * 100f:0}% · engine {train.engineHeat * 100d:0}% hot · bored {fleet.GetBoredom(train) * 100d:0}% · slow this trip {train.freightSlowSeconds:0}s");
+            GUILayout.BeginHorizontal();
+            if (B("Engine 69% hot")) { train.engineHeat = FleetManager.HotWarning - 0.01d; Say("Engine almost too hot: drive at full speed for the warning"); }
+            if (B("Engine 99% hot")) { train.engineHeat = 0.99d; Say("Drive at full speed: it breaks down in seconds"); }
+            if (B("Break down now") && !train.docked) { fleet.BreakDown(train); Say("Broke down"); }
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            if (B("Passengers bored")) { train.slowSeconds = train.freightSlowSeconds = 60d * (fleet.Balance != null ? fleet.Balance.slowFullMinutes : 12f); Say("Bored passengers, late freight"); }
+            if (B("All forgiven")) { train.slowSeconds = train.freightSlowSeconds = train.engineHeat = 0d; Say("Engine cool, everybody happy"); }
+            GUILayout.EndHorizontal();
 
             H("Condition & levels", header);
             GUILayout.BeginHorizontal();
@@ -617,6 +631,18 @@ namespace TrainIdle.Game
             }
             GUILayout.EndHorizontal();
 
+            H("Stations and pickups: height (only to try, not saved)", header);
+            UI.BottomStripWorldView strip = FindFirstObjectByType<UI.BottomStripWorldView>();
+            if (strip == null) GUILayout.Label("No train strip.", small);
+            else
+            {
+                float y = UI.BottomStripWorldView.StationHeightTest ?? strip.StationHeight;
+                Slide("Height", y, 0f, 90f, x => UI.BottomStripWorldView.StationHeightTest = Mathf.Round(x), $"{y:0} px");
+                GUILayout.BeginHorizontal();
+                if (B($"On the ground ({strip.StationHeight:0} px)")) { UI.BottomStripWorldView.StationHeightTest = null; Say("Stations follow the ground"); }
+                GUILayout.EndHorizontal();
+            }
+
             H("Widget window", header);
             DesktopWidgetWindow dw = DesktopWidgetWindow.Instance;
             if (dw == null) { GUILayout.Label("No desktop widget window.", small); return; }
@@ -627,6 +653,215 @@ namespace TrainIdle.Game
             if (B("Toggle always on top")) dw.ToggleAlwaysOnTop();
             GUILayout.EndHorizontal();
         }
+
+        // ------------------------------------------------------------------ Sky
+
+        private SkyView skyView;
+
+        private bool ownMix;
+
+        private void SkyTab()
+        {
+            if (skyView == null) skyView = FindFirstObjectByType<SkyView>();
+            if (skyView == null || skyView.Def == null) { GUILayout.Label("No Sky View on the strip.", small); return; }
+            SkyDef def = skyView.Def;
+            WidgetSettings ws = WidgetSettingsStore.Current;
+
+            H("Now", header);
+            GUILayout.Label($"{Clock(skyView.Hour)} · {skyView.Weather} · {SkyClock.MoonName(skyView.Moon)}{(skyView.IsOn ? "" : " · THE SKY IS OFF")}");
+            GUILayout.BeginHorizontal();
+            if (B(touring ? "Stop the tour" : "Show me everything (a tour)")) { if (touring) EndTour(); else StartTour(); }
+            if (B("Back to the game's own sky")) { EndTour(); ownMix = false; SkyTest.FollowTheClock(); Say("The sky follows the clock again"); }
+            GUILayout.EndHorizontal();
+            bool off = GUILayout.Toggle(SkyTest.Off, " Show the background as painted, to compare");
+            if (off != SkyTest.Off) SkyTest.Off = off;
+
+            H("Time of day", header);
+            Pick(4, new[] { ("Dawn", 5.4f), ("Sunrise", 6.6f), ("Morning", 9f), ("Noon", 12.5f), ("Golden hour", 18f), ("Sunset", 19.1f), ("Dusk", 20f), ("Night", 23.5f) },
+                x => SkyTest.Speed <= 0f && Mathf.Abs(SkyTest.Hour - x) < 0.02f, (label, x) => { SkyTest.Hour = x; SkyTest.Speed = 0f; Say(label); });
+            Slide("Hour", skyView.Hour, 0f, 23.99f, x => { SkyTest.Hour = x; SkyTest.Speed = 0f; }, Clock(skyView.Hour));
+            Pick(4, new[] { ("Stand still", 0f), ("Day in 2 min", 0.2f), ("Day in 30 s", 0.8f), ("Day in 10 s", 2.4f) },
+                x => SkyTest.Hour >= 0f && Mathf.Abs(SkyTest.Speed - x) < 0.01f, (label, x) => { SkyTest.Hour = skyView.Hour; SkyTest.Speed = x; Say(label); });
+
+            H("Moon", header);
+            (string, float)[] moons = new (string, float)[8];
+            for (int i = 0; i < 8; i++) moons[i] = (SkyClock.MoonName(i / 8f), i / 8f);
+            Pick(4, moons, x => Mathf.Abs(SkyTest.Moon - x) < 0.01f, (label, x) => { SkyTest.Moon = x; if (!Dark(skyView.Hour)) { SkyTest.Hour = 23.5f; SkyTest.Speed = 0f; } Say(label); });
+
+            H("Weather", header);
+            List<(string, float)> kinds = new List<(string, float)>();
+            foreach (WeatherKind k in Enum.GetValues(typeof(WeatherKind))) kinds.Add((k.ToString(), (float)k));
+            Pick(4, kinds, x => !SkyTest.Mix.HasValue && SkyTest.Weather == (WeatherKind)x, (label, x) => { SkyTest.Weather = (WeatherKind)x; SkyTest.Mix = null; ownMix = false; Say("Weather: " + label); });
+            Pick(3, new[] { ("Comes at once", 0f), ("Comes in 10 s", 10f), ($"Like in the game ({def.changeSeconds:0} s)", def.changeSeconds) },
+                x => Mathf.Approximately(SkyTest.ChangeSeconds, x), (label, x) => SkyTest.ChangeSeconds = x);
+            GUILayout.BeginHorizontal();
+            if (B("Lightning")) { SkyTest.Lightning = true; Say(ws.reduceMotion ? "Reduce motion is on (Settings ▸ Look): no lightning" : "Lightning"); }
+            if (B("Rain, then a rainbow")) { SkyTest.Mix = null; ownMix = false; SkyTest.Rainbow = -1f; if (Dark(skyView.Hour)) SkyTest.Hour = 10f; SkyTest.Weather = WeatherKind.Rain; clearAt = Time.unscaledTime + 8f; Say("Rain for 8 seconds, then the sun comes out"); }
+            if (B("Clear up")) { SkyTest.Mix = null; ownMix = false; SkyTest.Weather = WeatherKind.Clear; Say("Snow melts and puddles dry"); }
+            GUILayout.EndHorizontal();
+
+            bool own = GUILayout.Toggle(ownMix, " Mix my own weather");
+            if (own != ownMix) { ownMix = own; SkyTest.Mix = own ? skyView.Mix : (WeatherMix?)null; }
+            if (ownMix)
+            {
+                WeatherMix m = SkyTest.Mix ?? skyView.Mix;
+                Slide("Clouds", m.cover, 0f, 1f, x => m.cover = x);
+                Slide("Rain", m.rain, 0f, 1f, x => m.rain = x);
+                Slide("Snow", m.snow, 0f, 1f, x => m.snow = x);
+                Slide("Fog", m.fog, 0f, 1f, x => m.fog = x);
+                Slide("Wind", m.wind, -1f, 1f, x => m.wind = x);
+                Slide("Leaves", m.leaves, 0f, 1f, x => m.leaves = x);
+                SkyTest.Mix = m;
+            }
+
+            H("On the land and in the sky", header);
+            Hold("Puddles", ref SkyTest.Wet, skyView.Ground.Wet);
+            Hold("Snow on land", ref SkyTest.White, skyView.Ground.White);
+            Hold("Rainbow", ref SkyTest.Rainbow, skyView.Ground.Rainbow);
+            Hold("North. lights", ref SkyTest.Aurora, 0f);
+            GUILayout.BeginHorizontal();
+            SkyTest.NoCloudShadows = !GUILayout.Toggle(!SkyTest.NoCloudShadows, " Cloud shadows on the hills");
+            SkyTest.NoGroundShadows = !GUILayout.Toggle(!SkyTest.NoGroundShadows, " Shadows of train and trees");
+            GUILayout.EndHorizontal();
+
+            H("The game's own weather", header);
+            string coming = "";
+            for (int i = 1; i <= 4; i++) { WeatherKind k = skyView.Coming(i, out double minutes); coming += $"{(i > 1 ? ", " : "")}{k} in {minutes:0} min"; }
+            GUILayout.Label($"Coming up: {coming}", small);
+            GUILayout.BeginHorizontal();
+            if (B("Skip to the next one")) { skyView.Coming(1, out double wait); Ahead(wait + 0.02d); }
+            if (B("Skip 5 min")) Ahead(5d);
+            if (B("Skip a day and night")) Ahead(ws.dayMinutes);
+            GUILayout.EndHorizontal();
+            if (SkyTest.Ahead > 0d) GUILayout.Label($"The sky is {SkyTest.Ahead:0} min ahead of the clock.", small);
+            Pick(6, new[] { ("Train's", 0f), ("Temperate", (float)Biome.Temperate), ("Cold", (float)Biome.Cold), ("Hot", (float)Biome.Hot), ("Mountain", (float)Biome.Mountain), ("Coastal", (float)Biome.Coastal) },
+                x => (float)(SkyTest.Climate ?? Biome.None) == x, (label, x) => { SkyTest.Climate = x > 0f ? (Biome)x : (Biome?)null; SkyTest.Weather = null; SkyTest.Mix = null; ownMix = false; Say("Climate: " + label); });
+
+            H("The player's settings (Settings ▸ Look, saved)", header);
+            List<(string, float)> days = new List<(string, float)>();
+            foreach (DayCycle d in Enum.GetValues(typeof(DayCycle))) days.Add((UI.SettingsPanel.DayText(d), (float)d));
+            Pick(6, days, x => ws.dayCycle == (DayCycle)x, (label, x) => { WidgetSettingsStore.Edit(st => st.dayCycle = (DayCycle)x); SkyTest.Hour = SkyTest.Moon = -1f; SkyTest.Speed = 0f; Say("Day and night: " + label); });
+            List<(string, float)> levels = new List<(string, float)>();
+            foreach (WeatherLevel l in Enum.GetValues(typeof(WeatherLevel))) levels.Add(("Weather: " + l, (float)l));
+            Pick(3, levels, x => ws.weather == (WeatherLevel)x, (label, x) => { WidgetSettingsStore.Edit(st => st.weather = (WeatherLevel)x); SkyTest.Weather = null; SkyTest.Mix = null; ownMix = false; Say(label); });
+            Slide("Density", ws.weatherDensity, 25f, 150f, x => WidgetSettingsStore.Edit(st => st.weatherDensity = Mathf.RoundToInt(x / 25f) * 25), $"{ws.weatherDensity}%");
+            bool still = GUILayout.Toggle(ws.reduceMotion, " Reduce motion (no lightning, less wind)");
+            if (still != ws.reduceMotion) WidgetSettingsStore.Edit(st => st.reduceMotion = still);
+            GUILayout.Label("Colours and chances: TrainIdle ▸ Art ▸ Sky And Weather (changes show here right away).", small);
+        }
+
+        private static bool Dark(float hour) => hour < 5f || hour > 20.4f;
+
+        private void Ahead(double minutes)
+        {
+            SkyTest.FollowSky();
+            ownMix = false;
+            SkyTest.Ahead += minutes;
+            Say($"{minutes:0} min later");
+        }
+
+        /// <summary>Buttons in rows; the one in use is pressed in.</summary>
+        private static void Pick(int perRow, IReadOnlyList<(string label, float value)> choices, Func<float, bool> isOn, Action<string, float> choose)
+        {
+            for (int i = 0; i < choices.Count; i++)
+            {
+                if (i % perRow == 0) GUILayout.BeginHorizontal();
+                bool on = isOn(choices[i].value);
+                if (GUILayout.Toggle(on, choices[i].label, GUI.skin.button) != on) choose(choices[i].label, choices[i].value);
+                if (i % perRow == perRow - 1 || i == choices.Count - 1) GUILayout.EndHorizontal();
+            }
+        }
+
+        private static void Slide(string label, float value, float low, float high, Action<float> set, string shown = null)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(label, GUILayout.Width(90f));
+            float v = GUILayout.HorizontalSlider(value, low, high);
+            GUILayout.Label(shown ?? v.ToString("0.00"), GUILayout.Width(44f));
+            GUILayout.EndHorizontal();
+            if (Mathf.Abs(v - value) > 0.002f) set(v);
+        }
+
+        /// <summary>A slider that holds a value; "Auto" gives it back to the weather.</summary>
+        private static void Hold(string label, ref float held, float now)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(label, GUILayout.Width(90f));
+            float value = held >= 0f ? held : now, v = GUILayout.HorizontalSlider(value, 0f, 1f);
+            if (Mathf.Abs(v - value) > 0.002f) held = v;
+            if (GUILayout.Toggle(held < 0f, "Auto", GUI.skin.button, GUILayout.Width(50f)) && held >= 0f) held = -1f;
+            GUILayout.EndHorizontal();
+        }
+
+        // A tour through everything, one after the other. Also shown while the menu is closed.
+        private const float TourSeconds = 5f;
+        private bool touring;
+        private int tourStep;
+        private float tourNext, clearAt;
+
+        private static readonly (string label, float hour, WeatherKind weather, float moon, float wet, float white, float rainbow, float aurora)[] Tour =
+        {
+            ("Dawn", 5.4f, WeatherKind.Fair, 0.5f, 0f, 0f, 0f, 0f),
+            ("Sunrise", 6.6f, WeatherKind.Clear, 0.5f, 0f, 0f, 0f, 0f),
+            ("Morning fog", 7.2f, WeatherKind.Fog, 0.5f, 0f, 0f, 0f, 0f),
+            ("Clear day", 11f, WeatherKind.Clear, 0.5f, 0f, 0f, 0f, 0f),
+            ("Fair, shadows of clouds on the hills", 12.5f, WeatherKind.Fair, 0.5f, 0f, 0f, 0f, 0f),
+            ("Cloudy", 13f, WeatherKind.Cloudy, 0.5f, 0f, 0f, 0f, 0f),
+            ("Windy", 14f, WeatherKind.Windy, 0.5f, 0f, 0f, 0f, 0f),
+            ("Rain", 15f, WeatherKind.Rain, 0.5f, 1f, 0f, 0f, 0f),
+            ("Storm", 15.5f, WeatherKind.Storm, 0.5f, 1f, 0f, 0f, 0f),
+            ("A rainbow after the rain", 16.4f, WeatherKind.Fair, 0.5f, 0.8f, 0f, 1f, 0f),
+            ("Golden hour", 18f, WeatherKind.Clear, 0.5f, 0f, 0f, 0f, 0f),
+            ("Sunset", 19.1f, WeatherKind.Fair, 0.5f, 0f, 0f, 0f, 0f),
+            ("Dusk", 20f, WeatherKind.Clear, 0.125f, 0f, 0f, 0f, 0f),
+            ("Night with a new moon", 23f, WeatherKind.Clear, 0f, 0f, 0f, 0f, 0f),
+            ("Waxing crescent", 23f, WeatherKind.Clear, 0.125f, 0f, 0f, 0f, 0f),
+            ("First quarter", 23f, WeatherKind.Clear, 0.25f, 0f, 0f, 0f, 0f),
+            ("Waxing gibbous", 23f, WeatherKind.Clear, 0.375f, 0f, 0f, 0f, 0f),
+            ("Full moon", 23f, WeatherKind.Clear, 0.5f, 0f, 0f, 0f, 0f),
+            ("Waning gibbous", 23f, WeatherKind.Clear, 0.625f, 0f, 0f, 0f, 0f),
+            ("Last quarter", 23f, WeatherKind.Clear, 0.75f, 0f, 0f, 0f, 0f),
+            ("Waning crescent", 23f, WeatherKind.Clear, 0.875f, 0f, 0f, 0f, 0f),
+            ("Rain at night", 22.5f, WeatherKind.Rain, 0.5f, 1f, 0f, 0f, 0f),
+            ("Snow", 10f, WeatherKind.Snow, 0.5f, 0f, 0.9f, 0f, 0f),
+            ("Snow in the evening sun", 18f, WeatherKind.Clear, 0.5f, 0f, 0.9f, 0f, 0f),
+            ("Northern lights", 23.5f, WeatherKind.Clear, 0.125f, 0f, 0.9f, 0f, 1f),
+        };
+
+        private void StartTour()
+        {
+            SkyTest.FollowTheClock();
+            ownMix = false;
+            touring = true;
+            tourStep = -1;
+            tourNext = 0f;
+        }
+
+        private void EndTour()
+        {
+            if (!touring) return;
+            touring = false;
+            SkyTest.FollowTheClock();
+            Say("Tour over, the sky follows the clock again");
+        }
+
+        private void StepSky()
+        {
+            if (clearAt > 0f && Time.unscaledTime > clearAt)
+            {
+                clearAt = 0f;
+                if (SkyTest.Weather == WeatherKind.Rain) SkyTest.Weather = WeatherKind.Clear;
+            }
+            if (!touring || Time.unscaledTime < tourNext) return;
+            tourNext = Time.unscaledTime + TourSeconds;
+            if (++tourStep >= Tour.Length) { EndTour(); return; }
+            var t = Tour[tourStep];
+            SkyTest.Hour = t.hour; SkyTest.Speed = 0f; SkyTest.Moon = t.moon; SkyTest.Weather = t.weather; SkyTest.Mix = null; SkyTest.ChangeSeconds = 0f;
+            SkyTest.Wet = t.wet; SkyTest.White = t.white; SkyTest.Rainbow = t.rainbow; SkyTest.Aurora = t.aurora;
+            if (t.weather == WeatherKind.Storm) SkyTest.Lightning = true;
+        }
+
+        private static string Clock(float hour) => $"{(int)hour:00}:{(int)(hour * 60f) % 60:00}";
 
         private static string FormatTime(double s)
         {

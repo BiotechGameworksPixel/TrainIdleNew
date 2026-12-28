@@ -55,6 +55,18 @@ namespace TrainIdle.Tests
         }
 
         [Test]
+        public void Contour_IsALineAllAroundInBothFonts()
+        {
+            foreach ((TMP_FontAsset font, Material contour) in new[] { (Theme.font, Theme.fontContour), (Theme.textFont, Theme.textFontContour) })
+            {
+                Assert.IsNotNull(contour, $"{font.name} has a contour look");
+                Assert.AreEqual(2f, contour.GetFloat("_EdgeMode"), "all around, corners too");
+                Assert.Greater(contour.GetColor("_EdgeColor").grayscale, 0.9f, "white");
+                Assert.AreSame(font.atlasTexture, contour.GetTexture("_MainTex"), "draws the letters of its own font");
+            }
+        }
+
+        [Test]
         public void TitlesAndDescriptions_HaveTheirOwnFont()
         {
             Assert.AreNotSame(Theme.font, Theme.textFont);

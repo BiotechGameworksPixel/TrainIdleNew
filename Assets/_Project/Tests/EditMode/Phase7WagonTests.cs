@@ -275,7 +275,7 @@ namespace TrainIdle.Tests
                 double at0 = ctx.Fleet.CalculateTripIncome(vault, 6000f, dest).ToDouble();
                 Assert.AreEqual(0, ctx.Development.GetStationLevel(dest), "fresh game: town Lv.0");
                 Assert.AreEqual(1f, vault.CargoValueMultiplier(0), 1e-5f);
-                Assert.Greater(vault.CargoValueMultiplier(3), 1.25f, "a full vault pays 10%+ per town level");
+                Assert.Greater(vault.CargoValueMultiplier(3), 1.1f, "a full vault pays 4%+ per town level");
                 Assert.Greater(at0, 0d);
             }
             finally { Shutdown(); }
@@ -289,7 +289,7 @@ namespace TrainIdle.Tests
         private TrainState Build(string loco, string trackId, params string[] wagons)
         {
             TrackDef track = Get<TrackDef>(trackId);
-            TrainState t = new TrainState { id = 9000, name = "probe", locomotiveId = loco };
+            TrainState t = new TrainState { id = 9000, sketchOf = ctx.Fleet.Trains[0].id, name = "probe", locomotiveId = loco };
             foreach (string w in wagons) t.wagons.Add(new WagonState { defId = w });
             t.route.stops.Add(track.StationA.Id);
             t.route.stops.Add(track.StationB.Id);

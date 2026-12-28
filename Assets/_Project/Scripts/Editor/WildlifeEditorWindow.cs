@@ -82,7 +82,7 @@ namespace TrainIdle.EditorTools
         private StationDef Station => stationIndex > 0 && stationIndex <= stations.Count ? stations[stationIndex - 1] : null;
         private StationWildlifeDef Effective => Station != null && Station.WildlifeOverride != null ? Station.WildlifeOverride : settings;
         private bool UsesOwnPerches => Station != null && Station.BirdPerches != null && Station.BirdPerches.Count > 0;
-        private Vector2 BuildingSize => Station != null ? Station.BuildingSize : new Vector2(248f, 112f);
+        private Vector2 BuildingSize => Station != null ? Station.BuildingSize : new Vector2(261f, 93f);
         private Sprite BuildingSprite => Station != null && Station.BuildingSprite != null ? Station.BuildingSprite : defaultBuilding;
 
         /// <summary>The perch list being edited: the station's own ones, or the settings' default ones.</summary>

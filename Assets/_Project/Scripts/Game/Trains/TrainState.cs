@@ -42,7 +42,25 @@ namespace TrainIdle.Game
         public double segmentTime;
         public float legSpeedFactor = 1f;
 
-        // Wear & rest (trains never break down: wear only slows them, down to the Condition Floor, and at the ends of the line they rest)
+        // Driving by hand (FleetManager.Driving.cs)
+        /// <summary>The console's speed lever: −1 slowest, 0 normal, 1 fastest.</summary>
+        public float speedLever;
+        /// <summary>The console's brake, 0..1. Not saved.</summary>
+        [NonSerialized] public float brake;
+        /// <summary>Speed it is driven at now, 1 = normal (0 in older saves: also normal).</summary>
+        public float drive;
+        /// <summary>0 = cool .. 1 = breaks down.</summary>
+        public double engineHeat;
+        /// <summary>Seconds of going too slow that the passengers remember.</summary>
+        public double slowSeconds;
+        /// <summary>Seconds this trip's freight went too slow.</summary>
+        public double freightSlowSeconds;
+        /// <summary>Broke down: empty and on its way back to the first stop, until it gets there.</summary>
+        public bool brokenDown;
+        /// <summary>Seconds it still stands on the track after breaking down.</summary>
+        public double breakdownRemaining;
+
+        // Wear & rest (wear alone never stops a train: it slows it, down to the Condition Floor, and at the ends of the line it rests)
         public double condition = 1d;
         /// <summary>Seconds of rest left (0 = not resting).</summary>
         public double restRemaining;
@@ -64,6 +82,9 @@ namespace TrainIdle.Game
         public BigNumber lifetimeEarnings;
         public BigNumber lastTripIncome;
         public int tripsCompleted;
+
+        /// <summary>For a sketch ("what would it earn?"): the train it stands for, so that one isn't counted twice. 0 = a real train.</summary>
+        [NonSerialized] public int sketchOf;
 
         public bool IsResting => docked && restRemaining > 0d;
     }

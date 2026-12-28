@@ -145,14 +145,21 @@ namespace TrainIdle.Data
         public Material fontEdge;
         [Tooltip("The same font with a dark line all around: text straight on the scenery or the map.")]
         public Material fontOutline;
+        [Tooltip("The same font with a white line all around, one font pixel wide with square corners: window titles and headings.")]
+        public Material fontContour;
         [Tooltip("TextMeshPro font of descriptions, values, hints and messages: a thinner one. Empty = the font above.")]
         public TMP_FontAsset textFont;
         public Material textFontEdge;
         public Material textFontOutline;
+        public Material textFontContour;
         [Tooltip("Normal text: size of one font pixel in art pixels of the kit. 0.67 is exactly 2 screen pixels where the kit has 3.")]
         [Range(0.25f, 2f)] public float textPixel = 2f / 3f;
         [Tooltip("Window titles: size of one font pixel in art pixels. 1 = the same pixels as the kit.")]
         [Range(0.25f, 2f)] public float titlePixel = 1f;
+        [Tooltip("Window titles and headings, inside their white contour.")]
+        public Color textTitle = new Color32(0xA3, 0x4A, 0x16, 0xFF);
+        [Tooltip("Contour round window titles and headings.")]
+        public Color textContour = Color.white;
         [Tooltip("On the paper-coloured surfaces.")]
         public Color textMain = new Color32(0x2E, 0x1E, 0x29, 0xFF);
         public Color textMuted = new Color32(0x40, 0x2D, 0x37, 0xFF);

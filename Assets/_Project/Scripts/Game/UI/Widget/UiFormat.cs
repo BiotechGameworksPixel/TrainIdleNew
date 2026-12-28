@@ -47,6 +47,19 @@ namespace TrainIdle.Game.UI
             return Mathf.Abs(d) < 0.05f ? "fits this train" : $"{(d > 0f ? "+" : "")}{d * 100f:0}% for this train";
         }
 
+        /// <summary>"Busy: passengers -20%, freight -33%", or "" when the town pays in full.</summary>
+        public static string Busy(FleetManager fleet, TownTraffic traffic)
+        {
+            string Less(string who, double points)
+            {
+                double less = 1d - fleet.GetBusyPay(points);
+                return less < 0.005d ? null : $"{who} -{less * 100d:0}%";
+            }
+            string people = Less("passengers", traffic.Passengers), freight = Less("freight", traffic.Freight);
+            if (people == null && freight == null) return "";
+            return "Busy: " + (people == null ? freight : freight == null ? people : $"{people}, {freight}");
+        }
+
         public static string Short(string name) => string.IsNullOrEmpty(name) ? "" : name.Split(' ')[0];
 
         /// <summary>"Welfare 2" -> "W2", "Contract" -> "Quest" for narrow labels.</summary>
@@ -87,10 +100,49 @@ namespace TrainIdle.Game.UI
             if (n == 0) return "No route";
             string At(int stop) => Short(ctx.Network.Name(train.route.stops[Mathf.Clamp(stop, 0, n - 1)]));
             if (train.IsResting) return $"Resting at {At(train.stopIndex)} • {Duration(train.restRemaining)}";
+            if (train.breakdownRemaining > 0d) return $"Broken down • goes back in {Duration(train.breakdownRemaining)}";
+            if (train.brokenDown && train.toStart) return $"Broke down, back to {At(n - 1)} • {Duration(ctx.Fleet.GetSecondsToStart(train))}";
             if (train.toStart) return $"Empty to {At(n - 1)} • {Duration(ctx.Fleet.GetSecondsToStart(train))}";
             if (n < 2) return $"Waits at {At(0)} for a route";
             if (train.docked) return $"At {At(train.stopIndex)} ({train.dockRemaining:0}s)";
             return $"{At(train.stopIndex)} → {At(train.nextStopIndex)} • {Duration(ctx.Fleet.GetSecondsToNextStop(train))}";
+        }
+
+        /// <summary>What the speed lever's place means: "Train 1 drives at 150%: ...".</summary>
+        public static string SpeedAdvice(FleetManager fleet, TrainState train)
+        {
+            float speed = fleet.LeverSpeed(train.speedLever);
+            GameBalance b = fleet.Balance;
+            if (Mathf.Abs(speed - 1f) < 0.005f) return $"{train.name} drives at normal speed.";
+            string text = $"{train.name} drives at {speed * 100f:0}%: wears x{fleet.GetSpeedWear(speed):0.0#}";
+            double left = fleet.SecondsToBreakdown(speed, train.engineHeat);
+            if (!double.IsInfinity(left)) return $"{text} and breaks down after {Duration(left)} of driving.";
+            if (b != null && speed < b.slowBelowSpeed) return $"{text}, but passengers get bored after {Duration(b.slowPatienceMinutes * 60d)}.";
+            return text + ".";
+        }
+
+        public static string BrakeAdvice(FleetManager fleet, TrainState train)
+        {
+            if (train.brake <= 0f) return $"{train.name}: brake off.";
+            float speed = fleet.WantedDrive(train);
+            GameBalance b = fleet.Balance;
+            string text = $"{train.name} brakes to {speed * 100f:0}% speed";
+            return b != null && speed < b.slowBelowSpeed ? $"{text}. Nobody minds for {Duration(b.slowPatienceMinutes * 60d)}." : text + ".";
+        }
+
+        /// <summary>"Lever 130% · engine 45% hot · fares -20% · freight -5%"; empty when all is normal.</summary>
+        public static string Driving(FleetManager fleet, TrainState train)
+        {
+            StringBuilder sb = new StringBuilder();
+            void Add(string part) { if (sb.Length > 0) sb.Append(" · "); sb.Append(part); }
+            float lever = fleet.LeverSpeed(train.speedLever);
+            if (Mathf.Abs(lever - 1f) >= 0.005f) Add($"Lever {lever * 100f:0}%");
+            if (train.brake > 0f) Add("brake on");
+            if (train.engineHeat >= 0.01d) Add($"engine {train.engineHeat * 100d:0}% hot");
+            (double fares, double freight) = fleet.GetSlowShares(train);
+            if (fares < 0.995d) Add($"bored passengers -{(1d - fares) * 100d:0}%");
+            if (freight < 0.995d) Add($"{(freight < 0.89d ? "spoiled" : "late")} freight -{(1d - freight) * 100d:0}%");
+            return sb.ToString();
         }
 
         /// <summary>After a route change: "Train 1 starts its new line." or that it has to get to the first stop before that.</summary>
@@ -98,7 +150,7 @@ namespace TrainIdle.Game.UI
             ? $"{train.name} drives to {ctx.Network.Name(train.nextRoute.stops[0])} first, the new line starts there in {Duration(ctx.Fleet.GetSecondsToStart(train))}."
             : $"{train.name} starts its new line.";
 
-        /// <summary>"Round 41m 20s · rests 12% · 4 stations +35%".</summary>
+        /// <summary>"Round 41m 20s · rests 12% · 4 stations +35% · busy towns -18%".</summary>
         public static string Line(LineEstimate line)
         {
             if (!line.IsValid) return "";
@@ -106,6 +158,7 @@ namespace TrainIdle.Game.UI
             if (line.RestShare >= 0.005d) sb.Append($" · rests {line.RestShare * 100d:0}%");
             sb.Append($" · {line.Stations} stations");
             if (line.StationBonus >= 0.005d) sb.Append($" +{line.StationBonus * 100d:0}%");
+            if (line.BusyLoss >= 0.005d) sb.Append($" · busy towns -{line.BusyLoss * 100d:0}%");
             return sb.ToString();
         }
 

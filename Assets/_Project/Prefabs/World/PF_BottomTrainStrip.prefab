@@ -1901,7 +1901,7 @@ Canvas:
   m_OverridePixelPerfect: 1
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 1
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -2703,7 +2703,7 @@ Canvas:
   m_OverridePixelPerfect: 1
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 1
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -3370,6 +3370,7 @@ GameObject:
   - component: {fileID: 1773163331030706973}
   - component: {fileID: 7834373760340934318}
   - component: {fileID: 8847679238665753764}
+  - component: {fileID: 5882085770701392129}
   m_Layer: 0
   m_Name: PF_BottomTrainStrip
   m_TagString: Untagged
@@ -3510,6 +3511,7 @@ MonoBehaviour:
   trainRestingPosition: {x: 640, y: 59}
   bobAmplitude: 2
   dockedStationX: 580
+  stationLift: 0
   centreTrain: 1
   centreOffset: 0
   coveredLeft: 72.5
@@ -3532,6 +3534,19 @@ MonoBehaviour:
   townUpToastColor: {r: 0.98, g: 0.86, b: 0.36, a: 1}
   welfareUpToastColor: {r: 0.48, g: 0.88, b: 1, a: 1}
   salvageToastColor: {r: 1, g: 0.82, b: 0.32, a: 1}
+--- !u!114 &5882085770701392129
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6558267138849403542}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70b95351025b2a04892a11ea8065ed4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TrainIdle.Game::TrainIdle.Game.UI.SkyView
+  def: {fileID: 11400000, guid: 768018797e08b5b44a1cbc05b8befb6d, type: 2}
 --- !u!1 &6822514933911597338
 GameObject:
   m_ObjectHideFlags: 0
@@ -3777,7 +3792,7 @@ Canvas:
   m_OverridePixelPerfect: 1
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 1
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -4169,7 +4184,7 @@ Canvas:
   m_OverridePixelPerfect: 1
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 1
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -4361,7 +4376,7 @@ Canvas:
   m_OverridePixelPerfect: 1
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 1
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -4709,7 +4724,7 @@ Canvas:
   m_OverridePixelPerfect: 1
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 1
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -5327,7 +5342,7 @@ Canvas:
   m_OverridePixelPerfect: 1
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 1
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -5762,11 +5777,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1857819720250741483, guid: 294e364d2b76dfc42b229a47caf66788, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 248
+      value: 261
       objectReference: {fileID: 0}
     - target: {fileID: 1857819720250741483, guid: 294e364d2b76dfc42b229a47caf66788, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 112
+      value: 93
       objectReference: {fileID: 0}
     - target: {fileID: 1857819720250741483, guid: 294e364d2b76dfc42b229a47caf66788, type: 3}
       propertyPath: m_LocalPosition.x
@@ -5802,7 +5817,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1857819720250741483, guid: 294e364d2b76dfc42b229a47caf66788, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 56
+      value: 31
       objectReference: {fileID: 0}
     - target: {fileID: 1857819720250741483, guid: 294e364d2b76dfc42b229a47caf66788, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -5891,7 +5906,7 @@ Canvas:
   m_OverridePixelPerfect: 1
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 1
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -6099,7 +6114,7 @@ Canvas:
   m_OverridePixelPerfect: 1
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 1
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0

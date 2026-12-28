@@ -107,11 +107,15 @@ MonoBehaviour:
   font: {fileID: 11400000, guid: e86ee8200f9ed054dba7532925679ae0, type: 2}
   fontEdge: {fileID: 2100000, guid: 062e5a46b71ea794b977c4140d8c94fa, type: 2}
   fontOutline: {fileID: 2100000, guid: 3c7482ed70599a34e8dd4765c9175b12, type: 2}
+  fontContour: {fileID: 2100000, guid: d0794b9252254f24fb3e2637d51ae1a5, type: 2}
   textFont: {fileID: 11400000, guid: 0c4b4f0805932d54b88b9c990e3eb56f, type: 2}
   textFontEdge: {fileID: 2100000, guid: 1a5896a9998139a4fb0bb37b9f0b6953, type: 2}
   textFontOutline: {fileID: 2100000, guid: 3e6b7c0fe0fed0646990f424913ce9b0, type: 2}
+  textFontContour: {fileID: 2100000, guid: c97a01ff5f8d27242940a4950d254c79, type: 2}
   textPixel: 0.6666667
   titlePixel: 1
+  textTitle: {r: 0.6392157, g: 0.2901961, b: 0.08627451, a: 1}
+  textContour: {r: 1, g: 1, b: 1, a: 1}
   textMain: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
   textMuted: {r: 0.2509804, g: 0.1764706, b: 0.21568628, a: 1}
   textAccent: {r: 0.41568628, g: 0.16470589, b: 0.07058824, a: 1}

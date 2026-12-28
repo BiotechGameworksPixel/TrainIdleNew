@@ -25,14 +25,16 @@ flowchart LR
 ## Progression Pacing Targets
 These targets drive every balance decision. Check them with the Economy & Curve Simulator and the automated pacing test (see P3.5).
 
-| Stage | Target time (active play) | Notes |
+*Decided 2026-12-28:* tiers are timed in **open hours**: only the time the widget is open counts. A tier lasts from its first locomotive to the first one of the next tier. The playtest bot reports this clock ("Tiers in open hours").
+
+| Stage | Target (open hours) | Measured 2026-12-28 (Widget bot) |
 |---|---|---|
-| Tier 0 (tutorial set) | A couple of minutes | Maxed inside the tutorial; teaches the upgrade wall |
-| Tier 1 | Easy (exception) | Short, still welcoming |
-| Tier 2 | At least 45 min | |
-| Tier 3 | ~1–2 h | |
-| Tier 4 | ~3–4 h | |
-| Later tiers | grows to a max of ~6–8 h per tier | |
+| Tier 0 (tutorial set) | 10 min | 2.7 h |
+| Tier 1 | 1 h | 3.3 h |
+| Tier 2 | 3 h | 11.3 h |
+| Tier 3 | 6 h | 18.7 h |
+| Tier 4 | 8 h | not finished in 14 days |
+| Later tiers | at most 8 h each | |
 
 - The curve is slightly exponential, offset by the player running more train lines over time.
 - Idle/offline play always makes progress; active play is faster but never required.
@@ -83,7 +85,7 @@ Shared cargo weight, auto-restock, +10% overload and jettison, trackside pickups
 
 Findings from the 2026-11-05 playtest: an active player maxed the Tier 1 set in **2 minutes** with nothing left to spend on; a hands-off train **stopped for good after 4.4 minutes**; materials piled up (~840) with no use.
 
-**Maintenance rework (no more breakdowns)**
+**Maintenance rework (no more breakdowns)** *(since 2026-12-28 a train can break down again, but only from driving at full speed for too long)*
 - Remove the breakdown halt. Trains never stop because of wear.
 - Speed penalty: **0.5% slower per 1% condition lost** (60% condition → 20% slower).
 - New locomotive stat **Condition Floor** (30–60%): condition can't drop below it. Set per locomotive/role (sturdy = high floor, fast/fragile = low floor).
@@ -130,7 +132,8 @@ Scope: **Pine Valley only.** The world map and new regions are deferred (see "La
 - ✅ New-line bonus (Open Question 12) and Phase 4 content added to the factory-defaults tool.
 - ✅ UI overhaul (2026-11-05), following the approved layout: left rail (Profile · Shop · Quests · Settings) | bottom train strip | train rail (Inventory · Locomotive & Wagons with maintenance · 2 free slots) | control panel (decoration) | always-open map with a money tab, +/− zoom and a route icon top-left. One pop-up panel at a time; rail badges for claimable contracts, events, overload and wear.
 - ✅ Sprite slots: every HUD visual uses its own named placeholder sprite from `Data/UiTheme.asset` (45 PNGs in `Art/UI/Theme/`). White-pixel images in the scene went from 73 to 1 (the invisible click area on the trackside pickup). `TrainIdle ▸ UI ▸ Rebuild Widget UI` rebuilds it.
-- Later: the control panel is decoration only for now; Shop ▸ Locomotives shows "Soon" until Phase 5; the free train-rail slot became Research in Phase 5b.
+- ✅ Console levers (2026-12-28): brake and speed for the selected line, breakdowns from full speed, bored passengers and spoiled freight when too slow (GDD, section 5).
+- Later: Shop ▸ Locomotives shows "Soon" until Phase 5; the free train-rail slot became Research in Phase 5b.
 
 ## Phase 5 – Locomotive Progression ⬅ IN PROGRESS
 *Decided 2026-11-06:* every tier has its own **tech tree** with three branches (Locomotive, Passenger, Cargo) on top of the level upgrades, merged into one Train tab. Branches have exclusive **lines** (pick one specialisation). A **capstone node** unlocks the next tier's set; its locomotive must be crafted first, and it unlocks that tier's wagons. Older locomotives can't pull newer-tier wagons; newer ones can pull older wagons (capped at their old wall). **Crafting a locomotive starts a new train line** (multiple lines are a core selling point). Locomotives have **passenger and cargo slots** separately.
@@ -234,13 +237,16 @@ Still open: the endgame after Tier 4 (maxing T4 takes ~2 weeks, Welfare 5 is the
 From the full review of 2026-12-25, in four phases:
 1. ✅ **Saves and time away:** 3 slots, dated backups, damaged saves fall back to a good one; time away pays 100% for 2 h, 50% at 8 h, nothing after 24 h; PC sleep counts; Welcome back window.
 2. ✅ **Resting and routes:** worn trains rest at the end of the line (free, paying ends it), Auto-Repair halves it, bonus for many stations, a new route is driven to instead of teleported to; income previews in Shop, Train and Map; wrong texts fixed.
-3. **Bigger map:** other regions shown without their stations, locked stations only next to unlocked ones, `previewUnlockAll` off, easy unlocks for now.
-4. **Tier balance:** each tier = grind for its wagons → min-max the routes → grind to the next; income grows with tier × upgrades × number of lines. Fix Metro Sprinter and the Vaults.
+3. **Tier balance** ⬅ now (*decided 2026-12-28: before the bigger map*): each tier = grind for its wagons → min-max the routes → grind to the next; income grows with tier × upgrades × number of lines.
+   - ✅ **Busy towns and wagon numbers (2026-12-28):** crowded towns pay less; Vault, Tourist and Sleeper effects lowered, no second scenic bonus, Electric Commuter 48 → 120 seats, fares ×2. Best Tier 4 fleet: 1 → 7 different lines, 1 → 3 locomotives. The bot ends on 7 routes instead of 2.
+   - Next: a swap keeps part of the level (the bot still ends with ten Metro Sprinters); wagons dearer, levels cheaper (wagons are 0.6% of spending); test runs and shorter research so the tiers fit their open hours; Tier 0 as a tutorial.
+4. **Bigger map:** other regions shown without their stations, locked stations only next to unlocked ones, how busy each town is, `previewUnlockAll` off, easy unlocks for now.
 
 ---
 
 ## Phase 8 – UI, Audio & Polish (3–4 wks)
 - Final art pass: trains, wagons, stations, parallax layers.
+- ✅ Day, night, moon phases and weather in the strip (2026-12-28, 326/326 EditMode tests pass; not yet tried in Play mode or a Windows build).
 - Audio: ambience, train sounds, UI feedback.
 - Tutorial and onboarding (first 10 minutes), on a **short tutorial track** so the player maxes the Tier 0 set in a couple of minutes before moving to the real 5–10 minute legs.
 - Performance with many trains running in the background all day (CPU/GPU budget for a widget that's always on).
@@ -301,10 +307,10 @@ Estimates assume a solo or very small team. Add about 30% buffer.
 | 2 | Locomotive capacity rules for later locomotives | **Decided:** passenger and cargo slots per locomotive; tech nodes can add or remove slots |
 | 3 | When does a new locomotive become available? | **Decided:** a capstone node in the current tier's tech tree unlocks the next set; the locomotive is crafted first and starts a new train line |
 | 4 | Idle vs active reward balance | Partly answered: idle always progresses, active is faster. Tune in P3.5 |
-| 5 | Do trains share track? | **Decided:** independent, no collisions. Queuing/signals parked |
+| 5 | Do trains share track? | **Decided:** independent, no collisions. Queuing/signals parked. Lines do share their towns' traffic: busy towns pay less (2026-12-28) |
 | 6 | Prestige layer | Decide in P9 |
 | 7 | Platform and monetization | **Decided:** paid premium on Steam, PC |
-| 8 | Tier pacing | **Decided:** Tier 0 tutorial ~2 min, Tier 1 easy, Tier 2 ≥ 45 min, then growing to 6–8 h |
+| 8 | Tier pacing | **Decided (2026-12-28):** open hours: 10 min, 1 h, 3 h, 6 h, 8 h for Tiers 0–4 |
 | 9 | Which quest unlocks Auto-Repair? | **Decided (P6):** Manager Lv.4 unlocks it (tunable in ManagerLevels) |
 | 10 | Does the tutorial (Tier 0) need its own short track before the real 5–10 min legs? | **Decided:** yes, a short tutorial track (P8) |
 | 11 | Should repair costs scale with income so repairing stays a real decision later? | **Decided (2026-12-25):** repairs are gone; trains rest at the end of the line for free, paying ends a rest early |

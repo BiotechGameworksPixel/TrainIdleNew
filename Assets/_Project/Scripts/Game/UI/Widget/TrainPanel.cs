@@ -103,11 +103,13 @@ namespace TrainIdle.Game.UI
                 ? $"Passenger {ctx.Fleet.CountWagons(train, WagonCategory.Passenger)}/{stats.PassengerSlots} · Cargo {ctx.Fleet.CountWagons(train, WagonCategory.Cargo)}/{stats.CargoSlots}"
                 : $"Wagons {train.wagons.Count}/{stats.WagonSlots}";
             string special = UiFormat.TrainEffects(stats);
+            string driving = UiFormat.Driving(ctx.Fleet, train);
             right.SetInfo(
                 $"{UiFormat.TrainStatus(ctx, train)}\n" +
                 $"Speed {ctx.Fleet.GetEffectiveMaxSpeed(train, stats):0.0}{(slow >= 0.005f ? $" (-{slow * 100f:0}%)" : "")} · Seats {stats.PassengerCapacity:0} (x{stats.Comfort:0.00}) · Cargo {stats.CargoCapacity:0}{(stats.CargoCapacity > 0f ? $" (care x{stats.CargoCare:0.0#})" : "")}\n" +
                 $"{slots} · +${line.NetPerMinute}/min" +
                 (line.IsValid ? $"\n{UiFormat.Line(line)}" : "") +
+                (driving.Length > 0 ? $"\n{driving}" : "") +
                 (string.IsNullOrEmpty(special) ? "" : $"\nSpecial wagons: {special}"));
 
             right.ShowBar(true);

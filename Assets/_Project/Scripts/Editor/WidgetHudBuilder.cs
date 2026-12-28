@@ -351,6 +351,7 @@ namespace TrainIdle.EditorTools
             RectTransform leftRail = InstantiateAt(LeftRailPrefabPath, hud);
             RectTransform control = InstantiateAt(ControlPanelPrefabPath, hud);
             RectTransform trainRail = InstantiateAt(TrainRailPrefabPath, hud);
+            MapDrawer mapDrawer = BuildMapButton(hud, map, strip, control, trainRail);
             WindowControls windowControls = BuildWindowControls(hud);
 
             RectTransform panelsRoot = MakeRect("Panels", hud);
@@ -391,6 +392,7 @@ namespace TrainIdle.EditorTools
             if (trainRail != null) regions.Add(trainRail);
             if (control != null) regions.Add(control);
             if (map != null) regions.Add((RectTransform)map.transform);
+            if (mapDrawer != null) regions.Add(mapDrawer.Rect);
 
             WidgetHudController controller = hud.gameObject.AddComponent<WidgetHudController>();
             controller.Configure(backdrop != null ? backdrop.gameObject : null, strip, map, rails, routeButton, panels,
@@ -445,6 +447,45 @@ namespace TrainIdle.EditorTools
             wc.Configure(Make("Hide (Ctrl+Alt+W)", theme.signHide, 0), Make("Lock (Ctrl+Alt+L)", theme.signLock, 1),
                 Make("Pin (Ctrl+Alt+T)", theme.signPin, 2), theme.squareButton, group);
             return wc;
+        }
+
+        /// <summary>The arrow key on top of the control panel, against the map device: puts the map away and brings it back.</summary>
+        private static MapDrawer BuildMapButton(RectTransform hud, MiniMapWidgetView map, BottomStripWorldView strip, RectTransform control, RectTransform trainRail)
+        {
+            if (map == null) return null;
+            Vector2 bottomRight = new Vector2(1f, 0f);
+            Button b = MakeArrow("MapButton", hud, theme.arrowRight);
+            RectTransform rt = (RectTransform)b.transform;
+            Place(rt, bottomRight, bottomRight, bottomRight, P(-(MapWidth + 1f), ControlHeight + 1f), P(12f, 17f));
+            List<RectTransform> along = new List<RectTransform> { rt };
+            if (control != null) along.Add(control);
+            if (trainRail != null) along.Add(trainRail);
+            MapDrawer drawer = b.gameObject.AddComponent<MapDrawer>();
+            drawer.Configure(b, theme.arrowRight, theme.arrowLeft, (RectTransform)map.transform, strip, along);
+            return drawer;
+        }
+
+        /// <summary>Adds only the map's hide button to a HUD that is already in the scene; nothing else is touched.</summary>
+        public static MapDrawer AddMapButton(Canvas canvas)
+        {
+            WidgetHudController controller = canvas != null ? canvas.GetComponentInChildren<WidgetHudController>(true) : null;
+            if (controller == null) return null;
+            MapDrawer drawer = controller.GetComponentInChildren<MapDrawer>(true);
+            if (drawer != null) return drawer;
+            if (theme == null) theme = AssetDatabase.LoadAssetAtPath<UiTheme>(ThemeAssetPath);
+            RectTransform hud = (RectTransform)controller.transform;
+            RectTransform trainRail = hud.Find("TrainRail") as RectTransform;
+            drawer = BuildMapButton(hud, canvas.GetComponentInChildren<MiniMapWidgetView>(true), canvas.GetComponentInChildren<BottomStripWorldView>(true),
+                hud.Find("ControlPanel") as RectTransform, trainRail);
+            if (drawer == null) return null;
+            if (trainRail != null) drawer.transform.SetSiblingIndex(trainRail.GetSiblingIndex() + 1); // under the windows
+            SerializedObject so = new SerializedObject(controller);
+            SerializedProperty regions = so.FindProperty("hitRegions");
+            regions.arraySize++;
+            regions.GetArrayElementAtIndex(regions.arraySize - 1).objectReferenceValue = drawer.Rect;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorSceneManager.MarkSceneDirty(canvas.gameObject.scene);
+            return drawer;
         }
 
         private static void DressBackdrop(Transform backdrop)

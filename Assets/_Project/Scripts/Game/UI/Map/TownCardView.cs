@@ -36,7 +36,9 @@ namespace TrainIdle.Game.UI
             if (people != null) people.Set(st.PassengerLeanAt(level), st.PassengerDemand);
             if (cargo != null) cargo.Set(st.CargoLean, st.CargoDemand);
             string locked = ctx.Access != null ? ctx.Access.GetStationLockReason(st) : null;
-            if (fit != null) fit.text = locked ?? (train != null ? $"{UiFormat.Fit(ctx.Fleet.GetTownFit(train, st))} · click to add" : "click to add");
+            string busy = UiFormat.Busy(ctx.Fleet, ctx.Fleet.GetTownTraffic(st.Id));
+            if (busy.Length > 0) busy = "\n" + busy;
+            if (fit != null) fit.text = locked ?? (train != null ? $"{UiFormat.Fit(ctx.Fleet.GetTownFit(train, st))} · click to add{busy}" : "click to add");
             if (!gameObject.activeSelf) gameObject.SetActive(true);
         }
 

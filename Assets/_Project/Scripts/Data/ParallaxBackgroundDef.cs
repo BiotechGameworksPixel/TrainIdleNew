@@ -52,6 +52,24 @@ namespace TrainIdle.Data
         Cluster
     }
 
+    /// <summary>How the day's light and the weather treat a layer.</summary>
+    public enum ParallaxLightKind
+    {
+        /// <summary>Found from the layer: a still full-width picture is the sky, "cloud" in a name is clouds, animals, balloons and houses are things, the rest is land.</summary>
+        Auto,
+        /// <summary>Hills, grass, trees, painted in evening light: turn green at noon, get snow, cloud shadows and sunny sides.</summary>
+        Land,
+        Cloud,
+        /// <summary>The painted sky: replaced by the moving one while Sky And Weather is on.</summary>
+        Sky,
+        /// <summary>Things in their own colours (animals, balloons, houses): lit, but never recoloured.</summary>
+        Thing,
+        /// <summary>Always as painted.</summary>
+        None
+    }
+
+    public enum ParallaxSwitch { Auto, On, Off }
+
     /// <summary>What a Ground layer is, so the simulator's quick Track controls can find it.</summary>
     public enum ParallaxGroundRole { None, Grass, Ballast, Sleepers, Rails }
 
@@ -215,6 +233,18 @@ namespace TrainIdle.Data
         [Tooltip("Draw in front of the train and rails (foreground grass, bushes, poles).")]
         public bool inFrontOfTrain;
 
+        /// <summary>Ground layers: height of the sprite's solid part (sprite pixels), measured in the editor. -1 = not yet.</summary>
+        [HideInInspector] public float solidTop = -1f;
+        [HideInInspector] public Sprite solidSprite;
+
+        [Header("Sky and weather")]
+        [Tooltip("How the day's light treats this layer. Auto finds out by itself.")]
+        public ParallaxLightKind light = ParallaxLightKind.Auto;
+        [Tooltip("Bends in the wind (trees, bushes, tall grass). Auto: layers with tree, bush, forest or grass in a name that are near enough.")]
+        public ParallaxSwitch sway = ParallaxSwitch.Auto;
+        [Tooltip("Throws a shadow on the ground in front of it. Auto: near trees, fences, props and houses.")]
+        public ParallaxSwitch shadow = ParallaxSwitch.Auto;
+
         /// <summary>Something to draw: a sprite or a building kit.</summary>
         public bool HasContent => sprite != null || buildings != null;
 
@@ -366,6 +396,71 @@ namespace TrainIdle.Data
                  "Past the rails' height (about 48) the rails start to be cut off.")]
         [Min(0f)] public float groundDrop;
 
+        [Header("Sky and weather")]
+        [Tooltip("Keep the painted sky and colours of this background: no day and night, no weather.")]
+        public bool keepPaintedSky;
+        [Tooltip("The land is painted in evening light, and may turn green towards noon. 0 = it keeps its colours all day (autumn), 1 = a green summer land.")]
+        [Range(0f, 1f)] public float greenAtNoon;
+        [Tooltip("Height (pixels) where the land ends and the sky begins, for the sun and the moon. 0 = worked out from the far hills.")]
+        [Min(0f)] public float horizon;
+
+        /// <summary>
+        /// Height of the ground's surface (pixels above the bottom of the world): the solid top of the highest Ground
+        /// layer. Follows every change of height or size at once. 0 = this background has no ground of its own.
+        /// </summary>
+        public float GroundSurface
+        {
+            get
+            {
+                float best = 0f;
+                if (!customGround) return best;
+                foreach (ParallaxLayerDef l in layers)
+                {
+                    if (l == null || !l.enabled || !l.isGround || l.inFrontOfTrain || l.mode != ParallaxLayerMode.Tile || l.sprite == null) continue;
+                    if (l.groundRole == ParallaxGroundRole.Rails || l.groundRole == ParallaxGroundRole.Sleepers) continue;
+                    float full = l.sprite.rect.height, solid = l.solidTop >= 0f && l.solidSprite == l.sprite ? l.solidTop : full;
+                    best = Mathf.Max(best, l.y + SpriteSize(l).y * solid / Mathf.Max(1f, full));
+                }
+                return best;
+            }
+        }
+
+#if UNITY_EDITOR
+        /// <summary>Looks at the pictures of the Ground layers: tufts of grass above the solid part don't count as ground.</summary>
+        public void MeasureGround()
+        {
+            foreach (ParallaxLayerDef l in layers)
+            {
+                if (l == null || !l.isGround || l.sprite == null || l.solidSprite == l.sprite) continue;
+                l.solidSprite = l.sprite;
+                l.solidTop = SolidTop(l.sprite);
+                UnityEditor.EditorUtility.SetDirty(this);
+            }
+        }
+
+        private static float SolidTop(Sprite s)
+        {
+            string path = UnityEditor.AssetDatabase.GetAssetPath(s);
+            if (string.IsNullOrEmpty(path) || !System.IO.File.Exists(path)) return s.rect.height;
+            Texture2D t = new Texture2D(2, 2);
+            try
+            {
+                if (!t.LoadImage(System.IO.File.ReadAllBytes(path))) return s.rect.height;
+                float k = t.height / (float)Mathf.Max(1, s.texture.height); // imported smaller than the file
+                int x0 = Mathf.RoundToInt(s.rect.x * k), y0 = Mathf.RoundToInt(s.rect.y * k), w = Mathf.RoundToInt(s.rect.width * k), h = Mathf.RoundToInt(s.rect.height * k);
+                Color32[] px = t.GetPixels32();
+                for (int y = h - 1; y >= 0; y--)
+                {
+                    int solid = 0;
+                    for (int x = 0; x < w; x++) if (px[(y0 + y) * t.width + x0 + x].a > 127) solid++;
+                    if (solid * 10 >= w * 6) return (y + 1) / k;
+                }
+                return s.rect.height;
+            }
+            finally { DestroyImmediate(t); }
+        }
+#endif
+
         /// <summary>Lower ground in whole pixels (never negative).</summary>
         public float GroundDrop => Mathf.Max(0f, Mathf.Round(groundDrop));
 
@@ -412,8 +507,9 @@ namespace TrainIdle.Data
         /// negative): the strip fills a wider area than it shows so you can drag to look around and nothing pops in.
         /// Layers with a building kit return nothing here either: their streets live in <see cref="ParallaxSimulation"/>.
         /// </summary>
+        /// <param name="shift">Shows another stretch of the same endless layer (pixels along it).</param>
         public void GetPlacements(ParallaxLayerDef layer, float groundScroll, float time, float xMin, float xMax, float viewHeight,
-            List<ParallaxPlacement> results)
+            List<ParallaxPlacement> results, float shift = 0f)
         {
             float viewWidth = xMax;
             results.Clear();
@@ -432,7 +528,7 @@ namespace TrainIdle.Data
             }
             if (layer.mode == ParallaxLayerMode.Occasional) return;
 
-            float scroll = LayerScroll(layer, groundScroll, time);
+            float scroll = LayerScroll(layer, groundScroll, time) + shift;
             if (layer.mode == ParallaxLayerMode.Tile && !layer.HasVariation)
             {
                 Vector2 size = SpriteSize(layer);

@@ -66,6 +66,59 @@ namespace TrainIdle.Game.UI
             public ParallaxLayerDef Layer;
             public RectTransform Root;
             public readonly List<Image> Images = new List<Image>();
+
+            // Day, night and weather (SkyView): one lit material per sprite sheet, and the shadows on the ground.
+            public ParallaxLightKind Kind;
+            public bool ThrowsShadow;
+            public readonly Dictionary<Texture, Material> Lit = new Dictionary<Texture, Material>();
+            public readonly List<SkyShadow> Shadows = new List<SkyShadow>();
+        }
+
+        private SkyView sky;
+        private bool lit;               // the layers are in the light of the sky
+        private RectTransform shadowRoot;
+        private bool recheck;           // light maps are looked over once a second (they are lost when the graphics card restarts)
+        private float recheckIn;
+
+        public RectTransform BackRoot => backRoot;
+        public RectTransform FrontRoot => frontRoot;
+        public IReadOnlyList<GameObject> SmoothExtras => smoothExtras;
+
+        /// <summary>Height of the top of the rails (px above the bottom of the world): shadows and splashes start there.</summary>
+        public float GroundLine
+        {
+            get
+            {
+                ParallaxBackgroundDef def = Active;
+                if (WantsTrack(def)) return trainLook.track.y + trainLook.track.sprite.rect.height * Mathf.Max(0.05f, trainLook.track.scale);
+                if (def != null)
+                    foreach (ParallaxLayerDef l in def.layers)
+                        if (l != null && l.enabled && l.isGround && l.sprite != null && l.groundRole == ParallaxGroundRole.Rails) return l.y + def.SpriteSize(l).y;
+                return trainLook != null ? trainLook.trainHeight + 4f : 33f;
+            }
+        }
+
+        private readonly Vector3[] groundCorners = new Vector3[4];
+
+        /// <summary>
+        /// Height of the ground things stand on beside the track (px above the bottom of the world), whatever the
+        /// background: its own ground, else the strip's built-in one, and never under the rails.
+        /// </summary>
+        public float GroundSurface
+        {
+            get
+            {
+                ParallaxBackgroundDef def = Active;
+                float best = GroundLine;
+                if (def != null && def.customGround) return Mathf.Max(best, def.GroundSurface);
+                foreach (GameObject go in builtInGround)
+                {
+                    if (go == null || !go.activeInHierarchy || backRoot == null) continue;
+                    ((RectTransform)go.transform).GetWorldCorners(groundCorners);
+                    best = Mathf.Max(best, backRoot.InverseTransformPoint(groundCorners[1]).y - backRoot.rect.yMin);
+                }
+                return best;
+            }
         }
 
         /// <summary>The default background (the strip's own).</summary>
@@ -120,10 +173,12 @@ namespace TrainIdle.Game.UI
             {
                 if (!c.overridePixelPerfect) c.overridePixelPerfect = true;
                 if (c.pixelPerfect != !smooth) c.pixelPerfect = !smooth;
+                PixelEdges.Channel(c);
             }
             if (!images) return;
             foreach (Image img in go.GetComponentsInChildren<Image>(true))
             {
+                if (smooth) PixelEdges.On(img);
                 bool custom = img.material != img.defaultMaterial && img.material != smoothMaterial;
                 if (custom) continue; // keep any other material someone set on purpose
                 Material want = smooth ? smoothMaterial : null;
@@ -191,6 +246,7 @@ namespace TrainIdle.Game.UI
             else if (def != null && def.Version != shownVersion) Refresh(def);
             UpdateBuiltInGround(def);
             if (def == null || backRoot == null) return;
+            UpdateLight();
 
             float width = backRoot.rect.width;
             float height = backRoot.rect.height;
@@ -209,11 +265,168 @@ namespace TrainIdle.Game.UI
                     float rx = -viewLook * depth;
                     if (!Mathf.Approximately(rp.x, rx)) lv.Root.anchoredPosition = new Vector2(rx, rp.y);
                 }
+                if (lit && lv.Kind == ParallaxLightKind.Sky) continue; // SkyView draws the sky
                 float reach = viewMargin * Mathf.Max(1f, Mathf.Abs(depth));
                 simulation.GetPlacements(def, lv.Layer, layerScroll, time, -reach, width + reach, height, placements);
+                if (lit && lv.Kind == ParallaxLightKind.Cloud) AddClouds(def, lv.Layer, layerScroll, time, -reach, width + reach, height);
                 DrawImages(lv, def.snapToPixels);
+                if (!lit) continue;
+                float moved = ParallaxBackgroundDef.LayerScroll(lv.Layer, layerScroll, time) + viewLook * depth;
+                foreach (Material m in lv.Lit.Values) SkyView.Move(m, moved);
+                DrawShadows(lv, -viewLook * depth);
             }
             TickTrack(def, railScroll, time, width, height);
+        }
+
+        // ------------------------------------------------------------------ Day, night and weather
+
+        private readonly List<ParallaxPlacement> moreClouds = new List<ParallaxPlacement>();
+
+        /// <summary>
+        /// Grey weather brings more of the layer's own clouds: other stretches of the same layer on top of it, a bit higher.
+        /// They fade in one after the other while the sky closes, and out again when it opens.
+        /// </summary>
+        private void AddClouds(ParallaxBackgroundDef def, ParallaxLayerDef layer, float scroll, float time, float xMin, float xMax, float height)
+        {
+            float amount = sky.MoreClouds;
+            if (amount <= 0.001f || layer.mode == ParallaxLayerMode.Stretch || layer.mode == ParallaxLayerMode.Occasional || layer.buildings != null) return;
+            for (int set = 0; set < 3; set++)
+            {
+                float here = Mathf.Clamp01(amount * 1.8f - set * 0.4f); // the second and third stretch need a greyer sky
+                if (here <= 0f) break;
+                def.GetPlacements(layer, scroll, time, xMin, xMax, height, moreClouds, 733f * (set + 1));
+                foreach (ParallaxPlacement cloud in moreClouds)
+                {
+                    float turn = ParallaxBackgroundDef.Hash01(layer.seed + 577 * (set + 1), cloud.CopyId);
+                    float seen = Mathf.Clamp01((here * 1.25f - turn) / 0.25f);
+                    if (seen <= 0.01f) continue;
+                    ParallaxPlacement p = cloud;
+                    p.Y += Mathf.Round(ParallaxBackgroundDef.Hash01(layer.seed + 31 * set, cloud.CopyId) * 26f - 4f);
+                    if (turn * 7f % 1f > 0.5f) p.Flip = !p.Flip;
+                    p.Fade = 1f - (1f - p.Fade) * seen;
+                    placements.Add(p);
+                }
+            }
+        }
+
+        /// <summary>Follows the sky being switched on and off: lit materials, the painted sky and the shadows on the ground.</summary>
+        private void UpdateLight()
+        {
+            if (sky == null) sky = GetComponentInParent<SkyView>(true);
+            bool on = sky != null && sky.IsOn;
+            recheckIn -= Application.isPlaying ? Time.unscaledDeltaTime : 1f;
+            recheck = recheckIn <= 0f;
+            if (recheck) recheckIn = 1f;
+            if (on == lit) return;
+            lit = on;
+            foreach (LayerView lv in layerViews)
+            {
+                if (lv.Root != null && lv.Kind == ParallaxLightKind.Sky) lv.Root.gameObject.SetActive(!on);
+                if (!on) Unlight(lv);
+            }
+            if (trackView != null && !on) Unlight(trackView);
+            if (!on && shadowRoot != null) { DestroyObject(shadowRoot.gameObject); shadowRoot = null; }
+        }
+
+        private void Unlight(LayerView lv)
+        {
+            Material plain = LayerMaterial;
+            foreach (Image i in lv.Images) if (i != null) i.material = plain;
+            lv.Shadows.Clear();
+            DropMaterials(lv);
+        }
+
+        private static void DropMaterials(LayerView lv)
+        {
+            foreach (Material m in lv.Lit.Values)
+            {
+                if (m == null) continue;
+                if (Application.isPlaying) Destroy(m);
+                else DestroyImmediate(m);
+            }
+            lv.Lit.Clear();
+        }
+
+        /// <summary>What the layer is for the light; looked up once per build and after every edit.</summary>
+        private void Describe(LayerView lv, ParallaxBackgroundDef def)
+        {
+            lv.Kind = SkyLayers.KindOf(lv.Layer);
+            lv.ThrowsShadow = SkyLayers.ThrowsShadow(lv.Layer);
+            foreach (Material m in lv.Lit.Values) if (m != null) SkyView.Describe(m, lv.Layer, lv.Kind);
+            if (lv.Root != null && lv != trackView && lv.Root.gameObject.activeSelf == (lit && lv.Kind == ParallaxLightKind.Sky))
+                lv.Root.gameObject.SetActive(!(lit && lv.Kind == ParallaxLightKind.Sky));
+        }
+
+        private Material LitMaterial(LayerView lv, Sprite sprite, bool changed)
+        {
+            if (sprite == null || sprite.texture == null || lv.Kind == ParallaxLightKind.None) return LayerMaterial;
+            bool made = !lv.Lit.TryGetValue(sprite.texture, out Material m) || m == null;
+            if (made)
+            {
+                if (lv.Lit.Count > 24) SweepMaterials(lv); // houses of towns left behind
+                m = sky.NewLayerMaterial(lv.Layer, lv.Kind);
+                lv.Lit[sprite.texture] = m;
+            }
+            if (made || changed || recheck) sky.Light(m, sprite);
+            return m;
+        }
+
+        private static readonly List<Texture> goneTextures = new List<Texture>();
+
+        private static void SweepMaterials(LayerView lv)
+        {
+            goneTextures.Clear();
+            foreach (KeyValuePair<Texture, Material> kv in lv.Lit) if (kv.Key == null) goneTextures.Add(kv.Key);
+            foreach (Texture t in goneTextures)
+            {
+                Material m = lv.Lit[t];
+                lv.Lit.Remove(t);
+                if (m == null) continue;
+                if (Application.isPlaying) Destroy(m);
+                else DestroyImmediate(m);
+            }
+        }
+
+        /// <summary>Shadows of the layer's sprites (trees, fences, houses near the track) on the ground in front of them.</summary>
+        private void DrawShadows(LayerView lv, float slide)
+        {
+            bool show = lv.ThrowsShadow && sky.HasShadows;
+            if (!show && lv.Shadows.Count == 0) return;
+            RectTransform parent = groundRoot != null ? groundRoot : backRoot;
+            if (shadowRoot == null)
+            {
+                lv.Shadows.Clear();
+                GameObject go = new GameObject("Layer_Shadows", typeof(RectTransform));
+                if (!Application.isPlaying) go.hideFlags = HideFlags.DontSave;
+                shadowRoot = (RectTransform)go.transform;
+                shadowRoot.SetParent(parent, false);
+                shadowRoot.anchorMin = Vector2.zero;
+                shadowRoot.anchorMax = Vector2.one;
+                shadowRoot.offsetMin = Vector2.zero;
+                shadowRoot.offsetMax = Vector2.zero;
+            }
+            int at = shadowRoot.parent.childCount - (trackView != null && trackView.Root != null && trackView.Root.parent == parent ? 2 : 1);
+            if (at >= 0 && shadowRoot.GetSiblingIndex() != at) shadowRoot.SetSiblingIndex(at); // over the ground, under the rails
+            Material material = show ? sky.GroundShadow(GroundLine) : null;
+            int count = show ? placements.Count : 0;
+            for (int i = 0; i < Mathf.Max(count, lv.Shadows.Count); i++)
+            {
+                SkyShadow s = i < lv.Shadows.Count ? lv.Shadows[i] : null;
+                Sprite sprite = i < count ? lv.Layer.SpriteFor(placements[i]) : null;
+                if (sprite == null) { if (s != null && s.enabled) s.enabled = false; continue; }
+                if (s == null)
+                {
+                    s = SkyView.NewShadow("Shadow", shadowRoot, material);
+                    if (i < lv.Shadows.Count) lv.Shadows[i] = s;
+                    else lv.Shadows.Add(s);
+                }
+                if (!s.enabled) s.enabled = true;
+                if (s.material != material) s.material = material;
+                ParallaxPlacement p = placements[i];
+                SkyView.Lay(s, sprite, new Vector2(p.X + slide, p.Y), new Vector2(Mathf.Round(p.Width), Mathf.Round(p.Height)), p.Flip);
+                Color c = new Color(1f, 1f, 1f, p.ColorFor(lv.Layer.tint).a);
+                if (s.color != c) s.color = c;
+            }
         }
 
         /// <summary>Puts <see cref="placements"/> on the layer's pooled images (sprite, position, size, mirror, colour).</summary>
@@ -229,7 +442,13 @@ namespace TrainIdle.Game.UI
                 if (!show) continue;
                 ParallaxPlacement p = placements[i];
                 Sprite s = lv.Layer.SpriteFor(p);
-                if (img.sprite != s) img.sprite = s;
+                bool other = img.sprite != s;
+                if (other) img.sprite = s;
+                if (lit)
+                {
+                    Material m = LitMaterial(lv, s, other);
+                    if (img.material != m) img.material = m;
+                }
                 RectTransform rt = img.rectTransform;
                 // Pivot is bottom-centre so mirroring keeps the copy in place. Smooth (sub-pixel) unless the background snaps.
                 Vector2 pos = new Vector2(p.X + p.Width * 0.5f, p.Y);
@@ -257,7 +476,7 @@ namespace TrainIdle.Game.UI
             bool want = WantsTrack(def);
             if (!want)
             {
-                if (trackView != null) { if (trackView.Root != null) DestroyObject(trackView.Root.gameObject); trackView = null; }
+                if (trackView != null) { DropMaterials(trackView); if (trackView.Root != null) DestroyObject(trackView.Root.gameObject); trackView = null; }
                 return;
             }
             RectTransform parent = groundRoot != null ? groundRoot : backRoot;
@@ -274,11 +493,13 @@ namespace TrainIdle.Game.UI
                 trackView = new LayerView { Root = rt };
             }
             trackView.Layer = trainLook.track;
+            trackView.Kind = ParallaxLightKind.Thing; // steel and wood never turn green
             if (trackView.Root.GetSiblingIndex() != trackView.Root.parent.childCount - 1) trackView.Root.SetAsLastSibling();
             Vector2 rp = trackView.Root.anchoredPosition;
             if (!Mathf.Approximately(rp.x, -viewLook)) trackView.Root.anchoredPosition = new Vector2(-viewLook, rp.y);
             trainLook.GetTrackPlacements(railScroll, time, -viewMargin, width + viewMargin, height, placements);
             DrawImages(trackView, def.snapToPixels);
+            if (lit) foreach (Material m in trackView.Lit.Values) SkyView.Move(m, ParallaxBackgroundDef.LayerScroll(trackView.Layer, railScroll, time) + viewLook);
         }
 
         /// <summary>
@@ -288,6 +509,9 @@ namespace TrainIdle.Game.UI
         private void Refresh(ParallaxBackgroundDef def)
         {
             shownVersion = def.Version;
+#if UNITY_EDITOR
+            def.MeasureGround();
+#endif
             int k = 0;
             for (int pass = 0; pass < 3; pass++)
             for (int i = 0; i < def.layers.Count; i++)
@@ -302,6 +526,7 @@ namespace TrainIdle.Game.UI
                     if (lv.Root.name != name) lv.Root.name = name;
                     lv.Root.SetAsLastSibling(); // in pass order, so a reordered layer list draws in the new order
                 }
+                Describe(lv, def);
             }
             if (backgroundFill != null)
             {
@@ -353,11 +578,10 @@ namespace TrainIdle.Game.UI
             shown = def;
             shownVersion = def != null ? def.Version : -1;
             shownGroups = GroupSignature(def);
-            foreach (LayerView lv in layerViews)
-                if (lv.Root != null) DestroyObject(lv.Root.gameObject);
-            layerViews.Clear();
-            if (trackView != null && trackView.Root != null) DestroyObject(trackView.Root.gameObject);
-            trackView = null;
+#if UNITY_EDITOR
+            if (def != null) def.MeasureGround();
+#endif
+            DropLayers();
 
             if (backgroundFill != null)
             {
@@ -385,8 +609,9 @@ namespace TrainIdle.Game.UI
                 rt.anchorMax = Vector2.one;
                 rt.offsetMin = Vector2.zero;
                 rt.offsetMax = Vector2.zero;
-                layerViews.Add(new LayerView { Layer = layer, Root = rt });
-                foreach (Image img in layerViews[layerViews.Count - 1].Images) img.color = layer.tint;
+                LayerView view = new LayerView { Layer = layer, Root = rt };
+                layerViews.Add(view);
+                Describe(view, def);
             }
         }
 
@@ -404,8 +629,9 @@ namespace TrainIdle.Game.UI
                 Image img = go.AddComponent<Image>();
                 img.raycastTarget = false;
                 img.preserveAspect = false;
+                go.AddComponent<PixelEdges>();
                 Material m = LayerMaterial;
-                if (m != null) img.material = m;
+                if (m != null && !lit) img.material = m;
                 lv.Images.Add(img);
             }
         }
@@ -416,16 +642,35 @@ namespace TrainIdle.Game.UI
             else DestroyImmediate(go);
         }
 
-        private void OnDestroy() => simulation.Dispose();
+        private void OnDestroy()
+        {
+            simulation.Dispose();
+            foreach (LayerView lv in layerViews) DropMaterials(lv);
+            if (trackView != null) DropMaterials(trackView);
+        }
+
+        private void DropLayers()
+        {
+            foreach (LayerView lv in layerViews)
+            {
+                DropMaterials(lv);
+                if (lv.Root != null) DestroyObject(lv.Root.gameObject);
+            }
+            layerViews.Clear();
+            if (trackView != null)
+            {
+                DropMaterials(trackView);
+                if (trackView.Root != null) DestroyObject(trackView.Root.gameObject);
+            }
+            trackView = null;
+            if (shadowRoot != null) DestroyObject(shadowRoot.gameObject);
+            shadowRoot = null;
+        }
 
         /// <summary>Removes the generated layers (edit-mode preview off / component disabled).</summary>
         public void ClearGenerated()
         {
-            foreach (LayerView lv in layerViews)
-                if (lv.Root != null) DestroyObject(lv.Root.gameObject);
-            layerViews.Clear();
-            if (trackView != null && trackView.Root != null) DestroyObject(trackView.Root.gameObject);
-            trackView = null;
+            DropLayers();
             shown = null;
             shownVersion = -1;
             // Leftovers from an earlier session (e.g. after a script reload) are found by their flags.
@@ -495,6 +740,19 @@ namespace TrainIdle.Game.UI
             }
         }
 
+        /// <summary>Draws the edited scene again (the sky changed).</summary>
+        public void MarkPreviewDirty() => previewDirty = true;
+
+        private float scrubScroll, scrubTime; // not saved with the scene
+
+        /// <summary>Preview only: slides the edited scene along (the Sky And Weather window while it plays).</summary>
+        public void ScrubPreview(float pixels, float seconds)
+        {
+            scrubScroll += pixels;
+            scrubTime += seconds;
+            previewDirty = true;
+        }
+
         /// <summary>Edit-mode redraw when the asset, the strip size or the preview sliders change.</summary>
         private void EditorTick()
         {
@@ -507,7 +765,11 @@ namespace TrainIdle.Game.UI
                 if (bal != null) trainLook = bal.trainLook;
             }
             BottomStripWorldView strip = GetComponentInParent<BottomStripWorldView>();
-            if (strip != null) strip.FollowTrainHeight(trainLook);
+            if (strip != null)
+            {
+                strip.FollowTrainHeight(trainLook);
+                strip.FollowGround();
+            }
             if (!previewInEditMode)
             {
                 if (layerViews.Count > 0) ClearGenerated();
@@ -525,7 +787,8 @@ namespace TrainIdle.Game.UI
             previewWidth = width;
             previewHouses = houses;
             if (layerViews.Count == 0) ClearGenerated(); // drop leftovers before building fresh
-            Tick(previewScroll, previewTime);
+            Tick(previewScroll + scrubScroll, previewTime + scrubTime);
+            if (sky != null) sky.MarkPreviewDirty(); // it draws over and under the new layers
             UnityEditor.SceneView.RepaintAll();
             UnityEditor.EditorApplication.QueuePlayerLoopUpdate();
         }

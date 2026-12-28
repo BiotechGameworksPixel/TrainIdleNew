@@ -616,8 +616,9 @@ namespace TrainIdle.EditorTools
                 balance.starterRouteTo = lakeside;
                 balance.defaultDelivery = crates;
                 // Phase 3.5 tuning: 5-10 min legs, slowdown-based wear, passive salvage.
-                balance.passengerFarePerUnit = 0.00625d;
-                balance.cargoRatePerUnit = 0.0045d;
+                balance.passengerFarePerUnit = 0.0125d;
+                balance.cargoRatePerUnit = 0.009d;
+                balance.scenicComfortBonus = 0f; // Tourist wagons are the scenic bonus
                 balance.dockSeconds = 8f;
                 balance.wearPerDistanceUnit = 0.000011f;
                 balance.wornThreshold = 0.75f;
@@ -823,7 +824,7 @@ namespace TrainIdle.EditorTools
                     SetSpriteIfEmpty(so, "buildingSprite", sprites.StationDepot);
                     SetSpriteIfEmpty(so, "mapPinSprite", sprites.MapStationPin);
                     SetSpriteIfEmpty(so, "icon", sprites.MapStationPin);
-                    EnsureVector2Default(so, "buildingSize", new Vector2(248f, 112f));
+                    EnsureVector2Default(so, "buildingSize", new Vector2(261f, 93f));
                     EnsureColorDefault(so, "buildingTint", Color.white);
                     EnsureColorDefault(so, "mapPinColor", Color.white);
                     if (so.FindProperty("supplies").arraySize == 0)

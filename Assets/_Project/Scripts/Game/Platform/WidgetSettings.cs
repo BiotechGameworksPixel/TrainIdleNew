@@ -27,6 +27,21 @@ namespace TrainIdle.Game
     /// <summary>How much the scenery behind the train moves (desktop companions shouldn't distract).</summary>
     public enum BackgroundMotion { Full, Calm, Still }
 
+    /// <summary>What time it is in the strip (Settings ▸ Look).</summary>
+    public enum DayCycle
+    {
+        /// <summary>A day goes by every half hour (or as long as the player likes).</summary>
+        Moving,
+        /// <summary>The same time as on the player's PC, with the real moon.</summary>
+        MyClock,
+        AlwaysDay, AlwaysGolden, AlwaysNight,
+        /// <summary>No day, no weather: the background just as it is painted.</summary>
+        Painted
+    }
+
+    /// <summary>How much weather there is.</summary>
+    public enum WeatherLevel { All, Gentle, Off }
+
     /// <summary>What a message is about, so each kind can be switched off on its own (Settings ▸ Notifications).</summary>
     public enum NotifyKind
     {
@@ -164,6 +179,8 @@ namespace TrainIdle.Game
         public int widthPercent = 100;
         public WidgetAlignment alignment = WidgetAlignment.Center;
         public int liftPixels;
+        /// <summary>The map device is put away (the arrow button beside it, see <see cref="UI.MapDrawer"/>).</summary>
+        public bool mapHidden;
 
         // ---- Look
         public int opacityPercent = 100;
@@ -171,6 +188,14 @@ namespace TrainIdle.Game
         public int idleOpacityPercent = 45;
         public int idleDelaySeconds = 10;
         public BackgroundMotion backgroundMotion = BackgroundMotion.Full;
+        /// <summary>Day and night in the strip. Only for the eye.</summary>
+        public DayCycle dayCycle = DayCycle.Moving;
+        /// <summary>Real minutes one day takes when it moves.</summary>
+        public int dayMinutes = 30;
+        /// <summary>Rain, snow, storms, fog. Only for the eye.</summary>
+        public WeatherLevel weather = WeatherLevel.All;
+        /// <summary>How much rain, snow, fog, leaves and extra clouds are drawn (percent).</summary>
+        public int weatherDensity = 100;
         /// <summary>How big the scenery, track and train are drawn in the strip (percent). 0 = the game's default.</summary>
         public int sceneZoomPercent;
         /// <summary>Accessibility: no train shake, no bobbing pickups, no rising pop-ups.</summary>
@@ -242,6 +267,8 @@ namespace TrainIdle.Game
         public static readonly int[] IdleDelaySteps = { 3, 5, 10, 20, 30, 60 };
         /// <summary>Scene zoom choices in percent; 0 = the game's default.</summary>
         public static readonly int[] SceneZoomSteps = { 0, 100, 125, 150, 175, 200, 250 };
+        public static readonly int[] WeatherDensitySteps = { 25, 50, 75, 100, 125, 150 };
+        public static readonly int[] DayMinuteSteps = { 10, 20, 30, 45, 60, 120, 240 };
         public static readonly int[] ActiveFpsSteps = { 30, 60, 90, 120, 144, 0 };
         public static readonly int[] IdleFpsSteps = { 5, 10, 15, 20, 30, 60 };
         public static readonly int[] AutosaveSteps = { 15, 30, 60, 120, 300 };
@@ -276,6 +303,10 @@ namespace TrainIdle.Game
             if (!Enum.IsDefined(typeof(WidgetScaleBasis), scaleBasis)) scaleBasis = WidgetScaleBasis.WindowsScaling;
             if (!Enum.IsDefined(typeof(BackgroundMotion), backgroundMotion)) backgroundMotion = BackgroundMotion.Full;
             if (Array.IndexOf(SceneZoomSteps, sceneZoomPercent) < 0) sceneZoomPercent = 0;
+            if (!Enum.IsDefined(typeof(DayCycle), dayCycle)) dayCycle = DayCycle.Moving;
+            if (!Enum.IsDefined(typeof(WeatherLevel), weather)) weather = WeatherLevel.All;
+            dayMinutes = Mathf.Clamp(dayMinutes, 1, 1440);
+            weatherDensity = Mathf.Clamp(weatherDensity, 25, 150);
             quietFrom = ((quietFrom % 24) + 24) % 24;
             quietTo = ((quietTo % 24) + 24) % 24;
             if (keyBindings == null) keyBindings = new System.Collections.Generic.List<KeyBindingEntry>();

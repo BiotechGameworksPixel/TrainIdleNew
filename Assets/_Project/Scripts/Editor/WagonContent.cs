@@ -42,25 +42,25 @@ namespace TrainIdle.EditorTools
             Dictionary<string, WagonEffect[]> effects = new Dictionary<string, WagonEffect[]>
             {
                 // Sleepers: their seats pay more on long legs (Pine Valley: Millbrook ↔ Cedar Falls / Oakridge, the Summit line).
-                ["night_sleeper"] = new[] { Long(0.50f, 0.03f) },
-                ["steel_sleeper"] = new[] { Long(0.65f, 0.035f) },
-                ["diesel_sleeper"] = new[] { Long(0.80f, 0.04f) },
+                ["night_sleeper"] = new[] { Long(0.30f, 0.02f) },
+                ["steel_sleeper"] = new[] { Long(0.40f, 0.02f) },
+                ["diesel_sleeper"] = new[] { Long(0.50f, 0.025f) },
                 // Dining: every fare of the train.
                 ["dining_car"] = new[] { Fx(WagonEffectType.PassengerIncome, 0.12f, 0.01f) },
                 ["royal_dining"] = new[] { Fx(WagonEffectType.PassengerIncome, 0.20f, 0.015f) },
                 // Tourist: their seats pay more on scenic legs.
-                ["picnic_coach"] = new[] { Fx(WagonEffectType.ScenicFare, 1.20f, 0.05f) },
-                ["observation_car"] = new[] { Fx(WagonEffectType.ScenicFare, 1.40f, 0.06f) },
-                ["panorama_dome"] = new[] { Fx(WagonEffectType.ScenicFare, 1.70f, 0.07f) },
-                ["skyline_tourist"] = new[] { Fx(WagonEffectType.ScenicFare, 2.00f, 0.08f) },
+                ["picnic_coach"] = new[] { Fx(WagonEffectType.ScenicFare, 0.70f, 0.03f) },
+                ["observation_car"] = new[] { Fx(WagonEffectType.ScenicFare, 1.20f, 0.05f) },
+                ["panorama_dome"] = new[] { Fx(WagonEffectType.ScenicFare, 1.10f, 0.045f) },
+                ["skyline_tourist"] = new[] { Fx(WagonEffectType.ScenicFare, 1.20f, 0.05f) },
                 // Tankers: town growth.
                 ["water_tanker"] = new[] { Fx(WagonEffectType.DevelopmentBoost, 1.00f, 0.05f) },
                 ["oil_tanker"] = new[] { Fx(WagonEffectType.DevelopmentBoost, 1.30f, 0.06f) },
                 ["chem_tanker"] = new[] { Fx(WagonEffectType.DevelopmentBoost, 1.60f, 0.07f) },
                 // Vaults: more money at bigger towns.
-                ["strongbox_car"] = new[] { Fx(WagonEffectType.TownValueCargo, 0.10f, 0.01f) },
-                ["armored_vault"] = new[] { Fx(WagonEffectType.TownValueCargo, 0.14f, 0.012f) },
-                ["bullion_vault"] = new[] { Fx(WagonEffectType.TownValueCargo, 0.18f, 0.015f) },
+                ["strongbox_car"] = new[] { Fx(WagonEffectType.TownValueCargo, 0.045f, 0.0025f) },
+                ["armored_vault"] = new[] { Fx(WagonEffectType.TownValueCargo, 0.03f, 0.0015f) },
+                ["bullion_vault"] = new[] { Fx(WagonEffectType.TownValueCargo, 0.025f, 0.0015f) },
                 // Caboose.
                 ["brake_van"] = new[] { Fx(WagonEffectType.ManagerXp, 0.50f, 0.05f) },
                 // Crafting.

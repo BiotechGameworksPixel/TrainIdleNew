@@ -77,6 +77,11 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
   - name: Clouds
     enabled: 1
     mode: 2
@@ -138,6 +143,11 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
   - name: Mountains
     enabled: 1
     mode: 2
@@ -199,6 +209,11 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
   - name: Clouds
     enabled: 1
     mode: 2
@@ -260,6 +275,11 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
   - name: Mountains
     enabled: 1
     mode: 2
@@ -322,6 +342,11 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
   - name: Far birds
     enabled: 1
     mode: 3
@@ -382,6 +407,11 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
   - name: Mountains
     enabled: 1
     mode: 0
@@ -441,6 +471,11 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
   - name: Mountains
     enabled: 1
     mode: 0
@@ -501,6 +536,11 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
   - name: Clouds
     enabled: 1
     mode: 2
@@ -562,6 +602,11 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
   - name: Mountains
     enabled: 1
     mode: 2
@@ -622,6 +667,11 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
   - name: Crows
     enabled: 1
     mode: 3
@@ -682,6 +732,11 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
   - name: Mountains
     enabled: 1
     mode: 2
@@ -754,6 +809,11 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
   - name: Mountains
     enabled: 1
     mode: 0
@@ -814,6 +874,11 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
   - name: Mountains
     enabled: 1
     mode: 0
@@ -874,6 +939,11 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
   - name: Houses (back row)
     enabled: 1
     mode: 2
@@ -931,6 +1001,11 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 0.82, g: 0.76, b: 0.82, a: 1}
     inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
   - name: Forest
     enabled: 1
     mode: 2
@@ -992,6 +1067,11 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
   - name: Houses
     enabled: 1
     mode: 2
@@ -1049,6 +1129,11 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
   - name: Ground (lower)
     enabled: 0
     mode: 0
@@ -1106,6 +1191,11 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
+    solidTop: 31
+    solidSprite: {fileID: -206260048, guid: 5174f718f5770ed47a0d2d98363e93ff, type: 3}
+    light: 0
+    sway: 0
+    shadow: 0
   - name: Foreground
     enabled: 1
     mode: 0
@@ -1165,6 +1255,11 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
+    solidTop: 31
+    solidSprite: {fileID: -1746612571, guid: 5174f718f5770ed47a0d2d98363e93ff, type: 3}
+    light: 0
+    sway: 0
+    shadow: 0
   - name: Butterflies
     enabled: 1
     mode: 3
@@ -1242,6 +1337,11 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 1
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
   - name: Foreground
     enabled: 1
     mode: 2
@@ -1304,6 +1404,14 @@ MonoBehaviour:
     growWithTown: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 1
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
   customGround: 1
   hideGlobalTrack: 0
   groundDrop: 39
+  keepPaintedSky: 0
+  greenAtNoon: 0
+  horizon: 0

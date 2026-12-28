@@ -52,6 +52,7 @@ namespace TrainIdle.Game.UI
         private readonly Vector3[] corners = new Vector3[4];
         private readonly List<Rect> otherRects = new List<Rect>();
         private float toastTimer;
+        private MapDrawer mapDrawer;
         private int lastClaimable = -1;
         private float statusTimer;
 
@@ -115,13 +116,13 @@ namespace TrainIdle.Game.UI
                 window.ClickedOutside += OnClickedOutside;
                 window.ClosePanelsRequested += CloseAllPanels;
                 if (simulatedDesktopBackdrop != null) window.SetSimulatedDesktopBackdrop(simulatedDesktopBackdrop);
-                List<RectTransform> regions = new List<RectTransform>(hitRegions);
-                foreach (WidgetPanel p in panels)
-                    if (p != null) regions.Add(p.Rect);
                 WindowControls controls = GetComponentInChildren<WindowControls>(true);
                 if (controls != null) window.SetAlwaysInteractiveRegions(new[] { controls.Rect });
-                window.SetHitRegions(regions);
             }
+
+            mapDrawer = GetComponentInChildren<MapDrawer>(true);
+            if (mapDrawer != null) mapDrawer.Changed += OnMapDrawer;
+            UpdateHitRegions();
 
             foreach (WidgetPanel p in panels)
             {
@@ -165,8 +166,47 @@ namespace TrainIdle.Game.UI
             ShowNews();
         }
 
+        /// <summary>Rails, strip, console and windows take the mouse. The map doesn't while it is put away.</summary>
+        private void UpdateHitRegions()
+        {
+            DesktopWidgetWindow window = DesktopWidgetWindow.Instance;
+            if (window == null) return;
+            List<RectTransform> regions = new List<RectTransform>();
+            foreach (RectTransform r in hitRegions)
+                if (!IsHiddenMap(r)) regions.Add(r);
+            foreach (WidgetPanel p in panels)
+                if (p != null) regions.Add(p.Rect);
+            window.SetHitRegions(regions);
+        }
+
+        private bool IsHiddenMap(RectTransform region) => mapDrawer != null && mapDrawer.MapHidden && region == mapDrawer.Map;
+
+        /// <summary>The map was put away or came back: windows lying where it now stands make room, messages follow the strip.</summary>
+        private void OnMapDrawer()
+        {
+            UpdateHitRegions();
+            if (!mapDrawer.MapHidden && canvasRect != null)
+                foreach (WidgetPanel p in openPanels)
+                {
+                    RectTransform parent = p.Rect.parent as RectTransform;
+                    if (parent == null || p == dragging || !RectIn(parent, p.Rect).Overlaps(RectIn(parent, mapDrawer.Map))) continue;
+                    KeepOffControls(p.Rect);
+                    KeepOnScreen(p, false);
+                }
+            PlaceToast();
+        }
+
+        /// <summary>Where the prefab puts a window. The ones beside the console go along when the map is put away.</summary>
+        private Vector2 DefaultPosition(WidgetPanel panel)
+        {
+            Vector2 pos = panel.DefaultPosition;
+            if (mapDrawer != null && panel.Rect.anchorMin.x > 0.5f) pos.x += mapDrawer.Shift;
+            return pos;
+        }
+
         private void OnDestroy()
         {
+            if (mapDrawer != null) mapDrawer.Changed -= OnMapDrawer;
             DesktopWidgetWindow window = DesktopWidgetWindow.Instance;
             if (window == null) return;
             window.ClickedOutside -= OnClickedOutside;
@@ -181,6 +221,7 @@ namespace TrainIdle.Game.UI
             EventBus.Subscribe<QuestsChanged>(OnQuestsChanged);
             EventBus.Subscribe<TravelEventChanged>(OnTravelEventChanged);
             EventBus.Subscribe<TrainArrived>(OnTrainArrived);
+            EventBus.Subscribe<TrainTrouble>(OnTrainTrouble);
             EventBus.Subscribe<GroundPickupCollected>(OnGroundPickupCollected);
             EventBus.Subscribe<AwayReportReady>(OnAwayReport);
             EventBus.Subscribe<GameEvents.SaveFailed>(OnSaveFailed);
@@ -200,6 +241,7 @@ namespace TrainIdle.Game.UI
             EventBus.Unsubscribe<QuestsChanged>(OnQuestsChanged);
             EventBus.Unsubscribe<TravelEventChanged>(OnTravelEventChanged);
             EventBus.Unsubscribe<TrainArrived>(OnTrainArrived);
+            EventBus.Unsubscribe<TrainTrouble>(OnTrainTrouble);
             EventBus.Unsubscribe<GroundPickupCollected>(OnGroundPickupCollected);
             EventBus.Unsubscribe<AwayReportReady>(OnAwayReport);
             EventBus.Unsubscribe<GameEvents.SaveFailed>(OnSaveFailed);
@@ -342,7 +384,7 @@ namespace TrainIdle.Game.UI
         /// <summary>Saved spot (Settings ▸ Panels ▸ Remember positions) or the prefab's own; never exactly on top of another open panel.</summary>
         private void PlaceOnOpen(WidgetPanel panel, WidgetSettings s)
         {
-            Vector2 pos = panel.DefaultPosition;
+            Vector2 pos = DefaultPosition(panel);
             PanelLayout saved = s.rememberPanelPositions ? s.GetPanelLayout(panel.LayoutKey) : null;
             if (saved != null) pos = new Vector2(saved.x, saved.y);
             panel.Rect.anchoredPosition = pos;
@@ -381,7 +423,7 @@ namespace TrainIdle.Game.UI
             float gap = 2f * artPixel;
             foreach (RectTransform region in hitRegions)
             {
-                if (region == null || !region.gameObject.activeInHierarchy) continue;
+                if (region == null || !region.gameObject.activeInHierarchy || IsHiddenMap(region)) continue;
                 if (bottomStrip != null && region == bottomStrip.transform) continue; // lying over the train strip is fine
                 Rect mine = RectIn(parent, item), other = RectIn(parent, region);
                 if (!mine.Overlaps(other)) continue;
@@ -436,7 +478,7 @@ namespace TrainIdle.Game.UI
             foreach (WidgetPanel p in panels)
             {
                 if (p == null) continue;
-                p.Rect.anchoredPosition = p.DefaultPosition;
+                p.Rect.anchoredPosition = DefaultPosition(p);
                 if (p.IsOpen) KeepOnScreen(p, false);
             }
             PlaceToast();
@@ -606,7 +648,8 @@ namespace TrainIdle.Game.UI
             }
             else
             {
-                toastRect.anchoredPosition = toastRestPosition;
+                // Centred over the part of the strip you can see: that grows when the map is put away.
+                toastRect.anchoredPosition = toastRestPosition + new Vector2(mapDrawer != null ? mapDrawer.Shift * 0.5f : 0f, 0f);
                 KeepOffControls(toastRect);
             }
             toastRect.SetAsLastSibling();
@@ -740,6 +783,27 @@ namespace TrainIdle.Game.UI
         private void OnQuestsChanged(QuestsChanged _) => RefreshOpenPanel();
         private void OnTravelEventChanged(TravelEventChanged _) => RefreshOpenPanel();
         private void OnTrainArrived(TrainArrived _) => RefreshOpenPanel();
+
+        /// <summary>Driven too fast or too slow for too long.</summary>
+        private void OnTrainTrouble(TrainTrouble e)
+        {
+            FleetManager fleet = GameContext.Current?.Fleet;
+            TrainState train = fleet?.GetTrain(e.TrainId);
+            if (train == null) return;
+            switch (e.Kind)
+            {
+                case TroubleKind.RunningHot:
+                    ShowToast($"{train.name} runs hot! At this speed it breaks down in {UiFormat.Duration(fleet.GetSecondsToBreakdown(train))}.", NotifyKind.Attention);
+                    break;
+                case TroubleKind.BrokeDown:
+                    ShowToast($"{train.name} broke down! Its load is lost and it goes back to {GameContext.Current.Network.Name(FleetManager.LineOf(train).stops[0])}.", NotifyKind.Attention);
+                    break;
+                case TroubleKind.TooSlow:
+                    ShowToast($"{train.name} is too slow: passengers get bored and freight comes late.", NotifyKind.Attention);
+                    break;
+            }
+            RefreshOpenPanel();
+        }
 
         // The strip already floats the pickup summary above the train; just refresh here.
         private void OnGroundPickupCollected(GroundPickupCollected _) => RefreshOpenPanel();

@@ -50,7 +50,7 @@ namespace TrainIdle.Game.UI
 
                 StringBuilder sub = new StringBuilder();
                 if (flags != TrainAttention.None) sub.Append($"Needs: {TrainAttentionRules.Describe(flags)}\n");
-                sub.Append(e.IsValid ? $"{UiFormat.TrainStatus(ctx, t)}\n+${e.NetPerMinute}/min · rests {e.RestShare * 100d:0}% · {e.Stations} stations" : "No route");
+                sub.Append(e.IsValid ? $"{UiFormat.TrainStatus(ctx, t)}\n+${e.NetPerMinute}/min · rests {e.RestShare * 100d:0}%{(e.BusyLoss >= 0.005d ? $"\n{e.Stations} stations · busy towns -{e.BusyLoss * 100d:0}%" : $" · {e.Stations} stations")}" : "No route");
                 string title = $"{t.name} · {(loco != null ? loco.DisplayName : "?")} Lv.{t.locomotiveLevel}";
 
                 UiListRow row = left.AddRow()
@@ -73,6 +73,11 @@ namespace TrainIdle.Game.UI
         private bool SetFixButton(GameContext ctx, UiListRow row, TrainState line, TrainAttention flags)
         {
             FleetManager fleet = ctx.Fleet;
+            if ((flags & (TrainAttention.RunningHot | TrainAttention.TooSlow)) != 0)
+            {
+                row.SetButtonB((flags & TrainAttention.RunningHot) != 0 ? "Slow down" : "Speed up", () => { fleet.SetSpeedLever(line.id, 0f); fleet.SetBrake(line.id, 0f); RefreshNow(); }, true, UiButtonStyle.Accent);
+                return true;
+            }
             if ((flags & TrainAttention.NoRoute) != 0)
             {
                 row.SetButtonB("Route", () => { fleet.SelectTrain(line.id); Hud?.OpenRoutePlanner(); }, true, UiButtonStyle.Accent);

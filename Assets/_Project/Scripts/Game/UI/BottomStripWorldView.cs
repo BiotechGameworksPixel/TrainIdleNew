@@ -54,6 +54,8 @@ namespace TrainIdle.Game.UI
         [SerializeField, HideInInspector] private float bobAmplitude = 2.0f;
 #pragma warning restore 0414
         [SerializeField] private float dockedStationX = 580f;
+        [Tooltip("Stations stand on the ground of the background by themselves. This moves them up (+) or down (-) from there. Moving the station up or down in the scene changes it too.")]
+        [SerializeField] private float stationLift;
         [Tooltip("Keep the whole train centred in the strip (room to look ahead and back). Off = the train sits where TrainVisual is placed.")]
         [SerializeField] private bool centreTrain = true;
         [Tooltip("Centred train: shift from the exact middle (UI px, + = further ahead).")]
@@ -92,8 +94,14 @@ namespace TrainIdle.Game.UI
         [SerializeField] private Color welfareUpToastColor = new Color(0.48f, 0.88f, 1.00f, 1f);
         [SerializeField] private Color salvageToastColor = new Color(1.00f, 0.82f, 0.32f, 1f);
 
-        private float stationBaseY = 56f;
-        private float groundPickupBaseY = 56f;
+        /// <summary>F1 menu ▸ View: another height for the stations (pickups follow), to try out (not saved).</summary>
+        public static float? StationHeightTest;
+        /// <summary>How high stations stand (world pixels): on the ground of whatever background is shown, a little into it.</summary>
+        public float StationHeight => Mathf.Round((parallaxView != null ? parallaxView.GroundSurface : 35f) - 2f + stationLift);
+        private float StationY => StationHeightTest ?? StationHeight;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ForgetTests() => StationHeightTest = null;
         private Vector2 toastBasePosition = new Vector2(560f, 148f);
         private float toastTimer;
         private float scrollDistance;
@@ -121,6 +129,7 @@ namespace TrainIdle.Game.UI
         private float trainRaise; // how far Train height puts the train above its usual place (world pixels)
         private float townPrevX = float.NaN, townNextX = float.NaN; // station x in strip pixels, for town layers
         private string townPrevId, townNextId;
+        private SkyView sky;
 
         /// <summary>How far the active background lowers the world (Lower ground, world pixels).</summary>
         public float GroundDrop => groundDrop;
@@ -168,10 +177,54 @@ namespace TrainIdle.Game.UI
         public float DockedStationX => dockedStationX;
         private string lastRegionSpriteId;
 
+        // For the sky, the light and the weather (SkyView).
+        public RectTransform TrainRoot => trainRoot;
+        public float CoveredLeft => coveredLeft;
+        public float CoveredRight => coveredRight;
+        /// <summary>How fast the ground moves now (world pixels per second).</summary>
+        public float PixelSpeed => lastPixelSpeed;
+        /// <summary>The climate where the train is.</summary>
+        public Biome Biome { get; private set; } = Biome.Temperate;
+
+        /// <summary>The second station picture (while two stations are in sight), or null.</summary>
+        public GameObject StationCopy => stationSlots.Count > 1 && stationSlots[1].View != null ? stationSlots[1].View.gameObject : null;
+
+        /// <summary>The locomotive in front.</summary>
+        public LocomotiveDef Locomotive => currentLoco;
+
+        /// <summary>The pictures of the train's cars, locomotive first.</summary>
+        public void CollectCars(List<UnityEngine.UI.Image> cars)
+        {
+            if (locomotiveView != null && locomotiveView.BodyImage != null) cars.Add(locomotiveView.BodyImage);
+            foreach (WagonVisualView w in wagonViews)
+                if (w != null && w.isActiveAndEnabled && w.BodyImage != null) cars.Add(w.BodyImage);
+        }
+
         public bool IsPrebuilt => trainRoot != null && locomotiveView != null;
 
 #if UNITY_EDITOR
-        private float editorTrainY = float.NaN;
+        private float editorTrainY = float.NaN, editorStationY = float.NaN;
+
+        /// <summary>Edit mode: the station and the pickup stand on the ground like in the game. Moving the station by hand changes Station Lift.</summary>
+        public void FollowGround()
+        {
+            if (Application.isPlaying || stationView == null || parallaxView == null) return;
+            RectTransform station = stationView.RootRect;
+            float want = StationHeight;
+            if (!Mathf.Approximately(station.anchoredPosition.y, want))
+            {
+                if (!float.IsNaN(editorStationY) && !Mathf.Approximately(station.anchoredPosition.y, editorStationY) && UnityEditor.Selection.Contains(station.gameObject))
+                {
+                    stationLift += Mathf.Round(station.anchoredPosition.y - want);
+                    UnityEditor.EditorUtility.SetDirty(this);
+                    want = StationHeight;
+                }
+                station.anchoredPosition = new Vector2(station.anchoredPosition.x, want);
+            }
+            editorStationY = want;
+            if (groundPickupView != null && !Mathf.Approximately(groundPickupView.RootRect.anchoredPosition.y, want))
+                groundPickupView.RootRect.anchoredPosition = new Vector2(groundPickupView.RootRect.anchoredPosition.x, want);
+        }
 
         /// <summary>
         /// Edit mode: TrainVisual stands where the game puts it (Train height in the Parallax Simulator). Moving it up or
@@ -236,12 +289,6 @@ namespace TrainIdle.Game.UI
         {
             if (useSceneTrainPosition && trainRoot != null)
                 trainRestingPosition = trainRoot.anchoredPosition;
-
-            if (stationView != null && stationView.RootRect != null)
-                stationBaseY = stationView.RootRect.anchoredPosition.y;
-
-            if (groundPickupView != null && groundPickupView.RootRect != null)
-                groundPickupBaseY = groundPickupView.RootRect.anchoredPosition.y;
 
             if (payoutToastText != null)
                 toastBasePosition = payoutToastText.rectTransform.anchoredPosition;
@@ -383,7 +430,8 @@ namespace TrainIdle.Game.UI
             // The banner over the train: how long it still rests, or that it is worn out.
             float wornThreshold = ctx.Balance != null ? ctx.Balance.wornThreshold : 0.75f;
             bool wornOut = train.condition <= ctx.Fleet.GetConditionFloor(train) + 1e-3;
-            bool showWorn = train.IsResting || wornOut;
+            bool hot = train.engineHeat >= FleetManager.HotWarning, standing = train.breakdownRemaining > 0d;
+            bool showWorn = train.IsResting || wornOut || hot || standing;
             if (breakdownBanner != null)
             {
                 if (breakdownBanner.activeSelf != showWorn) breakdownBanner.SetActive(showWorn);
@@ -393,13 +441,16 @@ namespace TrainIdle.Game.UI
                     if (bannerText != null)
                         bannerText.text = train.IsResting
                             ? $"Resting {UiFormat.Duration(train.restRemaining)}"
-                            : $"Worn out, {ctx.Fleet.GetWearSlowdown(train) * 100f:0}% slower";
+                            : standing ? "Broken down"
+                            : hot ? "Runs too hot!"
+                            : train.brokenDown ? "Going back" : $"Worn, {ctx.Fleet.GetWearSlowdown(train) * 100f:0}% slower";
                 }
             }
 
             float dt = Time.unscaledDeltaTime;
             float simSpeed = (float)(ctx.Fleet.GetCurrentSpeed(train) * System.Math.Min(ctx.Ticks.TimeScale, 8d));
             float pixelSpeed = simSpeed * pixelsPerSimSpeed;
+            if (standing) pixelSpeed = lastPixelSpeed > 2f ? lastPixelSpeed * Mathf.Exp(-dt * 2f) : 0f; // rolls out
             if (ParallaxPreview.GroundSpeedOverride.HasValue) pixelSpeed = ParallaxPreview.GroundSpeedOverride.Value;
             scrollDistance += pixelSpeed * dt;
             lastPixelSpeed = pixelSpeed;
@@ -435,11 +486,14 @@ namespace TrainIdle.Game.UI
             if (sleeperTiles.Count > 0 && sleeperTiles[0] != null && sleeperTiles[0].gameObject.activeInHierarchy)
                 WrapLayer(sleeperTiles, scrollDistance, sleeperTileStep);
 
-            Color smokeBase = wornOut
+            Color smokeBase = wornOut || hot || standing
                 ? brokenDownSmokeColor
                 : (train.condition < wornThreshold
                     ? wornSmokeColor
                     : (train.overhaulDistanceRemaining > 1.0 ? tunedOverhaulSmokeColor : healthySmokeColor));
+
+            if (sky == null) sky = GetComponent<SkyView>();
+            if (sky != null && sky.IsOn) smokeBase *= sky.SteamLight;
 
             bool isMoving = !train.docked && simSpeed > 0.1f;
 
@@ -459,7 +513,7 @@ namespace TrainIdle.Game.UI
                 // Above the locomotive and the height of the stations' name signs at any zoom, but never off the top of the strip.
                 RectTransform brt = (RectTransform)breakdownBanner.transform;
                 float locoTop = (look.trainHeight + (carRects.Count > 0 ? carRects[0].yMax : 76f) - groundDrop) * (worldRoot != null ? sceneZoom : 1f);
-                float signTop = stationView != null ? (stationBaseY + stationView.SignTop - groundDrop) * (worldRoot != null ? sceneZoom : 1f) : 0f;
+                float signTop = stationView != null ? (StationY + stationView.SignTop - groundDrop) * (worldRoot != null ? sceneZoom : 1f) : 0f;
                 float stripTop = ((RectTransform)transform).rect.height;
                 float y = Mathf.Min(Mathf.Max(bannerBasePosition.y, Mathf.Max(locoTop + 6f, signTop + 3f) + brt.rect.height * 0.5f), stripTop - brt.rect.height * 0.5f - 2f);
                 brt.anchoredPosition = new Vector2(KeepInSight(brt, ToStripX(bannerBasePosition.x + trainShift)) - lookOffset * (worldRoot != null ? sceneZoom : 1f), y);
@@ -488,6 +542,7 @@ namespace TrainIdle.Game.UI
             RegionDef reg = st != null ? st.Region : null;
             if (reg == null || reg.Id == lastRegionSpriteId) return;
             lastRegionSpriteId = reg.Id;
+            Biome = reg.Biome;
             ApplyRegionSprites(reg);
         }
 
@@ -621,7 +676,7 @@ namespace TrainIdle.Game.UI
                 slot.Id = id;
                 ApplyStationVisual(ctx, id, slot.View);
                 RectTransform rt = slot.View.RootRect;
-                rt.anchoredPosition = new Vector2(x - lookOffset, stationBaseY);
+                rt.anchoredPosition = new Vector2(x - lookOffset, StationY);
                 if (!rt.gameObject.activeSelf) rt.gameObject.SetActive(true);
             }
             bool moving = !train.docked && ctx.Fleet.GetCurrentSpeed(train) > 0.1d;
@@ -678,7 +733,7 @@ namespace TrainIdle.Game.UI
             float enter = Mathf.Max(groundPickupEnterX, ((RectTransform)transform).rect.width + 90f);
             float x = Mathf.Lerp(groundPickupExitX, enter, pickup.NormalizedScrollX) - lookOffset;
             float pulseY = WidgetSettingsStore.Current.reduceMotion ? 0f : Mathf.Round(Mathf.Sin(Time.unscaledTime * 5f) * 2f);
-            groundPickupView.RootRect.anchoredPosition = new Vector2(Mathf.Round(x), groundPickupBaseY + pulseY);
+            groundPickupView.RootRect.anchoredPosition = new Vector2(Mathf.Round(x), StationY + pulseY);
         }
 
         private void ApplyStationVisual(GameContext ctx, string stationId) => ApplyStationVisual(ctx, stationId, stationView);

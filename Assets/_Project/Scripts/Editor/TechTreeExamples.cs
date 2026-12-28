@@ -618,7 +618,7 @@ namespace TrainIdle.EditorTools
                 W("Wagon_GrandParlor", "grand_parlor", "Grand Parlor", 3, WagonCategory.Passenger, WagonKind.Luxury, 12f, 3.2f, 0d, 4200d, 4, 14, "Tier 3 parlor.", SprParlor),
                 W("Wagon_DieselSleeper", "diesel_sleeper", "Couchette Sleeper", 3, WagonCategory.Passenger, WagonKind.Sleeper, 18f, 2.4f, 0d, 4000d, 6, 10, "Tier 3 sleeper.", SprParlor),
                 W("Wagon_PanoramaDome", "panorama_dome", "Panorama Dome", 3, WagonCategory.Passenger, WagonKind.Tourist, 18f, 1.9f, 0d, 3800d, 4, 10, "Glass roof for scenic routes.", SprCoach),
-                W("Wagon_ElectricCommuter", "electric_commuter", "Electric Commuter", 4, WagonCategory.Passenger, WagonKind.Coach, 48f, 1.0f, 0d, 14000d, 16, 16, "Tier 4 coach.", SprCoach),
+                W("Wagon_ElectricCommuter", "electric_commuter", "Electric Commuter", 4, WagonCategory.Passenger, WagonKind.Coach, 120f, 1.0f, 0d, 14000d, 16, 16, "Tier 4 coach.", SprCoach),
                 W("Wagon_RoyalDining", "royal_dining", "Royal Dining Salon", 4, WagonCategory.Passenger, WagonKind.DiningSalon, 6f, 2.0f, 0d, 18000d, 10, 30, "The finest diner on rails.", SprParlor),
                 W("Wagon_SkylineTourist", "skyline_tourist", "Skyline Tourist", 4, WagonCategory.Passenger, WagonKind.Tourist, 24f, 2.2f, 0d, 15000d, 12, 20, "Tier 4 tourist car.", SprCoach),
                 // Cargo

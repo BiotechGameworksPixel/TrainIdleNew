@@ -53,6 +53,7 @@ namespace TrainIdle.EditorTools
                 done.Add(RemoveLegacyStripLayersInScene(canvas));
                 done.Add(EnsureWidgetFrame(canvas));
                 done.Add(ParallaxContent.InstallGroundInStrip());
+                done.Add(SkyContent.Ensure());
                 done.Add(EnsureMapPins(canvas));
                 EditorSceneManager.MarkSceneDirty(canvas.gameObject.scene);
                 EditorSceneManager.SaveScene(canvas.gameObject.scene);

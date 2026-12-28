@@ -24,8 +24,9 @@
 The widget sits along the bottom of the desktop, left to right:
 1. **Left rail (global):** Profile (also lists your train lines), Shop (wagons for the selected train, locomotives that start new lines), Quests (badge for claimable contracts / events), Settings.
 2. **Bottom train strip:** the current train with parallax, stations and clickable trackside salvage.
+   - **Day, night and weather:** a day takes 30 minutes (or follows the PC's clock with the real moon), with golden hour, full moon and 8 moon phases; clear, fair, cloudy, windy, rain, storm, snow (more in real winter and cold regions) and fog. Only for the eye, it never changes income. Can be calmed or switched off in Settings ▸ Look.
 3. **Train rail (selected train):** Inventory (cargo hold + Universal Storage), Train & Upgrades (level upgrades, condition, maintenance, wagons), **Fleet & Manager** (all lines + Manager level; small arrow = next line; badge "2/3" or "!N" lines needing attention), **Research** (the tech tree window, see §4.5).
-4. **Control panel:** decoration for now (sliders, lamps, gauge, lever).
+4. **Control panel:** drives the selected train. Knob on top = trip progress, left lever = brake, right lever = speed (section 5, Driving by hand), arrows and plate = train line.
 5. **Map device (always open):** money and income tab on top (opens Profile), +/− zoom, and a route icon top-left that opens the Route builder; clicking a station pin adds it to the draft route.
 
 Buttons open one pop-up panel at a time above the strip. Every visual comes from a named sprite slot in `UiTheme`, so art can be swapped without code.
@@ -60,9 +61,9 @@ Buttons open one pop-up panel at a time above the strip. Every visual comes from
 - **Primary Purpose:** Generate money.
 - **Comfort vs. Capacity Split:** Standard coaches prioritize extra passenger count with lower comfort; Luxury parlors prioritize high comfort/luxury with fewer seats. Regions favor one or the other via suitability curves.
 - **Passenger Wagon Types:**
-  - **Sleeper:** Its seats earn +50–80% on legs of 7000+ (Pine Valley: Millbrook ↔ Cedar Falls / Oakridge, the Summit line).
+  - **Sleeper:** Its seats earn +30–50% on legs of 7000+ (Pine Valley: Millbrook ↔ Cedar Falls / Oakridge, the Summit line).
   - **Dining Salon:** Few seats, but +12–20% on every fare of the train.
-  - **Tourist:** Its seats earn +120–200% on scenic legs (Picnic Coach at Tier 1, Observation Car, Panorama Dome, Skyline Tourist).
+  - **Tourist:** Its seats earn +70–120% on scenic legs, the only scenic bonus (Picnic Coach at Tier 1, Observation Car, Panorama Dome, Skyline Tourist).
   - Effects grow a little with each wagon level. Seat effects count for the wagon's share of the train's seats, so mixing changes the result.
 
 ### 4.3 Cargo Wagons
@@ -77,7 +78,7 @@ Buttons open one pop-up panel at a time above the strip. Every visual comes from
 - **Cargo Wagon Types:**
   - **Heavy Flatbed:** Higher weight capacity, each one slows the train 5%.
   - **Liquid Tanker:** Its cargo grows towns +100–160% faster (Water Tanker at Tier 1, Oil, Chemical).
-  - **Vault:** Its cargo earns +10–18% per town level of the destination, so it shines in developed regions.
+  - **Vault:** Its cargo earns +2.5–4.5% per town level of the destination, so it shines in developed regions.
 
 ### 4.4 Special Wagons
 - **Primary Purpose:** Buff specific gameplay systems.
@@ -100,7 +101,7 @@ Buttons open one pop-up panel at a time above the strip. Every visual comes from
 
 ## 5. Maintenance & Wear
 - Trains lose **Condition** per kilometer travelled, scaled by wagon count and locomotive role.
-- **Trains never break down.** Wear slows them down, and at the end of the line they rest (below):
+- **Wear alone never stops a train** (only driving at full speed for too long does, see Driving by hand). Wear slows it down, and at the end of the line it rests (below):
   - Every **1% of condition lost = 0.5% slower** (100% condition = full speed, 80% = 10% slower, 60% = 20% slower).
   - Condition can't drop below the locomotive's **Condition Floor** stat (between **30% and 60%** depending on the locomotive). At the floor the train keeps running at its slowest speed (35% slower at a 30% floor, 20% slower at a 60% floor).
   - Sturdy locomotives (e.g. Self Sustaining) get a high floor; fast or fragile ones (e.g. Express) get a low floor.
@@ -109,6 +110,12 @@ Buttons open one pop-up panel at a time above the strip. Every visual comes from
   - **Resting is free, it only costs time.** Paying ends a rest at once, for 80% of what the train would earn in that time.
   - **Auto-Repair** (Manager Lv.4): a crew works on the resting train, so rests take half as long for a small fee.
   - **Check-Up:** no repair; for 30 min of driving the train is 12% faster and wears half as fast. Costs 5 min of the line's income.
+- **Driving by hand** *(decided 2026-12-28; replaces "trains never break down")*: two levers on the console, for the selected line.
+  - **Speed** (right, kept per line): middle = normal, up to 150%, down to 50%. Wear per distance = speed^1.5, so 150% wears 1.8 times as fast and rests grow with the square of that. Short lines earn more a bit faster, long lines are best at normal speed.
+  - **Too fast:** above 125% the engine heats up. After 15 min of driving at 150% (longer if slower) the train **breaks down**: passengers and freight are lost, it stands for a minute, drives back empty to the first station of its line and rests there, worn out. There is a warning at 70% heat. Afterwards the lever is back in the middle, so an unattended train loses this once, not all night.
+  - **Too slow:** below 75%, after 2 min of patience and fully after 12 min: 40% fewer passengers who pay 30% less, ordinary freight -10%, **delicate freight goes bad (-90%)**. Delicate = freight for towns that want careful handling (now Watchtower and Summit).
+  - **Brake** (left): up to 75% slower, never a full stop. For looking at the scenery and taking pictures; it isn't saved and lets go when another line is chosen.
+- **Busy towns** *(decided 2026-12-28)*: your lines share the traffic of the towns they visit. Every line brings 2 points of traffic, split into passengers and freight by its wagons and over its towns by how often it stops there. A town takes 1 point of each at full pay; above that, pay there is divided by 1 + 0.5 × the extra points. One line never crowds its own towns, long lines spread their traffic, and nothing waits or queues. The town card, the plan and the Train lines window say how much is lost.
 - **Station bonus:** a line that connects more stations pays more on every trip: 3 stations +21%, 4 +35%, 5 +44%, up to +60%. Together with resting this is the route puzzle: many stations, little wear.
 
 ---
@@ -133,6 +140,7 @@ Buttons open one pop-up panel at a time above the strip. Every visual comes from
 ---
 
 ## 7. Progression Pacing
+- **Clock** *(decided 2026-12-28)*: tiers are timed in open hours, the time the widget is open: **10 min, 1 h, 3 h, 6 h and 8 h** for Tiers 0 to 4. This replaces the times below where they differ.
 - **Tier 0 (tutorial set):** the player starts with a Tier 0 train in the tutorial, on a **short tutorial track**, and maxes it within **a couple of minutes**, learning the upgrade wall before moving to the real 5–10 minute legs.
 - **Tier 1:** easy, the exception to the curve.
 - **Tier 2:** at least **45 min**.

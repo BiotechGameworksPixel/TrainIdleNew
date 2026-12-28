@@ -65,6 +65,7 @@ Shader "TrainIdle/UI/Pixel Art Smooth"
                 float4 vertex   : POSITION;
                 float4 color    : COLOR;
                 float2 texcoord : TEXCOORD0;
+                float4 edges    : TEXCOORD1; // where the sprite ends on its sheet (PixelEdges), or nothing
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -74,6 +75,7 @@ Shader "TrainIdle/UI/Pixel Art Smooth"
                 fixed4 color    : COLOR;
                 float2 texcoord : TEXCOORD0;
                 float4 worldPosition : TEXCOORD1;
+                nointerpolation float4 edges : TEXCOORD2;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -93,6 +95,7 @@ Shader "TrainIdle/UI/Pixel Art Smooth"
                 OUT.worldPosition = v.vertex;
                 OUT.vertex = UnityObjectToClipPos(OUT.worldPosition);
                 OUT.texcoord = v.texcoord;
+                OUT.edges = v.edges;
                 OUT.color = v.color * _Color;
                 return OUT;
             }
@@ -105,7 +108,10 @@ Shader "TrainIdle/UI/Pixel Art Smooth"
                 float2 f = texel - base;
                 float2 w = max(fwidth(texel) * _Sharpness, 1e-5);
                 f = saturate((f - 0.5) / w + 0.5);
-                float2 uv = (base + f) * _MainTex_TexelSize.xy;
+                float2 at = base + f;
+                // Never into the sprite next to it on the sheet: that drew thin lines at some screen sizes.
+                if (IN.edges.z > IN.edges.x) at = clamp(at, IN.edges.xy * _MainTex_TexelSize.zw + 0.5, IN.edges.zw * _MainTex_TexelSize.zw - 0.5);
+                float2 uv = at * _MainTex_TexelSize.xy;
 
                 fixed4 color = (_MainTex.Sample(sampler_linear_clamp, uv) + _TextureSampleAdd) * IN.color;
 

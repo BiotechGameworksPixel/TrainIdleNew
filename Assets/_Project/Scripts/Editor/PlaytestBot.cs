@@ -53,6 +53,17 @@ namespace TrainIdle.EditorTools
             public double ResearchSlotSecondsIdle, ResearchSlotSecondsTotal;
             public double PlayedSeconds, RealSeconds;
             public readonly Dictionary<string, double> FirstAt = new Dictionary<string, double>();
+            /// <summary>The same in open hours: only the time the widget was open. The tier targets use this clock.</summary>
+            public readonly Dictionary<string, double> FirstOpen = new Dictionary<string, double>();
+            public double OpenSeconds;
+
+            /// <summary>Open hours each tier should take, from its first locomotive to the next tier's (docs/ROADMAP.md).</summary>
+            public static readonly double[] TierTargetHours = { 10d / 60d, 1d, 3d, 6d, 8d };
+
+            /// <summary>Open seconds from the first locomotive of this tier to the first of the next; -1 when it wasn't finished.</summary>
+            public double TierOpenSeconds(int tier) =>
+                FirstOpen.TryGetValue($"tier:{tier + 1}", out double to) && (tier == 0 || FirstOpen.ContainsKey($"tier:{tier}"))
+                    ? to - (tier == 0 ? 0d : FirstOpen[$"tier:{tier}"]) : -1d;
             /// <summary>Net money spent per category (research, lines, wagons, upgrades).</summary>
             public readonly Dictionary<string, double> Spent = new Dictionary<string, double>();
 
@@ -63,6 +74,13 @@ namespace TrainIdle.EditorTools
                 sb.AppendLine($"Open {Profile.liveHoursPerDay}h/day, check-in every {Profile.checkInMinutes} min, {Profile.days} days. " +
                               $"Played {PlayedSeconds / 3600d:0.0}h (real {RealSeconds / 3600d:0.0}h). Check-ins {CheckIns} ({IdleCheckIns} with nothing to do). " +
                               $"Research slots idle {(ResearchSlotSecondsTotal > 0 ? ResearchSlotSecondsIdle / ResearchSlotSecondsTotal * 100d : 0):0}% of open time.");
+                sb.AppendLine();
+                sb.AppendLine($"## Tiers in open hours (widget open {OpenSeconds / 3600d:0.0}h)");
+                for (int i = 0; i < TierTargetHours.Length; i++)
+                {
+                    double took = TierOpenSeconds(i);
+                    sb.AppendLine($"- Tier {i}: {(took < 0d ? "not finished" : $"{took / 3600d:0.0}h")} (target {TierTargetHours[i]:0.##}h)");
+                }
                 sb.AppendLine();
                 sb.AppendLine("## Timeline (played h / real h)");
                 foreach (var t in Timeline) sb.AppendLine($"- {t.played / 3600d,6:0.00}h / {t.real / 3600d,6:0.0}h  {t.what}");
@@ -135,7 +153,7 @@ namespace TrainIdle.EditorTools
             private readonly GameContext ctx;
             private readonly PlaytestProfile p;
             public readonly Report Report = new Report();
-            private double played, real;
+            private double played, real, open;
             private int lastManagerLevel = 1, lastWelfare;
             private readonly HashSet<string> seen = new HashSet<string>();
             private double lastSnapshot = -1d;
@@ -171,6 +189,7 @@ namespace TrainIdle.EditorTools
                 if (!seen.Add(key)) return;
                 Report.Timeline.Add((played, real, text));
                 if (!Report.FirstAt.ContainsKey(key)) Report.FirstAt[key] = played;
+                if (!Report.FirstOpen.ContainsKey(key)) Report.FirstOpen[key] = open;
             }
 
             // ---------------------------------------------------------------- Clock
@@ -202,6 +221,7 @@ namespace TrainIdle.EditorTools
                 }
                 Report.PlayedSeconds = played;
                 Report.RealSeconds = real;
+                Report.OpenSeconds = open;
             }
 
             private void Advance(double seconds, bool live)
@@ -217,6 +237,7 @@ namespace TrainIdle.EditorTools
                         Report.ResearchSlotSecondsTotal += dt * ctx.Tech.ResearchSlotCount;
                         Report.ResearchSlotSecondsIdle += dt * ctx.Tech.FreeResearchSlots;
                     }
+                    if (live) open += dt;
                     played += dt;
                     real += dt;
                     left -= dt;
@@ -230,6 +251,7 @@ namespace TrainIdle.EditorTools
                 foreach (TrainState t in ctx.Fleet.Trains)
                 {
                     LocomotiveDef l = ctx.Fleet.GetLocomotive(t);
+                    if (l != null && l.Set != null && l.Set.Tier > 0) Mark($"tier:{l.Set.Tier}", $"First Tier {l.Set.Tier} train: {l.DisplayName}");
                     if (l != null && t.locomotiveLevel >= ctx.Fleet.GetLocomotiveMaxLevel(t))
                         Mark($"cap:{l.Id}", $"{l.DisplayName} reached its cap Lv.{t.locomotiveLevel}");
                 }
@@ -265,9 +287,14 @@ namespace TrainIdle.EditorTools
                     return $"{(l != null ? l.Id : "?")}L{t.locomotiveLevel}+{t.wagons.Count}w";
                 }));
                 return $"${ctx.Wallet.Money} (+${perMin:0}/min), lifetime ${ctx.Wallet.LifetimeEarned}, Manager Lv.{ctx.Manager.Level}, " +
-                       $"Welfare {HighestWelfare()}, lines {ctx.Fleet.Trains.Count}/{ctx.Fleet.MaxTrains} [{lines}], " +
+                       $"Welfare {HighestWelfare()}, lines {ctx.Fleet.Trains.Count}/{ctx.Fleet.MaxTrains} on {DifferentRoutes(ctx)} routes [{lines}], " +
                        $"steel {Mat("scrap_steel")} gears {Mat("brass_gears")} lumber {Mat("resin_lumber")}";
             }
+
+            /// <summary>Lines that visit the same towns in the same order (either way round) count once.</summary>
+            private static int DifferentRoutes(GameContext c) => c.Fleet.Trains.Where(FleetManager.HasLine)
+                .Select(t => { List<string> s = FleetManager.LineOf(t).stops; string a = string.Join(">", s), b = string.Join(">", Enumerable.Reverse(s)); return string.CompareOrdinal(a, b) < 0 ? a : b; })
+                .Distinct().Count();
 
             private long Mat(string id) => ctx.Inventory.GetAmount(id);
 
@@ -447,7 +474,7 @@ namespace TrainIdle.EditorTools
             {
                 TrainState c = new TrainState
                 {
-                    id = 90000 + t.id, name = "probe", locomotiveId = t.locomotiveId, locomotiveLevel = t.locomotiveLevel,
+                    id = 90000 + t.id, sketchOf = t.id, name = "probe", locomotiveId = t.locomotiveId, locomotiveLevel = t.locomotiveLevel,
                     autoRepair = t.autoRepair, autoStoreMaterialsAtStop = true, route = route.Clone(),
                 };
                 foreach (WagonState w in wagons) c.wagons.Add(new WagonState { defId = w.defId, level = w.level });
