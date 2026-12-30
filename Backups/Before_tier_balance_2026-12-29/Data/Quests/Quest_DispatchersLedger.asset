@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b601fc1485690c14682717e1c8aa5570, type: 3}
+  m_Name: Quest_DispatchersLedger
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.QuestDef
+  id: dispatchers_ledger
+  displayName: Dispatcher's Ledger
+  description: Reach Manager Lv.6 (Dispatcher).
+  icon: {fileID: 21300000, guid: 0f17d87608a96774090a155a94acf63b, type: 3}
+  prerequisites:
+  - {fileID: 11400000, guid: ac3fa36c421f36143bdae44d05f026bd, type: 2}
+  objectives:
+  - type: 4
+    resource: {fileID: 0}
+    amount: 6
+  consumeGatheredResourcesOnClaim: 0
+  rewardMoney: 300000
+  rewardXp: 0
+  rewardResources:
+  - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+    amount: 20

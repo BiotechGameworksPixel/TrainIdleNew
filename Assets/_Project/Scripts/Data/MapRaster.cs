@@ -81,8 +81,9 @@ namespace TrainIdle.Data
                 for (int i = 0; i < map.areas.Count; i++) FillArea(map.areas[i], i + 1, src);
                 for (int i = 0; i < map.areas.Count; i++) AreaEdges(map.areas[i], i + 1);
             }
-            if (ShowLines) foreach (MapLine l in map.lines) DrawLine(l);
+            if (ShowLines) foreach (MapLine l in map.lines) if (l == null || l.kind != MapLineKind.Border) DrawLine(l);
             if (ShowProps) DrawProps(map, src);
+            if (ShowLines) foreach (MapLine l in map.lines) if (l != null && l.kind == MapLineKind.Border) DrawLine(l); // over the painted ground
             if (ShowLabels)
             {
                 foreach (MapArea a in map.areas)

@@ -70,12 +70,15 @@ namespace TrainIdle.Game
             if (passenger + cargo == 0) return;
 
             // Arrivals in one round: a loop calls once at every stop, there and back twice at the ones in between.
-            int count = line.stops.Count;
+            // Towns the train passes through get nothing.
+            int count = line.stops.Count, calls = line.StopCount;
+            if (calls < 2) return;
             bool loop = line.mode == RouteMode.Loop;
-            double perArrival = Math.Max(0f, balance.trafficPerLine) / (loop ? count : 2 * (count - 1));
+            double perArrival = Math.Max(0f, balance.trafficPerLine) / (loop ? calls : 2 * (calls - 1));
             double share = (double)passenger / (passenger + cargo);
             for (int i = 0; i < count; i++)
             {
+                if (line.Passes(i)) continue;
                 double points = perArrival * (loop || i == 0 || i == count - 1 ? 1 : 2);
                 traffic.TryGetValue(line.stops[i], out TownTraffic t);
                 t.Passengers += points * share;

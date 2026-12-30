@@ -92,6 +92,13 @@ namespace TrainIdle.Game
             return (x, w);
         }
 
+        /// <summary>Span of the widget frame in corner mode: as wide as the map device, against the left or right edge.</summary>
+        public static (float x, float width) CornerSpan(float canvasWidth, float deviceWidth, bool left)
+        {
+            float w = Mathf.Min(deviceWidth, canvasWidth);
+            return (left ? 0f : canvasWidth - w, w);
+        }
+
         /// <summary>Lift in canvas units, limited so the strip and the tallest pop-up still fit above it.</summary>
         public static float ClampLift(float canvasHeight, int liftPixels, float requiredHeight = RequiredHeight) =>
             Mathf.Clamp(liftPixels, 0f, Mathf.Max(0f, canvasHeight - requiredHeight));

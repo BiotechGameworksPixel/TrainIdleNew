@@ -20,7 +20,8 @@ namespace TrainIdle.Data
     /// <summary>
     /// Puts random houses together from a <see cref="BuildingKitDef"/>. The same kit, seed and wish always give the same house.
     /// A ground floor, then upper floors and a roof that go with everything below and match its width; then a door,
-    /// windows in columns, and extras on the roof, the walls and the ground.
+    /// windows in columns, and extras on the roof, the walls and the ground. A roof floor goes between the last floor and
+    /// the roof. On walls with marked faces every door, window and sign stays inside a face it is drawn for.
     /// </summary>
     public static class BuildingGenerator
     {
@@ -179,6 +180,36 @@ namespace TrainIdle.Data
             return roof.W >= wall - 2 && roof.W <= wall + 2 * Mathf.Max(kit.maxOverhang, roof.overhang);
         }
 
+        // ------------------------------------------------------------------ Faces
+
+        /// <summary>A face of a finished house, in the house's pixels.</summary>
+        public struct Area
+        {
+            public BuildingFace Face;
+            public int X, Y, W, H;
+        }
+
+        /// <summary>
+        /// Adds the faces of a wall that stands at <paramref name="x"/>, <paramref name="y"/> and is <paramref name="width"/> wide.
+        /// Without marks: all of it is front.
+        /// </summary>
+        public static void AddFaces(List<Area> to, BuildingPart wall, int x, int y, int width, bool flip)
+        {
+            if (!wall.HasFaces) { to.Add(new Area { Face = BuildingFace.Front, X = x, Y = y, W = width, H = wall.H }); return; }
+            // What lies right of a repeating middle moves along when the wall gets wider.
+            int more = width - wall.W, edge = wall.CanStretch ? wall.W - wall.BorderRight : int.MaxValue;
+            foreach (BuildingFaceRegion r in wall.faces)
+            {
+                int x0 = Mathf.Clamp(r.x, 0, wall.W), x1 = Mathf.Clamp(r.x + r.width, 0, wall.W);
+                int y0 = Mathf.Clamp(r.y, 0, wall.H), y1 = Mathf.Clamp(r.y + r.height, 0, wall.H);
+                if (x0 >= edge) x0 += more;
+                if (x1 >= edge) x1 += more;
+                if (x1 <= x0 || y1 <= y0) continue;
+                if (flip) (x0, x1) = (width - x1, width - x0);
+                to.Add(new Area { Face = r.face == BuildingFace.Side ? BuildingFace.Side : BuildingFace.Front, X = x + x0, Y = y + y0, W = x1 - x0, H = y1 - y0 });
+            }
+        }
+
         // ------------------------------------------------------------------ One house
 
         private sealed class Builder
@@ -198,7 +229,15 @@ namespace TrainIdle.Data
             {
                 public BuildingPart Part;
                 public int X, Y, W, H;
+                /// <summary>Left to right.</summary>
+                public List<Area> Areas;
+                public bool Marked;
             }
+
+            /// <summary>Floors without the roof floor.</summary>
+            private int storeys;
+            /// <summary>Some wall has marked faces: the house is drawn at an angle.</summary>
+            private bool Angled => levels.Exists(l => l.Marked);
 
             public Builder(BuildingKitDef kit, System.Random rng, BuildingWish wish)
             {
@@ -264,12 +303,31 @@ namespace TrainIdle.Data
                 }
                 if (wish.Must != null && wish.Must.kind == BuildingPartKind.Floor && !chosen.Contains(wish.Must)) { problem = $"“{wish.Must.Label}” doesn't go on any ground floor."; return null; }
 
-                // Roof.
+                // Roof floor.
+                storeys = levels.Count;
                 Level top = levels[levels.Count - 1];
+                bool roofFloor = false;
+                if (Has(BuildingPartKind.RoofFloor))
+                {
+                    bool must = wish.Must != null && (wish.Must.kind == BuildingPartKind.RoofFloor || (wish.Must.kind == BuildingPartKind.Roof && wish.Must.needsRoofFloor));
+                    BuildingPart rf = Pick(BuildingPartKind.RoofFloor, p => HeightOk(p, storeys) && WallFits(kit, p, top.W));
+                    bool wants = rng.NextDouble() < (rf != null ? rf.share : 0f) || must;
+                    if (rf != null && wants && AddWall(rf, Flexible(rf) ? top.W : rf.W, top.Y + top.H - rf.overlap))
+                    {
+                        chosen.Add(rf);
+                        roofFloor = true;
+                        top = levels[levels.Count - 1];
+                    }
+                }
+                if (wish.Must != null && wish.Must.kind == BuildingPartKind.RoofFloor && !roofFloor) { problem = $"“{wish.Must.Label}” doesn't go on “{top.Part.Label}” ({top.W} pixels wide)."; return null; }
+
+                // Roof.
                 if (wantsRoof)
                 {
-                    if (roof == null || !RoofFits(kit, roof, top.W) || !GoesWithAll(roof))
-                        roof = Pick(BuildingPartKind.Roof, p => HeightOk(p, levels.Count) && RoofFits(kit, p, top.W));
+                    if (roof == null || !RoofFits(kit, roof, top.W) || !GoesWithAll(roof) || (roof.needsRoofFloor && !roofFloor))
+                        roof = Pick(BuildingPartKind.Roof, p => HeightOk(p, storeys) && RoofFits(kit, p, top.W) && (roofFloor || !p.needsRoofFloor));
+                    if (roof == null && !roofFloor && kit.parts.Exists(p => p != null && p.kind == BuildingPartKind.Roof && p.Usable && p.needsRoofFloor))
+                    { problem = $"“{top.Part.Label}” got no roof floor, and no other roof fits on it."; return null; }
                     if (roof == null) { problem = $"No roof fits on “{top.Part.Label}” ({top.W} pixels wide)."; return null; }
                     chosen.Add(roof);
                     AddRoof(roof, top);
@@ -335,15 +393,42 @@ namespace TrainIdle.Data
                     if (row == null) return false;
                     int total = 0;
                     foreach (BuildingPart s in row) total += s.W;
-                    int x = levels.Count == 0 ? 0 : Centre(total);
-                    levels.Add(new Level { Part = p, X = x, Y = y, W = total, H = p.H });
+                    int x = levels.Count == 0 ? 0 : Centre(total), from = walls.Count;
                     AddRow(walls, row, x, y);
+                    AddLevel(p, x, y, total, from);
                     return true;
                 }
                 int left = levels.Count == 0 ? 0 : Centre(width);
-                levels.Add(new Level { Part = p, X = left, Y = y, W = width, H = p.H });
-                walls.Add(Piece(p, left, y, width, p.canFlip && Coin));
+                walls.Add(Piece(p, left, y, width, p.Mirrors && Coin));
+                AddLevel(p, left, y, width, walls.Count - 1);
                 return true;
+            }
+
+            /// <summary>A storey made of the walls from number <paramref name="from"/> on, with its faces.</summary>
+            private void AddLevel(BuildingPart p, int x, int y, int w, int from)
+            {
+                Level l = new Level { Part = p, X = x, Y = y, W = w, H = p.H, Areas = new List<Area>() };
+                List<Area> all = new List<Area>();
+                for (int i = from; i < walls.Count; i++)
+                {
+                    BuildingPart part = kit.Find(walls[i].part);
+                    l.Marked |= part.HasFaces;
+                    AddFaces(all, part, walls[i].x, y, walls[i].width, walls[i].flip);
+                }
+                all.Sort((a, b) => a.X.CompareTo(b.X));
+                // Pieces side by side make one long face.
+                foreach (Area a in all)
+                {
+                    int last = l.Areas.Count - 1;
+                    if (last >= 0 && l.Areas[last].Face == a.Face && l.Areas[last].X + l.Areas[last].W == a.X && l.Areas[last].Y == a.Y && l.Areas[last].H == a.H)
+                    {
+                        Area wide = l.Areas[last];
+                        wide.W += a.W;
+                        l.Areas[last] = wide;
+                    }
+                    else l.Areas.Add(a);
+                }
+                levels.Add(l);
             }
 
             /// <summary>Left edge of something this wide in the middle of the ground floor.</summary>
@@ -354,7 +439,7 @@ namespace TrainIdle.Data
                 for (int i = 0; i < row.Count; i++)
                 {
                     BuildingPart s = row[i];
-                    bool flip = s.rowPlace == BuildingRowPlace.Ends ? i == row.Count - 1 : s.canFlip && s.rowPlace != BuildingRowPlace.LeftEnd && s.rowPlace != BuildingRowPlace.RightEnd && Coin;
+                    bool flip = s.rowPlace == BuildingRowPlace.Ends ? i == row.Count - 1 : s.Mirrors && !(s.kind == BuildingPartKind.Roof && Angled) && s.rowPlace != BuildingRowPlace.LeftEnd && s.rowPlace != BuildingRowPlace.RightEnd && Coin;
                     to.Add(Piece(s, x, y, s.W, flip));
                     x += s.W;
                 }
@@ -414,7 +499,7 @@ namespace TrainIdle.Data
                     return;
                 }
                 int w = roof.CanStretch ? top.W + 2 * roof.overhang : roof.W;
-                roofs.Add(Piece(roof, Mathf.FloorToInt((centre2 - w) * 0.5f), y, w, roof.canFlip && Coin));
+                roofs.Add(Piece(roof, Mathf.FloorToInt((centre2 - w) * 0.5f), y, w, roof.canFlip && !Angled && Coin));
             }
 
             // ---------------------------------------------------------- Door, windows, things on the wall
@@ -423,14 +508,16 @@ namespace TrainIdle.Data
             {
                 public int X, Y, W, H;
                 public bool Upstairs;
+                public BuildingFace Face;
             }
 
             private void AddDoorAndWindows()
             {
+                if (Angled) { AddDoorAndWindowsOnFaces(); return; }
                 List<Hole> windows = new List<Hole>();
                 Level g = levels[0];
                 BuildingPart door = !g.Part.takesDoor ? null
-                    : Pick(BuildingPartKind.Door, p => p.H <= g.H && p.W <= g.W - 2 * Mathf.Min(g.Part.sideMargin, (g.W - p.W) / 2));
+                    : Pick(BuildingPartKind.Door, p => p.Fits(BuildingFace.Front) && p.H <= g.H && p.W <= g.W - 2 * Mathf.Min(g.Part.sideMargin, (g.W - p.W) / 2));
                 if (door != null) chosen.Add(door);
 
                 // Window columns, from the narrowest wall, so they line up through all floors.
@@ -438,7 +525,7 @@ namespace TrainIdle.Data
                 foreach (Level l in levels)
                     if (l.Part.takesWindows) { narrow = Mathf.Min(narrow, l.W); low = Mathf.Min(low, l.H); margin = Mathf.Max(margin, l.Part.sideMargin); }
                 bool any = narrow != int.MaxValue;
-                bool Room(BuildingPart p) => p.W <= narrow - 2 * margin && p.H <= low - 1;
+                bool Room(BuildingPart p) => p.Fits(BuildingFace.Front) && p.W <= narrow - 2 * margin && p.H <= low - 1;
                 BuildingPart window = any ? Pick(BuildingPartKind.Window, Room) : null;
                 if (window != null) chosen.Add(window);
                 int n = 0, pitch = 0, span = 0;
@@ -465,13 +552,13 @@ namespace TrainIdle.Data
                     }
                     else x = rng.NextDouble() < 0.6 ? Mathf.FloorToInt((g.W - door.W) * 0.5f) : rng.Next(g.Part.sideMargin, Mathf.Max(g.Part.sideMargin, g.W - g.Part.sideMargin - door.W) + 1);
                     x = Mathf.Clamp(x, 0, Mathf.Max(0, g.W - door.W));
-                    openings.Add(Piece(door, x, 0, door.W, door.canFlip && Coin));
-                    doorHole = new Hole { X = x, Y = 0, W = door.W, H = door.H };
+                    openings.Add(Piece(door, x, 0, door.W, door.Mirrors && Coin));
+                    doorHole = new Hole { X = x, Y = 0, W = door.W, H = door.H, Face = BuildingFace.Front };
                 }
 
                 if (window != null)
                 {
-                    bool flip = window.canFlip && Coin;
+                    bool flip = window.Mirrors && Coin;
                     for (int i = 0; i < levels.Count; i++)
                     {
                         Level l = levels[i];
@@ -492,18 +579,158 @@ namespace TrainIdle.Data
                             int x = start + k * pitch;
                             if (i == 0 && door != null && x < doorHole.X + doorHole.W + 1 && x + w.W > doorHole.X - 1) continue;
                             openings.Add(Piece(w, x, y, w.W, flip));
-                            windows.Add(new Hole { X = x, Y = y, W = w.W, H = w.H, Upstairs = i > 0 });
+                            windows.Add(new Hole { X = x, Y = y, W = w.W, H = w.H, Upstairs = i > 0, Face = BuildingFace.Front });
                         }
                     }
                 }
-                AddWallExtras(door != null, doorHole, windows);
+                AddWallExtras(door != null, doorHole, new Area { Face = BuildingFace.Front, X = 0, Y = 0, W = g.W, H = g.H }, windows);
+            }
+
+            // ---------------------------------------------------------- The same on a house with faces
+
+            /// <summary>The same face on every storey, one above the other, with its columns of windows.</summary>
+            private sealed class Strip
+            {
+                public BuildingFace Face;
+                public readonly List<(int level, Area area)> Cells = new List<(int, Area)>();
+                public BuildingPart Window;
+                public int Narrow, Low, Margin, N, Pitch, Span;
+                public bool Room(BuildingPart p) => p.Fits(Face) && p.W <= Narrow - 2 * Margin && p.H <= Low - 1;
+            }
+
+            /// <summary>Like Pick, but when the wanted part is for another face this one still gets something.</summary>
+            private BuildingPart PickOn(BuildingPartKind kind, Func<BuildingPart, bool> ok)
+            {
+                BuildingPart must = wish.Must;
+                if (must != null && must.kind == kind && must.Usable && ok(must) && GoesWithAll(must)) return must;
+                return PickWeighted(kit.parts, rng, p => p.kind == kind && GoesWithAll(p) && ok(p));
+            }
+
+            private void AddDoorAndWindowsOnFaces()
+            {
+                Level g = levels[0];
+                // Where a door can stand: the front if it goes there, the widest one first.
+                bool DoorArea(BuildingPart p, out Area best)
+                {
+                    best = default;
+                    bool found = false;
+                    foreach (Area a in g.Areas)
+                    {
+                        if (!p.Fits(a.Face) || p.W > a.W + 2 * Mathf.Max(0, p.overhang) || p.H > a.Y + a.H - g.Y || a.Y - g.Y >= p.H) continue;
+                        if (found && (a.Face == best.Face ? a.W <= best.W : a.Face != BuildingFace.Front)) continue;
+                        best = a;
+                        found = true;
+                    }
+                    return found;
+                }
+                BuildingPart door = g.Part.takesDoor ? Pick(BuildingPartKind.Door, p => DoorArea(p, out _)) : null;
+                Area at = default;
+                if (door != null) { chosen.Add(door); DoorArea(door, out at); }
+
+                // Windows: every face has its own kind and its own columns, which line up through all floors.
+                List<Strip> strips = new List<Strip>();
+                foreach (BuildingFace face in new[] { BuildingFace.Front, BuildingFace.Side })
+                {
+                    BuildingPart before = null;
+                    for (int k = 0; ; k++)
+                    {
+                        Strip s = new Strip { Face = face };
+                        for (int i = 0; i < levels.Count; i++)
+                        {
+                            if (!levels[i].Part.takesWindows) continue;
+                            List<Area> own = levels[i].Areas.FindAll(a => a.Face == face);
+                            if (k < own.Count) s.Cells.Add((i, own[k]));
+                        }
+                        if (s.Cells.Count == 0) break;
+                        // A face too small for any window doesn't keep the others from getting some.
+                        while (s.Cells.Count > 0)
+                        {
+                            s.Narrow = s.Low = int.MaxValue;
+                            s.Margin = 0;
+                            int small = 0;
+                            for (int c = 0; c < s.Cells.Count; c++)
+                            {
+                                (int level, Area a) = s.Cells[c];
+                                s.Narrow = Mathf.Min(s.Narrow, a.W);
+                                s.Low = Mathf.Min(s.Low, a.H);
+                                s.Margin = Mathf.Max(s.Margin, levels[level].Part.sideMargin);
+                                if (a.W * a.H < s.Cells[small].area.W * s.Cells[small].area.H) small = c;
+                            }
+                            s.Window = before != null && s.Room(before) ? before : PickOn(BuildingPartKind.Window, s.Room);
+                            if (s.Window != null) break;
+                            s.Cells.RemoveAt(small);
+                        }
+                        if (s.Window == null) continue;
+                        before = s.Window;
+                        if (!chosen.Contains(s.Window)) chosen.Add(s.Window);
+                        int usable = s.Narrow - 2 * s.Margin;
+                        int most = Mathf.Max(1, (usable + kit.windowGap) / (s.Window.W + Mathf.Max(1, kit.windowGap)));
+                        float density = Mathf.Clamp01(kit.windowDensity + ((float)rng.NextDouble() - 0.5f) * 0.35f);
+                        s.N = Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(1f, most, density)), 1, most);
+                        int between = Mathf.Max(kit.windowGap, (usable - s.N * s.Window.W) / (s.N + 1));
+                        s.Pitch = s.Window.W + between;
+                        s.Span = s.N * s.Window.W + (s.N - 1) * between;
+                        strips.Add(s);
+                    }
+                }
+
+                Hole doorHole = default;
+                if (door != null)
+                {
+                    int x, free = at.W - door.W, margin = Mathf.Clamp(g.Part.sideMargin, 0, Mathf.Max(0, free / 2));
+                    Strip s = strips.Find(o => o.Cells.Exists(c => c.level == 0 && c.area.Equals(at)));
+                    if (free < 0) x = at.X + Mathf.FloorToInt(free * 0.5f);
+                    else
+                    {
+                        if (s != null && !(s.N % 2 == 0 && rng.NextDouble() < 0.35))
+                        {
+                            int column = s.N % 2 == 1 && Coin ? s.N / 2 : rng.Next(0, s.N);
+                            x = at.X + Mathf.FloorToInt((at.W - s.Span) * 0.5f) + column * s.Pitch + Mathf.FloorToInt((s.Window.W - door.W) * 0.5f);
+                        }
+                        else x = at.X + (rng.NextDouble() < 0.6 ? free / 2 : rng.Next(margin, free - margin + 1));
+                        x = Mathf.Clamp(x, at.X + margin, at.X + free - margin);
+                    }
+                    openings.Add(Piece(door, x, 0, door.W, door.Mirrors && Coin));
+                    doorHole = new Hole { X = x, Y = 0, W = door.W, H = door.H, Face = at.Face };
+                }
+
+                List<Hole> windows = new List<Hole>();
+                foreach (Strip s in strips)
+                {
+                    bool flip = s.Window.Mirrors && Coin;
+                    foreach ((int level, Area a) in s.Cells)
+                    {
+                        Level l = levels[level];
+                        BuildingPart w = s.Window;
+                        if (!kit.sameWindows && level > 0)
+                        {
+                            BuildingPart other = PickOn(BuildingPartKind.Window, p => p.W == s.Window.W && s.Room(p));
+                            if (other != null) { w = other; if (!chosen.Contains(w)) chosen.Add(w); }
+                        }
+                        int start = a.X + Mathf.FloorToInt((a.W - s.Span) * 0.5f);
+                        int y = l.Part.windowHeight >= 0 ? l.Y + l.Part.windowHeight
+                            : level == 0 && door != null ? l.Y + door.H - w.H
+                            : a.Y + (a.H - w.H + 1) / 2;
+                        y = Mathf.Clamp(y, a.Y + 1, Mathf.Max(a.Y + 1, a.Y + a.H - w.H - 1));
+                        for (int k = 0; k < s.N; k++)
+                        {
+                            int x = start + k * s.Pitch;
+                            if (level == 0 && door != null && x < doorHole.X + doorHole.W + 1 && x + w.W > doorHole.X - 1) continue;
+                            openings.Add(Piece(w, x, y, w.W, flip && w.Mirrors));
+                            windows.Add(new Hole { X = x, Y = y, W = w.W, H = w.H, Upstairs = level > 0, Face = s.Face });
+                        }
+                    }
+                }
+                AddWallExtras(door != null, doorHole, at, windows);
             }
 
             private bool WantsExtra(BuildingPart p) => p == wish.Must || rng.NextDouble() < p.share;
 
-            private void AddWallExtras(bool hasDoor, Hole door, List<Hole> windows)
+            /// <param name="area">The face the door is on.</param>
+            private void AddWallExtras(bool hasDoor, Hole door, Area area, List<Hole> windows)
             {
-                Level g = levels[0];
+                bool angled = Angled;
+                int areaEnd = area.X + area.W;
                 bool overDoor = false, beside = false;
                 // Their own dice: whether one finds a place or not, the rest of the house comes out the same.
                 List<(BuildingPart part, bool wants, int roll)> order = new List<(BuildingPart, bool, int)>();
@@ -520,14 +747,14 @@ namespace TrainIdle.Data
                     {
                         case BuildingWallSpot.OverDoor:
                         {
-                            if (!hasDoor || overDoor) continue;
+                            if (!hasDoor || overDoor || !p.Fits(area.Face) || (angled && p.W > area.W + 2 * Mathf.Max(0, p.overhang))) continue;
                             int y = door.Y + door.H - p.overlap, middle = door.X + Mathf.FloorToInt((door.W - p.W) * 0.5f);
                             // Something wider than the door may move a little to stay on the wall and off the windows.
                             int free = Mathf.Max(0, (p.W - door.W) / 2), x = middle, least = int.MaxValue;
                             for (int k = 0; k <= free * 2; k++)
                             {
                                 int at = middle + (k % 2 == 0 ? k / 2 : -(k + 1) / 2);
-                                int bad = Covered(windows, at, y, p.W, p.H) * 4 + (Mathf.Max(0, -at) + Mathf.Max(0, at + p.W - g.W)) * 6;
+                                int bad = Covered(windows, at, y, p.W, p.H) * 4 + (Mathf.Max(0, area.X - at) + Mathf.Max(0, at + p.W - areaEnd)) * 6;
                                 if (bad >= least) continue;
                                 least = bad;
                                 x = at;
@@ -540,12 +767,12 @@ namespace TrainIdle.Data
                                 foreach (Hole h in hit) TakeOut(h, windows);
                             }
                             overDoor = true;
-                            onWalls.Add(Piece(p, x, y, p.W, p.canFlip && own.NextDouble() < 0.5));
+                            onWalls.Add(Piece(p, x, y, p.W, p.Mirrors && own.NextDouble() < 0.5));
                             break;
                         }
                         case BuildingWallSpot.BesideDoor:
                         {
-                            if (!hasDoor || beside) continue;
+                            if (!hasDoor || beside || !p.Fits(area.Face)) continue;
                             int y = Mathf.Max(0, door.H - p.H), x = 0;
                             bool right = own.NextDouble() < 0.5, found = false;
                             for (int go = 0; go < 4 && !found; go++, right = found ? right : !right)
@@ -553,7 +780,7 @@ namespace TrainIdle.Data
                                 // Between the door and the next window or corner, close to the door. When both sides are
                                 // full, a window makes room if the ground floor has others.
                                 bool makeRoom = go >= 2;
-                                int wall = right ? g.W - door.X - door.W : door.X, room = wall;
+                                int wall = right ? areaEnd - door.X - door.W : door.X - area.X, room = wall;
                                 if (!makeRoom)
                                     foreach (Hole h in windows)
                                         if (!h.Upstairs && h.Y < y + p.H && h.Y + h.H > y && (right ? h.X >= door.X + door.W : h.X + h.W <= door.X))
@@ -572,18 +799,18 @@ namespace TrainIdle.Data
                             }
                             if (!found)
                             {
-                                if (p != wish.Must) continue;
+                                if (p != wish.Must || angled) continue;
                                 right = door.X - 2 - p.W < 0;
                                 x = right ? door.X + door.W + 2 : door.X - 2 - p.W;
                             }
                             beside = true;
-                            onWalls.Add(Piece(p, x, y, p.W, !right && p.canFlip));
+                            onWalls.Add(Piece(p, x, y, p.W, !right && p.Mirrors));
                             break;
                         }
                         case BuildingWallSpot.UnderWindows:
                         {
-                            List<Hole> spots = windows.FindAll(h => h.Upstairs);
-                            if (spots.Count == 0) spots = new List<Hole>(windows);
+                            List<Hole> spots = windows.FindAll(h => h.Upstairs && p.Fits(h.Face));
+                            if (spots.Count == 0) spots = windows.FindAll(h => p.Fits(h.Face));
                             for (int i = spots.Count - 1; i > 0; i--) { int k = own.Next(i + 1); (spots[i], spots[k]) = (spots[k], spots[i]); }
                             int put = 0;
                             foreach (Hole h in spots)
@@ -591,7 +818,7 @@ namespace TrainIdle.Data
                                 if (put >= count) break;
                                 int x = h.X + Mathf.FloorToInt((h.W - p.W) * 0.5f), y = h.Y - p.H + p.overlap;
                                 if (Hits(onWalls, x, y, p)) continue;
-                                onWalls.Add(Piece(p, x, y, p.W, p.canFlip && own.NextDouble() < 0.5));
+                                onWalls.Add(Piece(p, x, y, p.W, p.Mirrors && own.NextDouble() < 0.5));
                                 put++;
                             }
                             if (put == 0) continue;
@@ -600,9 +827,16 @@ namespace TrainIdle.Data
                         case BuildingWallSpot.SideEdge:
                         {
                             Level l = levels[own.Next(levels.Count)];
-                            bool leftSide = p.canFlip && own.NextDouble() < 0.5; // drawn for the right side, mirrored on the left
+                            bool leftSide = p.Mirrors && own.NextDouble() < 0.5; // drawn for the right side, mirrored on the left
+                            if (p.face != BuildingFace.Any)
+                            {
+                                // Drawn for one face: it hangs at that face's end of the house, as drawn.
+                                int which = l.Areas.FindIndex(a => p.Fits(a.Face));
+                                if (which < 0) continue;
+                                leftSide = l.Areas.Count > 1 && l.Areas[which].X * 2 + l.Areas[which].W < l.X * 2 + l.W;
+                            }
                             int y = l.Y + Mathf.Max(0, (l.H - p.H) / 2);
-                            onWalls.Add(Piece(p, leftSide ? l.X - p.W + p.overlap : l.X + l.W - p.overlap, y, p.W, leftSide));
+                            onWalls.Add(Piece(p, leftSide ? l.X - p.W + p.overlap : l.X + l.W - p.overlap, y, p.W, leftSide && p.Mirrors));
                             break;
                         }
                         default:
@@ -614,10 +848,12 @@ namespace TrainIdle.Data
                                 for (int t = 0; t < 10; t++)
                                 {
                                     Level l = levels[own.Next(levels.Count)];
-                                    if (p.W > l.W - 2 || p.H > l.H - 2) continue;
-                                    int x = l.X + own.Next(1, l.W - p.W), y = l.Y + own.Next(1, l.H - p.H);
+                                    List<Area> fit = l.Areas.FindAll(a => p.Fits(a.Face) && p.W <= a.W - 2 && p.H <= a.H - 2);
+                                    if (fit.Count == 0) continue;
+                                    Area on = fit.Count == 1 ? fit[0] : fit[own.Next(fit.Count)];
+                                    int x = on.X + own.Next(1, on.W - p.W), y = on.Y + own.Next(1, on.H - p.H);
                                     if (Hits(openings, x, y, p) || Hits(onWalls, x, y, p)) continue;
-                                    onWalls.Add(Piece(p, x, y, p.W, p.canFlip && own.NextDouble() < 0.5));
+                                    onWalls.Add(Piece(p, x, y, p.W, p.Mirrors && own.NextDouble() < 0.5));
                                     placed = true;
                                     break;
                                 }
@@ -731,7 +967,7 @@ namespace TrainIdle.Data
 
             private BuildingPlan Finish()
             {
-                BuildingPlan plan = new BuildingPlan { floors = levels.Count };
+                BuildingPlan plan = new BuildingPlan { floors = storeys };
                 foreach (List<BuildingPiece> list in new[] { behind, walls, openings, onWalls, roofs, front }) plan.pieces.AddRange(list);
                 int min = int.MaxValue, max = int.MinValue, high = 1;
                 foreach (BuildingPiece p in plan.pieces)

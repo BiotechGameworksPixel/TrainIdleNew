@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950a2945f35fd4c4b9ba16d8e2d52e20, type: 3}
+  m_Name: Tour_Quests
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
+  steps:
+  - title: Contracts
+    text: Your Manager level and how many contracts you have finished. Every contract
+      also gives Manager XP.
+    target: Body/LeftColumn/Info
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: One contract
+    text: What you have to do, how far you are, and what it pays.
+    target: '@contract'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: Open contracts are listed here, with what you have to do and what
+      they pay.
+  - title: Claim
+    text: How much is done. When it says Claim!, press it to get the reward.
+    target: '@contract/ButtonA'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: A finished contract has a Claim! button. Press it to get the reward.
+  - title: Claim all
+    text: Gets the rewards of all finished contracts at once.
+    target: Body/LeftColumn/Footer
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: When more than one contract is finished, a button down here claims
+      them all.
+  - title: Travel events
+    text: Small things that happen while a train travels. They only come up while
+      the game is open.
+    target: Body/RightColumn/Header + Body/RightColumn/Info
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: Time to answer
+    text: How long you have. If you don't answer, the second answer counts.
+    target: Body/RightColumn/Bar
+    tab: 
+    elsewhere: Body/RightColumn/Info
+    textElsewhere: During an event a bar here shows how long you have. If you don't
+      answer, the second answer counts.
+  - title: Two answers
+    text: Pick one. A price on a button is paid at once.
+    target: Body/RightColumn/Footer
+    tab: 
+    elsewhere: Body/RightColumn/Info
+    textElsewhere: An event has two answers, as buttons down here. A price on a button
+      is paid at once.
+  - title: Decisions
+    text: Bigger decisions for the whole railway open a window of their own. An orange
+      Decide! button waits over the train strip until you answer. There is no hurry.
+    target: Body/RightColumn
+    tab: 
+    elsewhere: 
+    textElsewhere: 

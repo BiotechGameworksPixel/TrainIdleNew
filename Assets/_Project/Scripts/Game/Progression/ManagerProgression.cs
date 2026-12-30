@@ -185,7 +185,8 @@ namespace TrainIdle.Game
         private void OnTechResearched(TechResearched e)
         {
             if (table == null || tech == null) return;
-            if (tech.TryFindSlot(e.NodeId, out _, out TechSlot slot))
+            if (tech.TryFindSlot(e.NodeId, out _, out TechSlot slot) && slot.kind == TechSlotKind.BuildRank) return; // free, and can be taken back
+            if (slot != null)
                 AddXp(table.xpPerResearchedModel * (Math.Max(0, slot.tier) + 1), "Research");
             else if (tech.TryFindUpgrade(e.NodeId, out _, out _, out _))
                 AddXp(table.xpPerResearchedUpgrade, "Research");
@@ -248,7 +249,7 @@ namespace TrainIdle.Game
                     foreach (TechSlot s in tree.Slots)
                     {
                         if (s == null) continue;
-                        if (!s.researchedAtStart && tech.IsSlotResearched(s.id))
+                        if (!s.researchedAtStart && s.kind != TechSlotKind.BuildRank && tech.IsSlotResearched(s.id))
                             Add(table.xpPerResearchedModel * (Math.Max(0, s.tier) + 1), "Research");
                         foreach (TechUpgrade u in s.upgrades)
                             if (u != null) Add(tech.GetUpgradeRank(u.id) * (double)table.xpPerResearchedUpgrade, "Research");

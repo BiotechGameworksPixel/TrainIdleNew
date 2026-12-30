@@ -38,15 +38,39 @@ namespace TrainIdle.Data
         [Tooltip("What cargo wagons carry until the inventory system (Phase 3) exists.")]
         public ResourceDef defaultDelivery;
 
-        [Header("Trains & Upgrades")]
+        [Header("Stops at stations and the horn")]
+        [Tooltip("Seconds of every stop in which nobody gets on or off: doors, signals. An empty train passing through stops only this long.")]
         [Min(0f)] public float dockSeconds = 3.5f;
+        [Tooltip("Seconds that unloading and loading take on top of that, for a locomotive at the speed below. Faster trains also load faster, so a stop stays the same share of the trip. 0 (with the two below) = no loading time.")]
+        [Min(0f)] public float loadSeconds;
+        [Tooltip("More of those seconds for every passenger wagon.")]
+        [Min(0f)] public float loadSecondsPerPassengerWagon;
+        [Tooltip("More of those seconds for every cargo wagon.")]
+        [Min(0f)] public float loadSecondsPerCargoWagon;
+        [Tooltip("The loading seconds above are for this top speed (14 = Red Tank Engine without levels). Twice as fast = half the time.")]
+        [Min(0.1f)] public float loadReferenceSpeed = 14f;
+        [Tooltip("How much of the loading time is getting off and unloading; the rest is getting on and loading.")]
+        [Range(0f, 1f)] public float unloadShare = 0.45f;
+        [Tooltip("Rapid Transit locomotives need only this share of a stop's time.")]
+        [Range(0.05f, 1f)] public float rapidTransitStopTime = 0.7f;
+        [Tooltip("After the horn the rest of the stop goes this many times faster. 1 = the horn is only a noise.")]
+        [Min(1f)] public float hornHurry = 5f;
+        [Tooltip("Blown this many seconds before it arrives, the horn already counts for the stop ahead.")]
+        [Min(0f)] public float hornAheadSeconds = 15f;
+        [Tooltip("Blown while the locomotive rests at the end of its line, the horn takes away this share of the rest that is left, once per rest. It still gets fresh. 0.5 = half, 0 = the horn doesn't shorten rests.")]
+        [Range(0f, 1f)] public float hornRestCut = 0.5f;
+
+        [Header("Trains & Upgrades")]
         [Tooltip("Trains ease into stations: braking from top speed to a stop takes this many seconds (never harsher than the locomotive's acceleration). 0 = brake as hard as they accelerate (old behaviour). Adds about half this time to each trip.")]
         [Min(0f)] public float arrivalBrakeSeconds;
         [Tooltip("+X max speed per locomotive level.")]
         public float speedPerLevel = 0.10f;
         [Tooltip("+X capacity / passive income per wagon level.")]
-        public float capacityPerLevel = 0.16f;
+        public float capacityPerLevel = 0.12f;
         [Range(0f, 1f)] public float sellRefund = 0.5f;
+        [Tooltip("Share of its levels a locomotive hands to the one that takes over its line (0.5: a Lv.10 one gives Lv.5). " +
+                 "Kept levels aren't paid back. 0 = the new locomotive starts at Lv.0.")]
+        [Range(0f, 1f)] public float swapKeepsLevels = 0.67f;
         [Tooltip("Fallback upgrade cap for parts without a Train Set.")]
         [Min(1)] public int defaultUpgradeLimit = 6;
 
@@ -71,6 +95,8 @@ namespace TrainIdle.Data
         [Min(0.01f)] public float researchSpeed = 1f;
         [Tooltip("Ahead-of-time penalty: extra research time per tier the slot is above the highest region Railroad Level + 1 (0.5 = +50% per tier).")]
         [Min(0f)] public float aheadOfTimePenaltyPerTier = 0.5f;
+        [Tooltip("Taking back all build points costs this many minutes of the whole railway's income.")]
+        [Min(0f)] public float buildResetMinutes = 30f;
         [Tooltip("Share of the research money refunded when a project is cancelled.")]
         [Range(0f, 1f)] public float researchCancelRefund = 1f;
 
@@ -137,6 +163,14 @@ namespace TrainIdle.Data
         [Tooltip("How much of what is still missing to that each station after the second adds (0.35: 3 stations +21%, 4 +35%, 5 +44%).")]
         [Range(0f, 1f)] public float stationBonusStep = 0.35f;
 
+        [Header("Standing orders (what towns ask for)")]
+        [Tooltip("The services, which wagons provide them and what towns pay for them. Data/TownServices.asset. Empty = no standing orders.")]
+        public TownServicesDef townServices;
+
+        [Header("Random occurrences (decisions in a pop-up)")]
+        [Tooltip("How often they come up and how the kinds are mixed. Data/OccurrenceSettings.asset. Empty = none.")]
+        public OccurrenceSettingsDef occurrences;
+
         [Header("Busy towns")]
         [Tooltip("Traffic points every line brings, split into passengers and freight by its wagons and over its stops by how often it calls there. " +
                  "A two-town line with as many passenger as cargo wagons brings 0.5 of each to both towns.")]
@@ -161,13 +195,17 @@ namespace TrainIdle.Data
         [Range(0f, 0.25f)] public float overloadBufferRatio = 0.10f;
         [Tooltip("Bonus delivery payout multiplier when a destination station explicitly demands that resource.")]
         [Range(1f, 2f)] public float demandedDeliveryBonus = 1.25f;
+        [Tooltip("How much a town that leans to Crowds fills trains (0.5 = +50% at full Crowds). A train is full at 1: passenger demand × this × how busy the town is. Max Capacity wagons earn by it.")]
+        [Range(0f, 1f)] public float crowdsFillTrains = 0.5f;
+        [Tooltip("Several Dining Salons on one train: the best one counts fully, each further one this much of the one before (0.5 = 100%, 50%, 25% …; 1 = they all count fully). Also for the First class standing order. The wagon's text says 'half as much'.")]
+        [Range(0f, 1f)] public float furtherSalonFactor = 0.5f;
         [Tooltip("Seconds of active train travel between random travel event prompts.")]
         [Min(8f)] public float travelEventIntervalSeconds = 28f;
         [Tooltip("Seconds a travel event prompt stays open before safely auto-resolving Choice B.")]
         [Min(8f)] public float travelEventExpirySeconds = 35f;
         [Tooltip("Seconds of travel (per running train, live or offline) per passive salvage roll: +1 upgrade material into Universal Storage. The main source of materials, next to travel events and contracts.")]
         [FormerlySerializedAs("offlineSecondsPerSalvageRoll")]
-        [Min(10f)] public float salvageTravelSecondsPerRoll = 90f;
+        [Min(10f)] public float salvageTravelSecondsPerRoll = 60f;
 
         [Header("Preview / testing")]
         [Tooltip("Every station and track is open from the start (ignores Welfare and contract unlocks). " +

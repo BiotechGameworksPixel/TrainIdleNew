@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4dc7072c06ea3c74e98682660ade2488, type: 3}
+  m_Name: Track_Foxhollow_Goldenfield
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.TrackDef
+  id: track_foxhollow_goldenfield
+  displayName: "Foxhollow \u2013 Goldenfield"
+  description: 
+  icon: {fileID: 0}
+  stationA: {fileID: 11400000, guid: 6fe8e38371f07c745a281542fb90e01a, type: 2}
+  stationB: {fileID: 11400000, guid: c925f4b500099b6418690a673925aafc, type: 2}
+  length: 5800
+  requiredRailLevel: 0
+  scenic: 0
+  mapLineThickness: 5
+  customMapColor: {r: 0, g: 0, b: 0, a: 0}
+  useMapShape: 0
+  curveMode: 0
+  curveTension: 0.35
+  curveBend: 0
+  handleA: {x: 35, y: 0}
+  handleB: {x: -35, y: 0}
+  mapStyle: {fileID: 0}
+  designSeconds: 0

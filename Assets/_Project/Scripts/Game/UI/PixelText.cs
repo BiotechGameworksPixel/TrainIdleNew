@@ -15,9 +15,9 @@ namespace TrainIdle.Game.UI
     [AddComponentMenu("TrainIdle/Pixel Text")]
     public sealed class PixelText : MonoBehaviour
     {
-        [Tooltip("Size of one font pixel in art pixels of the UI kit: 1 = as big as the kit's own pixels (window titles), " +
-                 "0.67 = normal text. On screen it is rounded down to whole pixels, so it always fits.")]
-        [SerializeField, Range(0.25f, 4f)] private float size = 2f / 3f;
+        [Tooltip("Size of one font pixel in art pixels of the UI kit: 1.07 = as big as the kit's own pixels (window titles), " +
+                 "0.8 = normal text. On screen it is rounded down to whole pixels, so it always fits.")]
+        [SerializeField, Range(0.25f, 4f)] private float size = 0.8f;
         [Tooltip("UI units per art pixel of the kit (the HUD builder fills it in).")]
         [SerializeField, Min(0.1f)] private float artPixel = 2.5f;
         [Tooltip("How much bigger the thing this text sits in is drawn: 1.5 for signs in the train strip, 1 everywhere else.")]

@@ -54,6 +54,7 @@ namespace TrainIdle.Game.UI
         private float seconds, windTravel, rainTravel, snowTravel, airTravel, worldTravel, rainPast, lean, sweepIn;
         private float boltAge = 99f, boltIn = 5f, boltAt, boltShape;
         private float testHour;
+        private float pathLow, pathTop, pathUnit; // the way of sun and moon (px)
         private Matrix4x4 toPx = Matrix4x4.identity, toWorld = Matrix4x4.identity;
 
         public SkyDef Def => def;
@@ -169,6 +170,13 @@ namespace TrainIdle.Game.UI
             Vector3 a = toPx.MultiplyPoint3x4(own.TransformPoint(new Vector3(r.xMin, r.yMin))), b = toPx.MultiplyPoint3x4(own.TransformPoint(new Vector3(r.xMax, r.yMax)));
             Vector3 left = toPx.MultiplyPoint3x4(own.TransformPoint(new Vector3(r.xMin + strip.CoveredLeft, r.yMin))), right = toPx.MultiplyPoint3x4(own.TransformPoint(new Vector3(r.xMin + strip.RestWidth - strip.CoveredRight, r.yMin)));
             Rect all = Rect.MinMaxRect(a.x, a.y, b.x, b.y), open = Rect.MinMaxRect(left.x, a.y, Mathf.Max(left.x + 50f, right.x), b.y);
+
+            // Their way starts where the hills end when you look from furthest away, and stays there on the screen at any zoom.
+            float High(float y) => toPx.MultiplyPoint3x4(own.TransformPoint(new Vector3(r.xMin, r.yMin + y))).y;
+            float rise = SkyLayers.HorizonOf(land.Active) - strip.GroundDrop;
+            pathLow = High(rise);
+            pathTop = High(Mathf.Max(rise + 20f, r.height - def.sunBelowTop));
+            pathUnit = (pathTop - pathLow) / Mathf.Max(1f, Mathf.Max(20f, r.height - def.sunBelowTop - rise));
 
             Now(dt);
             Evaluate(open, dt);
@@ -290,7 +298,7 @@ namespace TrainIdle.Game.UI
             {
                 Hour = Hour, Moon = Moon, Weather = m, Wet = ground.Wet, White = ground.White, Rainbow = ground.Rainbow,
                 Flash = flash, Bolt = bolt, BoltAt = boltAt, BoltShape = boltShape, Aurora = NorthernLights(m), Green = def.greenAtNoon * land.Active.greenAtNoon, Density = Density,
-                View = open, Horizon = SkyLayers.HorizonOf(land.Active),
+                View = open, Horizon = SkyLayers.HorizonOf(land.Active), PathLow = pathLow, PathTop = pathTop, PathUnit = pathUnit,
                 Time = seconds, WindTravel = windTravel, RainTravel = rainTravel, SnowTravel = snowTravel, AirTravel = airTravel, Lean = lean, World = worldTravel + look, RainPast = rainPast + look * SkyState.RainDepth,
             });
             if (SkyTest.NoCloudShadows) state.CloudDark.w = 0f;
@@ -469,8 +477,8 @@ namespace TrainIdle.Game.UI
             }
             materials[Beam].SetVector(BeamId, lamp);
             RectTransform rt = q.rectTransform;
-            rt.sizeDelta = new Vector2(270f, 130f);
-            Vector3 p = train.InverseTransformPoint(toWorld.MultiplyPoint3x4(new Vector3(lamp.x - 1f, lamp.y - 65f)));
+            rt.sizeDelta = new Vector2(286f, 130f);
+            Vector3 p = train.InverseTransformPoint(toWorld.MultiplyPoint3x4(new Vector3(lamp.x - 17f, lamp.y - 65f)));
             rt.localPosition = new Vector3(p.x, p.y, 0f);
             KeepLast(q, 0);
         }

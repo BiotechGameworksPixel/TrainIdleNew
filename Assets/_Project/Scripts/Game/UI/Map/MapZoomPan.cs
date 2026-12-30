@@ -56,6 +56,24 @@ namespace TrainIdle.Game.UI
             minZoom = Mathf.Clamp(minRelativeZoom, 0.5f, 1f);
         }
 
+        /// <summary>Goes up whenever the player moves or zooms the view, and when it goes home. Not for <see cref="CenterOn"/>.</summary>
+        public int Moves { get; private set; }
+
+        /// <summary>
+        /// The part of the map the view is about, in content units: its middle while the view is in the middle, and close
+        /// to the edge once you have moved as far as the view goes (its own middle never gets to the lands at the edge).
+        /// </summary>
+        public Vector2 Focus
+        {
+            get
+            {
+                if (content == null) return Vector2.zero;
+                Vector2 lim = PanLimit(), half = content.rect.size * 0.475f;
+                float edge = edgeMargin * FitScale * targetZoom * 1.5f; // hardly any room to move: the whole map is in view
+                return new Vector2(lim.x > edge ? -targetPan.x / lim.x * half.x : 0f, lim.y > edge ? -targetPan.y / lim.y * half.y : 0f);
+            }
+        }
+
         private float homeScale;
         private Vector2 homePoint;
 
@@ -72,6 +90,7 @@ namespace TrainIdle.Game.UI
         private void GoHome()
         {
             Fit(true);
+            Moves++;
             if (homeScale <= 0f || content == null) return;
             CenterOn(homePoint, homeScale / FitScale);
             zoom = targetZoom;
@@ -85,6 +104,7 @@ namespace TrainIdle.Game.UI
             targetZoom = 1f;
             targetPan = Vector2.zero;
             if (instant) { zoom = targetZoom; pan = targetPan; Apply(); }
+            else Moves++;
         }
 
         public void ZoomIn() => ZoomAround(Vector2.zero, buttonStep);
@@ -132,15 +152,22 @@ namespace TrainIdle.Game.UI
             targetZoom = to;
             targetPan = viewportPoint - contentPoint * FitScale * to;
             ClampTarget();
+            Moves++;
             DesktopWidgetWindow.Instance?.NoteActivity();
+        }
+
+        /// <summary>How far the view can move from the middle of the map, each way.</summary>
+        private Vector2 PanLimit()
+        {
+            Vector2 half = (content.rect.size * FitScale * targetZoom - Viewport.rect.size) * 0.5f;
+            float m = edgeMargin * FitScale * targetZoom;
+            return new Vector2(Mathf.Max(0f, half.x + m), Mathf.Max(0f, half.y + m));
         }
 
         private void ClampTarget()
         {
             if (content == null) return;
-            Vector2 half = (content.rect.size * FitScale * targetZoom - Viewport.rect.size) * 0.5f;
-            float m = edgeMargin * FitScale * targetZoom;
-            Vector2 lim = new Vector2(Mathf.Max(0f, half.x + m), Mathf.Max(0f, half.y + m));
+            Vector2 lim = PanLimit();
             targetPan = new Vector2(Mathf.Clamp(targetPan.x, -lim.x, lim.x), Mathf.Clamp(targetPan.y, -lim.y, lim.y));
         }
 
@@ -174,6 +201,7 @@ namespace TrainIdle.Game.UI
             lastLocal = now;
             ClampTarget();
             pan = targetPan;
+            Moves++;
             Apply();
         }
 

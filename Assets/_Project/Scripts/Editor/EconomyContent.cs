@@ -16,10 +16,15 @@ namespace TrainIdle.EditorTools
         public const string AssetPath = "Assets/_Project/Data/EconomyScaling.asset";
         private const string DataRoot = "Assets/_Project/Data";
 
-        // Factory targets (2026-12 playtest). Index = tier.
-        public static readonly float[] FactoryMoney = { 3f, 20f, 60f, 150f, 250f };
-        public static readonly float[] FactoryMaterials = { 1f, 1.25f, 1.5f, 1.75f, 2f };
-        public static readonly float[] FactoryResearchTime = { 1f, 1.5f, 3f, 5f, 4f };
+        // Factory targets (tier balance pass, 2026-12-29). Index = tier.
+        public static readonly float[] FactoryMoney = { 3f, 7f, 30f, 75f, 175f };
+        public static readonly float[] FactoryMaterials = { 0.5f, 1f, 1.25f, 1.5f, 1.75f };
+        public static readonly float[] FactoryResearchTime = { 1f, 0.5f, 0.4f, 0.4f, 0.3f };
+        public static readonly float[] FactoryCapacity = { 1f, 1.1f, 1.35f, 2f, 2.4f };
+        public static readonly float[] FactoryWagonBuild = { 1f, 1f, 1f, 1f, 1f };
+        public static readonly float[] FactoryLevelPrice = { 1f, 0.25f, 0.25f, 0.25f, 0.4f };
+        public static readonly float[] FactoryLevelMaterials = { 1f, 0.5f, 0.3f, 0.25f, 0.25f };
+        public const float FactoryMaterialGrowth = 1.12f;
 
         [MenuItem("TrainIdle/Balance/Apply Tier Scaling", priority = 50)]
         public static void ApplyFromMenu()
@@ -41,6 +46,11 @@ namespace TrainIdle.EditorTools
                 def.appliedMoney = new[] { 1f, 1f, 1f, 1f, 1f };
                 def.appliedMaterials = new[] { 1f, 1f, 1f, 1f, 1f };
                 def.appliedResearchTime = new[] { 1f, 1f, 1f, 1f, 1f };
+                def.appliedCapacity = new[] { 1f, 1f, 1f, 1f, 1f };
+                def.appliedWagonBuild = new[] { 1f, 1f, 1f, 1f, 1f };
+                def.appliedLevelPrice = new[] { 1f, 1f, 1f, 1f, 1f };
+                def.appliedLevelMaterials = new[] { 1f, 1f, 1f, 1f, 1f };
+                def.appliedMaterialGrowth = 0f;
             }
             Apply(def);
             ApplyPacing(def);
@@ -51,7 +61,7 @@ namespace TrainIdle.EditorTools
         /// contract sizes / rewards. Values the designer already changed from the old factory values are kept.
         /// </summary>
         /// <summary>Pine Valley welfare cargo targets (Welfare 1-5).</summary>
-        public static readonly double[] FactoryWelfareCargo = { 300d, 2500d, 30000d, 350000d, 3000000d };
+        public static readonly double[] FactoryWelfareCargo = { 100d, 700d, 5000d, 100000d, 1800000d };
 
         /// <param name="force">Write the tables even if the designer changed them (balance iteration).</param>
         public static void ApplyPacing(EconomyScalingDef def, bool force = false)
@@ -141,6 +151,11 @@ namespace TrainIdle.EditorTools
             def.money = (float[])FactoryMoney.Clone();
             def.materials = (float[])FactoryMaterials.Clone();
             def.researchTime = (float[])FactoryResearchTime.Clone();
+            def.capacity = (float[])FactoryCapacity.Clone();
+            def.wagonBuild = (float[])FactoryWagonBuild.Clone();
+            def.levelPrice = (float[])FactoryLevelPrice.Clone();
+            def.levelMaterials = (float[])FactoryLevelMaterials.Clone();
+            def.materialGrowth = FactoryMaterialGrowth;
             AssetDatabase.CreateAsset(def, AssetPath);
             return def;
         }
@@ -151,24 +166,36 @@ namespace TrainIdle.EditorTools
             if (def == null) return 0;
             int tiers = Math.Max(def.money.Length, Math.Max(def.materials.Length, def.researchTime.Length));
             float[] mMul = new float[tiers], matMul = new float[tiers], tMul = new float[tiers];
-            bool any = false;
+            float[] capMul = new float[tiers], buildMul = new float[tiers], levelMul = new float[tiers], levelMatMul = new float[tiers];
+            bool growth = def.materialGrowth > 0f && !Mathf.Approximately(def.materialGrowth, def.appliedMaterialGrowth), any = growth;
             for (int t = 0; t < tiers; t++)
             {
                 mMul[t] = EconomyScalingDef.At(def.money, t) / EconomyScalingDef.At(def.appliedMoney, t);
                 matMul[t] = EconomyScalingDef.At(def.materials, t) / EconomyScalingDef.At(def.appliedMaterials, t);
                 tMul[t] = EconomyScalingDef.At(def.researchTime, t) / EconomyScalingDef.At(def.appliedResearchTime, t);
+                capMul[t] = EconomyScalingDef.At(def.capacity, t) / EconomyScalingDef.At(def.appliedCapacity, t);
+                buildMul[t] = mMul[t] * EconomyScalingDef.At(def.wagonBuild, t) / EconomyScalingDef.At(def.appliedWagonBuild, t);
+                levelMul[t] = mMul[t] * EconomyScalingDef.At(def.levelPrice, t) / EconomyScalingDef.At(def.appliedLevelPrice, t);
+                levelMatMul[t] = matMul[t] * EconomyScalingDef.At(def.levelMaterials, t) / EconomyScalingDef.At(def.appliedLevelMaterials, t);
+                any |= !Mathf.Approximately(levelMatMul[t], 1f);
+                any |= !Mathf.Approximately(capMul[t], 1f) || !Mathf.Approximately(buildMul[t], 1f) || !Mathf.Approximately(levelMul[t], 1f);
                 any |= !Mathf.Approximately(mMul[t], 1f) || !Mathf.Approximately(matMul[t], 1f) || !Mathf.Approximately(tMul[t], 1f);
             }
             int changed = 0;
             if (any)
             {
-                changed += ScaleModels<LocomotiveDef>(l => l.Set != null ? l.Set.Tier : 0, mMul, matMul);
-                changed += ScaleModels<WagonDef>(w => w.Set != null ? w.Set.Tier : 0, mMul, matMul);
+                changed += ScaleModels<LocomotiveDef>(l => l.Set != null ? l.Set.Tier : 0, mMul, levelMul, matMul, levelMatMul, null, growth ? def.materialGrowth : 0f);
+                changed += ScaleModels<WagonDef>(w => w.Set != null ? w.Set.Tier : 0, buildMul, levelMul, matMul, levelMatMul, capMul, growth ? def.materialGrowth : 0f);
                 changed += ScaleTrees(mMul, matMul, tMul);
             }
             def.appliedMoney = Copy(def.money, tiers);
             def.appliedMaterials = Copy(def.materials, tiers);
             def.appliedResearchTime = Copy(def.researchTime, tiers);
+            def.appliedCapacity = Copy(def.capacity, tiers);
+            def.appliedWagonBuild = Copy(def.wagonBuild, tiers);
+            def.appliedLevelPrice = Copy(def.levelPrice, tiers);
+            def.appliedLevelMaterials = Copy(def.levelMaterials, tiers);
+            def.appliedMaterialGrowth = def.materialGrowth;
             EditorUtility.SetDirty(def);
             return changed;
         }
@@ -180,7 +207,7 @@ namespace TrainIdle.EditorTools
             return a;
         }
 
-        private static int ScaleModels<T>(Func<T, int> tierOf, float[] mMul, float[] matMul) where T : GameDefinition
+        private static int ScaleModels<T>(Func<T, int> tierOf, float[] mMul, float[] levelMul, float[] matMul, float[] levelMatMul, float[] capMul, float materialGrowth) where T : GameDefinition
         {
             int n = 0;
             foreach (string guid in AssetDatabase.FindAssets("t:" + typeof(T).Name, new[] { DataRoot }))
@@ -188,15 +215,19 @@ namespace TrainIdle.EditorTools
                 T asset = AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid));
                 if (asset == null) continue;
                 int t = Mathf.Clamp(tierOf(asset), 0, mMul.Length - 1);
-                if (Mathf.Approximately(mMul[t], 1f) && Mathf.Approximately(matMul[t], 1f)) continue;
+                if (Mathf.Approximately(mMul[t], 1f) && Mathf.Approximately(levelMul[t], 1f) && Mathf.Approximately(matMul[t], 1f)
+                    && Mathf.Approximately(levelMatMul[t], 1f) && materialGrowth <= 0f && (capMul == null || Mathf.Approximately(capMul[t], 1f))) continue;
                 SerializedObject so = new SerializedObject(asset);
                 SerializedProperty craft = so.FindProperty("craftMoney");
                 craft.doubleValue = Nice(craft.doubleValue * mMul[t]);
                 SerializedProperty curve = so.FindProperty("upgradeCost");
                 SerializedProperty baseMoney = curve.FindPropertyRelative("baseMoney");
-                baseMoney.doubleValue = Nice(baseMoney.doubleValue * mMul[t]);
+                baseMoney.doubleValue = Nice(baseMoney.doubleValue * levelMul[t]);
+                SerializedProperty capacity = capMul != null ? so.FindProperty("capacity") : null;
+                if (capacity != null) capacity.floatValue = Mathf.Round(capacity.floatValue * capMul[t]);
                 ScaleAmounts(so.FindProperty("craftMaterials"), matMul[t]);
-                ScaleAmounts(curve.FindPropertyRelative("materials"), matMul[t]);
+                ScaleAmounts(curve.FindPropertyRelative("materials"), levelMatMul[t]);
+                if (materialGrowth > 0f) curve.FindPropertyRelative("materialGrowth").doubleValue = Math.Round(materialGrowth, 3);
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(asset);
                 n++;

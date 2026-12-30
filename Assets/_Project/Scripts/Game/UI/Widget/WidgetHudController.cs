@@ -37,7 +37,7 @@ namespace TrainIdle.Game.UI
         [SerializeField] private float toastSeconds = 4.5f;
         [SerializeField] private Vector2 toastRestPosition = new Vector2(-241f, 244f);
         [Tooltip("The message plate is as wide as its text, between these (UI units).")]
-        [SerializeField] private Vector2 toastWidth = new Vector2(180f, 720f);
+        [SerializeField] private Vector2 toastWidth = new Vector2(180f, 900f);
         [Tooltip("UI units per art pixel of the kit (HUD builder).")]
         [SerializeField] private float artPixel = 2f;
 
@@ -53,12 +53,22 @@ namespace TrainIdle.Game.UI
         private readonly List<Rect> otherRects = new List<Rect>();
         private float toastTimer;
         private MapDrawer mapDrawer;
+        private CornerModeView cornerView;
+        private WindowControls windowControls;
+        private OccurrenceBar occurrenceBar;
+        private UiTour tour;
+        private Vector2 controlsRest;
+        private bool cornerMode;
         private int lastClaimable = -1;
         private float statusTimer;
 
         public BottomStripWorldView BottomStrip => bottomStrip;
+        public bool IsCornerMode => cornerMode;
+        public bool IsDragging => dragging != null;
         /// <summary>The panel on top (None when nothing is open).</summary>
         public WidgetPanelId OpenPanelId => TopPanel != null ? TopPanel.Id : WidgetPanelId.None;
+        /// <summary>The plate the windows' i buttons open.</summary>
+        public UiTour Tour => tour;
         public WidgetPanel TopPanel => openPanels.Count > 0 ? openPanels[openPanels.Count - 1] : null;
         public IReadOnlyList<WidgetPanel> OpenPanels => openPanels;
         public bool IsPanelOpen(WidgetPanelId id) { WidgetPanel p = GetPanel(id); return p != null && p.IsOpen; }
@@ -97,6 +107,7 @@ namespace TrainIdle.Game.UI
         {
             foreach ((WidgetPanelId id, Key key, string name) in PanelShortcuts)
                 KeyBindings.Register(ShortcutAction(id), key, name);
+            KeyBindings.Register(HornButtonView.Shortcut, HornButtonView.DefaultKey, "Blow the horn");
         }
 
         private void Awake() => RegisterShortcuts();
@@ -119,9 +130,15 @@ namespace TrainIdle.Game.UI
                 WindowControls controls = GetComponentInChildren<WindowControls>(true);
                 if (controls != null) window.SetAlwaysInteractiveRegions(new[] { controls.Rect });
             }
+            windowControls = GetComponentInChildren<WindowControls>(true);
+            if (windowControls != null) controlsRest = windowControls.Rect.anchoredPosition;
+            cornerView = miniMap != null ? miniMap.GetComponent<CornerModeView>() : null;
 
             mapDrawer = GetComponentInChildren<MapDrawer>(true);
             if (mapDrawer != null) mapDrawer.Changed += OnMapDrawer;
+            occurrenceBar = GetComponentInChildren<OccurrenceBar>(true);
+            if (occurrenceBar != null) occurrenceBar.Initialize(this);
+            tour = GetComponentInChildren<UiTour>(true);
             UpdateHitRegions();
 
             foreach (WidgetPanel p in panels)
@@ -160,6 +177,8 @@ namespace TrainIdle.Game.UI
                 miniMap.BindRuntimeCallbacks(() => TogglePanel(WidgetPanelId.Profile), OnStationPinClicked);
 
             SetToastVisible(false);
+            WidgetSettingsStore.Changed += OnSettingsChanged;
+            ShowCornerMode(WidgetSettingsStore.Current.cornerMode);
             RefreshRailStates();
             RefreshStatus();
             // Time away was caught up before this HUD existed: show what happened now.
@@ -174,9 +193,55 @@ namespace TrainIdle.Game.UI
             List<RectTransform> regions = new List<RectTransform>();
             foreach (RectTransform r in hitRegions)
                 if (!IsHiddenMap(r)) regions.Add(r);
+            if (cornerView != null && cornerView.Hood != null) regions.Add(cornerView.Hood); // only counts while it shows
+            if (occurrenceBar != null) regions.Add(occurrenceBar.Rect);
             foreach (WidgetPanel p in panels)
                 if (p != null) regions.Add(p.Rect);
+            if (tour != null) regions.Add(tour.Plate); // only counts while it shows
             window.SetHitRegions(regions);
+        }
+
+        private void OnSettingsChanged(WidgetSettings s)
+        {
+            if (s.cornerMode != cornerMode) ShowCornerMode(s.cornerMode);
+            else if (cornerView != null)
+            {
+                cornerView.Show(cornerMode); // the hotkey in its tooltip
+                if (!cornerMode) return;
+                WidgetLayoutController.Current?.ApplyFrameNow(); // the other corner: a message goes along
+                PlaceToast();
+            }
+        }
+
+        /// <summary>
+        /// Corner mode: everything but the map device goes away (the trains keep working, only their picture is off), the
+        /// frame shrinks to the device and moves to the corner. Windows close: they belong to the other layout.
+        /// </summary>
+        private void ShowCornerMode(bool on)
+        {
+            if (cornerView == null) return;
+            bool switched = on != cornerMode;
+            cornerMode = on;
+            if (switched) CloseAllPanels();
+            RectTransform map = (RectTransform)miniMap.transform;
+            foreach (RectTransform r in hitRegions)
+            {
+                if (r == null || r == map || (windowControls != null && r == windowControls.Rect)) continue;
+                if (r.gameObject.activeSelf == on) r.gameObject.SetActive(!on);
+            }
+            cornerView.Show(on);
+            if (windowControls != null) // over the map, for when the widget is locked
+                windowControls.Rect.anchoredPosition = on ? new Vector2(controlsRest.x, cornerView.Height + artPixel) : controlsRest;
+            if (occurrenceBar != null) // beside them
+                occurrenceBar.Place(on ? new Vector2(controlsRest.x + (windowControls != null ? windowControls.Rect.rect.width + 2f * artPixel : 0f), cornerView.Height + artPixel) : (Vector2?)null);
+            WidgetLayoutController layout = WidgetLayoutController.Current;
+            if (layout != null)
+            {
+                layout.CornerWidth = on ? cornerView.Width : 0f;
+                layout.ApplyFrameNow();
+            }
+            UpdateHitRegions();
+            PlaceToast();
         }
 
         private bool IsHiddenMap(RectTransform region) => mapDrawer != null && mapDrawer.MapHidden && region == mapDrawer.Map;
@@ -207,6 +272,7 @@ namespace TrainIdle.Game.UI
         private void OnDestroy()
         {
             if (mapDrawer != null) mapDrawer.Changed -= OnMapDrawer;
+            WidgetSettingsStore.Changed -= OnSettingsChanged;
             DesktopWidgetWindow window = DesktopWidgetWindow.Instance;
             if (window == null) return;
             window.ClickedOutside -= OnClickedOutside;
@@ -273,6 +339,13 @@ namespace TrainIdle.Game.UI
             OpenPanel(WidgetPanelId.Research);
         }
 
+        /// <summary>Opens the Shop on one of its tabs.</summary>
+        public void OpenShop(ShopTab tab)
+        {
+            GetPanel<ShopPanel>()?.ShowTab(tab);
+            OpenPanel(WidgetPanelId.Shop);
+        }
+
         private void OnSelectedTrainChanged(SelectedTrainChanged e)
         {
             GameContext ctx = GameContext.Current;
@@ -322,13 +395,18 @@ namespace TrainIdle.Game.UI
             else BringToFront(p);
         }
 
-        public void OpenPanel(WidgetPanelId id)
+        public void OpenPanel(WidgetPanelId id) => OpenPanel(id, false);
+
+        /// <summary>Opens a window that comes by itself: whatever the player has open stays open.</summary>
+        public void OpenPanelBeside(WidgetPanelId id) => OpenPanel(id, true);
+
+        private void OpenPanel(WidgetPanelId id, bool keepOthers)
         {
             WidgetPanel next = GetPanel(id);
             if (next == null) return;
             DesktopWidgetWindow.Instance?.NoteActivity();
             WidgetSettings s = WidgetSettingsStore.Current;
-            if (!s.allowMultiplePanels)
+            if (!s.allowMultiplePanels && !keepOthers)
                 for (int i = openPanels.Count - 1; i >= 0; i--)
                     if (openPanels[i] != next) CloseInternal(openPanels[i]);
 
@@ -336,9 +414,10 @@ namespace TrainIdle.Game.UI
             {
                 PlaceOnOpen(next, s);
                 next.Open();
+                if (cornerMode) KeepOnScreen(next, false); // the frame is far smaller than a window
                 KeepOffControls(next.Rect);
             }
-            else next.ShowHelp(false); // someone sent the player here to see something
+            else if (tour != null && tour.Panel == next) tour.End(true); // someone sent the player here to see something
             BringToFront(next);
             KeepOnScreen(next, false);
             RefreshRailStates();
@@ -384,7 +463,7 @@ namespace TrainIdle.Game.UI
         private void PlaceOnOpen(WidgetPanel panel, WidgetSettings s)
         {
             Vector2 pos = DefaultPosition(panel);
-            PanelLayout saved = s.rememberPanelPositions ? s.GetPanelLayout(panel.LayoutKey) : null;
+            PanelLayout saved = s.rememberPanelPositions && !cornerMode ? s.GetPanelLayout(panel.LayoutKey) : null;
             if (saved != null) pos = new Vector2(saved.x, saved.y);
             panel.Rect.anchoredPosition = pos;
 
@@ -464,7 +543,7 @@ namespace TrainIdle.Game.UI
             dragging = null;
             DesktopWidgetWindow w = DesktopWidgetWindow.Instance;
             if (w != null) w.PointerCaptured = false;
-            if (panel == null || !WidgetSettingsStore.Current.rememberPanelPositions) return;
+            if (panel == null || cornerMode || !WidgetSettingsStore.Current.rememberPanelPositions) return;
             Vector2 a = panel.Rect.anchoredPosition;
             string key = panel.LayoutKey;
             WidgetSettingsStore.Edit(st => st.SetPanelLayout(key, a.x, a.y));
@@ -494,7 +573,7 @@ namespace TrainIdle.Game.UI
             if (snap)
                 foreach (WidgetPanel o in openPanels)
                     if (o != panel && o.Rect.parent == parent) otherRects.Add(RectIn(parent, o.Rect));
-            float dockTop = bottomStrip != null ? RectIn(parent, (RectTransform)bottomStrip.transform).yMax : bounds.yMin;
+            float dockTop = bottomStrip != null ? RectIn(parent, (RectTransform)bottomStrip.transform).yMin + bottomStrip.StripHeight : bounds.yMin; // not the top of the sky
             Vector2 move = WidgetLayoutMath.PanelSnapAndClamp(mine, bounds, otherRects, dockTop, snap);
             if (move != Vector2.zero) panel.Rect.anchoredPosition += move;
         }
@@ -514,7 +593,7 @@ namespace TrainIdle.Game.UI
             if (WidgetSettingsStore.Current.closePanelsOnClickOutside) CloseAllPanels();
         }
 
-        /// <summary>Esc closes the top panel; a click anywhere on a panel brings it to the front.</summary>
+        /// <summary>Esc ends a tour or closes the top panel; a click anywhere on a panel brings it to the front.</summary>
         private void HandlePanelInput()
         {
             // Settings ▸ Controls: finish a rebind, then the panel shortcuts (while the game has focus).
@@ -526,13 +605,16 @@ namespace TrainIdle.Game.UI
 
             DesktopWidgetWindow w = DesktopWidgetWindow.Instance;
             Keyboard kb = Keyboard.current;
-            if (!wasRebinding && kb != null && kb.escapeKey.wasPressedThisFrame && openPanels.Count > 0 &&
-                WidgetSettingsStore.Current.escClosesPanels && (w == null || !w.IsCapturingHotkey))
-                ClosePanel(TopPanel);
+            if (!wasRebinding && kb != null && kb.escapeKey.wasPressedThisFrame && openPanels.Count > 0 && (w == null || !w.IsCapturingHotkey))
+            {
+                if (tour != null && tour.IsShowing) tour.End();
+                else if (WidgetSettingsStore.Current.escClosesPanels) ClosePanel(TopPanel);
+            }
 
             Mouse mouse = Mouse.current;
             if (mouse == null || !mouse.leftButton.wasPressedThisFrame || openPanels.Count < 2) return;
             Vector2 pos = mouse.position.ReadValue();
+            if (tour != null && tour.IsShowing && RectTransformUtility.RectangleContainsScreenPoint(tour.Plate, pos, canvasCamera)) return; // it lies over the windows
             for (int i = openPanels.Count - 1; i >= 0; i--)
             {
                 WidgetPanel p = openPanels[i];
@@ -563,7 +645,6 @@ namespace TrainIdle.Game.UI
             if (map != null)
             {
                 if (!map.IsOpen) OpenPanel(WidgetPanelId.Map);
-                map.ShowHelp(false);
                 map.AddStop(station);
                 return;
             }
@@ -613,6 +694,8 @@ namespace TrainIdle.Game.UI
 
         private void ShowNow(string message)
         {
+            // On before it is measured: a text that is off does not have its pixel size yet.
+            SetToastVisible(true);
             toastText.text = message;
             if (toastRect != null)
             {
@@ -623,7 +706,6 @@ namespace TrainIdle.Game.UI
             float seconds = WidgetSettingsStore.Current.toastSeconds;
             toastTimer = seconds > 0f ? seconds : toastSeconds;
             PlaceToast();
-            SetToastVisible(true);
         }
 
         /// <summary>
@@ -645,6 +727,14 @@ namespace TrainIdle.Game.UI
                     float over = RectIn(parent, toastRect).yMax + 2f * artPixel - RectIn(parent, canvasRect).yMax;
                     if (over > 0f) toastRect.anchoredPosition -= new Vector2(0f, over);
                 }
+            }
+            else if (cornerMode)
+            {
+                // Over the map, moved in from the screen's edge when the text is wider than the device.
+                toastRect.anchoredPosition = new Vector2(0f, cornerView.Height + 2f * artPixel);
+                KeepOffControls(toastRect);
+                if (parent != null && canvasRect != null)
+                    toastRect.anchoredPosition += WidgetLayoutMath.PanelSnapAndClamp(RectIn(parent, toastRect), RectIn(parent, canvasRect), null, 0f, false);
             }
             else
             {
@@ -708,7 +798,7 @@ namespace TrainIdle.Game.UI
                 BigNumber net = BigNumber.Zero;
                 foreach (TrainState t in ctx.Fleet.Trains) net += ctx.Fleet.EstimateLine(t).NetPerMinute;
                 miniMap.SetTabText(trainCount > 1
-                    ? $"{train.name}  •  ${ctx.Wallet.Money}  +${net}/min"
+                    ? $"{train.name} • ${ctx.Wallet.Money} +${net}/min"
                     : $"${ctx.Wallet.Money}   +${net}/min");
             }
 
@@ -757,14 +847,16 @@ namespace TrainIdle.Game.UI
             }
         }
 
-        /// <summary>True when a research slot is free and something can be researched (cost aside).</summary>
+        /// <summary>True when a build point is free, or a research slot is and something can be researched (cost aside).</summary>
         private static bool ResearchIdle(GameContext ctx)
         {
             TechTreeManager tech = ctx.Tech;
-            if (tech == null || tech.FreeResearchSlots <= 0) return false;
+            if (tech == null) return false;
+            if (tech.FreeBuildPoints > 0 && tech.GetTree(TechTab.Builds) != null) return true; // a build point waits
+            if (tech.FreeResearchSlots <= 0) return false;
             foreach (TechTreeDef t in tech.Trees)
                 foreach (TechSlot s in t.Slots)
-                    if (s != null && tech.GetSlotState(t, s) == TechSlotState.Available) return true;
+                    if (s != null && s.kind != TechSlotKind.BuildRank && tech.GetSlotState(t, s) == TechSlotState.Available) return true;
             return false;
         }
 

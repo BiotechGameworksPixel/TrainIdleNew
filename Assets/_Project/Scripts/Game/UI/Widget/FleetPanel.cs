@@ -58,14 +58,16 @@ namespace TrainIdle.Game.UI
                     .SetText(title, sub.ToString())
                     .SetButtonA("Upgrades", () => { fleet.SelectTrain(line.id); Hud?.OpenPanel(WidgetPanelId.Train); }, true, UiButtonStyle.Accent)
                     .SetState(isSelected || TrainAttentionRules.IsUrgent(flags));
-                if (!SetFixButton(ctx, row, line, flags) && !isSelected)
+                bool needs = SetFixButton(ctx, row, line, flags);
+                row.SetKey(needs ? "needs" : isSelected ? "line" : "other");
+                if (!needs && !isSelected)
                     row.SetButtonB("Show", () => { fleet.SelectTrain(line.id); RefreshNow(); }, true, UiButtonStyle.Secondary);
             }
             left.EndRows("No train lines.");
 
             bool canCraft = fleet.Trains.Count < fleet.MaxTrains;
             left.SetFooter(0, canCraft ? "Start a new line (Shop ▸ Locomotives)" : "Line limit reached — level up for more",
-                () => Hud?.OpenPanel(WidgetPanelId.Shop), canCraft, UiButtonStyle.Main);
+                () => Hud?.OpenShop(ShopTab.Locomotives), canCraft, UiButtonStyle.Main);
             left.HideFootersFrom(1);
         }
 
@@ -85,12 +87,12 @@ namespace TrainIdle.Game.UI
             }
             if ((flags & (TrainAttention.Overloaded | TrainAttention.HoldClogged)) != 0)
             {
-                row.SetButtonB("Hold", () => { fleet.SelectTrain(line.id); Hud?.OpenPanel(WidgetPanelId.Inventory); }, true, UiButtonStyle.Accent);
+                row.SetButtonB("Hold", () => { fleet.SelectTrain(line.id); Hud?.GetPanel<InventoryPanel>()?.ShowTab(InventoryTab.Materials); Hud?.OpenPanel(WidgetPanelId.Inventory); }, true, UiButtonStyle.Accent);
                 return true;
             }
             if ((flags & TrainAttention.FreeWagonSlot) != 0)
             {
-                row.SetButtonB("Wagon", () => { fleet.SelectTrain(line.id); Hud?.OpenPanel(WidgetPanelId.Shop); }, true, UiButtonStyle.Accent);
+                row.SetButtonB("Wagon", () => { fleet.SelectTrain(line.id); Hud?.OpenShop(ShopPanel.TabForFreeSlot(fleet, line)); }, true, UiButtonStyle.Accent);
                 return true;
             }
             if ((flags & TrainAttention.LineTooLong) != 0)
@@ -139,12 +141,12 @@ namespace TrainIdle.Game.UI
             {
                 ManagerLevel l = table.Get(lv);
                 string rewards = table.DescribeRewards(lv);
-                right.AddRow()
+                right.AddRow().SetKey("level")
                     .SetText($"Lv.{lv}{(l != null && !string.IsNullOrEmpty(l.title) ? $" — {l.title}" : "")}",
                         $"{(string.IsNullOrEmpty(rewards) ? "—" : rewards)} · at {UiFormat.Count(table.XpForLevel(lv))} XP")
                     .SetState(shown == 0, shown > 0);
             }
-            if (m.IsMaxLevel) right.AddRow().SetText("Top of the table", "Every level reward is yours.").SetState(true);
+            if (m.IsMaxLevel) right.AddRow().SetKey("level").SetText("Top of the table", "Every level reward is yours.").SetState(true);
 
             if (m.XpBySource.Count > 0)
             {
@@ -154,7 +156,7 @@ namespace TrainIdle.Game.UI
                     if (sb.Length > 0) sb.Append(" · ");
                     sb.Append($"{kv.Key} {UiFormat.Count(kv.Value)}");
                 }
-                right.AddRow().SetText($"Total {UiFormat.Count(m.Xp)} XP", sb.ToString());
+                right.AddRow().SetKey("xp").SetText($"Total {UiFormat.Count(m.Xp)} XP", sb.ToString());
             }
             right.EndRows();
             right.HideFootersFrom(0);

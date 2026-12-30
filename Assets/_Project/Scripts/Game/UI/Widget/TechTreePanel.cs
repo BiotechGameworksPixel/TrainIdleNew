@@ -8,8 +8,8 @@ using UnityEngine;
 namespace TrainIdle.Game.UI
 {
     /// <summary>
-    /// Research (train rail): the HOI4-style tech tree. Tab buttons along the top (Locomotives / Passenger / Cargo),
-    /// the scrolling grid on the left, and a detail pane on the right for the selected box: model stats, what it
+    /// Research (train rail): the HOI4-style tech tree. The tree lies on a board of its own on the left, to move with the
+    /// mouse, with its tabs (Locomotives / Passenger / Cargo) on the board's upper edge, and a detail pane on the right for the selected box: model stats, what it
     /// needs, research cost and time, and the upgrades inside that model.
     /// </summary>
     public sealed class TechTreePanel : WidgetPanel
@@ -45,6 +45,51 @@ namespace TrainIdle.Game.UI
             selected = slot;
             pendingScroll = slot;
             if (IsOpen) RefreshNow();
+        }
+
+        public override string TourTab
+        {
+            get => GameContext.Current?.Tech?.GetTree(tab)?.DisplayName;
+            set
+            {
+                TechTreeManager tech = GameContext.Current?.Tech;
+                if (tech == null) return;
+                foreach (TechTreeDef t in tech.Trees)
+                    if (t.DisplayName == value && t.Tab != tab) { tab = t.Tab; selected = null; }
+                if (IsOpen) RefreshNow();
+            }
+        }
+
+        /// <summary>The steps about a model pick a box if none is picked, those about the build need the page without one.</summary>
+        public override void PrepareTourStep(string target)
+        {
+            bool build = target.Contains("@path") || target.Contains("@reset");
+            bool model = target.Contains("DetailColumn") || target.Contains("@requirement") || target.Contains("@upgrade");
+            if (build && selected != null) selected = null;
+            else if (model && selected == null) selected = SlotFor("box");
+            else return;
+            RefreshNow();
+        }
+
+        protected override Transform TourObject(string key) =>
+            key == "box" || key == "unknown" ? (grid != null ? grid.BoxOf(SlotFor(key)) : null) : base.TourObject(key);
+
+        /// <summary>"unknown": a black box. "box": one you can research, or else the first you know.</summary>
+        private TechSlot SlotFor(string key)
+        {
+            TechTreeManager tech = GameContext.Current?.Tech;
+            TechTreeDef tree = tech?.GetTree(tab);
+            if (tree == null) return null;
+            TechSlot known = null;
+            foreach (TechSlot s in tree.Slots)
+            {
+                if (s == null) continue;
+                TechSlotState state = tech.GetSlotState(tree, s);
+                if (key == "unknown") { if (state == TechSlotState.Silhouette) return s; continue; }
+                if (state == TechSlotState.Available) return s;
+                if (known == null && state != TechSlotState.Silhouette && state != TechSlotState.Hidden) known = s;
+            }
+            return known;
         }
 
         protected override void OnOpened()
@@ -83,10 +128,11 @@ namespace TrainIdle.Game.UI
                 if (pendingScroll != null) { grid.ScrollTo(pendingScroll); pendingScroll = null; }
             }
 
-            if (statusText != null) statusText.text = ResearchStatus(tech);
+            if (statusText != null) statusText.text = tab == TechTab.Builds ? BuildStatus(tech) : ResearchStatus(tech);
             if (selected != null && tree != null && tree.FindSlot(selected.id) == null) selected = null;
 
-            if (selected == null) RefreshOverview(tech);
+            if (selected == null && tab == TechTab.Builds) RefreshBuildOverview(tech, tree);
+            else if (selected == null) RefreshOverview(tech);
             else RefreshSlot(ctx, tech, tree, selected);
         }
 
@@ -116,6 +162,51 @@ namespace TrainIdle.Game.UI
             right.HideFootersFrom(0);
         }
 
+        /// <summary>The Builds page with nothing selected: points, the four paths and taking points back.</summary>
+        private void RefreshBuildOverview(TechTreeManager tech, TechTreeDef tree)
+        {
+            if (right == null || tree == null) return;
+            right.SetHeader("Your build");
+            right.SetInfo(tech.BuildPoints == 0
+                ? "Your first build point comes with the Tier 1 standard locomotive. Until then, try what you like."
+                : tech.BuildIsSpreadTooThin ? "All points are spent and no path has the rank its next locomotives need. Take your points back below and put more of them into one path."
+                : "Every rank costs a build point. Higher ranks open that path's later models and make its trains and wagons better. There are far more ranks than points, so choose what your railway is good at.");
+            right.ShowBar(false);
+            right.BeginRows();
+            foreach (TechLane lane in tree.Lanes)
+            {
+                if (lane == null) continue;
+                int rank = tech.GetPathRank(lane.id), ranks = 0;
+                foreach (TechSlot s in tree.Slots) if (s != null && s.laneId == lane.id) ranks++;
+                right.AddRow().SetKey("path").SetText($"{lane.title}  {rank}/{ranks}", lane.description).SetState(rank > 0, false);
+            }
+            if (tech.SpentBuildPoints > 0)
+            {
+                BigNumber price = tech.BuildResetPrice;
+                right.AddRow().SetKey("reset").SetText("Change the build", $"Gives all {tech.SpentBuildPoints} points back. Researched models stay.")
+                    .SetButtonA($"${price}", () => { tech.TryResetBuild(out string m); Toast(m); RefreshNow(); },
+                        GameContext.Current != null && GameContext.Current.Wallet.CanAfford(price), UiButtonStyle.Danger);
+            }
+            right.EndRows();
+            right.HideFootersFrom(0);
+        }
+
+        /// <summary>The models that ask for exactly this rank.</summary>
+        private void AddOpensRows(TechTreeManager tech, TechTreeDef tree, TechSlot slot)
+        {
+            int rank = 0;
+            foreach (TechSlot s in tree.Slots) if (s != null && s.laneId == slot.laneId && s.tier <= slot.tier) rank++;
+            foreach (TechTreeDef t in tech.Trees)
+                foreach (TechSlot s in t.Slots)
+                    if (s != null)
+                        foreach (TechRequirement r in s.requirements)
+                            if (r != null && r.type == TechRequirementType.PathRank && r.text == slot.laneId && r.intValue == rank)
+                                right.AddRow().SetIcon(tech.IsKnown(t, s) ? s.Icon : null).SetText(tech.IsKnown(t, s) ? $"Opens {s.Title}" : "Opens an unknown model", $"Tier {s.tier} · {t.DisplayName}");
+        }
+
+        private static string BuildStatus(TechTreeManager tech) =>
+            $"Build points: {tech.FreeBuildPoints} free of {tech.BuildPoints}";
+
         private void RefreshSlot(GameContext ctx, TechTreeManager tech, TechTreeDef tree, TechSlot slot)
         {
             if (right == null) return;
@@ -132,12 +223,14 @@ namespace TrainIdle.Game.UI
                 string desc = !string.IsNullOrEmpty(slot.description) ? slot.description : (slot.item != null ? slot.item.Description : "");
                 if (!string.IsNullOrEmpty(desc)) info.Append(info.Length > 0 ? "\n" : "").Append(desc);
                 if (slot.grantsResearchSlots > 0) info.Append($"\n+{slot.grantsResearchSlots} research slot(s).");
+                if (slot.kind == TechSlotKind.BuildRank) info.Append(info.Length > 0 ? "\n" : "").Append(TechTreeManager.DescribeBuildEffects(slot.fleetEffects));
+                if (slot.grantsBuildPoints > 0) info.Append($"\n+{slot.grantsBuildPoints} build point(s) for the Builds page.");
                 if (slot.grantsTrainLines > 0) info.Append($"\n+{slot.grantsTrainLines} train line(s).");
                 if (slot.unlocksAutoRepair) info.Append("\nUnlocks Auto-Repair: rests at the end of the line take less time.");
             }
-            else info.Append("Research what comes before it to learn more.");
+            else info.Append("Research a model that is connected to it to learn more.");
             int ahead = tech.TiersAhead(slot);
-            if (state != TechSlotState.Researched && ahead > 0)
+            if (!silhouette && state != TechSlotState.Researched && ahead > 0 && slot.kind != TechSlotKind.BuildRank)
                 info.Append($"\nAhead of its time: +{ahead * (ctx.Balance != null ? ctx.Balance.aheadOfTimePenaltyPerTier : 0.5f) * 100f:0}% research time (raise Railroad Level).");
             right.SetInfo(info.ToString());
 
@@ -151,16 +244,25 @@ namespace TrainIdle.Game.UI
             }
 
             right.BeginRows();
-            AddRequirementRows(tech, tree, slot);
-            if (!silhouette) AddUpgradeRows(ctx, tech, slot);
+            if (!silhouette)
+            {
+                AddRequirementRows(tech, tree, slot);
+                AddUpgradeRows(ctx, tech, slot);
+                if (slot.kind == TechSlotKind.BuildRank) AddOpensRows(tech, tree, slot);
+            }
             right.EndRows();
 
             // Main action.
             string lockReason = tech.GetSlotLockReason(tree, slot);
-            if (state == TechSlotState.Researched)
+            if (slot.kind == TechSlotKind.BuildRank)
+            {
+                right.SetFooter(0, state == TechSlotState.Researched ? "Chosen" : lockReason == null ? "Choose (1 build point)" : lockReason.TrimEnd('.'),
+                    () => { tech.TryStartSlot(slot.id, out string m); Toast(m); RefreshNow(); }, lockReason == null, UiButtonStyle.Main);
+            }
+            else if (state == TechSlotState.Researched)
             {
                 bool craftable = slot.kind == TechSlotKind.Model;
-                right.SetFooter(0, craftable ? "Researched — Craft in Shop" : "Researched", () => Hud?.OpenPanel(WidgetPanelId.Shop),
+                right.SetFooter(0, craftable ? "Researched — Craft in Shop" : "Researched", () => Hud?.OpenShop(ShopPanel.TabFor(slot.item)),
                     craftable, UiButtonStyle.Main);
             }
             else if (state == TechSlotState.Researching)
@@ -175,7 +277,9 @@ namespace TrainIdle.Game.UI
                 string label = lockReason == null
                     ? (!slotFree ? "All research slots busy" : $"Research  ${tech.GetSlotMoneyCost(slot)} · {TechTreeManager.FormatSeconds(tech.GetSlotResearchSeconds(slot))}")
                     : "Locked";
-                right.SetFooter(0, label, () => { tech.TryStartSlot(slot.id, out string m); Toast(m); RefreshNow(); },
+                string path = silhouette ? null : tech.PathMissingFor(tree, slot);
+                if (path != null) right.SetFooter(0, $"Show {tech.PathName(path)}", () => { tab = TechTab.Builds; selected = null; RefreshNow(); }, true, UiButtonStyle.Main);
+                else right.SetFooter(0, label, () => { tech.TryStartSlot(slot.id, out string m); Toast(m); RefreshNow(); },
                     lockReason == null && affordable && slotFree, UiButtonStyle.Main);
             }
             right.HideFootersFrom(1);
@@ -187,7 +291,7 @@ namespace TrainIdle.Game.UI
 
             TechEra era = tree != null ? tree.EraOf(slot.tier) : null;
             if (era != null && !string.IsNullOrEmpty(era.gateSlotId) && era.gateSlotId != slot.id)
-                AddCheck(tech.IsSlotResearched(era.gateSlotId), $"{TitleOf(tech, era.gateSlotId)} ({era.title})");
+                AddCheck(tech.IsSlotResearched(era.gateSlotId), tech.IsKnown(era.gateSlotId) ? $"{TitleOf(tech, era.gateSlotId)} ({era.title})" : era.title);
             foreach (string p in slot.prerequisites)
                 if (!string.IsNullOrEmpty(p)) AddCheck(tech.IsSlotResearched(p), TitleOf(tech, p));
             if (slot.anyOfPrerequisites.Count > 0)
@@ -198,7 +302,7 @@ namespace TrainIdle.Game.UI
                 AddCheck(any, "One of: " + string.Join(" / ", names));
             }
             foreach (TechRequirement r in slot.requirements)
-                AddCheck(tech.IsRequirementMet(r), tech.DescribeRequirement(r));
+                AddCheck(tech.IsRequirementMet(r), GivesAway(tech, r) ? Unknown : tech.DescribeRequirement(r));
             if (!string.IsNullOrEmpty(slot.exclusiveGroup))
                 right.AddRow().SetText($"Choice: {slot.exclusiveGroup}", "Researching this locks the other models of this choice.");
 
@@ -208,7 +312,7 @@ namespace TrainIdle.Game.UI
 
         private void AddCheck(bool met, string label)
         {
-            right.AddRow()
+            right.AddRow().SetKey("requirement")
                 .SetText($"{(met ? "✓" : "✗")}  {label}", met ? "Done" : "Needed")
                 .SetState(met, !met);
         }
@@ -236,7 +340,7 @@ namespace TrainIdle.Game.UI
                 else if (!maxed && u.materials.Count > 0) sub.Append($" — {FormatMaterials(u.materials)}");
 
                 string title = maxRank > 1 ? $"{u.displayName}  ({rank}/{maxRank})" : u.displayName;
-                UiListRow row = right.AddRow()
+                UiListRow row = right.AddRow().SetKey("upgrade")
                     .SetIcon(u.icon)
                     .SetText(title, sub.ToString())
                     .SetBar(active != null ? active.Progress01 : (maxRank > 1 ? (float)rank / maxRank : -1f))
@@ -278,12 +382,12 @@ namespace TrainIdle.Game.UI
             if (item is LocomotiveDef l)
             {
                 string slots = l.UsesCategorySlots ? $"{l.PassengerSlots} passenger + {l.CargoSlots} cargo slots" : $"{l.WagonSlots} wagon slots";
-                string kinds = l.AllowedWagonKinds != null && l.AllowedWagonKinds.Count > 0 ? string.Join(", ", System.Linq.Enumerable.Select(l.AllowedWagonKinds, k => UiFormat.Words(k.ToString()))) : "any wagons";
+                string kinds = l.AllowedWagonKinds != null && l.AllowedWagonKinds.Count > 0 ? string.Join(", ", System.Linq.Enumerable.Select(l.AllowedWagonKinds, k => UiFormat.Words(k.ToString()))) : (l.CanPullLength(WagonLength.Long) ? "any wagons" : "any wagons but long ones");
                 int cap = ctx.Fleet.GetUpgradeLimit(l);
                 return $"Tier {(l.Set != null ? l.Set.Tier : 0)} {UiFormat.Words(l.Role.ToString())} · {l.BaseSpeed:0.#} u/s · accel {l.Acceleration:0.#}\n" +
-                       $"{slots} · pulls {kinds}\n" +
+                       $"{slots} · pulls {kinds}\n" + (l.DescribeStrengths() is { Length: > 0 } good ? good + "\n" : "") +
                        $"Level cap {cap} · worn at most to {l.ConditionFloor * 100f:0}% · wear x{l.MaintenanceRate:0.##} · {UiFormat.LongestRest(ctx, l)}\n" +
-                       $"Build: ${new BigNumber(l.CraftMoney)}{MaterialsSuffix(l.CraftMaterials)}{(l.CraftMinWelfare > 0 ? $" · Welfare {l.CraftMinWelfare}" : "")}";
+                       $"Build: ${ctx.Fleet.GetBuildPrice(l)}{MaterialsSuffix(l.CraftMaterials)}{(l.CraftMinWelfare > 0 ? $" · Welfare {l.CraftMinWelfare}" : "")}";
             }
             if (item is WagonDef w)
             {
@@ -305,7 +409,33 @@ namespace TrainIdle.Game.UI
 
         private static string FormatMaterials(IReadOnlyList<ResourceAmount> mats) => UiFormat.Materials(GameContext.Current, mats);
 
+        private const string Unknown = "An unknown model";
+
+        /// <summary>The name of a slot, unless the player doesn't know it yet.</summary>
         private static string TitleOf(TechTreeManager tech, string slotId) =>
-            tech.TryFindSlot(slotId, out _, out TechSlot s) ? s.Title : slotId;
+            !tech.TryFindSlot(slotId, out TechTreeDef tree, out TechSlot s) ? slotId : tech.IsKnown(tree, s) ? s.Title : Unknown;
+
+        /// <summary>True when the text of a condition would name a model the player doesn't know yet.</summary>
+        private static bool GivesAway(TechTreeManager tech, TechRequirement r)
+        {
+            if (r == null || !string.IsNullOrEmpty(r.customLabel)) return false;
+            switch (r.type)
+            {
+                case TechRequirementType.SlotResearched: return !tech.IsKnown(r.text);
+                case TechRequirementType.UpgradeResearched:
+                    return tech.TryFindUpgrade(r.text, out TechTreeDef tree, out TechSlot of, out _) && !tech.IsKnown(tree, of);
+                case TechRequirementType.ModelOwned:
+                case TechRequirementType.ModelAtLevel:
+                    TechSlot slot = r.model != null ? tech.FindSlotForItem(r.model, out TechTreeDef home) : FindNone(out home);
+                    return slot != null && !tech.IsKnown(home, slot);
+                default: return false;
+            }
+        }
+
+        private static TechSlot FindNone(out TechTreeDef tree)
+        {
+            tree = null;
+            return null;
+        }
     }
 }

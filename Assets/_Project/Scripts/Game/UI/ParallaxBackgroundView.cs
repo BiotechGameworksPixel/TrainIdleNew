@@ -258,7 +258,7 @@ namespace TrainIdle.Game.UI
             {
                 float layerScroll = lv.Layer.isGround && !lv.Layer.inFrontOfTrain ? railScroll : sceneryScroll;
                 // Camera pan: each layer slides by its depth; generate far enough out that panning never shows an edge.
-                float depth = lv.Layer.mode == ParallaxLayerMode.Stretch ? 0f : (lv.Layer.isGround ? 1f : lv.Layer.parallax);
+                float depth = def.LookDepth(lv.Layer);
                 if (lv.Root != null)
                 {
                     Vector2 rp = lv.Root.anchoredPosition;
@@ -269,6 +269,7 @@ namespace TrainIdle.Game.UI
                 float reach = viewMargin * Mathf.Max(1f, Mathf.Abs(depth));
                 simulation.GetPlacements(def, lv.Layer, layerScroll, time, -reach, width + reach, height, placements);
                 if (lit && lv.Kind == ParallaxLightKind.Cloud) AddClouds(def, lv.Layer, layerScroll, time, -reach, width + reach, height);
+                if (lv.Kind == ParallaxLightKind.Sky && lv.Layer.mode == ParallaxLayerMode.Tile) StretchUp(height);
                 DrawImages(lv, def.snapToPixels);
                 if (!lit) continue;
                 float moved = ParallaxBackgroundDef.LayerScroll(lv.Layer, layerScroll, time) + viewLook * depth;
@@ -279,6 +280,17 @@ namespace TrainIdle.Game.UI
         }
 
         // ------------------------------------------------------------------ Day, night and weather
+
+        /// <summary>A painted sky fills the picture up to the top, however high the sky is set.</summary>
+        private void StretchUp(float top)
+        {
+            for (int i = 0; i < placements.Count; i++)
+            {
+                ParallaxPlacement p = placements[i];
+                p.Height = Mathf.Max(p.Height, top - p.Y);
+                placements[i] = p;
+            }
+        }
 
         private readonly List<ParallaxPlacement> moreClouds = new List<ParallaxPlacement>();
 

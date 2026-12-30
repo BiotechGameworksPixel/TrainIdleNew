@@ -33,22 +33,22 @@ MonoBehaviour:
   visualSize: {x: 120, y: 64}
   visualTint: {r: 0.72, g: 0.78, b: 0.92, a: 1}
   couplerGap: 10
-  capacity: 26
+  capacity: 29
   comfort: 0.75
   passiveIncome: 0.4
   requiredRailLevel: 0
-  craftMoney: 5600
+  craftMoney: 1960
   craftMaterials:
   - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-    amount: 3
+    amount: 2
   levelCapOverride: 0
   upgradeCost:
-    baseMoney: 2600
+    baseMoney: 230
     growth: 1.25
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 2
-    materialGrowth: 1.3
+      amount: 1
+    materialGrowth: 1.12
     materialsFromLevel: 3
   modifiers: []
   effects: []

@@ -40,7 +40,7 @@ Shader "TrainIdle/UI/Sun Shadow"
         Lighting Off
         ZWrite Off
         ZTest [unity_GUIZTestMode]
-        Blend SrcAlpha OneMinusSrcAlpha
+        Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha // a shadow must not make the ground under it see-through on the desktop
         ColorMask [_ColorMask]
 
         Pass

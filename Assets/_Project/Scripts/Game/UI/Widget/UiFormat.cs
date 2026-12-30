@@ -32,6 +32,17 @@ namespace TrainIdle.Game.UI
             return $"{st.TownTraitNames} · wants {st.Wants(level)}";
         }
 
+        /// <summary>"Asks for: Night trains +20% · from Lv.3 Fragile goods +19%" ("" without standing orders).</summary>
+        public static string Orders(FleetManager fleet, StationDef st)
+        {
+            List<TownOrder> orders = fleet != null ? fleet.GetTownOrders(st) : null;
+            if (orders == null || orders.Count == 0) return "";
+            List<string> parts = new List<string>();
+            foreach (TownOrder o in orders)
+                parts.Add($"{(o.Open ? "" : $"from Lv.{o.FromLevel} ")}{o.Info.displayName} +{o.Bonus * 100f:0}%");
+            return "Asks for: " + string.Join(" · ", parts);
+        }
+
         /// <summary>"fits this train +24%" / "-30%" / "" (about the same).</summary>
         public static string Fit(float fit)
         {
@@ -66,6 +77,14 @@ namespace TrainIdle.Game.UI
         public static string ShortLockTag(string tag) =>
             string.IsNullOrEmpty(tag) ? "" : tag.StartsWith("Welfare ") ? "W" + tag.Substring(8) : (tag == "Contract" ? "Quest" : tag);
 
+        /// <summary>A line's stops, without the stations it passes through.</summary>
+        public static string Route(RailNetwork net, RouteData line)
+        {
+            List<string> stops = new List<string>();
+            for (int i = 0; line != null && i < line.stops.Count; i++) if (!line.Passes(i)) stops.Add(line.stops[i]);
+            return Route(net, stops, line != null ? line.mode : RouteMode.PingPong);
+        }
+
         /// <summary>"Oakridge ↔ Millbrook" (ping-pong) or "A → B → C ↻" (loop).</summary>
         public static string Route(RailNetwork net, IReadOnlyList<string> stops, RouteMode mode)
         {
@@ -90,7 +109,7 @@ namespace TrainIdle.Game.UI
         }
 
         /// <summary>
-        /// "Oakridge → Millbrook • 6m 12s", "At Oakridge (4s)", "Resting at Oakridge • 6m 12s" or
+        /// "Oakridge → Millbrook • 6m 12s", "Loading at Oakridge • 14s", "Resting at Oakridge • 6m 12s" or
         /// "Empty to Oakridge • 12m 40s" (on the way to the first stop of a new route).
         /// </summary>
         public static string TrainStatus(GameContext ctx, TrainState train)
@@ -99,12 +118,14 @@ namespace TrainIdle.Game.UI
             int n = train.route.stops.Count;
             if (n == 0) return "No route";
             string At(int stop) => Short(ctx.Network.Name(train.route.stops[Mathf.Clamp(stop, 0, n - 1)]));
-            if (train.IsResting) return $"Resting at {At(train.stopIndex)} • {Duration(train.restRemaining)}";
+            if (train.IsResting && train.restRemaining >= ctx.Fleet.GetLoadingSecondsLeft(train)) return $"Resting at {At(train.stopIndex)} • {Duration(train.restRemaining)}";
             if (train.breakdownRemaining > 0d) return $"Broken down • goes back in {Duration(train.breakdownRemaining)}";
             if (train.brokenDown && train.toStart) return $"Broke down, back to {At(n - 1)} • {Duration(ctx.Fleet.GetSecondsToStart(train))}";
+            if (train.toStart && train.docked && train.dockUnload > 0d) return $"Unloading at {At(train.stopIndex)} • {Duration(System.Math.Ceiling(ctx.Fleet.GetLoadingSecondsLeft(train)))}";
             if (train.toStart) return $"Empty to {At(n - 1)} • {Duration(ctx.Fleet.GetSecondsToStart(train))}";
             if (n < 2) return $"Waits at {At(0)} for a route";
-            if (train.docked) return $"At {At(train.stopIndex)} ({train.dockRemaining:0}s)";
+            if (train.docked)
+                return $"{(FleetManager.GetStopPhase(train) == StopPhase.Unloading ? "Unloading" : "Loading")} at {At(train.stopIndex)} • {Duration(System.Math.Ceiling(ctx.Fleet.GetLoadingSecondsLeft(train)))}";
             return $"{At(train.stopIndex)} → {At(train.nextStopIndex)} • {Duration(ctx.Fleet.GetSecondsToNextStop(train))}";
         }
 
@@ -168,7 +189,8 @@ namespace TrainIdle.Game.UI
             TrainStats stats = TrainStats.Calculate(loco, 0, System.Array.Empty<WagonDef>(), System.Array.Empty<WagonState>(), ctx.Balance,
                 ctx.Tech != null ? ctx.Tech.GetModifiers : (System.Func<GameDefinition, IReadOnlyList<StatModifier>>)null);
             double seconds = ctx.Fleet.GetRestSeconds(stats, stats.ConditionFloor, false);
-            return seconds < 600d ? $"rests {Duration(seconds)}" : $"rests {seconds / 60d:0} min";
+            string quick = stats.StopTime < 0.995f ? $" · stops {(1f - stats.StopTime) * 100f:0}% shorter" : "";
+            return (seconds < 600d ? $"rests {Duration(seconds)}" : $"rests {seconds / 60d:0} min") + quick;
         }
 
         /// <summary>"+$120/min" / "-$35/min" / "about the same".</summary>
@@ -228,6 +250,10 @@ namespace TrainIdle.Game.UI
             if (s.FareBonus > 0f) parts.Add($"fares +{s.FareBonus * 100f:0}%");
             if (s.LongRideBonus > 0f) parts.Add($"long rides ({s.LongRideThreshold:0}+) +{s.LongRideBonus * 100f:0}%");
             if (s.ScenicFareBonus > 0f) parts.Add($"scenic +{s.ScenicFareBonus * 100f:0}%");
+            if (s.FullTrainBonus > 0f) parts.Add($"full train +{s.FullTrainBonus * 100f:0}%");
+            if (s.LuxuryLineBonus > 0f) parts.Add($"luxurious line up to +{s.LuxuryLineBonus * 100f:0}%");
+            if (s.SingleGoodsCargo > 0f) parts.Add($"one kind of goods +{s.SingleGoodsCargo:0} cargo");
+            if (s.OverloadCargo > 0f) parts.Add($"overload +{s.OverloadCargo:0} cargo");
             if (s.TownValueBonus > 0f) parts.Add($"cargo +{s.TownValueBonus * 100f:0.#}%/town Lv");
             if (s.DevelopmentBonus > 0f) parts.Add($"town growth +{s.DevelopmentBonus * 100f:0}%");
             if (s.ManagerXpBonus > 0f) parts.Add($"XP +{s.ManagerXpBonus * 100f:0}%");

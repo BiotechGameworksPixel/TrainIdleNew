@@ -4,20 +4,150 @@ using UnityEngine;
 
 namespace TrainIdle.Game.UI
 {
+    public enum InventoryTab { Trains, Materials }
+
     /// <summary>
-    /// Inventory (train rail button 1): the train's cargo hold with its weight / overload bar on the left,
-    /// the station Universal Storage on the right.
+    /// Inventory (train rail), in two tabs. Trains and Wagons: every locomotive and wagon the player owns in one list, with
+    /// buttons to filter and sort it. Materials: the train's cargo hold with its weight / overload bar on the left, the
+    /// station Universal Storage on the right.
     /// </summary>
     public sealed class InventoryPanel : WidgetPanel
     {
         public override WidgetPanelId Id => WidgetPanelId.Inventory;
         public override string Title => "Inventory";
 
+        [Header("Tabs")]
+        [SerializeField] private UiButton[] tabButtons = new UiButton[0];
+        [SerializeField] private PanelColumn trainsColumn;
+        [Tooltip("All, Locomotives, Passenger, Cargo, Special.")]
+        [SerializeField] private UiButton[] filterButtons = new UiButton[0];
+        [Tooltip("Train, Tier, Level, Name.")]
+        [SerializeField] private UiButton[] sortButtons = new UiButton[0];
+
+        private static readonly string[] TabNames = { "Trains and Wagons", "Materials" };
+
+        private InventoryTab tab = InventoryTab.Trains;
+        private StockFilter filter = StockFilter.All;
+        private StockSort sort = StockSort.Train;
+        private bool descending;
+
+        public bool HasTabs => trainsColumn != null;
+        public InventoryTab Tab => tab;
+
+        public void ConfigureTabs(UiButton[] tabs, PanelColumn trains, UiButton[] filters, UiButton[] sorts)
+        {
+            tabButtons = tabs; trainsColumn = trains; filterButtons = filters; sortButtons = sorts;
+        }
+
+        public override string TourTab
+        {
+            get => HasTabs ? TabNames[(int)tab] : null;
+            set { int i = System.Array.IndexOf(TabNames, value); if (i >= 0) ShowTab((InventoryTab)i); }
+        }
+
+        /// <summary>Goes to a tab; the window opens on it if it is closed.</summary>
+        public void ShowTab(InventoryTab which)
+        {
+            tab = which;
+            if (IsOpen) RefreshNow();
+        }
+
         protected override void Refresh(GameContext ctx, TrainState train)
         {
+            if (HasTabs)
+            {
+                for (int i = 0; i < tabButtons.Length && i < TabNames.Length; i++)
+                {
+                    InventoryTab t = (InventoryTab)i;
+                    Choice(tabButtons[i], TabNames[i], t == tab, () => ShowTab(t));
+                }
+                bool trains = tab == InventoryTab.Trains;
+                Show(trainsColumn, trains);
+                Show(left, !trains);
+                Show(right, !trains);
+                if (trains) { RefreshStock(ctx); return; }
+            }
             RefreshCargoHold(ctx, train);
             RefreshStorage(ctx, train);
         }
+
+        private static void Show(PanelColumn column, bool on)
+        {
+            if (column != null && column.gameObject.activeSelf != on) column.gameObject.SetActive(on);
+        }
+
+        /// <summary>One of a row of buttons where one is pressed in.</summary>
+        private static void Choice(UiButton button, string label, bool chosen, System.Action pick)
+        {
+            if (button != null) button.Set(label, pick, true, chosen ? UiButtonStyle.Accent : UiButtonStyle.Secondary).SetChosen(chosen);
+        }
+
+        // ------------------------------------------------------------------ Trains and Wagons
+
+        private void RefreshStock(GameContext ctx)
+        {
+            List<StockItem> all = OwnedStock.Collect(ctx.Fleet);
+            int locos = OwnedStock.Count(all, StockFilter.Locomotives);
+            trainsColumn.SetHeader($"{locos} {(locos == 1 ? "locomotive" : "locomotives")} and {all.Count - locos} {(all.Count - locos == 1 ? "wagon" : "wagons")}");
+            trainsColumn.SetInfo(null);
+
+            for (int i = 0; i < filterButtons.Length; i++)
+            {
+                StockFilter f = (StockFilter)i;
+                Choice(filterButtons[i], $"{f} {OwnedStock.Count(all, f)}", f == filter, () => { filter = f; RefreshNow(); });
+            }
+            for (int i = 0; i < sortButtons.Length; i++)
+            {
+                StockSort s = (StockSort)i;
+                Choice(sortButtons[i], s == sort ? $"{s} {(descending ? "▼" : "▲")}" : s.ToString(), s == sort, () =>
+                {
+                    // Another click turns the order around. Tier and level start with the best.
+                    descending = s == sort ? !descending : s == StockSort.Tier || s == StockSort.Level;
+                    sort = s;
+                    RefreshNow();
+                });
+            }
+
+            trainsColumn.BeginRows();
+            foreach (StockItem item in OwnedStock.Pick(all, filter, sort, descending)) StockRow(ctx, item);
+            trainsColumn.EndRows("You own none of these yet. The Shop builds them.");
+        }
+
+        private void StockRow(GameContext ctx, StockItem item)
+        {
+            FleetManager fleet = ctx.Fleet;
+            int trainId = item.Train.id;
+            Sprite icon;
+            int cap;
+            string sub;
+            if (item.IsLocomotive)
+            {
+                LocomotiveDef l = item.Locomotive;
+                icon = l.Icon != null ? l.Icon : l.SideViewSprite;
+                cap = fleet.GetLocomotiveMaxLevel(item.Train);
+                sub = $"Locomotive · Tier {item.Tier} {UiFormat.Words(l.Role.ToString())}\nPulls {item.Train.wagons.Count}/{fleet.GetStats(item.Train).WagonSlots} wagons";
+            }
+            else
+            {
+                WagonDef w = item.Wagon;
+                icon = w.Icon != null ? w.Icon : w.SideViewSprite;
+                cap = fleet.GetWagonMaxLevel(w);
+                sub = $"{w.Category} wagon · Tier {item.Tier}";
+                if (w.Capacity > 0f) sub += w.Category == WagonCategory.Cargo ? $" · {w.Capacity:0} cargo" : $" · {w.Capacity:0} seats";
+                string effects = UiFormat.WagonEffects(w, item.Level);
+                if (!string.IsNullOrEmpty(effects)) sub += $"\n{effects}";
+            }
+            trainsColumn.AddRow().SetKey("stock")
+                .SetIcon(icon)
+                .SetText($"{item.Name}  Lv.{item.Level}/{cap}  ·  {item.Train.name}", sub)
+                .SetButtonA("Open train", () =>
+                {
+                    fleet.SelectTrain(trainId);
+                    Hud?.OpenPanel(WidgetPanelId.Train);
+                }, true, UiButtonStyle.Accent);
+        }
+
+        // ------------------------------------------------------------------ Materials
 
         private void RefreshCargoHold(GameContext ctx, TrainState train)
         {
@@ -77,7 +207,7 @@ namespace TrainIdle.Game.UI
                     string resId = s.resourceId;
                     long amount = s.amount;
 
-                    UiListRow row = left.AddRow()
+                    UiListRow row = left.AddRow().SetKey(isMat ? "material" : "delivery")
                         .SetIcon(def != null ? def.Icon : null)
                         .SetText($"{(def != null ? def.DisplayName : resId)} x{amount}",
                             $"{wt:0.#} wt • {(isMat ? "material" : "delivery")}");
@@ -132,7 +262,7 @@ namespace TrainIdle.Game.UI
                 if (s.amount <= 0L) continue;
                 ResourceDef def = ctx.Inventory.GetResourceDef(s.resourceId);
                 string resId = s.resourceId;
-                right.AddRow()
+                right.AddRow().SetKey("storage")
                     .SetIcon(def != null ? def.Icon : null)
                     .SetText($"{(def != null ? def.DisplayName : resId)} x{s.amount}",
                         $"{(def != null ? def.WeightPerUnit : 1f):0.#} wt each")

@@ -319,7 +319,7 @@ namespace TrainIdle.Game
             StationDef at = fleet.GetCurrentStation(train);
             TrackDef track = fleet.GetCurrentTrack(train);
             string where = train.docked
-                ? $"Docked at {(at != null ? at.DisplayName : "?")} · leaves in {train.dockRemaining:0.0}s"
+                ? $"Docked at {(at != null ? at.DisplayName : "?")} · {FleetManager.GetStopPhase(train)} {train.dockTotal - train.dockRemaining:0.0} / {train.dockTotal:0.0}s{(train.hurried ? " · horn" : "")} · leaves in {fleet.GetSecondsToDeparture(train):0.0}s"
                 : $"On {(track != null ? track.DisplayName : "?")} · {fleet.GetNormalizedProgress(train) * 100f:0}% · {fleet.GetCurrentSpeed(train):0.0} u/s · arrives in {FormatTime(fleet.GetSecondsToNextStop(train))}";
             GUILayout.Label(where);
             GUILayout.Label($"{(loco != null ? loco.DisplayName : "?")} Lv {train.locomotiveLevel}/{fleet.GetLocomotiveMaxLevel(train)} · {train.wagons.Count} wagon(s) · condition {train.condition * 100d:0}% · trips {train.tripsCompleted} · ${fleet.EstimateIncomePerMinute(train)}/min");
@@ -328,6 +328,11 @@ namespace TrainIdle.Game
             GUILayout.BeginHorizontal();
             if (B("Arrive in 5 s") && !train.docked) { train.segmentTime = Math.Max(train.segmentTime, fleet.GetCurrentProfile(train).TotalTime - 5d); Say("Arriving in 5 s"); }
             if (B("Arrive now") && !train.docked) { train.segmentTime = fleet.GetCurrentProfile(train).TotalTime - 0.01d; Say("Arriving now"); }
+            if (B("Arrive in 20 s") && !train.docked) { train.segmentTime = Math.Max(train.segmentTime, fleet.GetCurrentProfile(train).TotalTime - 20d); Say("Arriving in 20 s: the horn counts from 15 s on"); }
+            if (B("Stop again") && train.docked) { fleet.RestartStop(train); Say("The stop starts again"); }
+            if (B("Horn")) Say("Horn: " + fleet.BlowHorn(train.id));
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
             if (B("Leave station now") && train.docked) { train.dockRemaining = 0d; Say("Leaving the station"); }
             if (B("Halfway") && !train.docked) { var p = fleet.GetCurrentProfile(train); train.segmentTime = p.TimeAtPosition(p.Distance * 0.5d); Say("Jumped to halfway"); }
             GUILayout.EndHorizontal();
@@ -526,6 +531,9 @@ namespace TrainIdle.Game
             List<TravelEventDef> evs = ctx.Definitions.All<TravelEventDef>().ToList();
             if (evs.Count == 0) GUILayout.Label("No travel events defined.", small);
             Grid(evs, e => e.DisplayName, e => { ctx.Encounters.ForceSpawnTravelEvent(e); Say($"Travel event: {e.DisplayName}"); }, 2);
+
+            H("Random occurrences (decisions)", header);
+            Grid(ctx.Definitions.All<OccurrenceDef>().ToList(), o => $"{o.DisplayName} [{o.Kind}]", o => { ctx.Occurrences.Show(o); Say($"Decision: {o.DisplayName}"); }, 2);
 
             H("Scenery events (parallax 'Occasional' layers)", header);
             ParallaxBackgroundView view = FindFirstObjectByType<ParallaxBackgroundView>();

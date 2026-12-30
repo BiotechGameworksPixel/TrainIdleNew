@@ -128,6 +128,8 @@ namespace TrainIdle.Data
         [Header("Light and shadow")]
         [Tooltip("Rays fanning out from the sun while it is low, behind clouds and mountains. 0 = none.")]
         [Range(0f, 1.5f)] public float sunRays = 1f;
+        [Tooltip("At noon the sun's middle is about this far below the top of the sky, the full moon's a little more (UI units). Room for the whole sun at the closest zoom.")]
+        [Min(0f)] public float sunBelowTop = 22f;
         [Tooltip("Warm light around the lit windows of the train and the stations at night. 0 = only the glass is lit.")]
         [Range(0f, 1.5f)] public float windowGlow = 1f;
         [Tooltip("Shadows of clouds wandering over the hills.")]

@@ -17,6 +17,7 @@ MonoBehaviour:
   description: Hot springs and rose gardens. Guests expect soft seats.
   icon: {fileID: 21300000, guid: dfae56dcbd7c57f449aa887fc20721c4, type: 3}
   region: {fileID: 11400000, guid: a557a0a0813b7a04580c228fd4902dc2, type: 2}
+  sector: {fileID: 11400000, guid: 30787ffe3a0e71447a0b85c1e1eaaf19, type: 2}
   mapPosition: {x: 425, y: 85}
   mapPinSprite: {fileID: 21300000, guid: dfae56dcbd7c57f449aa887fc20721c4, type: 3}
   mapPinColor: {r: 1, g: 1, b: 1, a: 1}
@@ -49,6 +50,7 @@ MonoBehaviour:
   passengerDemand: 1
   cargoDemand: 0.9
   poshPerLevel: 0.06
+  services: 0200000004000000
   passengerVolumeMultiplier: 1
   passengerLuxuryMultiplier: 1
   canCraftLocomotives: 0

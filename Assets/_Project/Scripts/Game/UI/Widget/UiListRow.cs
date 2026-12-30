@@ -11,7 +11,7 @@ namespace TrainIdle.Game.UI
     /// and every setting. Everything is an object in the prefab; the code fills it in, makes room for what shows, and
     /// makes the row taller when its text needs more lines, so nothing is cut off.
     /// </summary>
-    public sealed class UiListRow : MonoBehaviour, ILayoutElement
+    public sealed class UiListRow : MonoBehaviour, ILayoutElement, IUiTourTarget
     {
         [SerializeField] private Image frame;
         [SerializeField] private Image icon;
@@ -89,6 +89,16 @@ namespace TrainIdle.Game.UI
 
         private bool iconSet, textSet, barSet, buttonASet, buttonBSet, stateSet, toggleSet, stepperSet, clickSet, tooltipSet;
         private Action onRowClick;
+
+        /// <summary>What the window's tour calls this row ("rest"). Null = the tour doesn't point at it.</summary>
+        public string TourKey { get; private set; }
+
+        public UiListRow SetKey(string key)
+        {
+            TourKey = key;
+            return this;
+        }
+
         private bool rowWired;
 
         /// <summary>
@@ -98,6 +108,7 @@ namespace TrainIdle.Game.UI
         public UiListRow BeginFill()
         {
             iconSet = textSet = barSet = buttonASet = buttonBSet = stateSet = toggleSet = stepperSet = clickSet = tooltipSet = false;
+            TourKey = null;
             return this;
         }
 
@@ -201,8 +212,9 @@ namespace TrainIdle.Game.UI
             return this;
         }
 
-        /// <summary>Clicking anywhere on the row; shows the arrow at its right end. Null = not clickable.</summary>
-        public UiListRow SetClick(Action onClick)
+        /// <summary>Clicking anywhere on the row. Null = not clickable.</summary>
+        /// <param name="opens">Shows the arrow at its right end: the click opens something.</param>
+        public UiListRow SetClick(Action onClick, bool opens = true)
         {
             clickSet = true;
             onRowClick = onClick;
@@ -217,7 +229,7 @@ namespace TrainIdle.Game.UI
                 if (rowButton.enabled != on) rowButton.enabled = on;
             }
             if (hoverOutline != null) hoverOutline.SetAllowed(on);
-            if (openArrow != null && openArrow.gameObject.activeSelf != on) openArrow.gameObject.SetActive(on);
+            if (openArrow != null && openArrow.gameObject.activeSelf != (on && opens)) openArrow.gameObject.SetActive(on && opens);
             return this;
         }
 
@@ -319,7 +331,8 @@ namespace TrainIdle.Game.UI
             measuredLowest = LowestHeight;
             measuredBar = Active(bar);
             // The same entry only grows (until the list gets another width): a countdown in it doesn't make the list jump.
-            if (t != measuredTitle) needed = 0f;
+            // Losing or getting its second text altogether is another kind of row: that one starts again.
+            if (t != measuredTitle || (s == null) != (measuredText == null)) needed = 0f;
             measuredTitle = t;
             measuredText = s;
             measuredRoom = r;

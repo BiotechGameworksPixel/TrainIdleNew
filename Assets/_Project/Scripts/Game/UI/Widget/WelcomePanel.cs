@@ -80,6 +80,8 @@ namespace TrainIdle.Game.UI
                 left.AddRow().SetText($"Region Welfare Lv.{away.NewWelfareLevel}", "The whole region grew.");
             if (away.Towns.Count > 0)
                 left.AddRow().SetText("Towns grew", string.Join(", ", away.Towns.Select(t => $"{UiFormat.Short(ctx.Network.Name(t.Key))} Lv.{t.Value}")));
+            if (away.Ended.Count > 0)
+                left.AddRow().SetText("Your decisions ran out", string.Join(", ", away.Ended));
             int ready = ctx.Quests.CountClaimableQuests();
             if (ready > 0)
                 left.AddRow().SetText($"{ready} contract{(ready > 1 ? "s" : "")} finished", "Collect the pay in Contracts.")

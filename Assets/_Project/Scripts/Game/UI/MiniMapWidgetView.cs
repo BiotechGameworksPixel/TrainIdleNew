@@ -36,6 +36,8 @@ namespace TrainIdle.Game.UI
         [SerializeField] private UnityEngine.UI.Image mapScreenImage;
         [SerializeField] private UnityEngine.UI.Image zoomBadgeImage;
         [SerializeField] private TMP_Text zoomTitleLabel;
+        [Tooltip("The arrows and the plate under the map. The plate also shows the town the mouse is on.")]
+        [SerializeField] private LineSwitchView lineSwitch;
         [SerializeField] private UnityEngine.UI.Button zoomInButton;
         [SerializeField] private UnityEngine.UI.Button zoomOutButton;
 
@@ -756,8 +758,16 @@ namespace TrainIdle.Game.UI
             if (zoomOutButton != null && zoomOutButton.interactable != away) zoomOutButton.interactable = away;
         }
 
+        public void ConfigureLineSwitch(LineSwitchView view) => lineSwitch = view;
+
         private void RefreshZoomTitle()
         {
+            RefreshZoomButtons();
+            if (lineSwitch != null)
+            {
+                int stationLevel = hoveredStation != null && GameContext.Current != null ? GameContext.Current.Development.GetStationLevel(hoveredStation) : 0;
+                lineSwitch.Note = hoveredStation == null ? null : stationLevel > 0 ? $"{hoveredStation.DisplayName}  ·  Lv.{stationLevel}" : hoveredStation.DisplayName;
+            }
             if (zoomTitleLabel == null) return;
             switch (zoomState)
             {
@@ -777,7 +787,6 @@ namespace TrainIdle.Game.UI
                     zoomTitleLabel.text = "Train";
                     break;
             }
-            RefreshZoomButtons();
         }
 
         private static int GetCurrentRegionWelfare(out string regionName)
@@ -991,7 +1000,7 @@ namespace TrainIdle.Game.UI
             else if (zoomState == MapZoomState.CloseUp && closeUpInfoText != null)
             {
                 TrainStats stats = ctx.Fleet.GetStats(train);
-                float p = train.docked ? 0f : ctx.Fleet.GetNormalizedProgress(train);
+                float p = train.docked ? (float)FleetManager.GetStopProgress(train) : ctx.Fleet.GetNormalizedProgress(train);
                 if (train.IsResting) p = (float)(1d - train.restRemaining / train.restTotal);
                 LineEstimate line = ctx.Fleet.EstimateLine(train);
                 closeUpInfoText.text =
@@ -1064,15 +1073,17 @@ namespace TrainIdle.Game.UI
         {
             pos = Vector2.zero;
             if (train == null || train.route == null || train.route.stops.Count == 0) return false;
-            string fromId = train.route.stops[Mathf.Clamp(train.stopIndex, 0, train.route.stops.Count - 1)];
+            TrainPlace place = ctx.Fleet.GetPlace(train);
+            string fromId = place.From;
+            if (fromId == null) return false;
             stationPinsById.TryGetValue(fromId, out MapStationPinView fromPin);
-            if (train.docked || train.route.stops.Count < 2)
+            if (place.AtStation)
             {
                 if (fromPin != null && trainMarker != null) { pos = AnchoredIn(trainMarker, fromPin.PinRect.position); return true; }
                 return stationScreenPositions.TryGetValue(fromId, out pos);
             }
-            string toId = train.route.stops[Mathf.Clamp(train.nextStopIndex, 0, train.route.stops.Count - 1)];
-            float progress = ctx.Fleet.GetNormalizedProgress(train);
+            string toId = place.To;
+            float progress = place.Progress;
 
             // Ride along the curved track when there is one.
             if (trainMarker != null && fromPin != null &&

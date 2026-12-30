@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73db935c0a083644a9e84779074730e8, type: 3}
+  m_Name: Occurrence_FriendlyBanker
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
+  id: friendly_banker
+  displayName: The friendly banker
+  description: A banker puts a big bag of money on your desk. He only wants a share
+    of the income for the next hour. Deal?
+  icon: {fileID: -340637059, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
+  kind: 1
+  weight: 1
+  fromManagerLevel: 0
+  fromLines: 0
+  needsWagons: 
+  choices:
+  - label: Take the bag
+    result: The bag is empty soon. His share is not.
+    minutes: 60
+    effects:
+    - stat: 6
+      op: 1
+      value: 0.8
+      roles: 
+      kinds: 
+    moneyMinutes: 10
+    materialMinutes: 0
+    condition: 0
+  - label: Show him the door
+    result: Your relieved crews hurry back to work, whistling.
+    minutes: 60
+    effects:
+    - stat: 0
+      op: 1
+      value: 1.05
+      roles: 
+      kinds: 
+    moneyMinutes: 0
+    materialMinutes: 0
+    condition: 0

@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950a2945f35fd4c4b9ba16d8e2d52e20, type: 3}
+  m_Name: Tour_Inventory
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
+  steps:
+  - title: Tabs
+    text: Trains and Wagons is everything you own on the rails. Materials is what
+      is in the cargo hold and in storage.
+    target: Tabs
+    tab: Trains and Wagons
+    elsewhere: 
+    textElsewhere: 
+  - title: What you own
+    text: All locomotives and wagons, on all your trains together.
+    target: Body/TrainsColumn/Header
+    tab: Trains and Wagons
+    elsewhere: 
+    textElsewhere: 
+  - title: Filter
+    text: Picks what the list shows. The numbers say how many you own.
+    target: Body/TrainsColumn/Filters
+    tab: Trains and Wagons
+    elsewhere: 
+    textElsewhere: 
+  - title: Sort
+    text: Puts the list in order. Click the same button again to turn the order around.
+    target: Body/TrainsColumn/Sorting
+    tab: Trains and Wagons
+    elsewhere: 
+    textElsewhere: 
+  - title: One of them
+    text: Its level and the highest one it can reach, the train it is on, its tier,
+      and what it pulls or carries.
+    target: '@stock'
+    tab: Trains and Wagons
+    elsewhere: Body/TrainsColumn/List
+    textElsewhere: 
+  - title: Open train
+    text: Goes to that train's window, where you upgrade it or sell a wagon.
+    target: '@stock/ButtonA'
+    tab: Trains and Wagons
+    elsewhere: Body/TrainsColumn/List
+    textElsewhere: 
+  - title: Cargo hold
+    text: What the train on the strip carries. Deliveries are for the towns, materials
+      are for you.
+    target: Body/LeftColumn/Header + Body/LeftColumn/Info
+    tab: Materials
+    elsewhere: 
+    textElsewhere: 
+  - title: Weight
+    text: Deliveries first, then materials. Past the mark the train is overloaded.
+    target: Body/LeftColumn/Bar
+    tab: Materials
+    elsewhere: 
+    textElsewhere: 
+  - title: Store
+    text: Moves this material into the Universal Storage. That works while the train
+      stands at a station.
+    target: '@material/ButtonA'
+    tab: Materials
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: Everything in the hold is listed here. Materials get a Store button
+      that moves them into the Universal Storage at a station.
+  - title: Store all
+    text: Stores all materials of this train. On the way, it does that at the next
+      stop.
+    target: Body/LeftColumn/Footer/FooterButton_0
+    tab: Materials
+    elsewhere: 
+    textElsewhere: 
+  - title: Auto-store
+    text: Stores the materials at every stop by itself.
+    target: Body/LeftColumn/Footer/FooterButton_1
+    tab: Materials
+    elsewhere: 
+    textElsewhere: 
+  - title: Universal Storage
+    text: One storage for all stations. Building and upgrading take their materials
+      from here. Every train with a route slowly collects some too.
+    target: Body/RightColumn/Header + Body/RightColumn/List
+    tab: Materials
+    elsewhere: 
+    textElsewhere: 
+  - title: Load
+    text: Puts one piece on the train while it stands at a station.
+    target: '@storage/ButtonA'
+    tab: Materials
+    elsewhere: Body/RightColumn/List
+    textElsewhere: Each stored material has a button that puts one piece on the train
+      while it stands at a station.

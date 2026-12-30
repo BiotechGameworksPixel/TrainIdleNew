@@ -34,6 +34,18 @@ namespace TrainIdle.Game.UI
 
         private Category category = Category.Window;
 
+        public override string TourTab
+        {
+            get => Array.Find(Categories, c => c.id == category).title;
+            set
+            {
+                int i = Array.FindIndex(Categories, c => c.title == value);
+                if (i < 0) return;
+                category = Categories[i].id;
+                if (IsOpen) RefreshNow();
+            }
+        }
+
         protected override void Refresh(GameContext ctx, TrainState train)
         {
             RefreshCategories();
@@ -119,6 +131,9 @@ namespace TrainIdle.Game.UI
             Toggle("Always on top", null, s.alwaysOnTop, (st, v) => st.alwaysOnTop = v);
             ActionRow("Hide the widget", s.trayIcon ? $"Back with the tray icon or {Key(s.hotkeyShowHide)}." : $"Back from the taskbar or {Key(s.hotkeyShowHide)}.",
                 "Hide", () => w?.Hide());
+            Toggle("Corner map", $"Only the map with the wear slider, in a corner of the screen ({Key(s.hotkeyCorner)}). The button beside the money does the same.",
+                s.cornerMode, (st, v) => st.cornerMode = v);
+            Cycle("Corner", s.cornerLeft ? "Left" : "Right", "Where the corner map stands.", (st, dir) => st.cornerLeft = !st.cornerLeft);
             Toggle("Lock (click-through)", $"Clicks go to your desktop everywhere except the small window buttons ({Key(s.hotkeyLock)}).",
                 s.locked, (st, v) => st.locked = v);
             Toggle("Quiet during fullscreen apps", "No messages or sounds, and a low frame rate.",
@@ -200,6 +215,9 @@ namespace TrainIdle.Game.UI
             Choice("Scene zoom", zoomText, "How close you look at the scenery. The mouse wheel over the strip does the same.",
                 () => Edit(st => st.sceneZoomPercent = WidgetSettings.Step(WidgetSettings.SceneZoomSteps, st.sceneZoomPercent, -1)),
                 () => Edit(st => st.sceneZoomPercent = WidgetSettings.Step(WidgetSettings.SceneZoomSteps, st.sceneZoomPercent, 1)));
+            int skyHeight = s.skyHeightPercent < 0 ? BottomStripWorldView.DefaultSkyHeightInScene : s.skyHeightPercent;
+            Slide("Sky height", $"{skyHeight}%", "How far the sky reaches above the train. 100%: as high as the windows. 0%: only the train strip.",
+                WidgetSettings.SkyHeightSteps, skyHeight, (st, v) => st.skyHeightPercent = v);
             Toggle("Reduce motion", "No train shake, no rising pop-ups, no lightning.",
                 s.reduceMotion, (st, v) => st.reduceMotion = v);
             Cycle("Scenery motion", s.backgroundMotion.ToString(),
@@ -262,6 +280,7 @@ namespace TrainIdle.Game.UI
             Toggle("Lines needing you", "Lines without a route or with a full hold (also the taskbar flash).", s.notifyAttention, (st, v) => st.notifyAttention = v);
             Toggle("New stations and levels", null, s.notifyWorld, (st, v) => st.notifyWorld = v);
             Toggle("Welcome back", "What happened while the game was closed.", s.notifyWelcomeBack, (st, v) => st.notifyWelcomeBack = v, s.toasts);
+            Toggle("Decisions pop up", "Random occurrences open their window by themselves. Off: only the Decide button shows.", s.notifyOccurrences, (st, v) => st.notifyOccurrences = v);
             bool quietNow = s.InQuietHours(DateTime.Now);
             Toggle("Quiet hours", $"No messages, no sound and a low frame rate.{(quietNow ? " (Quiet now.)" : "")}",
                 s.quietHours, (st, v) => st.quietHours = v);
@@ -318,6 +337,7 @@ namespace TrainIdle.Game.UI
             WidgetSettings s = S;
             Toggle("Global hotkeys", "Keys that work while another app is in front. Off if they clash with another program.", s.globalHotkeys, (st, v) => st.globalHotkeys = v);
             HotkeyRow("show", "Show / hide the widget", s.hotkeyShowHide, (st, h) => st.hotkeyShowHide = h);
+            HotkeyRow("corner", "Corner map on / off", s.hotkeyCorner, (st, h) => st.hotkeyCorner = h);
             HotkeyRow("lock", "Lock / unlock (click-through)", s.hotkeyLock, (st, h) => st.hotkeyLock = h);
             HotkeyRow("top", "Always on top on / off", s.hotkeyAlwaysOnTop, (st, h) => st.hotkeyAlwaysOnTop = h);
             HotkeyRow("close", "Close all panels", s.hotkeyClosePanels, (st, h) => st.hotkeyClosePanels = h);
@@ -385,6 +405,7 @@ namespace TrainIdle.Game.UI
         private static string Clash(WidgetSettings s, Hotkey h, string id)
         {
             if (id != "show" && h.SameAs(s.hotkeyShowHide)) return "show / hide";
+            if (id != "corner" && h.SameAs(s.hotkeyCorner)) return "the corner map";
             if (id != "lock" && h.SameAs(s.hotkeyLock)) return "lock";
             if (id != "top" && h.SameAs(s.hotkeyAlwaysOnTop)) return "always on top";
             if (id != "close" && h.SameAs(s.hotkeyClosePanels)) return "close all panels";

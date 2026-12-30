@@ -243,7 +243,7 @@ namespace TrainIdle.EditorTools
             pacer.anyOfPrerequisites.AddRange(P("steel_duke", "iron_comet"));
             pacer.exclusiveGroup = "steel_doctrine";
             pacer.description = "Doctrine choice: Pacer (long hauls) OR Sprinter (short hops). Researching one locks the other.";
-            pacer.upgrades.Add(Up("sp_long_tender", "Long-Haul Tender", "More speed on long rides.", 3500d, 1.6d, 3, 2400f, Mats((lumber, 4L)), null, null,
+            pacer.upgrades.Add(Up("sp_long_tender", "Long-Haul Tender", "More speed, but 5% longer stops.", 3500d, 1.6d, 3, 2400f, Mats((lumber, 4L)), null, null,
                 E(StatType.Speed, ModifierOp.Multiply, 1.04f), E(StatType.StopPenalty, ModifierOp.Multiply, 1.05f)));
             s.Add(pacer);
             TechSlot sprinter = Slot(m, "steel_sprinter", "rapid", 2, 7500d, 4200f, Mats((steel, 14L), (gears, 16L)), null);
@@ -565,7 +565,7 @@ namespace TrainIdle.EditorTools
 
             LocoSpec[] locos =
             {
-                L("Loco_IronMare", "iron_mare", "Iron Mare", 1, LocomotiveRole.Standard, 17f, 10f, 3, 2, 0.45f, 1f, 1500d, 10, 6,
+                L("Loco_IronMare", "iron_mare", "Iron Mare", 1, LocomotiveRole.Standard, 18f, 10f, 3, 2, 0.45f, 1f, 1500d, 10, 6,
                     "Tier 1 workhorse: faster, more slots, sturdier boiler."),
                 L("Loco_IronComet", "iron_comet", "Iron Comet", 1, LocomotiveRole.Express, 21f, 11f, 2, 1, 0.40f, 1.15f, 2200d, 12, 8,
                     "Tier 1 express. Can't pull flatbeds or tankers.", ExpressKinds),

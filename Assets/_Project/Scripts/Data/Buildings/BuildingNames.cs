@@ -50,6 +50,7 @@ namespace TrainIdle.Data
                     "mailbox", "letterbox", "ladder", "bicycle", "=bike", "=well", "=cart", "=bin", "=pot", "=box", "=hay", "=sack", "=stall")) return BuildingPartKind.Beside;
             if (Has(w, "sign", "signs", "signboard", "awning", "canopy", "marquee", "lantern", "lamp", "flower", "planter", "balcony", "banner", "poster", "=ivy", "=vine", "=vines", "=pipe", "=clock"))
                 if (!(Has(w, "=clock") && Has(w, "tower"))) return BuildingPartKind.OnWall;
+            if (Has(w, "rooffloor", "floorroof", "attic", "=loft", "garret")) return BuildingPartKind.RoofFloor;
             if (Has(w, "roof", "gable", "eaves")) return BuildingPartKind.Roof;
             if (Has(w, WallWords)) return Has(w, GroundWords) ? BuildingPartKind.GroundFloor : BuildingPartKind.Floor;
             if (Has(w, "door", "doors", "gate", "entrance")) return BuildingPartKind.Door;
@@ -64,6 +65,7 @@ namespace TrainIdle.Data
         public static void Apply(BuildingPart p, IEnumerable<string> all)
         {
             List<string> w = Words(p.sprite != null ? p.sprite.name : p.name);
+            if (p.SitsOnFace) p.face = w.Contains("side") ? BuildingFace.Side : w.Contains("front") ? BuildingFace.Front : BuildingFace.Any;
             switch (p.kind)
             {
                 case BuildingPartKind.OnWall:
@@ -77,6 +79,7 @@ namespace TrainIdle.Data
                     break;
                 case BuildingPartKind.GroundFloor:
                 case BuildingPartKind.Floor:
+                case BuildingPartKind.RoofFloor:
                     if (Has(w, "window", "windows")) p.takesWindows = false;
                     if (Has(w, "door", "doors")) p.takesDoor = false;
                     SideBySide(p, w, all);

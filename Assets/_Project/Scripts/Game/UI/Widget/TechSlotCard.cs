@@ -8,7 +8,8 @@ namespace TrainIdle.Game.UI
     /// <summary>
     /// One box in the research grid (PF_TechSlotCard): the metal plate, model icon, name, a cost / time / status line
     /// and a progress bar while researching. States share the plate and differ by tint, or by their own sprite when one
-    /// is set here. The silhouette state shows a dark icon and "???". A white ring marks the picked box and the mouse.
+    /// is set here. An unknown model is blacked out: dark plate, black shape, "???" and a lock. A white ring marks the
+    /// picked box and the mouse.
     /// </summary>
     public sealed class TechSlotCard : MonoBehaviour
     {
@@ -28,6 +29,8 @@ namespace TrainIdle.Game.UI
         [SerializeField] private TMP_Text status;
         [SerializeField] private UiBar progressBar;
         [SerializeField] private CanvasGroup content;
+        [Tooltip("Shown on locked and unknown models.")]
+        [SerializeField] private Image lockSign;
 
         [Header("Plate per state")]
         [SerializeField] private Look locked = new Look { tint = new Color(0.62f, 0.60f, 0.68f, 1f) };
@@ -37,8 +40,9 @@ namespace TrainIdle.Game.UI
         [Tooltip("How strong the icon and text of a locked model are.")]
         [SerializeField, Range(0.2f, 1f)] private float lockedContentAlpha = 0.7f;
 
-        [Header("Silhouette")]
-        [SerializeField] private Color silhouetteColor = new Color(0.08f, 0.07f, 0.10f, 1f);
+        [Header("Unknown model")]
+        [SerializeField] private Look unknown = new Look { tint = new Color(0.30f, 0.30f, 0.38f, 1f) };
+        [SerializeField] private Color silhouetteColor = new Color(0.04f, 0.04f, 0.07f, 1f);
 
         private Action onClick;
         private bool wired;
@@ -51,6 +55,9 @@ namespace TrainIdle.Game.UI
             button = btn; frame = frameImg; icon = iconImg; selectedOutline = outline; title = titleText; status = statusText;
             progressBar = bar; content = contentGroup;
         }
+
+        public void ConfigureLock(Image sign) => lockSign = sign;
+        public bool HasLock => lockSign != null;
 
         public void SetClick(Action click)
         {
@@ -90,6 +97,9 @@ namespace TrainIdle.Game.UI
                 if (show) progressBar.SetValue(progress01);
             }
 
+            bool closed = silhouette || state == TechSlotState.Locked;
+            if (lockSign != null && lockSign.gameObject.activeSelf != closed) lockSign.gameObject.SetActive(closed);
+
             if (selectedOutline != null && selectedOutline.gameObject.activeSelf != selected)
                 selectedOutline.gameObject.SetActive(selected);
             if (content != null) content.alpha = state == TechSlotState.Locked ? lockedContentAlpha : 1f;
@@ -102,6 +112,7 @@ namespace TrainIdle.Game.UI
                 case TechSlotState.Researched: return researched;
                 case TechSlotState.Researching: return researching;
                 case TechSlotState.Available: return available;
+                case TechSlotState.Silhouette: return unknown;
                 default: return locked;
             }
         }

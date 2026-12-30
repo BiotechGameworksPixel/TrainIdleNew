@@ -21,7 +21,7 @@ namespace TrainIdle.Game
         public readonly double LowestCondition;
         /// <summary>The line is so long that the locomotive is worn out before it can rest.</summary>
         public readonly bool WornOut;
-        /// <summary>Different stations on the line.</summary>
+        /// <summary>Different stations the line stops at.</summary>
         public readonly int Stations;
         /// <summary>Extra pay for visiting that many stations (0.35 = +35%).</summary>
         public readonly double StationBonus;
@@ -101,6 +101,20 @@ namespace TrainIdle.Game
             }
             train.restTotal = train.restRemaining = seconds;
             train.restFrom = train.condition;
+            train.restHurried = false;
+        }
+
+        /// <summary>
+        /// Takes away a share of the rest that is left. The whole rest shrinks in step, so the condition goes on from where it
+        /// is, only faster, and still gets to 100%.
+        /// </summary>
+        private static void ShortenRest(TrainState train, double share)
+        {
+            double keep = 1d - share;
+            train.restRemaining *= keep;
+            train.restTotal *= keep;
+            train.restHurried = true;
+            if (train.restRemaining <= 1e-9) EndRest(train);
         }
 
         private static void AdvanceRest(TrainState train, double seconds)
@@ -114,6 +128,7 @@ namespace TrainIdle.Game
         private static void EndRest(TrainState train)
         {
             train.restRemaining = train.restTotal = 0d;
+            train.restHurried = false;
             train.condition = 1d;
         }
 
@@ -207,7 +222,8 @@ namespace TrainIdle.Game
             return line != null && line.stops.Count >= 2;
         }
 
-        public static int CountStations(RouteData line) => line == null ? 0 : new HashSet<string>(line.stops).Count;
+        /// <summary>Different stations it stops at; the ones it passes through don't count.</summary>
+        public static int CountStations(RouteData line) => line == null ? 0 : line.StationsServed().Count;
 
         /// <summary>
         /// Extra pay for a line that connects more towns, because more people and goods have somewhere to go: nothing for two
@@ -221,7 +237,7 @@ namespace TrainIdle.Game
 
         /// <summary>
         /// What a train earns on a line over a full round, starting fresh: wear slows it leg by leg, and at the ends it rests.
-        /// Without <paramref name="line"/> the train's own. Counts the speed lever, but not the brake and no breakdowns.
+        /// Without <paramref name="line"/> the train's own. Counts the speed lever, but not the brake, the horn or breakdowns.
         /// </summary>
         public LineEstimate EstimateLine(TrainState train, RouteData line = null) => EstimateLine(train, line, null);
 
@@ -238,11 +254,13 @@ namespace TrainIdle.Game
             if (stats.MaxSpeed <= 0f) return default;
             if (traffic == null) traffic = GetTraffic(train, line);
 
-            int count = line.stops.Count;
-            int legs = line.mode == RouteMode.Loop ? count : 2 * (count - 1);
+            int calls = line.StopCount;
+            if (calls < 2) return default;
+            int legs = line.mode == RouteMode.Loop ? calls : 2 * (calls - 1);
             bool autoRepair = UsesAutoRepair(train);
             double wear = GetBaseWearPerUnit(stats) * GetSpeedWear(drive);
             bool slow = IsTooSlow(drive);
+            float luxury = stats.LuxuryLineBonus > 0f ? GetLineLuxury(line) : 0f;
             double fares = FareShare(slow ? 1d : 0d);
             double loss = balance != null ? Mathf.Clamp01(balance.speedLossPerConditionLost) : 0.5d;
 
@@ -252,20 +270,22 @@ namespace TrainIdle.Game
             for (int i = 0; i < legs; i++)
             {
                 int next = RailNetwork.NextStopIndex(line, at, ref dir);
-                TrackDef track = network.FindTrack(line.stops[at], line.stops[next]);
-                if (track == null) return default;
+                RailLeg leg = network.GetLeg(line, at, next);
+                if (!leg.Exists) return default;
 
-                double speed = stats.MaxSpeed * drive * Math.Max(0.05d, 1d - (1d - condition) * loss);
-                double trip = MakeProfile(track.Length, speed, stats.Acceleration).TotalTime;
+                double speed = stats.MaxSpeed * drive * GetLegSpeed(train, leg.Length) * Math.Max(0.05d, 1d - (1d - condition) * loss);
+                double trip = MakeProfile(leg.Length, speed, stats.Acceleration).TotalTime;
                 seconds += trip;
-                condition = Math.Max(stats.ConditionFloor, condition - wear * track.Length);
+                condition = Math.Max(stats.ConditionFloor, condition - wear * leg.Length);
                 lowest = Math.Min(lowest, condition);
                 traffic.TryGetValue(line.stops[next], out TownTraffic busy);
-                pay += EstimateLegIncomeForTrain(train, stats, track.Length, network.GetStation(line.stops[at]), network.GetStation(line.stops[next]), track.Scenic, busy,
-                    fares, slow ? FreightShare(trip, network.GetStation(line.stops[next])) : 1d, out BigNumber full);
+                traffic.TryGetValue(line.stops[at], out TownTraffic busyHere);
+                float fullness = stats.FullTrainBonus > 0f ? GetFullness(network.GetStation(line.stops[at]), busyHere) : 1f;
+                pay += EstimateLegIncomeForTrain(train, stats, leg.Length, network.GetStation(line.stops[at]), network.GetStation(line.stops[next]), leg.Scenic, busy,
+                    fares, slow ? FreightShare(trip, network.GetStation(line.stops[next])) : 1d, fullness, luxury, out BigNumber full);
                 fullPay += full;
 
-                double stop = DockDuration;
+                double stop = GetStopSeconds(stats);
                 if (IsEndOfLine(line, next))
                 {
                     double sleep = GetRestSeconds(stats, condition, autoRepair);
@@ -313,7 +333,7 @@ namespace TrainIdle.Game
             List<int> drop = GetWagonsDroppedByLocomotive(train, loco);
             for (int k = drop.Count - 1; k >= 0; k--) copy.wagons.RemoveAt(drop[k]);
             copy.locomotiveId = loco.Id;
-            copy.locomotiveLevel = 0;
+            copy.locomotiveLevel = GetLevelAfterSwap(train, loco);
             return copy;
         }
 
@@ -372,14 +392,20 @@ namespace TrainIdle.Game
             }
             else
             {
-                if (driving) way.Insert(0, stops[Mathf.Clamp(train.stopIndex, 0, stops.Count - 1)]);
+                // The trip under way first, through the same stations as before.
+                RouteData drive = new RouteData { mode = RouteMode.PingPong };
+                if (driving)
+                    for (int at = Mathf.Clamp(train.stopIndex, 0, stops.Count - 1), to = Mathf.Clamp(train.nextStopIndex, 0, stops.Count - 1); at != to; at = train.route.Towards(at, to))
+                        drive.Add(stops[at], drive.stops.Count > 0);
+                int next = driving ? drive.stops.Count : 1;
+                foreach (string id in way) drive.Add(id);
                 // Passengers and freight of the trip under way still arrive (and pay); after that it runs empty.
                 train.toStartLoaded = driving && (!train.toStart || train.toStartLoaded);
                 train.toStart = true;
                 train.nextRoute = newRoute.Clone();
-                train.route = new RouteData { mode = RouteMode.PingPong, stops = way };
+                train.route = drive;
                 train.stopIndex = 0;
-                train.nextStopIndex = 1;
+                train.nextStopIndex = next;
                 train.direction = 1;
                 if (!driving) UnloadDeliveries(train);
             }
@@ -400,6 +426,9 @@ namespace TrainIdle.Game
             int dir = 1;
             train.nextStopIndex = RailNetwork.NextStopIndex(line, 0, ref dir);
             RestockTrainDeliveriesAtStation(train, GetCurrentStation(train));
+            // Standing there without a stop under way: people and goods get on first.
+            TrainStats stats = GetStats(train);
+            if (train.docked && train.dockRemaining <= 1e-9 && stats.LoadSeconds > 0f) BeginStop(train, stats, false, true);
         }
 
         /// <summary>Seconds until a train on its way to a new line gets to its start (0 when it isn't).</summary>
@@ -407,12 +436,12 @@ namespace TrainIdle.Game
         {
             if (train == null || !train.toStart) return 0d;
             TrainStats stats = GetStats(train);
-            double seconds = train.docked ? Math.Max(train.dockRemaining, train.restRemaining) : GetSecondsToNextStop(train);
-            float speed = GetEffectiveMaxSpeed(train, stats);
+            double seconds = train.docked ? GetSecondsToDeparture(train) : GetSecondsToNextStop(train);
+            float speed = stats.MaxSpeed * EvaluateConditionSpeedFactor(train) * (float)(train.docked ? WantedDrive(train) : Drive(train));
             for (int i = train.docked ? train.stopIndex : train.nextStopIndex; i + 1 < train.route.stops.Count; i++)
             {
                 TrackDef track = network.FindTrack(train.route.stops[i], train.route.stops[i + 1]);
-                if (track != null) seconds += MakeProfile(track.Length, speed, stats.Acceleration).TotalTime + DockDuration;
+                if (track != null) seconds += MakeProfile(track.Length, speed * GetLegSpeed(train, track.Length), stats.Acceleration).TotalTime + GetStopSeconds(stats, false, false);
             }
             return seconds;
         }

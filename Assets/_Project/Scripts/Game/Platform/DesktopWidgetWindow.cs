@@ -5,6 +5,13 @@ using UnityEngine.InputSystem;
 
 namespace TrainIdle.Game
 {
+    /// <summary>On a hit region that doesn't take the mouse everywhere in its rect.</summary>
+    public interface IWidgetHitArea
+    {
+        /// <param name="screen">A point inside the rect.</param>
+        bool TakesMouse(Vector2 screen, Camera camera);
+    }
+
     /// <summary>
     /// Runs the game as a desktop companion (Windows players):
     /// <list type="bullet">
@@ -36,7 +43,7 @@ namespace TrainIdle.Game
         [Tooltip("Seconds of no mouse activity over the widget before it counts as idle (lower frame rate).")]
         [SerializeField] private float activeGraceSeconds = 3f;
 
-        private const int MenuToggleVisible = 1, MenuLock = 2, MenuTopmost = 3, MenuWidgetMode = 4, MenuSettings = 5, MenuQuit = 9;
+        private const int MenuToggleVisible = 1, MenuLock = 2, MenuTopmost = 3, MenuWidgetMode = 4, MenuSettings = 5, MenuCorner = 6, MenuQuit = 9;
         private const int VK_CONTROL = 0x11, VK_MENU = 0x12, VK_SHIFT = 0x10, VK_LBUTTON = 0x01;
 
         private IWidgetWindowAdapter adapter;
@@ -396,6 +403,14 @@ namespace TrainIdle.Game
         public void SetAlwaysOnTop(bool value) => WidgetSettingsStore.Edit(s => s.alwaysOnTop = value);
         public void ToggleAlwaysOnTop() => SetAlwaysOnTop(!IsAlwaysOnTop);
 
+        /// <summary>Only the map in a corner, or the whole widget. Shows the widget when it was hidden.</summary>
+        public void ToggleCornerMode()
+        {
+            NoteActivity();
+            if (hidden) Show();
+            WidgetSettingsStore.Edit(s => s.cornerMode = !s.cornerMode);
+        }
+
         /// <summary>F11 / Settings: desktop widget ↔ window (Editor: toggles the stand-in desktop).</summary>
         public void ToggleOverlayMode()
         {
@@ -476,6 +491,7 @@ namespace TrainIdle.Game
                 int chosen = Win32TrayIcon.ShowMenu(new[]
                 {
                     new TrayMenuItem { Id = MenuToggleVisible, Text = (hidden ? "Show widget" : "Hide widget") + MenuKey(s, s.hotkeyShowHide) },
+                    new TrayMenuItem { Id = MenuCorner, Text = "Corner map" + MenuKey(s, s.hotkeyCorner), Checked = s.cornerMode },
                     new TrayMenuItem { Id = MenuLock, Text = "Lock (click-through)" + MenuKey(s, s.hotkeyLock), Checked = s.locked },
                     new TrayMenuItem { Id = MenuTopmost, Text = "Always on top" + MenuKey(s, s.hotkeyAlwaysOnTop), Checked = s.alwaysOnTop },
                     new TrayMenuItem { Id = MenuWidgetMode, Text = "Desktop widget mode", Checked = s.displayMode == WidgetDisplayMode.DesktopWidget },
@@ -493,6 +509,7 @@ namespace TrainIdle.Game
             switch (id)
             {
                 case MenuToggleVisible: ToggleVisible(); break;
+                case MenuCorner: ToggleCornerMode(); break;
                 case MenuLock: ToggleLocked(); break;
                 case MenuTopmost: ToggleAlwaysOnTop(); break;
                 case MenuWidgetMode: ToggleOverlayMode(); break;
@@ -518,6 +535,7 @@ namespace TrainIdle.Game
             if (!s.globalHotkeys) return;
 
             if (Pressed("show", s.hotkeyShowHide, kb)) ToggleVisible();
+            if (Pressed("corner", s.hotkeyCorner, kb)) ToggleCornerMode();
             if (Pressed("lock", s.hotkeyLock, kb)) ToggleLocked();
             if (Pressed("top", s.hotkeyAlwaysOnTop, kb)) ToggleAlwaysOnTop();
             if (Pressed("close", s.hotkeyClosePanels, kb)) ClosePanelsRequested?.Invoke();
@@ -686,7 +704,8 @@ namespace TrainIdle.Game
                 (RectTransform rt, Canvas canvas) = list[i];
                 if (rt == null || !rt.gameObject.activeInHierarchy) continue;
                 Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-                if (RectTransformUtility.RectangleContainsScreenPoint(rt, screenPos, cam)) return true;
+                if (RectTransformUtility.RectangleContainsScreenPoint(rt, screenPos, cam) &&
+                    (!rt.TryGetComponent(out IWidgetHitArea area) || area.TakesMouse(screenPos, cam))) return true;
             }
             return false;
         }

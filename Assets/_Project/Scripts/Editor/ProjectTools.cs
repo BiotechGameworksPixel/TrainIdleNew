@@ -616,21 +616,25 @@ namespace TrainIdle.EditorTools
                 balance.starterRouteTo = lakeside;
                 balance.defaultDelivery = crates;
                 // Phase 3.5 tuning: 5-10 min legs, slowdown-based wear, passive salvage.
-                balance.passengerFarePerUnit = 0.0125d;
-                balance.cargoRatePerUnit = 0.009d;
+                balance.passengerFarePerUnit = 0.013d; // +4% for the loading time at stations
+                balance.cargoRatePerUnit = 0.00936d;
                 balance.scenicComfortBonus = 0f; // Tourist wagons are the scenic bonus
                 balance.dockSeconds = 8f;
+                balance.loadSeconds = 10f;
+                balance.loadSecondsPerPassengerWagon = 2f;
+                balance.loadSecondsPerCargoWagon = 3f;
                 balance.wearPerDistanceUnit = 0.000011f;
                 balance.wornThreshold = 0.75f;
                 balance.speedLossPerConditionLost = 0.5f;
                 balance.autoRepairUnlockedAtStart = false; // Manager Lv.4
                 balance.travelEventIntervalSeconds = 150f;
                 balance.travelEventExpirySeconds = 60f;
-                balance.salvageTravelSecondsPerRoll = 90f;
+                balance.salvageTravelSecondsPerRoll = 60f;
                 balance.newLineBonusPeak = 1.0f;
                 balance.newLineBonusSeconds = 10800f;
                 balance.speedPerLevel = 0.10f;
-                balance.capacityPerLevel = 0.16f;
+                balance.capacityPerLevel = 0.12f;
+                balance.swapKeepsLevels = 0.67f;
                 balance.sellRefund = 0.5f;
             }
             else

@@ -156,5 +156,82 @@ namespace TrainIdle.Tests
             rt.pivot = pivot;
             return rt;
         }
+
+        [Test]
+        public void SkyHeight_GoesFromTheStripToTheWindows_ButNotOffTheScreen()
+        {
+            Assert.AreEqual(200f, BottomStripWorldView.SkyTop(200f, 728f, 0, 1440f));
+            Assert.AreEqual(728f, BottomStripWorldView.SkyTop(200f, 728f, 100, 1440f));
+            Assert.AreEqual(464f, BottomStripWorldView.SkyTop(200f, 728f, 50, 1440f));
+            Assert.AreEqual(600f, BottomStripWorldView.SkyTop(200f, 728f, 100, 600f), "a low screen");
+            Assert.AreEqual(200f, BottomStripWorldView.SkyTop(200f, 728f, 100, 100f), "never less than the strip");
+            WidgetSettings old = JsonUtility.FromJson<WidgetSettings>("{\"version\":3,\"sceneZoomPercent\":200}");
+            old.Sanitize();
+            Assert.AreEqual(-1, old.skyHeightPercent, "older settings get the game's default");
+            old.skyHeightPercent = 300;
+            old.Sanitize();
+            Assert.AreEqual(-1, old.skyHeightPercent);
+        }
+
+        [Test]
+        public void SunAndMoon_StayWhereTheyAreOnTheScreenAtAnyZoom()
+        {
+            SkyDef def = UnityEditor.AssetDatabase.LoadAssetAtPath<SkyDef>("Assets/_Project/Data/Sky.asset");
+            const float height = 675f, horizon = 84f, rails = 29f, middle = 996f, top = height - 22f;
+            foreach (float drop in new[] { 0f, 39f })
+                foreach (float hour in new[] { 6.5f, 9f, 12f, 17f, 23f, 2f })
+                {
+                    Vector2? sun = null, moon = null;
+                    foreach (float z in new[] { 1f, 1.5f, 2.2f, 3f })
+                    {
+                        StripCamera c = new StripCamera(z, middle, rails, drop);
+                        float World(float y) => (y - c.Origin.y) / z;
+                        SkyState s = SkyState.Evaluate(def, new SkyInput
+                        {
+                            Hour = hour, Moon = 0.5f, Weather = def.MixOf(WeatherKind.Clear), Density = 1f, Horizon = horizon,
+                            View = Rect.MinMaxRect((72f - c.Origin.x) / z, World(0f), (1900f - c.Origin.x) / z, World(height)),
+                            PathLow = World(horizon - drop), PathTop = World(top), PathUnit = 1f / z,
+                        });
+                        Vector2 a = new Vector2(c.X(s.Sun.x), c.Y(s.Sun.y)), b = new Vector2(c.X(s.Moon.x), c.Y(s.Moon.y));
+                        if (sun.HasValue) { Assert.Less((a - sun.Value).magnitude, 0.1f, $"sun, {hour} h, zoom {z}"); Assert.Less((b - moon.Value).magnitude, 0.1f, $"moon, {hour} h, zoom {z}"); }
+                        sun = a;
+                        moon = b;
+                    }
+                }
+        }
+
+        [Test]
+        public void LookingAround_BalloonsGoWithTheHillsTheyHangBetween()
+        {
+            ParallaxBackgroundDef def = ScriptableObject.CreateInstance<ParallaxBackgroundDef>();
+            Texture2D dot = new Texture2D(4, 4);
+            Sprite sprite = Sprite.Create(dot, new Rect(0, 0, 4, 4), Vector2.zero);
+            ParallaxLayerDef Add(string name, float parallax, ParallaxLayerMode mode = ParallaxLayerMode.Tile)
+            {
+                ParallaxLayerDef l = new ParallaxLayerDef { name = name, parallax = parallax, mode = mode, sprite = sprite };
+                def.layers.Add(l);
+                return l;
+            }
+            try
+            {
+                ParallaxLayerDef sky = Add("Sky", 0f), first = Add("Clouds", 0.001f), hills = Add("Hills", 0.1f), balloons = Add("Balloons", 0.024f, ParallaxLayerMode.Occasional),
+                    near = Add("Near hills", 0.25f), ground = Add("Ground", 1f);
+                ground.isGround = true;
+                Assert.AreEqual(0f, def.LookDepth(sky));
+                Assert.AreEqual(0.001f, def.LookDepth(first), 1e-5f, "clouds behind everything stay far away");
+                Assert.AreEqual(0.1f, def.LookDepth(hills), 1e-5f);
+                Assert.That(def.LookDepth(balloons), Is.InRange(0.1f, 0.25f));
+                Assert.AreEqual(0.25f, def.LookDepth(near), 1e-5f);
+                Assert.AreEqual(1f, def.LookDepth(ground));
+                balloons.lookParallax = 0.5f;
+                Assert.AreEqual(0.5f, def.LookDepth(balloons), "chosen by hand");
+            }
+            finally
+            {
+                Object.DestroyImmediate(sprite);
+                Object.DestroyImmediate(dot);
+                Object.DestroyImmediate(def);
+            }
+        }
     }
 }

@@ -30,6 +30,7 @@ MonoBehaviour:
     raisePx: 0
     joinOffsetPx: 0
   smokePointPx: {x: -1, y: -1}
+  lampPointPx: {x: -1, y: -1}
   shakeAmount: 1
   customVibration: 0
   vibration:
@@ -64,6 +65,7 @@ MonoBehaviour:
   visualTint: {r: 1, g: 1, b: 1, a: 1}
   smokeEmitterOffset: {x: 96, y: 76}
   couplerGap: 10
+  hornSound: {fileID: 0}
   baseSpeed: 13
   acceleration: 10
   wagonSlots: 3
@@ -75,9 +77,9 @@ MonoBehaviour:
   craftMoney: 540
   craftMaterials:
   - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-    amount: 4
+    amount: 2
   - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-    amount: 4
+    amount: 2
   craftMinWelfare: 0
   levelCapOverride: 0
   upgradeCost:
@@ -85,8 +87,8 @@ MonoBehaviour:
     growth: 1.25
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 2
-    materialGrowth: 1.3
+      amount: 1
+    materialGrowth: 1.12
     materialsFromLevel: 3
   maintenanceRate: 0.4
   conditionFloor: 0.6

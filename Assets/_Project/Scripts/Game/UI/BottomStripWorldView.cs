@@ -12,7 +12,7 @@ namespace TrainIdle.Game.UI
     /// visuals. Every object is a normal scene / prefab object: move it in the Scene view or swap sprites in the
     /// Inspector. The scenery itself is edited in TrainIdle ▸ Art ▸ Parallax Simulator.
     /// </summary>
-    public sealed class BottomStripWorldView : MonoBehaviour
+    public sealed class BottomStripWorldView : MonoBehaviour, IWidgetHitArea
     {
         [Header("Prefabs (Used When Spawning Wagons or Custom Locomotives)")]
         [SerializeField] private LocomotiveVisualView defaultLocomotivePrefab;
@@ -38,6 +38,12 @@ namespace TrainIdle.Game.UI
         [Header("Layered parallax background (TrainIdle ▸ Art ▸ Parallax Simulator)")]
         [Tooltip("Draws a ParallaxBackgroundDef (the scenery behind and in front of the train), also in Edit mode.")]
         [SerializeField] private ParallaxBackgroundView parallaxView;
+
+        [Header("Stops")]
+        [Tooltip("People and porters in front of the train at a station.")]
+        [SerializeField] private StationCrowdView stationCrowd;
+        [Tooltip("\"Loading 8s\" over the train at a station.")]
+        [SerializeField] private StopSignView stopSign;
 
         [Header("Parallax & Scroll Tuning")]
         [Tooltip("UI pixels scrolled per 1.0 simulation speed unit.")]
@@ -81,6 +87,12 @@ namespace TrainIdle.Game.UI
         [Tooltip("Optional: the container that gets zoomed. Empty = created at start from the strip's world children (everything except the bottom bar).")]
         [SerializeField] private RectTransform worldRoot;
 
+        [Header("Sky height")]
+        [Tooltip("How high the sky reaches by default, in percent. Players can change it in Settings ▸ Look ▸ Sky height. 0 = only the strip, 100 = up to Highest Sky.")]
+        [SerializeField, Range(0, 100)] private int defaultSkyHeight = 90;
+        [Tooltip("Top of the sky at 100% (UI units above the bottom of the widget): the top of most windows.")]
+        [SerializeField, Min(200f)] private float highestSky = 728f;
+
         [Header("Smoke & Toast Colors")]
         [SerializeField] private Color healthySmokeColor = new Color(0.95f, 0.96f, 0.98f, 1f);
         [SerializeField] private Color tunedOverhaulSmokeColor = new Color(1.00f, 0.95f, 0.78f, 1f);
@@ -120,6 +132,7 @@ namespace TrainIdle.Game.UI
         private float lookLastMouseX, lookLastInput = -99f;
         private Vector2 bannerBasePosition;
         private bool bannerBaseKnown;
+        private Vector2 signBasePosition; // where the "Loading 8s" plate was put in the prefab or scene
         private float sceneZoom = 1f;
         private float groundDrop;
         private float trainRaise; // how far Train height puts the train above its usual place (world pixels)
@@ -138,6 +151,48 @@ namespace TrainIdle.Game.UI
                 BottomStripWorldView v = FindFirstObjectByType<BottomStripWorldView>();
                 return v != null ? v.defaultSceneZoom : 1f;
             }
+        }
+
+        /// <summary>The default sky height in percent (for the Settings text).</summary>
+        public static int DefaultSkyHeightInScene
+        {
+            get
+            {
+                BottomStripWorldView v = FindFirstObjectByType<BottomStripWorldView>(FindObjectsInactive.Include);
+                return v != null ? v.defaultSkyHeight : 0;
+            }
+        }
+
+        private float stripHeight;
+        /// <summary>Height of the train strip without the higher sky (UI units), as placed in the scene. Windows stand on it.</summary>
+        public float StripHeight => stripHeight > 0f ? stripHeight : ((RectTransform)transform).rect.height;
+
+        /// <summary>The strip's picture reaches up as far as the sky was set, but never past the top of the screen.</summary>
+        private void ApplySkyHeight()
+        {
+            RectTransform rt = (RectTransform)transform;
+            if (stripHeight <= 0f) stripHeight = rt.rect.height;
+            int percent = WidgetSettingsStore.Current.skyHeightPercent;
+            float most = rt.parent is RectTransform frame ? frame.rect.height : highestSky;
+            float height = SkyTop(stripHeight, highestSky, percent < 0 ? defaultSkyHeight : percent, most);
+            if (!Mathf.Approximately(rt.offsetMax.y, rt.offsetMin.y + height)) rt.offsetMax = new Vector2(rt.offsetMax.x, rt.offsetMin.y + height);
+        }
+
+        public static float SkyTop(float strip, float highest, int percent, float most) =>
+            Mathf.Round(Mathf.Clamp(Mathf.Lerp(strip, Mathf.Max(strip, highest), percent / 100f), strip, Mathf.Max(strip, most)));
+
+        /// <summary>
+        /// On the desktop the high sky is only a picture: the mouse goes through it to what lies behind, down to the height of the
+        /// train strip or the train, whichever is higher.
+        /// </summary>
+        public bool TakesMouse(Vector2 screen, Camera camera)
+        {
+            DesktopWidgetWindow window = DesktopWidgetWindow.Instance;
+            if (window == null || !window.IsOverlayActive) return true;
+            RectTransform rt = (RectTransform)transform;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, screen, camera, out Vector2 at)) return false;
+            float train = trainRoot != null && carRects.Count > 0 ? view.Y(trainRoot.anchoredPosition.y + carRects[0].yMax) : 0f;
+            return at.y - rt.rect.yMin <= Mathf.Max(StripHeight, train);
         }
 
         /// <summary>World x (inside the zoomed container) → strip x, for UI that isn't zoomed (banner, toasts).</summary>
@@ -299,6 +354,10 @@ namespace TrainIdle.Game.UI
             steelRailImage = rail;
         }
 
+        public StopSignView StopSign => stopSign;
+        public StationCrowdView StationCrowd => stationCrowd;
+        public void ConfigureStops(StationCrowdView crowd, StopSignView sign) { stationCrowd = crowd; stopSign = sign; }
+
         private void Awake()
         {
             if (useSceneTrainPosition && trainRoot != null)
@@ -312,6 +371,7 @@ namespace TrainIdle.Game.UI
                 bannerBasePosition = brt.anchoredPosition;
                 bannerBaseKnown = true;
             }
+            if (stopSign != null) signBasePosition = stopSign.Rect.anchoredPosition;
         }
 
         private void Start()
@@ -320,6 +380,7 @@ namespace TrainIdle.Game.UI
                 BuildFallbackRuntimeHierarchy(transform.parent != null ? transform.parent : transform);
 
             if (breakdownBanner != null) breakdownBanner.SetActive(false);
+            if (stopSign != null) stopSign.Hide();
             if (payoutToastText != null) payoutToastText.gameObject.SetActive(false);
             EnsureWorldRoot();
         }
@@ -340,8 +401,9 @@ namespace TrainIdle.Game.UI
             List<Transform> move = new List<Transform>();
             Transform banner = breakdownBanner != null ? breakdownBanner.transform : null;
             Transform toast = payoutToastText != null ? payoutToastText.transform : null;
+            Transform sign = stopSign != null ? stopSign.transform : null;
             foreach (Transform c in strip)
-                if (c != worldRoot && c != banner && c != toast) move.Add(c); // banner + toasts are UI: not zoomed
+                if (c != worldRoot && c != banner && c != toast && c != sign) move.Add(c); // banner + toasts are UI: not zoomed
             int first = move.Count > 0 ? move[0].GetSiblingIndex() : 0;
             worldRoot.SetSiblingIndex(first);
             foreach (Transform c in move) c.SetParent(worldRoot, false); // same order, so draw order is unchanged
@@ -353,6 +415,7 @@ namespace TrainIdle.Game.UI
             EventBus.Subscribe<TownLevelChanged>(OnTownLevelChanged);
             EventBus.Subscribe<RegionWelfareChanged>(OnWelfareChanged);
             EventBus.Subscribe<StationUnlocked>(OnStationUnlocked);
+            EventBus.Subscribe<HornBlown>(OnHornBlown);
         }
 
         private void OnDisable()
@@ -361,6 +424,7 @@ namespace TrainIdle.Game.UI
             EventBus.Unsubscribe<TownLevelChanged>(OnTownLevelChanged);
             EventBus.Unsubscribe<RegionWelfareChanged>(OnWelfareChanged);
             EventBus.Unsubscribe<StationUnlocked>(OnStationUnlocked);
+            EventBus.Unsubscribe<HornBlown>(OnHornBlown);
             if (zoomSaveIn > 0f) SaveZoom();
         }
 
@@ -370,6 +434,16 @@ namespace TrainIdle.Game.UI
             if (GameContext.Current != null && e.TrainId != GameContext.Current.Fleet.SelectedTrainId) return;
             if (!Allowed(NotifyKind.Arrivals) || e.Income.IsZero) return;
             ShowToast($"+${e.Income}", incomeToastColor);
+        }
+
+        /// <summary>Steam from the whistle, and the birds on the station fly off.</summary>
+        private void OnHornBlown(HornBlown e)
+        {
+            if (GameContext.Current != null && e.TrainId != GameContext.Current.Fleet.SelectedTrainId) return;
+            if (currentLoco != null && currentLoco.HornSteam && locomotiveView != null && !WidgetSettingsStore.Current.reduceMotion) locomotiveView.BlowSteam();
+            Vector3 nose = TrainNoseWorld();
+            foreach (StationSlot slot in stationSlots)
+                if (slot.Id != null && slot.Birds != null) slot.Birds.StartleAll(nose);
         }
 
         private static bool Allowed(NotifyKind kind)
@@ -421,7 +495,16 @@ namespace TrainIdle.Game.UI
             float wornThreshold = ctx.Balance != null ? ctx.Balance.wornThreshold : 0.75f;
             bool wornOut = train.condition <= ctx.Fleet.GetConditionFloor(train) + 1e-3;
             bool hot = train.engineHeat >= FleetManager.HotWarning, standing = train.breakdownRemaining > 0d;
-            bool showWorn = train.IsResting || wornOut || hot || standing;
+            // While it loads, the plate with the seconds has that place, unless the rest takes longer anyway.
+            StopPhase phase = FleetManager.GetStopPhase(train);
+            bool stopping = stopSign != null && (phase == StopPhase.Unloading || phase == StopPhase.Loading) &&
+                            ctx.Fleet.GetLoadingSecondsLeft(train) > train.restRemaining && (!train.toStart || train.dockUnload > 0d);
+            if (stopSign != null)
+            {
+                if (stopping) stopSign.Show(ctx.Fleet, train, Time.unscaledDeltaTime);
+                else stopSign.Hide();
+            }
+            bool showWorn = !stopping && (train.IsResting || wornOut || hot || standing);
             if (breakdownBanner != null)
             {
                 if (breakdownBanner.activeSelf != showWorn) breakdownBanner.SetActive(showWorn);
@@ -450,6 +533,7 @@ namespace TrainIdle.Game.UI
             sceneryScroll += pixelSpeed * dt * motion;
             sceneryTime += dt * motion;
 
+            ApplySkyHeight();
             UpdateZoom(dt);
             // Parallax editor ▸ Background ▸ Lower ground: the world sits lower (the strip's bottom crops the ground) and
             // reaches higher (the sky's Stretch layers fill the extra top), so more sky and scenery shows.
@@ -493,17 +577,12 @@ namespace TrainIdle.Game.UI
             trainMotion.Step(vibration, dt, groundSprite, isMoving, shake);
             trainRaise = look.trainHeight - TrainLookDef.DefaultTrainHeight;
             trainRoot.anchoredPosition = new Vector2(trainRestingPosition.x + trainShift + trainMotion.TrainOffsetX() * k - ViewOffset, look.trainHeight);
-            if (bannerBaseKnown && breakdownBanner.activeSelf)
-            {
-                // Above the locomotive and the height of the stations' name signs at any zoom, but never off the top of the strip.
-                RectTransform brt = (RectTransform)breakdownBanner.transform;
-                float locoTop = view.Y(look.trainHeight + (carRects.Count > 0 ? carRects[0].yMax : 76f));
-                float signTop = stationView != null ? view.Y(StationY + stationView.SignTop) : 0f;
-                float stripTop = ((RectTransform)transform).rect.height;
-                float y = Mathf.Min(Mathf.Max(bannerBasePosition.y, Mathf.Max(locoTop + 6f, signTop + 3f) + brt.rect.height * 0.5f), stripTop - brt.rect.height * 0.5f - 2f);
-                brt.anchoredPosition = new Vector2(KeepInSight(brt, ToStripX(bannerBasePosition.x + trainShift - Centring)) - lookOffset * view.Zoom, y);
-            }
+            if (bannerBaseKnown && breakdownBanner.activeSelf) PlaceSign((RectTransform)breakdownBanner.transform, bannerBasePosition, look);
+            if (stopping) PlaceSign(stopSign.Rect, signBasePosition, look);
             LayoutTrain(look, dt, groundSprite, isMoving);
+            if (stationCrowd != null)
+                stationCrowd.Tick(ctx.Fleet, train, carRects, currentWagonDefs, new Vector2(trainRestingPosition.x + trainShift - ViewOffset, look.trainHeight), dt,
+                    ctx.Ticks.TimeScale, locomotiveView != null && locomotiveView.BodyImage != null ? locomotiveView.BodyImage.material : null);
 
             if (locomotiveView != null)
                 locomotiveView.AnimateSteam(Time.unscaledTime, isMoving, false, smokeBase);
@@ -519,10 +598,24 @@ namespace TrainIdle.Game.UI
             }
         }
 
+        /// <summary>
+        /// Puts a sign over the train: above the locomotive and the height of the stations' name signs at any zoom, but never
+        /// off the top of the strip.
+        /// </summary>
+        /// <param name="rest">Where it was put by hand, with the train where TrainVisual stands.</param>
+        private void PlaceSign(RectTransform sign, Vector2 rest, TrainLookDef look)
+        {
+            float locoTop = view.Y(look.trainHeight + (carRects.Count > 0 ? carRects[0].yMax : 76f));
+            float signTop = stationView != null ? view.Y(StationY + stationView.SignTop) : 0f;
+            float stripTop = ((RectTransform)transform).rect.height;
+            float y = Mathf.Min(Mathf.Max(rest.y, Mathf.Max(locoTop + 6f, signTop + 3f) + sign.rect.height * 0.5f), stripTop - sign.rect.height * 0.5f - 2f);
+            sign.anchoredPosition = new Vector2(KeepInSight(sign, ToStripX(rest.x + trainShift - Centring)) - lookOffset * view.Zoom, y);
+        }
+
         private void SyncRegionEnvironmentSprites(GameContext ctx, TrainState train)
         {
             if (train.route == null || train.route.stops.Count == 0) return;
-            StationDef st = ctx.Network.GetStation(train.route.stops[Mathf.Clamp(train.stopIndex, 0, train.route.stops.Count - 1)]);
+            StationDef st = ctx.Network.GetStation(ctx.Fleet.GetPlace(train).From);
             RegionDef reg = st != null ? st.Region : null;
             if (reg == null || reg.Id == lastRegionSpriteId) return;
             lastRegionSpriteId = reg.Id;
@@ -556,7 +649,7 @@ namespace TrainIdle.Game.UI
         }
 
         private readonly List<StationSlot> stationSlots = new List<StationSlot>();
-        private string legKey;
+        private string legKey, legTo;
         private float departTraveledPx, arriveRemainingPx;
         private float lastPixelSpeed;
         private readonly List<(string id, float x)> visibleStations = new List<(string, float)>();
@@ -590,8 +683,9 @@ namespace TrainIdle.Game.UI
             EnsureStationSlots();
             float dt = Time.unscaledDeltaTime;
             visibleStations.Clear();
-            int last = train.route.stops.Count - 1;
-            string fromId = train.route.stops[Mathf.Clamp(train.stopIndex, 0, last)];
+            // The stations next to it on the track: also the ones it drives through without stopping.
+            TrainPlace place = ctx.Fleet.GetPlace(train);
+            string fromId = place.From ?? train.route.stops[Mathf.Clamp(train.stopIndex, 0, train.route.stops.Count - 1)];
 
             if (train.docked)
             {
@@ -602,17 +696,19 @@ namespace TrainIdle.Game.UI
             }
             else
             {
-                string toId = train.route.stops[Mathf.Clamp(train.nextStopIndex, 0, last)];
-                TravelProfile profile = ctx.Fleet.GetCurrentProfile(train);
+                string toId = place.To ?? fromId;
                 float k = pixelsPerSimSpeed;
-                float simTraveled = (float)profile.PositionAt(train.segmentTime) * k;
-                float simRemaining = (float)(profile.Distance * k) - simTraveled;
+                float simTraveled = (float)place.Position * k;
+                float simRemaining = (float)(place.Length * k) - simTraveled;
                 string key = fromId + ">" + toId; // not the stop numbers: a new route keeps the trip under way
                 if (key != legKey)
                 {
+                    // Driving through a station: it slides on from where it is now.
+                    bool through = legKey != null && !place.FromStop && fromId == legTo && Mathf.Abs(simTraveled + arriveRemainingPx) < 200f;
                     legKey = key;
-                    departTraveledPx = simTraveled;
-                    arriveRemainingPx = simRemaining;
+                    legTo = toId;
+                    departTraveledPx = through ? lastPixelSpeed * dt - arriveRemainingPx : simTraveled;
+                    arriveRemainingPx = simTraveled + simRemaining - departTraveledPx;
                 }
                 else
                 {
@@ -623,7 +719,7 @@ namespace TrainIdle.Game.UI
                     departTraveledPx = Mathf.Lerp(departTraveledPx, simTraveled, pull);
                     arriveRemainingPx = Mathf.Lerp(arriveRemainingPx, simRemaining, pull);
                 }
-                arriveRemainingPx = Mathf.Max(0f, arriveRemainingPx);
+                if (place.ToStop) arriveRemainingPx = Mathf.Max(0f, arriveRemainingPx);
                 float departX = DockX - departTraveledPx;
                 float arriveX = DockX + arriveRemainingPx;
                 // Appear / disappear outside the generated area, never where you can see it.
@@ -939,7 +1035,7 @@ namespace TrainIdle.Game.UI
         {
             Canvas canvas = GetComponentInParent<Canvas>();
             Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.rootCanvas.worldCamera : null;
-            return RectTransformUtility.RectangleContainsScreenPoint((RectTransform)transform, screen, cam);
+            return RectTransformUtility.RectangleContainsScreenPoint((RectTransform)transform, screen, cam) && TakesMouse(screen, cam);
         }
 
         private static readonly List<UnityEngine.EventSystems.RaycastResult> lookHits = new List<UnityEngine.EventSystems.RaycastResult>();

@@ -13,6 +13,8 @@ namespace TrainIdle.Data
         [SerializeField] private WagonCategory category;
         [Tooltip("Specific wagon subtype (Coach, Luxury, Sleeper, Dining, Tourist, HeavyFlatbed,Caboose, Crafting, ...).")]
         [SerializeField] private WagonKind kind;
+        [Tooltip("Short wagons suit a Shortstack locomotive. Long ones can only be pulled by a Fullride.")]
+        [SerializeField] private WagonLength length;
 
         [Header("Pixel Art & Scene Visuals")]
         [Tooltip("Side-view pixel-art sprite rendered behind the locomotive in the bottom train strip (the first animation frame when Look has frames).")]
@@ -31,6 +33,8 @@ namespace TrainIdle.Data
         [Header("Capacity & Income")]
         [Tooltip("Passengers for passenger wagons, weight capacity for cargo wagons.")]
         [SerializeField, Min(0f)] private float capacity = 10f;
+        [Tooltip("On: levels don't add capacity (Dining Salons: levels raise their effect instead).")]
+        [SerializeField] private bool fixedCapacity;
         [Tooltip("Passenger comfort multiplier (higher benefits luxury regions and scenic routes).")]
         [SerializeField, Min(0f)] private float comfort = 1f;
         [Tooltip("Small passive income per second from cargo, independent of deliveries.")]
@@ -59,6 +63,7 @@ namespace TrainIdle.Data
         public TrainSetDef Set => set;
         public WagonCategory Category => category;
         public WagonKind Kind => kind;
+        public WagonLength Length => length;
         /// <summary>Still sprite: the first animation frame, else the side-view sprite.</summary>
         public Sprite SideViewSprite => look != null && look.FirstFrame != null ? look.FirstFrame : sideViewSprite;
         public TrainSpriteLook Look => look ??= new TrainSpriteLook();
@@ -74,6 +79,8 @@ namespace TrainIdle.Data
         public Color VisualTint => visualTint;
         public float CouplerGap => couplerGap;
         public float Capacity => capacity;
+        /// <summary>True when wagon levels don't add capacity.</summary>
+        public bool FixedCapacity => fixedCapacity;
         public float Comfort => comfort;
         /// <summary>
         /// Cargo wagons: how gently they carry goods (1 = a plain boxcar, below 1 = rough flatbeds and hoppers,

@@ -10,7 +10,9 @@ namespace TrainIdle.Data
     {
         Locomotives,
         PassengerWagons,
-        CargoWagons
+        CargoWagons,
+        /// <summary>The build paths: one lane per path, ranks cost build points. (Append only: saved by number.)</summary>
+        Builds
     }
 
     /// <summary>What a slot in the tree is.</summary>
@@ -19,18 +21,22 @@ namespace TrainIdle.Data
         /// <summary>A locomotive or wagon model. Researching it unlocks crafting it in the Shop.</summary>
         Model,
         /// <summary>A milestone with no model (e.g. "Diesel Engines"): gates an era, can grant research slots / train lines.</summary>
-        Milestone
+        Milestone,
+        /// <summary>One rank of a build path (its lane is the path). Costs a build point and changes the whole railway.</summary>
+        BuildRank
     }
 
-    /// <summary>How a slot shows before its prerequisites are met.</summary>
+    /// <summary>When a slot stops being an unknown, blacked-out box. (Append new ones at the end: saved by index.)</summary>
     public enum TechReveal
     {
-        /// <summary>Always fully visible.</summary>
+        /// <summary>The usual: unknown until one of the models it is directly connected to is researched.</summary>
         Visible,
-        /// <summary>Shown as a dark silhouette with "???" until it can be researched.</summary>
+        /// <summary>Unknown until everything it is connected to is researched.</summary>
         Silhouette,
-        /// <summary>Not shown at all until it can be researched.</summary>
-        Hidden
+        /// <summary>Not even a box until everything it is connected to is researched.</summary>
+        Hidden,
+        /// <summary>Never unknown: readable from the start.</summary>
+        Always
     }
 
     /// <summary>Extra unlock conditions on a slot or upgrade (all must be met).</summary>
@@ -55,7 +61,28 @@ namespace TrainIdle.Data
         /// <summary>The upgrade with id Text has rank ≥ Int Value (default 1).</summary>
         UpgradeResearched,
         /// <summary>Manager (Conductor) level ≥ Int Value. (Append new types at the end: saved by index.)</summary>
-        ManagerLevel
+        ManagerLevel,
+        /// <summary>The build path with lane id Text (Builds tab) has rank ≥ Int Value.</summary>
+        PathRank
+    }
+
+    /// <summary>
+    /// What a rank of a build path does to the whole railway. Roles empty = every train. Kinds are for Passenger Pay and
+    /// Cargo Pay: then only that share of the seats / freight counts that rides in wagons of these kinds.
+    /// </summary>
+    [Serializable]
+    public class BuildEffect
+    {
+        public StatType stat;
+        public ModifierOp op = ModifierOp.Multiply;
+        public float value = 1f;
+        [Tooltip("Only trains with these locomotives. Empty = every train.")]
+        public List<LocomotiveRole> roles = new List<LocomotiveRole>();
+        [Tooltip("Passenger Pay / Cargo Pay only: counts for the share of the load in wagons of these kinds. Empty = all of it.")]
+        public List<WagonKind> kinds = new List<WagonKind>();
+
+        public StatModifier Modifier => new StatModifier { stat = stat, op = op, value = value };
+        public bool AppliesTo(LocomotiveRole role) => roles == null || roles.Count == 0 || roles.Contains(role);
     }
 
     [Serializable]
@@ -210,6 +237,10 @@ namespace TrainIdle.Data
         [Min(0)] public int grantsResearchSlots;
         [Tooltip("Extra train lines (max trains) once researched.")]
         [Min(0)] public int grantsTrainLines;
+        [Tooltip("Build points (Builds tab) once researched.")]
+        [Min(0)] public int grantsBuildPoints;
+        [Tooltip("Build Rank slots: what this rank does to the whole railway.")]
+        public List<BuildEffect> fleetEffects = new List<BuildEffect>();
         public bool unlocksAutoRepair;
         [Tooltip("Slot ids whose models can no longer be crafted once this is researched (owned ones keep running).")]
         public List<string> obsoletes = new List<string>();
@@ -486,7 +517,8 @@ namespace TrainIdle.Data
                         else items[s.item] = s.id;
                         if (tab == TechTab.Locomotives && !(s.item is LocomotiveDef))
                             errors.Add($"Slot '{s.id}': the Locomotives tab can only hold locomotives.");
-                        if (tab != TechTab.Locomotives && !(s.item is WagonDef))
+                        if (tab == TechTab.Builds) errors.Add($"Slot '{s.id}': the Builds tab holds only build ranks.");
+                        else if (tab != TechTab.Locomotives && !(s.item is WagonDef))
                             errors.Add($"Slot '{s.id}': wagon tabs can only hold wagons.");
                         if (s.item is WagonDef w && w.Category != WagonCategory.Special)
                         {

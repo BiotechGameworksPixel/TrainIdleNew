@@ -1246,6 +1246,13 @@ namespace TrainIdle.EditorTools
                 GUI.Label(gr, "GROUND", Styles.ChipText);
                 rx = gr.x - 2f;
             }
+            if (layer.OnlyInTowns)
+            {
+                Rect tr = new Rect(rx - 38f, rect.y + 13f, 36f, 16f);
+                EditorGUI.DrawRect(tr, Styles.Town);
+                GUI.Label(tr, "TOWN", Styles.ChipText);
+                rx = tr.x - 2f;
+            }
             if (layer.HasSpriteAnims || (layer.pick == ParallaxPickMode.Animate && layer.VariantCount > 1))
             {
                 Rect ar = new Rect(rx - 34f, rect.y + 13f, 32f, 16f);
@@ -1266,6 +1273,7 @@ namespace TrainIdle.EditorTools
                 x.isGround = !(x.isGround && !x.inFrontOfTrain);
                 if (x.isGround) { x.inFrontOfTrain = false; x.parallax = 1f; }
             }));
+            m.AddItem(new GUIContent("Town: only near stations  (T)"), l.OnlyInTowns, () => EditLayer(index, "Toggle town", x => x.SetTown(!x.OnlyInTowns)));
             m.AddSeparator("");
             m.AddItem(new GUIContent("Duplicate  (Ctrl/Cmd+D)"), false, () => DuplicateLayer(index));
             if (index > 0) m.AddItem(new GUIContent("Move back  (PgUp)"), false, () => MoveLayer(index, -1)); else m.AddDisabledItem(new GUIContent("Move back  (PgUp)"));
@@ -1419,6 +1427,22 @@ namespace TrainIdle.EditorTools
                 groundP.boolValue = ng;
                 if (ng) { front.boolValue = false; el.FindPropertyRelative("parallax").floatValue = 1f; }
             }
+            bool town = layer.OnlyInTowns;
+            if (town) GUI.backgroundColor = Styles.Town;
+            bool nt = GUILayout.Toggle(town, new GUIContent("Town",
+                "Town tag: the layer is only there near stations (T). It comes in from the side and leaves by the side. How far it reaches: Towns ▸ Town size."),
+                EditorStyles.miniButton, GUILayout.Height(20f), GUILayout.Width(48f));
+            GUI.backgroundColor = bg;
+            if (nt != town)
+            {
+                el.FindPropertyRelative("town").boolValue = nt;
+                if (layer.buildings != null)
+                {
+                    el.FindPropertyRelative("townDensity").boolValue = nt;
+                    if (nt) el.FindPropertyRelative("townOutside").floatValue = 0f;
+                }
+                if (nt) foldTowns = true;
+            }
             if (GUILayout.Button(Icon("_Menu", "...", "More"), Styles.IconButton, GUILayout.Width(22f), GUILayout.Height(22f))) LayerContextMenu(selected);
             EditorGUILayout.EndHorizontal();
             GUILayout.Label($"Layer {selected + 1} of {def.layers.Count}", Styles.Hint);
@@ -1452,6 +1476,13 @@ namespace TrainIdle.EditorTools
                 {
                     ParallaxControl(el.FindPropertyRelative("parallax"), layer);
                     GUILayout.Space(6f);
+                    if (!layer.isGround)
+                    {
+                        SerializedProperty look = el.FindPropertyRelative("lookParallax");
+                        SetFloat(look, Mathf.Max(0f, RangeRow(new GUIContent("Looking around", "How far the layer shifts when the player drags the view, compared to the rails. 0 = by itself: like Parallax, " +
+                            "but clouds, balloons and birds move at least as much as the hills they are drawn between."), look.floatValue, 0f, 1.5f, 0.01f)));
+                        if (look.floatValue <= 0f) GUILayout.Label($"By itself: ×{def.LookDepth(layer):0.###}", Styles.Hint);
+                    }
                     SerializedProperty drift = el.FindPropertyRelative("drift");
                     SetFloat(drift, RangeRow(new GUIContent("Drift", "Extra px/s even when the train is stopped (wind on clouds). Negative = drifts right."), drift.floatValue, -60f, 60f, 0.5f));
                     ChipRow(new[] { ("None", 0f), ("Breeze", 3f), ("Wind", 8f), ("Gale", 20f), ("Backwards", -4f) }, drift.floatValue, v => SetFloat(drift, v), "{0} px/s");
@@ -1500,7 +1531,7 @@ namespace TrainIdle.EditorTools
 
             // ---- Variation
             if (m != ParallaxLayerMode.Stretch) DrawVariationSection(el, layer, m);
-            if (m == ParallaxLayerMode.Tile || m == ParallaxLayerMode.Scatter) DrawTownSection(el, layer);
+            if (m == ParallaxLayerMode.Tile || m == ParallaxLayerMode.Scatter || (m == ParallaxLayerMode.Occasional && layer.town)) DrawTownSection(el, layer);
 
             // ---- Look
             foldLook = Section("Look", foldLook, null);
@@ -2173,11 +2204,22 @@ namespace TrainIdle.EditorTools
 
         private void DrawTownSection(SerializedProperty el, ParallaxLayerDef layer)
         {
-            string summary = layer.townDensity
+            string summary = layer.OnlyInTowns ? $"only near stations, {layer.townRange:0} px to each side" : layer.townDensity
                 ? $"{layer.townOutside * 100f:0}% → {layer.townInside * 100f:0}% within {layer.townRange:0} px"
                 : "same everywhere";
             foldTowns = Section("Towns", foldTowns, summary);
             if (!foldTowns) return;
+            if (layer.town && layer.buildings == null)
+            {
+                GUILayout.Label(layer.mode == ParallaxLayerMode.Occasional ? "Only turns up while a station is near."
+                    : layer.mode == ParallaxLayerMode.Tile ? "Town tag: the first copy stands in the middle of the station, the others to both sides."
+                    : "Town tag: only near stations, every town a bit different.", Styles.Hint);
+                SerializedProperty size = el.FindPropertyRelative("townRange");
+                SetFloat(size, Mathf.Max(50f, RangeRow(new GUIContent("Town size", "How far the layer reaches to each side of the station (pixels)."), size.floatValue, 100f, 3000f, 50f)));
+                PreviewTownsRow();
+                GUILayout.Space(6f);
+                return;
+            }
             SerializedProperty on = el.FindPropertyRelative("townDensity");
             bool non = EditorGUILayout.ToggleLeft(new GUIContent(layer.buildings != null ? "A street in every town" : "More near towns (houses, fences, lamp posts…)",
                 "The copies thicken as the train comes up to a station and thin out after it leaves. Each copy is decided " +
@@ -2196,20 +2238,23 @@ namespace TrainIdle.EditorTools
                     SerializedProperty grow = el.FindPropertyRelative("growWithTown");
                     bool ng = EditorGUILayout.ToggleLeft(new GUIContent("Towns grow with their level", "A new town is a few houses around its station. Every town level adds houses and spreads them further out, up to Town size at the highest level."), grow.boolValue);
                     if (ng != grow.boolValue) grow.boolValue = ng;
-                    SerializedProperty appear = el.FindPropertyRelative("townFadeIn");
-                    SetFloat(appear, Mathf.Max(0f, RangeRow(new GUIContent("Appears over", "How far before the station (pixels of track) the town starts to fade in, house by house, and how far after it the town is gone. 0 = it just scrolls in."), appear.floatValue, 0f, 10000f, 100f)));
                 }
-                EditorGUILayout.BeginHorizontal();
-                GUILayout.Label(new GUIContent("Preview towns every", "Ground pixels between the preview's pretend towns (simulator only)."), GUILayout.Width(LabelW));
-                townEvery = Mathf.Max(800f, EditorGUILayout.FloatField(townEvery, GUILayout.Width(70f)));
-                GUILayout.Label("px", Styles.Hint);
-                onlyTown = (StationDef)EditorGUILayout.ObjectField(GUIContent.none, onlyTown, typeof(StationDef), false, GUILayout.Width(150f));
-                GUILayout.Label(onlyTown == null ? "all towns in turn" : "", Styles.Hint);
-                GUILayout.FlexibleSpace();
-                EditorGUILayout.EndHorizontal();
-                if (!showTown) GUILayout.Label("Turn on 'Towns' in the View bar to see it here.", Styles.Hint);
+                PreviewTownsRow();
             }
             GUILayout.Space(6f);
+        }
+
+        private void PreviewTownsRow()
+        {
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Label(new GUIContent("Preview towns every", "Ground pixels between the preview's pretend towns (simulator only)."), GUILayout.Width(LabelW));
+            townEvery = Mathf.Max(800f, EditorGUILayout.FloatField(townEvery, GUILayout.Width(70f)));
+            GUILayout.Label("px", Styles.Hint);
+            onlyTown = (StationDef)EditorGUILayout.ObjectField(GUIContent.none, onlyTown, typeof(StationDef), false, GUILayout.Width(150f));
+            GUILayout.Label(onlyTown == null ? "all towns in turn" : "", Styles.Hint);
+            GUILayout.FlexibleSpace();
+            EditorGUILayout.EndHorizontal();
+            if (!showTown) GUILayout.Label("Turn on 'Towns' in the View bar to see it here.", Styles.Hint);
         }
 
         // ------------------------------------------------------------------ Occasional (random times)
@@ -2750,7 +2795,7 @@ namespace TrainIdle.EditorTools
                 "Space  play / pause          .  step          Home  restart\n" +
                 "↑ ↓  select layer            PgUp / PgDn  move layer back / forward\n" +
                 "[ ]  parallax −/+ 10%  (Shift: 50%)\n" +
-                "H  enable / disable          S  solo          F  in front of train\n" +
+                "H  enable / disable          S  solo          F  in front of train          T  town\n" +
                 "G  guides          O  outlines          Ctrl/Cmd+D  duplicate          Del  delete\n" +
                 "+ / −  zoom          0  fit          middle mouse  pan          Ctrl/Cmd + wheel  zoom at the cursor\n\n" +
                 "Preview: click a sprite to select it, drag to move it (Shift = vertical only, Alt = sideways only),\n" +
@@ -2828,6 +2873,7 @@ namespace TrainIdle.EditorTools
                 case KeyCode.PageDown when HasSelection: MoveLayer(selected, 1); break;
                 case KeyCode.S when HasSelection && !EditorGUI.actionKey: solo = solo == selected ? -1 : selected; break;
                 case KeyCode.H when HasSelection && !EditorGUI.actionKey: EditLayer(selected, "Toggle layer", l => l.enabled = !l.enabled); break;
+                case KeyCode.T when HasSelection && !EditorGUI.actionKey: EditLayer(selected, "Toggle town", l => l.SetTown(!l.OnlyInTowns)); break;
                 case KeyCode.F when HasSelection && !EditorGUI.actionKey: EditLayer(selected, "Toggle front", l => l.inFrontOfTrain = !l.inFrontOfTrain); break;
                 case KeyCode.LeftBracket when HasSelection:
                     EditLayer(selected, "Parallax", l => l.parallax = ParallaxDepth.Nudge(l.parallax, e.shift ? 1f / 1.5f : 1f / 1.1f)); break;
@@ -3394,7 +3440,7 @@ namespace TrainIdle.EditorTools
             private static bool readyPro;
             public static GUIStyle Title, Hint, HintRight, Badge, LayerName, LayerSub, ChipText, Chip, ChipOn, IconButton, NameField,
                 SectionFoldout, SubHeader, Overlay, OverlayCenter, OverlayCenterPlain, OverlayButton, TooltipBox, GuideLabel, TickLabel, DropZone, Status, LinkLabel, Mono;
-            public static Color Ground, Anim;
+            public static Color Ground, Anim, Town;
             public static Color Accent, Front, Solo, Go, Live, Border, PanelBg, InspectorBg, SectionBg, SelectedBg, RowAlt;
             public static Texture2D Checker;
 
@@ -3408,6 +3454,7 @@ namespace TrainIdle.EditorTools
                 Accent = new Color(0.27f, 0.58f, 1f);
                 Front = new Color(0.95f, 0.55f, 0.18f);
                 Ground = new Color(0.42f, 0.62f, 0.28f);
+                Town = new Color(0.80f, 0.45f, 0.36f);
                 Anim = new Color(0.62f, 0.42f, 0.86f);
                 Solo = new Color(1f, 0.82f, 0.25f);
                 Go = new Color(0.55f, 1f, 0.55f);

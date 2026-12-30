@@ -93,8 +93,50 @@ namespace TrainIdle.Game.UI
             bodyImage.sprite = look.GetFrame(f, boundDefinition.SideViewSprite);
         }
 
+        [Header("Horn")]
+        [Tooltip("Clouds of steam the whistle blows out of the chimney, one after the other.")]
+        [SerializeField, Range(0, 24)] private int whistlePuffs = 11;
+        [SerializeField] private float whistleSeconds = 1.1f;
+        [Tooltip("How high the steam shoots (strip pixels).")]
+        [SerializeField] private float whistleHeight = 46f;
+
+        private readonly List<UnityEngine.UI.Image> whistle = new List<UnityEngine.UI.Image>();
+        private float whistleStart = -99f;
+
+        /// <summary>The steam whistle: a jet of steam from the chimney. <paramref name="ago"/>: as if it blew that many seconds ago (for pictures).</summary>
+        public void BlowSteam(float ago = 0f) => whistleStart = Time.unscaledTime - ago;
+
+        private void AnimateWhistle(float time, bool isMoving, Color light)
+        {
+            float since = time - whistleStart, life = 0.8f;
+            bool on = since >= 0f && since < whistleSeconds + life && steamPuffs != null && steamPuffs.Count > 0 && steamPuffs[0] != null;
+            if (on && whistle.Count == 0)
+                for (int i = 0; i < whistlePuffs; i++)
+                {
+                    UnityEngine.UI.Image puff = Instantiate(steamPuffs[0], steamPuffs[0].transform.parent, false);
+                    puff.name = "WhistlePuff";
+                    puff.gameObject.hideFlags = HideFlags.DontSave;
+                    puff.raycastTarget = false;
+                    whistle.Add(puff);
+                }
+            for (int i = 0; i < whistle.Count; i++)
+            {
+                UnityEngine.UI.Image puff = whistle[i];
+                if (puff == null) continue;
+                float t = on ? (since - whistleSeconds * i / whistle.Count) / life : -1f;
+                bool shows = t > 0f && t < 1f;
+                if (puff.gameObject.activeSelf != shows) puff.gameObject.SetActive(shows);
+                if (!shows) continue;
+                float up = 1f - (1f - t) * (1f - t), side = ((i * 37) % 7 - 3) * 2.2f;
+                puff.rectTransform.anchoredPosition = new Vector2(side * up - (isMoving ? t * movingDriftBack * 1.6f : 0f), up * whistleHeight);
+                puff.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.6f, 2f, up);
+                puff.color = new Color(light.r, light.g, light.b, (1f - t) * 0.9f);
+            }
+        }
+
         public void AnimateSteam(float unscaledTime, bool isMoving, bool isBrokenDown, Color smokeBaseColor)
         {
+            AnimateWhistle(unscaledTime, isMoving, smokeBaseColor);
             if (steamPuffs == null || steamPuffs.Count == 0) return;
 
             float count = steamPuffs.Count;

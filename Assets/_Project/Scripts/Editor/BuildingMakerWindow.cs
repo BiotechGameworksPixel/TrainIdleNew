@@ -12,7 +12,7 @@ namespace TrainIdle.EditorTools
     /// <summary>
     /// TrainIdle ▸ Art ▸ Building Maker. Drop house sprites in, say what each one is and what goes with what, and look at a street
     /// of random houses made from them. Keep the ones you like, see every town's own street, and put the kit into a
-    /// parallax background. This file: window, toolbar and street; BuildingMakerWindow.Parts.cs: the parts and settings.
+    /// parallax background. This file: window, toolbar and street; BuildingMakerWindow.Parts.cs: the parts and settings; BuildingMakerWindow.Faces.cs: marking the faces of a wall.
     /// </summary>
     public sealed partial class BuildingMakerWindow : EditorWindow
     {
@@ -274,6 +274,7 @@ namespace TrainIdle.EditorTools
                 }
                 else if (view == View.Town) DrawTownPicker();
                 GUILayout.FlexibleSpace();
+                showFaces = GUILayout.Toggle(showFaces, new GUIContent("Faces", "Outline the marked faces: front blue, side orange"), EditorStyles.toolbarButton, GUILayout.Width(44f));
                 GUILayout.Label("Zoom", EditorStyles.miniLabel);
                 zoom = Mathf.RoundToInt(GUILayout.HorizontalSlider(zoom, 1f, 8f, GUILayout.Width(80f)));
                 GUILayout.Label($"×{zoom}", EditorStyles.miniLabel, GUILayout.Width(20f));
@@ -520,6 +521,7 @@ namespace TrainIdle.EditorTools
                 if (h.xMax < 0f || h.x > r.width) continue;
                 if (s.Sprite != null) Styles.Draw(h, s.Sprite, Color.white, false);
                 DrawAnimated(s, h);
+                if (showFaces) DrawHouseFaces(s.Plan, h, view == View.Town && town != null && town.BuildingKit != null ? town.BuildingKit : kit);
                 Rect hit = new Rect(h.x, h.y, h.width, r.height - h.y);
                 if (hit.Contains(mouse)) over = i;
                 if (i == house) Styles.Outline(new Rect(h.x - 2f, h.y - 2f, h.width + 4f, h.height + 4f), Styles.Accent, 2f);

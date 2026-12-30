@@ -110,6 +110,45 @@ namespace TrainIdle.Data
         }
     }
 
+    /// <summary>Finds the corner of a wall that is drawn at an angle.</summary>
+    public static class BuildingCorner
+    {
+        /// <summary>
+        /// The column where the light changes most (the second face starts there), or the middle when it's the same all over.
+        /// <paramref name="leftIsLighter"/>: the left face gets more light.
+        /// </summary>
+        public static int Find(BuildingPixels.Image img, out bool leftIsLighter)
+        {
+            leftIsLighter = true;
+            if (img == null || img.W < 8) return img != null ? img.W / 2 : 0;
+            float[] sum = new float[img.W + 1];
+            for (int x = 0; x < img.W; x++)
+            {
+                float light = 0f;
+                int n = 0;
+                for (int y = img.H / 5; y < Mathf.Max(img.H / 5 + 1, img.H * 3 / 5); y++) // the wall itself, not its gable
+                {
+                    Color32 c = img.Px[y * img.W + x];
+                    if (c.a < 128) continue;
+                    light += c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
+                    n++;
+                }
+                sum[x + 1] = sum[x] + (n > 0 ? light / n : 0f);
+            }
+            int around = Mathf.Max(2, img.W / 12), best = img.W / 2;
+            float most = 8f; // less is just texture
+            for (int x = Mathf.Max(around + 1, img.W / 6); x <= Mathf.Min(img.W - around - 1, img.W * 5 / 6); x++)
+            {
+                float step = (sum[x] - sum[x - around] - (sum[x + around] - sum[x])) / around;
+                if (Mathf.Abs(step) <= most) continue;
+                most = Mathf.Abs(step);
+                best = x;
+                leftIsLighter = step > 0f;
+            }
+            return best;
+        }
+    }
+
     /// <summary>Draws house plans into textures.</summary>
     public static class BuildingBaker
     {

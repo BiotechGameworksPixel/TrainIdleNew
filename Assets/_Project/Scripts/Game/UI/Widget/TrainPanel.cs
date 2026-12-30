@@ -40,7 +40,7 @@ namespace TrainIdle.Game.UI
                 int maxLv = ctx.Fleet.GetLocomotiveMaxLevel(train);
                 bool atCap = train.locomotiveLevel >= maxLv;
                 BigNumber cost = ctx.Fleet.GetLocomotiveUpgradeCost(train);
-                left.AddRow()
+                left.AddRow().SetKey("loco")
                     .SetIcon(loco.Icon != null ? loco.Icon : loco.SideViewSprite)
                     .SetText($"{loco.DisplayName}  Lv.{train.locomotiveLevel}/{maxLv}",
                         atCap ? "At its cap — research a newer locomotive." : NextLevel(ctx, loco.UpgradeCost, train.locomotiveLevel, "speed", train, t => t.locomotiveLevel++))
@@ -71,7 +71,7 @@ namespace TrainIdle.Game.UI
                     float work = ctx.Fleet.GetWagonWorkProgress(train, index);
                     sub = $"{sub}\n{fx}{(work >= 0f ? $" · {work * 100f:0}%" : "")}";
                 }
-                left.AddRow()
+                left.AddRow().SetKey("wagon")
                     .SetIcon(def.Icon != null ? def.Icon : def.SideViewSprite)
                     .SetText($"{def.DisplayName}  Lv.{ws.level}/{maxLv}", sub)
                     .SetBar(maxLv > 0 ? (float)ws.level / maxLv : -1f)
@@ -124,6 +124,7 @@ namespace TrainIdle.Game.UI
             }
 
             right.BeginRows();
+            StopRow(ctx, train, stats);
             RestRow(ctx, train, line);
             CheckUpRow(ctx, train);
             AutoRepairRow(ctx, train, line);
@@ -135,7 +136,7 @@ namespace TrainIdle.Game.UI
                 WagonDef def = i < defs.Count ? defs[i] : null;
                 BigNumber refund = ctx.Fleet.GetWagonSellRefund(def);
                 string tierTag = def != null && def.Set != null ? $"Tier {def.Set.Tier} · " : "";
-                right.AddRow()
+                right.AddRow().SetKey("sell")
                     .SetIcon(def != null ? (def.Icon != null ? def.Icon : def.SideViewSprite) : null)
                     .SetText($"{(def != null ? def.DisplayName : train.wagons[i].defId)}  Lv.{train.wagons[i].level}",
                         $"{tierTag}{(def != null ? def.Category.ToString() : "")}")
@@ -149,7 +150,7 @@ namespace TrainIdle.Game.UI
             // Retire the line (two clicks): frees a line slot for a newer locomotive.
             string retireBlock = ctx.Fleet.GetRetireBlockReason(train);
             string retire = "retire " + train.id;
-            right.AddRow()
+            right.AddRow().SetKey("retire")
                 .SetText("Retire line", retireBlock ?? $"Sell {train.name} with all wagons and upgrades (+${ctx.Fleet.GetRetireValue(train)}). Or swap its locomotive in the Shop.")
                 .SetButtonA(IsAsking(retire) ? "Sure?" : "Retire", () =>
                 {
@@ -162,8 +163,23 @@ namespace TrainIdle.Game.UI
 
             bool freeSlot = train.wagons.Count < stats.WagonSlots;
             right.SetFooter(0, freeSlot ? "Free slot! Open Shop" : "Open Shop",
-                () => Hud?.OpenPanel(WidgetPanelId.Shop), true, freeSlot ? UiButtonStyle.Main : UiButtonStyle.Accent);
+                () => Hud?.OpenShop(ShopPanel.TabForFreeSlot(ctx.Fleet, train)), true, freeSlot ? UiButtonStyle.Main : UiButtonStyle.Accent);
             right.HideFootersFrom(1);
+        }
+
+        private void StopRow(GameContext ctx, TrainState train, TrainStats stats)
+        {
+            if (stats.LoadSeconds <= 0f) return; // nothing to load yet
+            double full = ctx.Fleet.GetStopSeconds(stats);
+            StopPhase phase = FleetManager.GetStopPhase(train);
+            bool now = phase == StopPhase.Unloading || phase == StopPhase.Loading;
+            string text = now
+                ? $"{phase}, {UiFormat.Duration(ctx.Fleet.GetLoadingSecondsLeft(train))} left{(train.hurried ? ". Everybody hurries!" : ". The horn makes it faster.")}"
+                : $"Unloading and loading takes {UiFormat.Duration(full)}, with the horn {UiFormat.Duration(full / ctx.Fleet.HornHurry)}.";
+            right.AddRow().SetKey("stops")
+                .SetText("Stops at stations", text)
+                .SetBar(now ? (float)FleetManager.GetStopProgress(train) : -1f)
+                .SetState(now);
         }
 
         private void RestRow(GameContext ctx, TrainState train, LineEstimate line)
@@ -179,7 +195,7 @@ namespace TrainIdle.Game.UI
                 text = $"Gets there with {line.LowestCondition * 100d:0}% and rests about {UiFormat.Duration(line.RestSeconds / ends)}." +
                        (line.WornOut ? " That is worn out: a shorter line would rest less." : "");
             }
-            right.AddRow()
+            right.AddRow().SetKey("rest")
                 .SetText("Rest at the end of the line", text)
                 .SetBar(train.IsResting ? (float)(1d - train.restRemaining / train.restTotal) : -1f)
                 .SetButtonA(train.IsResting ? $"Finish ${cost}" : null, () =>
@@ -196,7 +212,7 @@ namespace TrainIdle.Game.UI
             double left = ctx.Fleet.GetOverhaulMinutesLeft(train);
             BigNumber cost = ctx.Fleet.GetOverhaulCost(train);
             bool hasLine = FleetManager.HasLine(train), running = bal != null && left > bal.overhaulMinutes * 0.5f;
-            right.AddRow()
+            right.AddRow().SetKey("checkup")
                 .SetText("Check-Up", (bal != null ? $"+{bal.overhaulSpeedBonus * 100f:0}% speed and {(1f - bal.overhaulWearMultiplier) * 100f:0}% less wear for {bal.overhaulMinutes:0} min of driving." : "") +
                                      (left > 0d ? $" {left:0} min left." : ""))
                 .SetButtonA(running ? "Active" : $"${cost}", () =>
@@ -220,7 +236,7 @@ namespace TrainIdle.Game.UI
                 int level = ctx.Manager != null && ctx.Manager.HasLevelTable ? ctx.Manager.Table.FirstLevelWithAutoRepair() : 0;
                 text = level > 0 ? $"Shorter rests. Comes with Manager Lv.{level}." : "Shorter rests. Not unlocked yet.";
             }
-            right.AddRow()
+            right.AddRow().SetKey("autorepair")
                 .SetText("Auto-Repair", text)
                 .SetToggle(train.autoRepair, () =>
                 {

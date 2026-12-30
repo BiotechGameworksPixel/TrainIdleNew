@@ -9,6 +9,8 @@ namespace TrainIdle.Data
         [Header("Region & Mini-Map Placement")]
         [Tooltip("Region this city/station belongs to.")]
         [SerializeField] private RegionDef region;
+        [Tooltip("Sector of the region this town lies in (shown on its card).")]
+        [SerializeField] private SectorDef sector;
         [Tooltip("2D pixel offset inside the bottom-right mini-map screen. You can also drag pins in the Scene and sync back.")]
         [SerializeField] private Vector2 mapPosition;
         [Tooltip("Optional custom map pin sprite for this city on the mini-map.")]
@@ -79,6 +81,8 @@ namespace TrainIdle.Data
         [SerializeField, Range(0.2f, 2f)] private float cargoDemand = 1f;
         [Tooltip("Per town level the passenger knob moves this far towards Comfort (the town gets posher as it grows). 0.03 = normal.")]
         [SerializeField, Range(0f, 0.15f)] private float poshPerLevel = TownTraits.DefaultPoshPerLevel;
+        [Tooltip("Standing orders: the first counts from the start, the second from a town level set in TownServices. Pay and wagons: Data/TownServices.asset.")]
+        [SerializeField] private List<TownService> services = new List<TownService>();
         [HideInInspector, SerializeField, Min(0.1f)] private float passengerVolumeMultiplier = 1f; // old hand-set mix (kept for old data)
         [HideInInspector, SerializeField, Min(0.1f)] private float passengerLuxuryMultiplier = 1f;
 
@@ -89,6 +93,7 @@ namespace TrainIdle.Data
         [SerializeField, Min(0)] private int requiredWelfareToCraft;
 
         public RegionDef Region => region;
+        public SectorDef Sector => sector;
         public Vector2 MapPosition => mapPosition;
         public Sprite MapPinSprite => mapPinSprite;
         public Color MapPinColor => mapPinColor;
@@ -131,6 +136,10 @@ namespace TrainIdle.Data
         public IReadOnlyList<QuestDef> UnlockQuests => unlockQuests;
         public float PassengerVolumeMultiplier => passengerVolumeMultiplier > 0f ? passengerVolumeMultiplier : 1f;
         public float PassengerLuxuryMultiplier => passengerLuxuryMultiplier > 0f ? passengerLuxuryMultiplier : 1f;
+
+        /// <summary>What this town asks for, in the order it starts to.</summary>
+        public IReadOnlyList<TownService> Services => services;
+        public void SetServices(IEnumerable<TownService> list) => services = list != null ? new List<TownService>(list) : new List<TownService>();
 
         // ---- Town character
 

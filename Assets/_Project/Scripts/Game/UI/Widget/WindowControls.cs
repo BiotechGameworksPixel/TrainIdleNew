@@ -62,7 +62,8 @@ namespace TrainIdle.Game.UI
             // Locked or hidden: only these buttons remain, so keep them easy to see.
             if (group != null) group.alpha = 1f;
             // Players who turn the bar off can still use the tray icon or the hotkeys.
-            bool show = s.showWindowControls || s.locked || hidden;
+            // Corner mode is only the map: they come back when they are the way out.
+            bool show = (s.showWindowControls && !s.cornerMode) || s.locked || hidden;
             if (gameObject.activeSelf != show) gameObject.SetActive(show);
         }
 

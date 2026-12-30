@@ -91,7 +91,9 @@ namespace TrainIdle.Tests
 
             Assert.AreEqual(1f, s.PassengerFareMultiplier(5000f, false), 1e-5f, "short, plain leg");
             Assert.AreEqual(1.125f, s.PassengerFareMultiplier(7000f, false), 1e-5f, "long leg");
-            Assert.AreEqual(1.375f, s.PassengerFareMultiplier(9000f, true), 1e-5f, "long scenic leg");
+            Assert.AreEqual(1f + 0.125f * 9f / 7f + 0.25f, s.PassengerFareMultiplier(9000f, true), 1e-5f, "long scenic leg");
+            Assert.AreEqual(1.25f, s.PassengerFareMultiplier(14000f, false), 1e-5f, "twice as long = twice the sleeper bonus");
+            Assert.AreEqual(1f, s.PassengerFareMultiplier(6999f, false), 1e-5f, "just too short");
             Assert.AreEqual(1.075f, s.CargoValueMultiplier(3), 1e-5f);
             Assert.AreEqual(1f, s.CargoValueMultiplier(0), 1e-5f);
 
@@ -108,11 +110,24 @@ namespace TrainIdle.Tests
             WagonDef coach = Wagon("coach", WagonCategory.Passenger, 20f);
 
             TrainStats s = Stats((dining, 2), (dining, 0), (caboose, 4), (coach, 0));
-            Assert.AreEqual(0.14f + 0.12f, s.FareBonus, 1e-5f, "two diners stack; Lv.2 adds 2 × 1%");
+            Assert.AreEqual(0.14f + 0.06f, s.FareBonus, 1e-5f, "Lv.2 adds 2 × 1%; the second diner counts half");
+            Assert.AreEqual(s.FareBonus, Stats((dining, 0), (dining, 2), (coach, 0)).FareBonus, 1e-5f, "the better one counts fully wherever it stands");
+            Assert.AreEqual(0.12f * 1.75f, Stats((dining, 0), (dining, 0), (dining, 0)).FareBonus, 1e-5f, "100% + 50% + 25%");
             Assert.AreEqual(0.7f, s.ManagerXpBonus, 1e-5f, "50% + 4 × 5%");
-            Assert.AreEqual(1.26f, s.PassengerFareMultiplier(100f, false), 1e-5f);
+            Assert.AreEqual(1.20f, s.PassengerFareMultiplier(100f, false), 1e-5f);
             Assert.AreEqual(0f, s.CargoCapacity, "a caboose carries nothing");
             Assert.IsFalse(s.HasConverters);
+        }
+
+        [Test]
+        public void FixedCapacity_LevelsRaiseTheEffect_NotTheSeats()
+        {
+            WagonDef dining = Wagon("dining", WagonCategory.Passenger, 5f, Fx(WagonEffectType.PassengerIncome, 0.12f, 0.01f));
+            SetField(dining, "fixedCapacity", true);
+            TrainStats low = Stats((dining, 0)), high = Stats((dining, 8));
+            Assert.AreEqual(5f, high.PassengerCapacity, 1e-5f);
+            Assert.AreEqual(low.PassengerCapacity, high.PassengerCapacity, 1e-5f);
+            Assert.AreEqual(0.20f, high.FareBonus, 1e-5f, "12% + 8 × 1%");
         }
 
         [Test]
@@ -187,6 +202,35 @@ namespace TrainIdle.Tests
             finally { Shutdown(); }
         }
 
+        /// <summary>The wagon reacts to what is in storage while salvage keeps coming in: big steps must end up where small ones do.</summary>
+        [TestCase("tinker_wagon", 0L, 0L)]
+        [TestCase("tinker_wagon", 200L, 20L)]
+        [TestCase("workshop_car", 0L, 0L)]
+        [TestCase("workshop_car", 200L, 20L)]
+        public void CraftingWagon_LiveAndAway_EndWithTheSameMaterials(string wagon, long steelAtStart, long gearsAtStart)
+        {
+            const double hours = 8d * 3600d;
+            (long steel, long gears) Run(int steps)
+            {
+                Boot();
+                try
+                {
+                    ctx.Fleet.Trains[0].wagons.Add(new WagonState { defId = wagon });
+                    ctx.Inventory.Add(Get<ResourceDef>("scrap_steel"), steelAtStart);
+                    ctx.Inventory.Add(Get<ResourceDef>("brass_gears"), gearsAtStart);
+                    ctx.Ticks.FastForward(hours, steps);
+                    return (ctx.Inventory.GetAmount("scrap_steel"), ctx.Inventory.GetAmount("brass_gears"));
+                }
+                finally { Shutdown(); }
+            }
+            (long steel, long gears) live = Run((int)(hours / 0.5d)), away = Run(600);
+            string what = $"live {live.steel} steel {live.gears} gears, away {away.steel} steel {away.gears} gears";
+            // One conversion may be under way when the time is up.
+            Assert.AreEqual(live.steel, away.steel, 3d, what);
+            Assert.AreEqual(live.gears, away.gears, 2d, what);
+            Debug.Log($"[CraftingWagon] {wagon} from {steelAtStart}/{gearsAtStart}: {what}");
+        }
+
         [Test]
         public void TinkerWagon_TurnsSteelIntoGears_WhileTravelling_AndWaitsWithoutSteel()
         {
@@ -213,11 +257,14 @@ namespace TrainIdle.Tests
                 Advance(1800d);
                 double travelled = train.odometer - odoBefore;
 
-                long expected = System.Math.Min(steelBefore / 3L, (long)(travelled / work.DistanceAt(0)));
+                // Only spare steel: it stops once there is no more steel than gears.
+                long expected = System.Math.Min((steelBefore - gearsBefore) / 4L, (long)(travelled / work.DistanceAt(0)));
                 Assert.Greater(made, 0L, "no gears crafted");
                 Assert.AreEqual(expected, made, 1L, $"{travelled:0} travelled / {work.DistanceAt(0):0} per cycle");
                 Assert.AreEqual(gearsBefore + made, ctx.Inventory.GetAmount(gears));
                 Assert.AreEqual(steelBefore - 3L * made, ctx.Inventory.GetAmount(steel), "3 steel per gear");
+
+                Assert.GreaterOrEqual(ctx.Inventory.GetAmount(steel), ctx.Inventory.GetAmount(gears), "it never eats the steel the player is short of");
 
                 // Out of steel: the wagon waits with a full bar and nothing is lost.
                 ctx.Inventory.TryConsume(steel, ctx.Inventory.GetAmount(steel));
@@ -225,9 +272,12 @@ namespace TrainIdle.Tests
                 Advance(900d);
                 Assert.AreEqual(madeBefore, made, "crafted without input");
                 Assert.AreEqual(1f, ctx.Fleet.GetWagonWorkProgress(train, train.wagons.Count - 1), 1e-4f, "waits at 100%");
-                ctx.Inventory.Add(steel, 3);
+                ctx.Inventory.Add(steel, ctx.Inventory.GetAmount(gears) + 3L);
                 Advance(120d);
-                Assert.AreEqual(madeBefore + 1, made, "resumes as soon as steel arrives");
+                Assert.AreEqual(madeBefore, made, "3 spare steel would leave more gears than steel");
+                ctx.Inventory.Add(steel, 1);
+                Advance(120d);
+                Assert.AreEqual(madeBefore + 1, made, "resumes as soon as there is steel to spare");
                 EventBus.Unsubscribe<WagonWorkDone>(OnWork);
             }
             finally

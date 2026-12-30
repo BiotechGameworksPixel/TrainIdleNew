@@ -57,7 +57,7 @@ namespace TrainIdle.Data
 
             foreach (ParallaxLayerDef layer in def.layers)
                 if (layer != null && layer.mode == ParallaxLayerMode.Occasional)
-                    Runner(layer).Update(def, layer, dt, layer.isGround ? rail : ground, viewWidth, viewHeight, Margin);
+                    Runner(layer).Update(def, layer, dt, layer.isGround ? rail : ground, viewWidth, viewHeight, Margin, !layer.town || StationAround(viewWidth, layer.townRange));
 
             // Forget runners for layers that were deleted or changed mode.
             stale.Clear();
@@ -85,7 +85,7 @@ namespace TrainIdle.Data
                 if (layer.enabled && layer.sprite != null && runners.TryGetValue(layer, out ParallaxEventRunner r)) r.GetPlacements(layer, results);
                 return;
             }
-            if (layer != null && layer.buildings != null)
+            if (layer != null && (layer.buildings != null || layer.town && layer.mode != ParallaxLayerMode.Stretch))
             {
                 streets.GetPlacements(def, layer, groundScroll, time, xMin, xMax, previousTown, nextTown, dockX, motion, results);
                 return;
@@ -132,6 +132,10 @@ namespace TrainIdle.Data
             dockX = dock;
             motion = sceneryMotion;
         }
+
+        /// <summary>Is a station in view, or not further than <paramref name="range"/> outside it?</summary>
+        private bool StationAround(float viewWidth, float range) =>
+            (prevTownX > -range && prevTownX < viewWidth + range) || (nextTownX > -range && nextTownX < viewWidth + range); // NaN = none: false
 
         /// <summary>0 = no station within <paramref name="range"/> of <paramref name="x"/>, 1 = right at one.</summary>
         public float TownPresence(float x, float range)
@@ -183,7 +187,7 @@ namespace TrainIdle.Data
         public void Trigger(ParallaxBackgroundDef def, ParallaxLayerDef layer, float viewWidth, float viewHeight)
         {
             if (def == null || layer == null || layer.mode != ParallaxLayerMode.Occasional || layer.sprite == null) return;
-            Runner(layer).Spawn(def, layer, viewWidth, viewHeight);
+            Runner(layer).Spawn(def, layer, viewWidth, viewHeight, Margin * def.LookDepth(layer));
         }
 
         /// <summary>Seconds until the layer's next automatic appearance (-1 if it isn't running).</summary>
@@ -244,7 +248,7 @@ namespace TrainIdle.Data
         }
 
         public void Update(ParallaxBackgroundDef def, ParallaxLayerDef layer, float dt, float ground, float viewWidth, float viewHeight,
-            float margin = 0f)
+            float margin = 0f, bool allowed = true)
         {
             if (dt > 0f) speed = Mathf.Lerp(speed, ground / dt, 0.25f);
             bool moving = Mathf.Abs(speed) > 1f;
@@ -252,9 +256,9 @@ namespace TrainIdle.Data
             if (layer.enabled && layer.autoSpawn && (!layer.onlyWhenMoving || moving))
             {
                 timer -= dt;
-                if (timer <= 0f)
+                if (timer <= 0f && allowed) // Town tag: it waits for the next station
                 {
-                    if (GroupsActive() < Mathf.Max(1, layer.maxActive)) Spawn(def, layer, viewWidth, viewHeight);
+                    if (GroupsActive() < Mathf.Max(1, layer.maxActive)) Spawn(def, layer, viewWidth, viewHeight, margin > 0f ? margin * def.LookDepth(layer) : 0f);
                     float lo = Mathf.Max(0.05f, Mathf.Min(layer.intervalMin, layer.intervalMax));
                     float hi = Mathf.Max(lo, Mathf.Max(layer.intervalMin, layer.intervalMax));
                     timer = Range(lo, hi);
@@ -279,7 +283,8 @@ namespace TrainIdle.Data
         }
 
         /// <summary>Puts a new group on screen (or just off it, on the side it will come from).</summary>
-        public void Spawn(ParallaxBackgroundDef def, ParallaxLayerDef layer, float viewWidth, float viewHeight)
+        /// <param name="beyond">How far past the edges looking around can show (px): it starts outside that too.</param>
+        public void Spawn(ParallaxBackgroundDef def, ParallaxLayerDef layer, float viewWidth, float viewHeight, float beyond = 0f)
         {
             int count = rng.Next(Mathf.Max(1, Mathf.Min(layer.groupMin, layer.groupMax)), Mathf.Max(1, Mathf.Max(layer.groupMin, layer.groupMax)) + 1);
             float dir = layer.moveDirection == ParallaxMoveDirection.Right ? 1f
@@ -323,7 +328,7 @@ namespace TrainIdle.Data
                 }
                 prevWidth = size.x;
                 float x;
-                if (fromEdge) x = screenV < 0f ? viewWidth + edgeX : -size.x - edgeX; // moving left → enter on the right
+                if (fromEdge) x = screenV < 0f ? viewWidth + beyond + edgeX : -size.x - beyond - edgeX; // moving left → enter on the right
                 else x = baseX + (screenV > 0f && layer.formation == ParallaxFormation.V ? -edgeX : edgeX); // a V trails behind its leader
 
                 bool flip;

@@ -26,28 +26,34 @@ MonoBehaviour:
     width: 1
     tint: {r: 0.85, g: 0.8, b: 0.7, a: 1}
     description: Many seats, low comfort.
-  - id: parlor
-    title: Parlor
+  - id: highcap
+    title: Max Capacity
     column: 1
     width: 1
+    tint: {r: 0.5, g: 0.75, b: 1, a: 1}
+    description: Earns more the fuller it is.
+  - id: parlor
+    title: Parlor
+    column: 2
+    width: 2
     tint: {r: 0.95, g: 0.65, b: 0.85, a: 1}
     description: Few seats, high comfort.
   - id: sleeper
     title: Sleeper
-    column: 2
-    width: 1
+    column: 4
+    width: 2
     tint: {r: 0.6, g: 0.7, b: 0.95, a: 1}
     description: Long rides pay more.
   - id: dining
     title: Dining (special)
-    column: 3
+    column: 6
     width: 1
     tint: {r: 1, g: 0.75, b: 0.45, a: 1}
     description: 'Special wagons for luxury lines: boost the passengers of the whole
       train.'
   - id: tourist
     title: Tourist
-    column: 4
+    column: 7
     width: 1
     tint: {r: 0.6, g: 0.9, b: 0.7, a: 1}
     description: More money on scenic routes.
@@ -146,7 +152,7 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 2
+        amount: 1
       researchSeconds: 600
       researchGrowth: 1.3
       effects:
@@ -173,7 +179,7 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 2
+        amount: 1
       researchSeconds: 600
       researchGrowth: 1.3
       effects:
@@ -196,7 +202,7 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 3
+        amount: 2
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -207,6 +213,8 @@ MonoBehaviour:
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -232,6 +240,8 @@ MonoBehaviour:
     upgrades: []
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -259,11 +269,11 @@ MonoBehaviour:
       quest: {fileID: 0}
       customLabel: 
     reveal: 0
-    moneyCost: 18000
+    moneyCost: 6300
     materials:
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 5
-    researchSeconds: 1350
+      amount: 4
+    researchSeconds: 450
     upgrades:
     - id: t1_aisles
       displayName: Wide Aisles
@@ -274,12 +284,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 14000
+      moneyCost: 4900
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
-      researchSeconds: 1350
+      researchSeconds: 450
       researchGrowth: 1.3
       effects:
       - stat: 3
@@ -297,12 +307,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 40000
+      moneyCost: 14000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 5
-      researchSeconds: 2700
+        amount: 4
+      researchSeconds: 900
       researchGrowth: 1.3
       effects:
       - stat: 4
@@ -320,12 +330,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 40000
+      moneyCost: 14000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 5
-      researchSeconds: 2700
+        amount: 4
+      researchSeconds: 900
       researchGrowth: 1.3
       effects:
       - stat: 6
@@ -335,6 +345,8 @@ MonoBehaviour:
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds:
@@ -363,11 +375,11 @@ MonoBehaviour:
       quest: {fileID: 0}
       customLabel: 
     reveal: 0
-    moneyCost: 22000
+    moneyCost: 7700
     materials:
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 7
-    researchSeconds: 1350
+      amount: 6
+    researchSeconds: 450
     upgrades:
     - id: iron_parlor_seats
       displayName: Seat Layout
@@ -378,12 +390,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 6600
+      moneyCost: 2310
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
-      researchSeconds: 338
+      researchSeconds: 113
       researchGrowth: 1.3
       effects:
       - stat: 3
@@ -401,12 +413,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 17700
+      moneyCost: 6190
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
-      researchSeconds: 675
+      researchSeconds: 225
       researchGrowth: 1.3
       effects:
       - stat: 4
@@ -415,8 +427,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: iron_parlor_tickets
-      displayName: Ticket Deals
-      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - iron_parlor_seats
@@ -424,21 +436,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 17700
+      moneyCost: 6190
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
-      researchSeconds: 675
+      researchSeconds: 225
       researchGrowth: 1.3
       effects:
-      - stat: 6
+      - stat: 18
         op: 1
-        value: 1.04
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -459,11 +473,11 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 0
-    moneyCost: 28000
+    moneyCost: 9800
     materials:
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 12
-    researchSeconds: 1800
+      amount: 10
+    researchSeconds: 600
     upgrades:
     - id: night_sleeper_seats
       displayName: Seat Layout
@@ -474,12 +488,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 8400
+      moneyCost: 2940
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
-      researchSeconds: 450
+      researchSeconds: 150
       researchGrowth: 1.3
       effects:
       - stat: 3
@@ -497,12 +511,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 22300
+      moneyCost: 7800
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
-      researchSeconds: 900
+      researchSeconds: 300
       researchGrowth: 1.3
       effects:
       - stat: 4
@@ -511,8 +525,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: night_sleeper_tickets
-      displayName: Ticket Deals
-      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - night_sleeper_seats
@@ -520,21 +534,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 22300
+      moneyCost: 7800
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
-      researchSeconds: 900
+      researchSeconds: 300
       researchGrowth: 1.3
       effects:
-      - stat: 6
+      - stat: 18
         op: 1
-        value: 1.04
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -562,13 +578,13 @@ MonoBehaviour:
       quest: {fileID: 0}
       customLabel: 
     reveal: 0
-    moneyCost: 240000
+    moneyCost: 120000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 9
+      amount: 7
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 12
-    researchSeconds: 9000
+      amount: 10
+    researchSeconds: 1200
     upgrades:
     - id: steel_commuter_seats
       displayName: Seat Layout
@@ -579,12 +595,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 72000
+      moneyCost: 36000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 2250
+        amount: 3
+      researchSeconds: 300
       researchGrowth: 1.3
       effects:
       - stat: 3
@@ -602,12 +618,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 192000
+      moneyCost: 96000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 4500
+        amount: 3
+      researchSeconds: 600
       researchGrowth: 1.3
       effects:
       - stat: 4
@@ -616,8 +632,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: steel_commuter_tickets
-      displayName: Ticket Deals
-      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - steel_commuter_seats
@@ -625,21 +641,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 192000
+      moneyCost: 96000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 4500
+        amount: 3
+      researchSeconds: 600
       researchGrowth: 1.3
       effects:
-      - stat: 6
+      - stat: 18
         op: 1
-        value: 1.04
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -660,13 +678,20 @@ MonoBehaviour:
     - iron_parlor
     - night_sleeper
     exclusiveGroup: 
-    requirements: []
+    requirements:
+    - type: 10
+      intValue: 1
+      moneyValue: 0
+      text: tour
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 300000
+    moneyCost: 150000
     materials:
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 24
-    researchSeconds: 10800
+      amount: 20
+    researchSeconds: 1440
     upgrades:
     - id: dc_chefs_menu
       displayName: Chef's Menu
@@ -677,12 +702,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 180000
+      moneyCost: 90000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 4
-      researchSeconds: 7200
+        amount: 3
+      researchSeconds: 960
       researchGrowth: 1.3
       effects:
       - stat: 6
@@ -700,12 +725,12 @@ MonoBehaviour:
       requiredModelLevel: 5
       requirements: []
       maxRank: 1
-      moneyCost: 360000
+      moneyCost: 180000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 12
-      researchSeconds: 10800
+        amount: 10
+      researchSeconds: 1440
       researchGrowth: 1.3
       effects:
       - stat: 4
@@ -715,6 +740,8 @@ MonoBehaviour:
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -733,15 +760,22 @@ MonoBehaviour:
     - night_sleeper
     anyOfPrerequisites: []
     exclusiveGroup: 
-    requirements: []
+    requirements:
+    - type: 10
+      intValue: 1
+      moneyValue: 0
+      text: tour
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 270000
+    moneyCost: 135000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 9
+      amount: 7
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 12
-    researchSeconds: 9000
+      amount: 10
+    researchSeconds: 1200
     upgrades:
     - id: steel_sleeper_seats
       displayName: Seat Layout
@@ -752,12 +786,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 81000
+      moneyCost: 40500
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 2250
+        amount: 3
+      researchSeconds: 300
       researchGrowth: 1.3
       effects:
       - stat: 3
@@ -775,12 +809,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 216000
+      moneyCost: 108000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 4500
+        amount: 3
+      researchSeconds: 600
       researchGrowth: 1.3
       effects:
       - stat: 4
@@ -789,8 +823,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: steel_sleeper_tickets
-      displayName: Ticket Deals
-      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - steel_sleeper_seats
@@ -798,21 +832,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 216000
+      moneyCost: 108000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 4500
+        amount: 3
+      researchSeconds: 600
       researchGrowth: 1.3
       effects:
-      - stat: 6
+      - stat: 18
         op: 1
-        value: 1.04
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -841,12 +877,19 @@ MonoBehaviour:
       model: {fileID: 0}
       quest: {fileID: 0}
       customLabel: 
+    - type: 10
+      intValue: 1
+      moneyValue: 0
+      text: tour
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 252000
+    moneyCost: 126000
     materials:
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 21
-    researchSeconds: 9000
+      amount: 17
+    researchSeconds: 1200
     upgrades:
     - id: observation_car_seats
       displayName: Seat Layout
@@ -857,12 +900,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 75600
+      moneyCost: 37800
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 2250
+        amount: 3
+      researchSeconds: 300
       researchGrowth: 1.3
       effects:
       - stat: 3
@@ -880,12 +923,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 202000
+      moneyCost: 101000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 4500
+        amount: 3
+      researchSeconds: 600
       researchGrowth: 1.3
       effects:
       - stat: 4
@@ -894,8 +937,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: observation_car_tickets
-      displayName: Ticket Deals
-      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - observation_car_seats
@@ -903,21 +946,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 202000
+      moneyCost: 101000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 4500
+        amount: 3
+      researchSeconds: 600
       researchGrowth: 1.3
       effects:
-      - stat: 6
+      - stat: 18
         op: 1
-        value: 1.04
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -938,13 +983,13 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 0
-    moneyCost: 2250000
+    moneyCost: 1120000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 24
+      amount: 21
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 24
-    researchSeconds: 36000
+      amount: 21
+    researchSeconds: 2880
     upgrades:
     - id: diesel_coach_seats
       displayName: Seat Layout
@@ -955,12 +1000,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 675000
+      moneyCost: 338000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 9000
+        amount: 6
+      researchSeconds: 720
       researchGrowth: 1.3
       effects:
       - stat: 3
@@ -978,12 +1023,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 1800000
+      moneyCost: 900000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 18000
+        amount: 6
+      researchSeconds: 1440
       researchGrowth: 1.3
       effects:
       - stat: 4
@@ -992,8 +1037,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: diesel_coach_tickets
-      displayName: Ticket Deals
-      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - diesel_coach_seats
@@ -1001,21 +1046,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 1800000
+      moneyCost: 900000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 18000
+        amount: 6
+      researchSeconds: 1440
       researchGrowth: 1.3
       effects:
-      - stat: 6
+      - stat: 18
         op: 1
-        value: 1.04
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -1034,13 +1081,20 @@ MonoBehaviour:
     - iron_parlor
     anyOfPrerequisites: []
     exclusiveGroup: 
-    requirements: []
+    requirements:
+    - type: 10
+      intValue: 2
+      moneyValue: 0
+      text: tour
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 2700000
+    moneyCost: 1350000
     materials:
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 52
-    researchSeconds: 36000
+      amount: 45
+    researchSeconds: 2880
     upgrades:
     - id: grand_parlor_seats
       displayName: Seat Layout
@@ -1051,12 +1105,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 810000
+      moneyCost: 405000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 9000
+        amount: 6
+      researchSeconds: 720
       researchGrowth: 1.3
       effects:
       - stat: 3
@@ -1074,12 +1128,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 2160000
+      moneyCost: 1080000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 18000
+        amount: 6
+      researchSeconds: 1440
       researchGrowth: 1.3
       effects:
       - stat: 4
@@ -1088,8 +1142,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: grand_parlor_tickets
-      displayName: Ticket Deals
-      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - grand_parlor_seats
@@ -1097,21 +1151,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 2160000
+      moneyCost: 1080000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 18000
+        amount: 6
+      researchSeconds: 1440
       researchGrowth: 1.3
       effects:
-      - stat: 6
+      - stat: 18
         op: 1
-        value: 1.04
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -1130,15 +1186,22 @@ MonoBehaviour:
     - steel_sleeper
     anyOfPrerequisites: []
     exclusiveGroup: 
-    requirements: []
+    requirements:
+    - type: 10
+      intValue: 2
+      moneyValue: 0
+      text: tour
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 2550000
+    moneyCost: 1280000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 21
+      amount: 18
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 28
-    researchSeconds: 36000
+      amount: 24
+    researchSeconds: 2880
     upgrades:
     - id: diesel_sleeper_seats
       displayName: Seat Layout
@@ -1149,12 +1212,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 765000
+      moneyCost: 382000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 9000
+        amount: 6
+      researchSeconds: 720
       researchGrowth: 1.3
       effects:
       - stat: 3
@@ -1172,12 +1235,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 2040000
+      moneyCost: 1020000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 18000
+        amount: 6
+      researchSeconds: 1440
       researchGrowth: 1.3
       effects:
       - stat: 4
@@ -1186,8 +1249,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: diesel_sleeper_tickets
-      displayName: Ticket Deals
-      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - diesel_sleeper_seats
@@ -1195,21 +1258,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 2040000
+      moneyCost: 1020000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 18000
+        amount: 6
+      researchSeconds: 1440
       researchGrowth: 1.3
       effects:
-      - stat: 6
+      - stat: 18
         op: 1
-        value: 1.04
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -1228,13 +1293,20 @@ MonoBehaviour:
     - observation_car
     anyOfPrerequisites: []
     exclusiveGroup: 
-    requirements: []
+    requirements:
+    - type: 10
+      intValue: 2
+      moneyValue: 0
+      text: tour
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 1
-    moneyCost: 2400000
+    moneyCost: 1200000
     materials:
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 49
-    researchSeconds: 36000
+      amount: 42
+    researchSeconds: 2880
     upgrades:
     - id: panorama_dome_seats
       displayName: Seat Layout
@@ -1245,12 +1317,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 720000
+      moneyCost: 360000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 9000
+        amount: 6
+      researchSeconds: 720
       researchGrowth: 1.3
       effects:
       - stat: 3
@@ -1268,12 +1340,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 1930000
+      moneyCost: 965000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 18000
+        amount: 6
+      researchSeconds: 1440
       researchGrowth: 1.3
       effects:
       - stat: 4
@@ -1282,8 +1354,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: panorama_dome_tickets
-      displayName: Ticket Deals
-      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - panorama_dome_seats
@@ -1291,21 +1363,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 1930000
+      moneyCost: 965000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 18000
+        amount: 6
+      researchSeconds: 1440
       researchGrowth: 1.3
       effects:
-      - stat: 6
+      - stat: 18
         op: 1
-        value: 1.04
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -1326,13 +1400,13 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 0
-    moneyCost: 15000000
+    moneyCost: 10500000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 60
+      amount: 52
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 60
-    researchSeconds: 57600
+      amount: 52
+    researchSeconds: 4320
     upgrades:
     - id: electric_commuter_seats
       displayName: Seat Layout
@@ -1343,12 +1417,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 4500000
+      moneyCost: 3150000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 14400
+        amount: 9
+      researchSeconds: 1080
       researchGrowth: 1.3
       effects:
       - stat: 3
@@ -1366,12 +1440,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 12000000
+      moneyCost: 8400000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 28800
+        amount: 9
+      researchSeconds: 2160
       researchGrowth: 1.3
       effects:
       - stat: 4
@@ -1380,8 +1454,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: electric_commuter_tickets
-      displayName: Ticket Deals
-      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - electric_commuter_seats
@@ -1389,21 +1463,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 12000000
+      moneyCost: 8400000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 28800
+        amount: 9
+      researchSeconds: 2160
       researchGrowth: 1.3
       effects:
-      - stat: 6
+      - stat: 18
         op: 1
-        value: 1.04
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -1431,12 +1507,19 @@ MonoBehaviour:
       model: {fileID: 0}
       quest: {fileID: 11400000, guid: f70c8980d14169142846cf8fb6d42f4b, type: 2}
       customLabel: 
+    - type: 10
+      intValue: 3
+      moneyValue: 0
+      text: tour
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 1
-    moneyCost: 18700000
+    moneyCost: 13100000
     materials:
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 140
-    researchSeconds: 72000
+      amount: 122
+    researchSeconds: 5400
     upgrades:
     - id: royal_dining_seats
       displayName: Seat Layout
@@ -1447,12 +1530,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 5620000
+      moneyCost: 3930000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 18000
+        amount: 9
+      researchSeconds: 1350
       researchGrowth: 1.3
       effects:
       - stat: 3
@@ -1470,12 +1553,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 15000000
+      moneyCost: 10500000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 36000
+        amount: 9
+      researchSeconds: 2700
       researchGrowth: 1.3
       effects:
       - stat: 4
@@ -1484,8 +1567,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: royal_dining_tickets
-      displayName: Ticket Deals
-      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - royal_dining_seats
@@ -1493,21 +1576,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 15000000
+      moneyCost: 10500000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 36000
+        amount: 9
+      researchSeconds: 2700
       researchGrowth: 1.3
       effects:
-      - stat: 6
+      - stat: 18
         op: 1
-        value: 1.04
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -1526,13 +1611,20 @@ MonoBehaviour:
     - panorama_dome
     anyOfPrerequisites: []
     exclusiveGroup: 
-    requirements: []
+    requirements:
+    - type: 10
+      intValue: 3
+      moneyValue: 0
+      text: tour
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 16300000
+    moneyCost: 11400000
     materials:
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 120
-    researchSeconds: 57600
+      amount: 105
+    researchSeconds: 4320
     upgrades:
     - id: skyline_tourist_seats
       displayName: Seat Layout
@@ -1543,12 +1635,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 4880000
+      moneyCost: 3420000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 14400
+        amount: 9
+      researchSeconds: 1080
       researchGrowth: 1.3
       effects:
       - stat: 3
@@ -1566,12 +1658,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 13000000
+      moneyCost: 9100000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 28800
+        amount: 9
+      researchSeconds: 2160
       researchGrowth: 1.3
       effects:
       - stat: 4
@@ -1580,8 +1672,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: skyline_tourist_tickets
-      displayName: Ticket Deals
-      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - skyline_tourist_seats
@@ -1589,21 +1681,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 13000000
+      moneyCost: 9100000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 28800
+        amount: 9
+      researchSeconds: 2160
       researchGrowth: 1.3
       effects:
-      - stat: 6
+      - stat: 18
         op: 1
-        value: 1.04
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -1625,11 +1719,11 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 0
-    moneyCost: 18000
+    moneyCost: 6300
     materials:
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 5
-    researchSeconds: 1350
+      amount: 4
+    researchSeconds: 450
     upgrades:
     - id: picnic_coach_seats
       displayName: Seat Layout
@@ -1640,12 +1734,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 5400
+      moneyCost: 1890
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
-      researchSeconds: 338
+      researchSeconds: 113
       researchGrowth: 1.3
       effects:
       - stat: 3
@@ -1663,12 +1757,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 14400
+      moneyCost: 5040
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
-      researchSeconds: 675
+      researchSeconds: 225
       researchGrowth: 1.3
       effects:
       - stat: 4
@@ -1677,8 +1771,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: picnic_coach_tickets
-      displayName: Ticket Deals
-      description: +4% income for trains with this wagon. Excludes Comfort Fit-out.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - picnic_coach_seats
@@ -1686,21 +1780,791 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 14400
+      moneyCost: 5040
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
-      researchSeconds: 675
+      researchSeconds: 225
       researchGrowth: 1.3
       effects:
-      - stat: 6
+      - stat: 18
         op: 1
-        value: 1.04
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: iron_highcap
+    kind: 0
+    item: {fileID: 11400000, guid: e9f97ef2d7abfc54fa5c214936d8c12c, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: highcap
+    tier: 1
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - passenger_coach
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements:
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: iron_mare
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 6300
+    materials:
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 4
+    researchSeconds: 450
+    upgrades:
+    - id: iron_highcap_t1_aisles
+      displayName: Wide Aisles
+      description: More seats in every Tier 1 passenger wagon.
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 4900
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 450
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: iron_highcap_t1_sleepers
+      displayName: Sleeper Berths
+      description: Much more comfort.
+      icon: {fileID: 0}
+      prerequisites:
+      - iron_highcap_t1_aisles
+      line: Iron Passenger Line
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 14000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 4
+      researchSeconds: 900
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.25
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: iron_highcap_t1_dining
+      displayName: Dining Salon Service
+      description: +8% income for trains with Tier 1 passenger wagons.
+      icon: {fileID: 0}
+      prerequisites:
+      - iron_highcap_t1_aisles
+      line: Iron Passenger Line
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 14000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 4
+      researchSeconds: 900
+      researchGrowth: 1.3
+      effects:
+      - stat: 6
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds:
+    - t0_capstone
+    designerNotes: 
+  - id: steel_highcap
+    kind: 0
+    item: {fileID: 11400000, guid: 80885905a72c9ec438660a5b32e114f7, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: highcap
+    tier: 2
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - iron_highcap
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements:
+    - type: 10
+      intValue: 1
+      moneyValue: 0
+      text: city
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 120000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 7
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 10
+    researchSeconds: 1200
+    upgrades:
+    - id: steel_highcap_seats
+      displayName: Seat Layout
+      description: +8% seats per rank (Steel Double-Decker).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 36000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 3
+      researchSeconds: 300
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: steel_highcap_comfort
+      displayName: Comfort Fit-out
+      description: +12% comfort. Excludes Ticket Deals.
+      icon: {fileID: 0}
+      prerequisites:
+      - steel_highcap_seats
+      line: Steel Double-Decker Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 96000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 3
+      researchSeconds: 600
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: steel_highcap_tickets
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
+      icon: {fileID: 0}
+      prerequisites:
+      - steel_highcap_seats
+      line: Steel Double-Decker Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 96000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 3
+      researchSeconds: 600
+      researchGrowth: 1.3
+      effects:
+      - stat: 18
+        op: 1
+        value: 1.25
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: diesel_highcap
+    kind: 0
+    item: {fileID: 11400000, guid: eadc818c2496bd0469df3515812e9dd8, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: highcap
+    tier: 3
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - steel_highcap
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements:
+    - type: 10
+      intValue: 2
+      moneyValue: 0
+      text: city
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 1120000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 21
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 21
+    researchSeconds: 2880
+    upgrades:
+    - id: diesel_highcap_seats
+      displayName: Seat Layout
+      description: +8% seats per rank (Diesel-Era Double-Decker).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 338000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 6
+      researchSeconds: 720
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_highcap_comfort
+      displayName: Comfort Fit-out
+      description: +12% comfort. Excludes Ticket Deals.
+      icon: {fileID: 0}
+      prerequisites:
+      - diesel_highcap_seats
+      line: Diesel-Era Double-Decker Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 900000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 6
+      researchSeconds: 1440
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_highcap_tickets
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
+      icon: {fileID: 0}
+      prerequisites:
+      - diesel_highcap_seats
+      line: Diesel-Era Double-Decker Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 900000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 6
+      researchSeconds: 1440
+      researchGrowth: 1.3
+      effects:
+      - stat: 18
+        op: 1
+        value: 1.25
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: electric_highcap
+    kind: 0
+    item: {fileID: 11400000, guid: 58426290006f5624cb4557ab678b3269, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: highcap
+    tier: 4
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - diesel_highcap
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements:
+    - type: 10
+      intValue: 3
+      moneyValue: 0
+      text: city
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 10500000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 52
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 52
+    researchSeconds: 4320
+    upgrades:
+    - id: electric_highcap_seats
+      displayName: Seat Layout
+      description: +8% seats per rank (Electric Double-Decker).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 3150000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 9
+      researchSeconds: 1080
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: electric_highcap_comfort
+      displayName: Comfort Fit-out
+      description: +12% comfort. Excludes Ticket Deals.
+      icon: {fileID: 0}
+      prerequisites:
+      - electric_highcap_seats
+      line: Electric Double-Decker Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 8400000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 9
+      researchSeconds: 2160
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: electric_highcap_tickets
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
+      icon: {fileID: 0}
+      prerequisites:
+      - electric_highcap_seats
+      line: Electric Double-Decker Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 8400000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 9
+      researchSeconds: 2160
+      researchGrowth: 1.3
+      effects:
+      - stat: 18
+        op: 1
+        value: 1.25
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: steel_long_sleeper
+    kind: 0
+    item: {fileID: 11400000, guid: af90982baa93dba408690f971b59ff6a, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: sleeper
+    tier: 2
+    subColumn: 1
+    researchedAtStart: 0
+    prerequisites:
+    - night_sleeper
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements:
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: steel_grandee
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    - type: 10
+      intValue: 1
+      moneyValue: 0
+      text: tour
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 135000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 7
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 10
+    researchSeconds: 1200
+    upgrades:
+    - id: steel_long_sleeper_seats
+      displayName: Seat Layout
+      description: +8% seats per rank (Steel Grand Sleeper).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 40500
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 3
+      researchSeconds: 300
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: steel_long_sleeper_comfort
+      displayName: Comfort Fit-out
+      description: +12% comfort. Excludes Ticket Deals.
+      icon: {fileID: 0}
+      prerequisites:
+      - steel_long_sleeper_seats
+      line: Steel Grand Sleeper Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 108000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 3
+      researchSeconds: 600
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: steel_long_sleeper_tickets
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
+      icon: {fileID: 0}
+      prerequisites:
+      - steel_long_sleeper_seats
+      line: Steel Grand Sleeper Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 108000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 3
+      researchSeconds: 600
+      researchGrowth: 1.3
+      effects:
+      - stat: 18
+        op: 1
+        value: 1.25
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: electric_long_sleeper
+    kind: 0
+    item: {fileID: 11400000, guid: f05e19cf8b2e22d428410352400d2d74, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: sleeper
+    tier: 4
+    subColumn: 1
+    researchedAtStart: 0
+    prerequisites: []
+    anyOfPrerequisites:
+    - steel_long_sleeper
+    - diesel_sleeper
+    exclusiveGroup: 
+    requirements:
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: electric_grandee
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    - type: 10
+      intValue: 3
+      moneyValue: 0
+      text: tour
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 10500000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 52
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 52
+    researchSeconds: 4320
+    upgrades:
+    - id: electric_long_sleeper_seats
+      displayName: Seat Layout
+      description: +8% seats per rank (Starlight Sleeper).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 3150000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 9
+      researchSeconds: 1080
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: electric_long_sleeper_comfort
+      displayName: Comfort Fit-out
+      description: +12% comfort. Excludes Ticket Deals.
+      icon: {fileID: 0}
+      prerequisites:
+      - electric_long_sleeper_seats
+      line: Starlight Sleeper Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 8400000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 9
+      researchSeconds: 2160
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: electric_long_sleeper_tickets
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
+      icon: {fileID: 0}
+      prerequisites:
+      - electric_long_sleeper_seats
+      line: Starlight Sleeper Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 8400000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 9
+      researchSeconds: 2160
+      researchGrowth: 1.3
+      effects:
+      - stat: 18
+        op: 1
+        value: 1.25
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: diesel_long_parlor
+    kind: 0
+    item: {fileID: 11400000, guid: 6eed9b33c5df88d41906045cdac410d1, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: parlor
+    tier: 3
+    subColumn: 1
+    researchedAtStart: 0
+    prerequisites:
+    - iron_parlor
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements:
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: diesel_grandee
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    - type: 10
+      intValue: 2
+      moneyValue: 0
+      text: tour
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 1350000
+    materials:
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 45
+    researchSeconds: 2880
+    upgrades:
+    - id: diesel_long_parlor_seats
+      displayName: Seat Layout
+      description: +8% seats per rank (Grand Saloon).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 405000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 6
+      researchSeconds: 720
+      researchGrowth: 1.3
+      effects:
+      - stat: 3
+        op: 1
+        value: 1.08
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_long_parlor_comfort
+      displayName: Comfort Fit-out
+      description: +12% comfort. Excludes Ticket Deals.
+      icon: {fileID: 0}
+      prerequisites:
+      - diesel_long_parlor_seats
+      line: Grand Saloon Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 1080000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 6
+      researchSeconds: 1440
+      researchGrowth: 1.3
+      effects:
+      - stat: 4
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_long_parlor_tickets
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
+      icon: {fileID: 0}
+      prerequisites:
+      - diesel_long_parlor_seats
+      line: Grand Saloon Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 1080000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 6
+      researchSeconds: 1440
+      researchGrowth: 1.3
+      effects:
+      - stat: 18
+        op: 1
+        value: 1.25
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []

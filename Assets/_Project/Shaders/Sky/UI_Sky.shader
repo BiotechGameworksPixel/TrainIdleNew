@@ -45,7 +45,7 @@ Shader "TrainIdle/UI/Sky"
         Lighting Off
         ZWrite Off
         ZTest [unity_GUIZTestMode]
-        Blend [_From] [_Onto]
+        Blend [_From] [_Onto], One [_Onto] // the lamp must not make the picture under it see-through on the desktop
         ColorMask [_ColorMask]
 
         Pass

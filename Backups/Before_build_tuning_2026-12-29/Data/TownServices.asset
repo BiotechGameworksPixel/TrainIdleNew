@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d51a605b444ef345968785913ad8c9c, type: 3}
+  m_Name: TownServices
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.TownServicesDef
+  baseBonus: 0.15
+  bonusPerTownLevel: 0.015
+  secondServiceLevel: 3
+  services:
+  - service: 1
+    displayName: Commuter trains
+    description: Coaches and Max Capacity wagons.
+    passengers: 1
+    kinds: 010000000e000000
+    perWagonKinds: 
+    sharePerWagon: 0.25
+    minLegLength: 0
+    bonusFactor: 0.6
+  - service: 2
+    displayName: Night trains
+    description: Sleepers that come a long way.
+    passengers: 1
+    kinds: 03000000
+    perWagonKinds: 
+    sharePerWagon: 0.25
+    minLegLength: 6000
+    bonusFactor: 1.2
+  - service: 3
+    displayName: Sightseeing
+    description: Tourist wagons.
+    passengers: 1
+    kinds: 05000000
+    perWagonKinds: 
+    sharePerWagon: 0.25
+    minLegLength: 0
+    bonusFactor: 1.2
+  - service: 4
+    displayName: First class
+    description: Luxury wagons and Dining Salons.
+    passengers: 1
+    kinds: 02000000
+    perWagonKinds: 04000000
+    sharePerWagon: 0.25
+    minLegLength: 0
+    bonusFactor: 1
+  - service: 5
+    displayName: Bulk freight
+    description: Flatbeds and Fullbacks.
+    passengers: 0
+    kinds: 060000000d000000
+    perWagonKinds: 
+    sharePerWagon: 0.25
+    minLegLength: 0
+    bonusFactor: 1
+  - service: 6
+    displayName: Mixed goods
+    description: Boxcars and Versatile wagons.
+    passengers: 0
+    kinds: 000000000c000000
+    perWagonKinds: 
+    sharePerWagon: 0.25
+    minLegLength: 0
+    bonusFactor: 0.6
+  - service: 7
+    displayName: Liquids
+    description: Tankers.
+    passengers: 0
+    kinds: 07000000
+    perWagonKinds: 
+    sharePerWagon: 0.25
+    minLegLength: 0
+    bonusFactor: 1.4
+  - service: 8
+    displayName: Valuables
+    description: Vaults.
+    passengers: 0
+    kinds: 08000000
+    perWagonKinds: 
+    sharePerWagon: 0.25
+    minLegLength: 0
+    bonusFactor: 1.2
+  - service: 9
+    displayName: Fragile goods
+    description: Careful Vans.
+    passengers: 0
+    kinds: 0b000000
+    perWagonKinds: 
+    sharePerWagon: 0.25
+    minLegLength: 0
+    bonusFactor: 1.2

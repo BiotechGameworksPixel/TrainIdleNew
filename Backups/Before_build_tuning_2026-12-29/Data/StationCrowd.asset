@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6acf0e27be330449a1e74c94e6a0e45, type: 3}
+  m_Name: StationCrowd
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.StationCrowdDef
+  passengers:
+  - name: Passenger Bowler
+    walk:
+    - {fileID: 21300000, guid: 8188990503dc8be4cb44a5a5e3dd2db9, type: 3}
+    - {fileID: 21300000, guid: a8d12423ddab3e24daff1ba817f50473, type: 3}
+    - {fileID: 21300000, guid: d7f1749380b46434cace2cb218c08ebb, type: 3}
+    - {fileID: 21300000, guid: bf1d0e0d0e7a7434393fe7a3f398e384, type: 3}
+    weight: 1
+  - name: Passenger RedDress
+    walk:
+    - {fileID: 21300000, guid: aaa0fb32d0f71a84a9d0f8897a53591d, type: 3}
+    - {fileID: 21300000, guid: fa2c786e758a34a43a30fe3bb70816b7, type: 3}
+    - {fileID: 21300000, guid: d4a78b83379847b4f9c06b3675061f33, type: 3}
+    - {fileID: 21300000, guid: 976b177b7ce5d8f478d7d7621ec5b617, type: 3}
+    weight: 1
+  - name: Passenger Worker
+    walk:
+    - {fileID: 21300000, guid: b5ebaef4ba723824582f4c6de9f14e9f, type: 3}
+    - {fileID: 21300000, guid: ce559a4f09bf70b4c9b7cc867bcca9d6, type: 3}
+    - {fileID: 21300000, guid: 7783a3dc8d4dd0a45a51bbc5ea08e713, type: 3}
+    - {fileID: 21300000, guid: 5841dc8143213d24b917207a70f6dcec, type: 3}
+    weight: 1
+  - name: Passenger Suitcase
+    walk:
+    - {fileID: 21300000, guid: 7838f1546f94f7f4ea3ce9b1259528a0, type: 3}
+    - {fileID: 21300000, guid: 8175f8e729956cc4eb12e3143a9ffbd5, type: 3}
+    - {fileID: 21300000, guid: fb4c394ca9220754cad67bdf77b1eb46, type: 3}
+    - {fileID: 21300000, guid: c04539f4f778cdf4d9ec45cd7ca85c29, type: 3}
+    weight: 0.8
+  - name: Passenger TealCoat
+    walk:
+    - {fileID: 21300000, guid: de59f105dcaac124b8b31973a162d2d6, type: 3}
+    - {fileID: 21300000, guid: 9590671c521c5aa499e1d54292964255, type: 3}
+    - {fileID: 21300000, guid: 055a2eb813caa0948a163f12ef9d5e5a, type: 3}
+    - {fileID: 21300000, guid: 8132cc0df260ae44685d8440653bc986, type: 3}
+    weight: 1
+  - name: Passenger Child
+    walk:
+    - {fileID: 21300000, guid: 9470637ccd9daac41ba9608f1c5ac24d, type: 3}
+    - {fileID: 21300000, guid: 8f604633503a454479ae3402292e02a8, type: 3}
+    - {fileID: 21300000, guid: 7c1e38ae0cffe414d8c9e9ae116248c3, type: 3}
+    - {fileID: 21300000, guid: 10b864abd7f3abe4981f8f8ae88c64c4, type: 3}
+    weight: 0.5
+  porters:
+  - name: Porter Crate
+    walk:
+    - {fileID: 21300000, guid: 3e1570806cffe86469eb3a6afa6a0cfd, type: 3}
+    - {fileID: 21300000, guid: e39463bdfbe18c44a8ae072878a409f3, type: 3}
+    - {fileID: 21300000, guid: 7260868cc54cecc4f987cf996a61d3d9, type: 3}
+    - {fileID: 21300000, guid: b12fcb8de0b7bb545a72f2a068abd9df, type: 3}
+    weight: 1
+  perPassengerWagon: 5
+  perCargoWagon: 3
+  scale: 1
+  walkDistance: {x: 45, y: 130}
+  feetBelowRail: {x: 3, y: 12}
+  passengerDoors:
+  - 0.16
+  - 0.84
+  walkSpeed: 26
+  pixelsPerFrame: 4

@@ -7,9 +7,9 @@ using UnityEngine;
 namespace TrainIdle.Game.UI
 {
     /// <summary>
-    /// The scrolling HOI4-style grid of one tech tree tab: lane headers along the top, tier labels on the left,
-    /// era frames, elbow connectors (solid = required, dotted = any-of) and a <see cref="TechSlotCard"/> per slot.
-    /// Layout comes from <see cref="TechTreeLayout"/>; every visual is a sprite from the builder (UiTheme).
+    /// The HOI4-style grid of one tech tree tab on its board: lane headers along the top, tier labels on the left, era
+    /// frames, lines (<see cref="TechTreeLinks"/>: solid = required, dashed = one is enough) and a <see cref="TechSlotCard"/>
+    /// per slot. Moved by dragging with the left or the middle mouse button. Layout comes from <see cref="TechTreeLayout"/>.
     /// </summary>
     public sealed class TechTreeGridView : MonoBehaviour
     {
@@ -20,9 +20,6 @@ namespace TrainIdle.Game.UI
         [SerializeField] private TMP_Text labelTemplate;
 
         [Header("Sprites")]
-        [SerializeField] private Sprite connectorSprite;
-        [SerializeField] private Sprite connectorActiveSprite;
-        [SerializeField] private Sprite connectorAnyOfSprite;
         [SerializeField] private Sprite eraFrameSprite;
         [SerializeField] private Sprite laneHeaderSprite;
         [Tooltip("UI units per art pixel of the kit: boxes, gaps and pipes are sized with it.")]
@@ -30,26 +27,61 @@ namespace TrainIdle.Game.UI
         [Tooltip("How much of the lane's own colour (Tech Tree Designer) shows on its title plate.")]
         [SerializeField, Range(0f, 1f)] private float laneTintStrength = 0.35f;
         [Tooltip("Text on the lane title plates.")]
-        [SerializeField] private Color laneTitleColor = new Color(0.16f, 0.07f, 0.09f, 1f);
+        [SerializeField] private Color laneTitleColor = new Color(1f, 0.98f, 0.94f, 1f);
+
+        [Header("Lines")]
+        [SerializeField] private TechTreeLinks.Colors lineColors = TechTreeLinks.Colors.Default;
+
+        [Header("Board")]
+        [Tooltip("The pattern behind the tree. It moves along with the tree and repeats without end.")]
+        [SerializeField] private RectTransform pattern;
+        [Tooltip("Size of one repeat of the pattern in UI units.")]
+        [SerializeField, Min(1f)] private float patternSize = 80f;
 
         private readonly TechTreeLayout layout = new TechTreeLayout();
         private readonly Dictionary<string, TechSlotCard> cards = new Dictionary<string, TechSlotCard>();
-        private readonly List<(UnityEngine.UI.Image img, string parentId, string childId, bool anyOf)> connectors =
-            new List<(UnityEngine.UI.Image, string, string, bool)>();
         private TechTreeDef shownTree;
-        private RectTransform links;
+        private TechTreeLinks links;
+        private UnityEngine.UI.RawImage linkImage;
+        private Texture2D linkPicture;
+        private readonly System.Text.StringBuilder linkState = new System.Text.StringBuilder();
+        private string paintedState;
 
         public TechTreeDef ShownTree => shownTree;
         public event Action<TechSlot> SlotClicked;
 
         public void Configure(UnityEngine.UI.ScrollRect scrollRect, RectTransform contentRect, TechSlotCard card,
-            TMP_Text template, Sprite connector, Sprite connectorActive, Sprite connectorAnyOf,
-            Sprite eraFrame, Sprite laneHeader, float unitsPerArtPixel)
+            TMP_Text template, Sprite eraFrame, Sprite laneHeader, float unitsPerArtPixel)
         {
             artPixel = unitsPerArtPixel;
             scroll = scrollRect; content = contentRect; cardPrefab = card; labelTemplate = template;
-            connectorSprite = connector; connectorActiveSprite = connectorActive; connectorAnyOfSprite = connectorAnyOf;
             eraFrameSprite = eraFrame; laneHeaderSprite = laneHeader;
+        }
+
+        public void ConfigureBoard(RectTransform patternRect, float repeat, Color plateText)
+        {
+            laneTitleColor = plateText;
+            pattern = patternRect;
+            patternSize = repeat;
+        }
+
+        private void LateUpdate()
+        {
+            if (pattern == null || content == null) return;
+            Vector2 at = content.anchoredPosition;
+            at = new Vector2(Mathf.Repeat(at.x, patternSize) - patternSize, Mathf.Repeat(at.y, patternSize));
+            if ((pattern.anchoredPosition - at).sqrMagnitude > 1e-4f) pattern.anchoredPosition = at;
+        }
+
+        private void OnDestroy()
+        {
+            if (linkPicture != null) Remove(linkPicture);
+        }
+
+        private static void Remove(UnityEngine.Object o)
+        {
+            if (Application.isPlaying) Destroy(o);
+            else DestroyImmediate(o);
         }
 
         /// <summary>Lays out the whole tab. Call when the tab changes; use <see cref="RefreshStates"/> otherwise.</summary>
@@ -57,9 +89,11 @@ namespace TrainIdle.Game.UI
         {
             shownTree = tree;
             cards.Clear();
-            connectors.Clear();
+            links = null;
+            linkImage = null;
+            paintedState = null;
             if (content == null) return;
-            for (int i = content.childCount - 1; i >= 0; i--) Destroy(content.GetChild(i).gameObject);
+            for (int i = content.childCount - 1; i >= 0; i--) Remove(content.GetChild(i).gameObject);
             if (tree == null) return;
 
             layout.SetArtPixel(artPixel);
@@ -96,22 +130,16 @@ namespace TrainIdle.Game.UI
                 MakeLabel($"Tier_{tier}", layout.TierLabelRect(tier), row != null ? row.label : $"Tier {tier}", TextAnchor.MiddleLeft);
             }
 
-            // 3. Connectors, in their own layer so lit ones can go over dark ones without covering the cards.
-            GameObject linksGo = new GameObject("Links", typeof(RectTransform));
-            links = (RectTransform)linksGo.transform;
-            links.SetParent(content, false);
-            links.anchorMin = Vector2.zero;
-            links.anchorMax = Vector2.one;
-            links.offsetMin = Vector2.zero;
-            links.offsetMax = Vector2.zero;
-            foreach (TechSlot s in tree.Slots)
-            {
-                if (s == null) continue;
-                foreach (string p in s.prerequisites) AddConnector(tree, p, s, false);
-                foreach (string p in s.anyOfPrerequisites) AddConnector(tree, p, s, true);
-            }
+            // 3. All lines in one picture; RefreshStates paints it.
+            links = TechTreeLinks.From(tree, layout);
+            GameObject linksGo = new GameObject("Lines", typeof(RectTransform));
+            linksGo.transform.SetParent(content, false);
+            linkImage = linksGo.AddComponent<UnityEngine.UI.RawImage>();
+            linkImage.raycastTarget = false;
+            linkImage.enabled = false; // nothing painted yet
+            Place(linkImage.rectTransform, new Rect(0f, 0f, links.Width * artPixel, links.Height * artPixel));
 
-            // 4. Era names on plates of their own, so no pipe runs through the text.
+            // 4. Era names on plates of their own, so no line runs through the text.
             foreach (TechEra era in layout.EraRects.Keys)
             {
                 Rect r = layout.EraTitleRect(era);
@@ -156,6 +184,7 @@ namespace TrainIdle.Game.UI
                 switch (state)
                 {
                     case TechSlotState.Researched:
+                        if (s.kind == TechSlotKind.BuildRank) { status = "Chosen"; break; }
                         int ups = 0, upsDone = 0;
                         foreach (TechUpgrade u in s.upgrades) { if (u == null) continue; ups++; if (tech.GetUpgradeRank(u.id) > 0) upsDone++; }
                         status = ups > 0 ? $"Researched · upgrades {upsDone}/{ups}" : "Researched";
@@ -164,27 +193,46 @@ namespace TrainIdle.Game.UI
                         status = a != null ? $"{TechTreeManager.FormatSeconds(a.remaining)} left" : "Researching";
                         break;
                     default:
+                        if (s.kind == TechSlotKind.BuildRank) { status = state == TechSlotState.Available ? "1 build point" : ""; break; }
                         status = $"${tech.GetSlotMoneyCost(s)} · {TechTreeManager.FormatSeconds(tech.GetSlotResearchSeconds(s))}";
                         break;
                 }
                 card.Bind(state, s.Title, s.Icon, status, a != null ? a.Progress01 : 0f, selected == s);
             }
 
-            foreach (var c in connectors)
-            {
-                if (c.img == null) continue;
-                // A model that isn't shown yet has no pipe either.
-                bool shown = !cards.TryGetValue(c.childId, out TechSlotCard child) || child == null || child.gameObject.activeSelf;
-                if (c.img.gameObject.activeSelf != shown) c.img.gameObject.SetActive(shown);
-                bool lit = tech.IsSlotResearched(c.parentId) && connectorActiveSprite != null;
-                bool dashed = !lit && c.anyOf && connectorAnyOfSprite != null;
-                Sprite sp = lit ? connectorActiveSprite : dashed ? connectorAnyOfSprite : connectorSprite;
-                if (c.img.sprite == sp) continue;
-                c.img.sprite = sp;
-                c.img.type = dashed ? UnityEngine.UI.Image.Type.Tiled : UnityEngine.UI.Image.Type.Sliced;
-                if (lit) c.img.transform.SetAsLastSibling();
-            }
+            PaintLinks(tech);
         }
+
+        /// <summary>Paints the lines again when something they show has changed.</summary>
+        private void PaintLinks(TechTreeManager tech)
+        {
+            if (links == null || linkImage == null) return;
+            linkState.Clear();
+            foreach (TechSlot s in shownTree.Slots)
+                if (s != null) linkState.Append(tech.IsSlotResearched(s.id) ? 'R' : IsShown(s.id) ? 's' : '-');
+            string now = linkState.ToString();
+            if (now == paintedState) return;
+            paintedState = now;
+
+            if (linkPicture == null || linkPicture.width != links.Width || linkPicture.height != links.Height)
+            {
+                if (linkPicture != null) Remove(linkPicture);
+                linkPicture = new Texture2D(links.Width, links.Height, TextureFormat.RGBA32, false)
+                {
+                    name = "Tech tree lines", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave
+                };
+            }
+            linkPicture.SetPixels32(links.Paint(IsShown, tech.IsSlotResearched, lineColors));
+            linkPicture.Apply(false);
+            linkImage.texture = linkPicture;
+            linkImage.enabled = true;
+        }
+
+        /// <summary>A model that isn't shown yet has no line either.</summary>
+        private bool IsShown(string slotId) => cards.TryGetValue(slotId, out TechSlotCard card) && card != null && card.gameObject.activeSelf;
+
+        /// <summary>The box of a slot, null while it isn't shown.</summary>
+        public Transform BoxOf(TechSlot slot) => slot != null && IsShown(slot.id) ? cards[slot.id].transform : null;
 
         /// <summary>Scrolls so the slot is in view.</summary>
         public void ScrollTo(TechSlot slot)
@@ -207,34 +255,11 @@ namespace TrainIdle.Game.UI
             return max > 0.01f ? new Color(c.r / max, c.g / max, c.b / max, 1f) : Color.white;
         }
 
-        private void AddConnector(TechTreeDef tree, string parentId, TechSlot child, bool anyOf)
-        {
-            TechSlot parent = tree.FindSlot(parentId);
-            if (parent == null) return;
-            List<Vector2> pts = TechTreeLayout.ConnectorPoints(layout.SlotRect(parent), layout.SlotRect(child), artPixel);
-            for (int i = 1; i < pts.Count; i++)
-            {
-                Vector2 a = pts[i - 1], b = pts[i];
-                float half = 1.5f * artPixel; // a pipe is 3 art pixels thick
-                Rect seg = Mathf.Abs(a.x - b.x) < 0.5f
-                    ? Rect.MinMaxRect(a.x - half, Mathf.Min(a.y, b.y) - half, a.x + half, Mathf.Max(a.y, b.y) + half)
-                    : Rect.MinMaxRect(Mathf.Min(a.x, b.x) - half, a.y - half, Mathf.Max(a.x, b.x) + half, a.y + half);
-                seg = OnPixels(seg);
-                UnityEngine.UI.Image img = MakeImage($"Link_{parentId}_{child.id}_{i}", connectorSprite, true, seg, links);
-                connectors.Add((img, parentId, child.id, anyOf));
-            }
-        }
-
-        /// <summary>Edges on whole art pixels, so a pipe never comes out a screen pixel thinner than its neighbour.</summary>
-        private Rect OnPixels(Rect r) => Rect.MinMaxRect(Down(r.xMin), Down(r.yMin), Down(r.xMax), Down(r.yMax));
-
-        private float Down(float v) => Mathf.Floor(v / artPixel + 0.01f) * artPixel;
-
-        private UnityEngine.UI.Image MakeImage(string name, Sprite sprite, bool sliced, Rect r, RectTransform parent = null)
+        private UnityEngine.UI.Image MakeImage(string name, Sprite sprite, bool sliced, Rect r)
         {
             GameObject go = new GameObject(name, typeof(RectTransform));
             RectTransform rt = (RectTransform)go.transform;
-            rt.SetParent(parent != null ? parent : content, false);
+            rt.SetParent(content, false);
             Place(rt, r);
             UnityEngine.UI.Image img = go.AddComponent<UnityEngine.UI.Image>();
             img.sprite = sprite;

@@ -22,6 +22,8 @@ namespace TrainIdle.Game
         public string name;
         public string locomotiveId;
         public int locomotiveLevel;
+        /// <summary>Levels taken over from the locomotive before it: nobody paid for them, so they are never refunded.</summary>
+        public int inheritedLevels;
         public List<WagonState> wagons = new List<WagonState>();
         /// <summary>The stops it drives along right now: its line, or the way to the start of a new one (<see cref="toStart"/>).</summary>
         public RouteData route = new RouteData();
@@ -38,7 +40,13 @@ namespace TrainIdle.Game
         public int nextStopIndex;
         public int direction = 1;
         public bool docked = true;
+        /// <summary>Seconds this stop still takes at the normal pace (FleetManager.Stops.cs). After the horn they pass faster.</summary>
         public double dockRemaining;
+        /// <summary>Seconds of the whole stop, and how many of them pass until everybody is off and everything unloaded.</summary>
+        public double dockTotal;
+        public double dockUnload;
+        /// <summary>The horn was blown: the stop (or the one just ahead) goes faster.</summary>
+        public bool hurried;
         public double segmentTime;
         public float legSpeedFactor = 1f;
 
@@ -67,6 +75,8 @@ namespace TrainIdle.Game
         public double restTotal;
         /// <summary>Condition it arrived with.</summary>
         public double restFrom;
+        /// <summary>The horn already shortened this rest.</summary>
+        public bool restHurried;
         /// <summary>Auto-Repair: shorter rests for a fee.</summary>
         public bool autoRepair;
         public double overhaulDistanceRemaining;

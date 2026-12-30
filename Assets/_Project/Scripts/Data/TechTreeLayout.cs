@@ -13,7 +13,7 @@ namespace TrainIdle.Data
     {
         /// <summary>Units per art pixel of the UI kit. Everything on the page is a whole number of art pixels.</summary>
         public float ArtPixel { get; private set; }
-        /// <summary>The kit's TechPlate at its own size (88 × 46 art pixels), so it is never stretched.</summary>
+        /// <summary>The kit's TechPlate, widened in its plain middle (126 × 46 art pixels) so the longest model names fit.</summary>
         public float CellWidth { get; private set; }
         public float CellHeight { get; private set; }
         public float GapX { get; private set; }
@@ -33,12 +33,12 @@ namespace TrainIdle.Data
         public void SetArtPixel(float units)
         {
             ArtPixel = Mathf.Max(0.5f, units);
-            CellWidth = 88f * ArtPixel;
+            CellWidth = 126f * ArtPixel;
             CellHeight = 46f * ArtPixel;
             GapX = 8f * ArtPixel;
-            GapY = 16f * ArtPixel;
+            GapY = 18f * ArtPixel; // room for three lines under each other, see TechTreeLinks
             LabelWidth = LabelPixels(ArtPixel) * ArtPixel;
-            HeaderHeight = 20f * ArtPixel;
+            HeaderHeight = 24f * ArtPixel;
             EraHeaderHeight = 55f * ArtPixel;
             EraNameHeight = 22f * ArtPixel;
             Padding = 8f * ArtPixel;
@@ -154,7 +154,7 @@ namespace TrainIdle.Data
         }
 
         /// <summary>Tier label box at the left edge of a row.</summary>
-        public Rect TierLabelRect(int tier) => new Rect(4f, RowTop(tier), LabelWidth - GapX - 8f, CellHeight);
+        public Rect TierLabelRect(int tier) => new Rect(4f, RowTop(tier), LabelWidth - GapX * 0.5f - 6f, CellHeight);
 
         /// <summary>The cell under a point (for the designer's drag and drop). False outside the grid rows.</summary>
         public bool TryCellAt(Vector2 point, out int tier, out int column)
@@ -169,29 +169,6 @@ namespace TrainIdle.Data
                     return true;
                 }
             return false;
-        }
-
-        /// <summary>
-        /// Elbow connector from a parent box to a child box as axis-aligned segments: down from the parent, across, and
-        /// into the child: from above for a later tier, from below for a child on the parent's own row (its pipe would
-        /// otherwise run behind the child's box). Points are box-edge centers. The two kinds cross at different heights
-        /// (4 and 11 art pixels below the parent) so they don't lie on top of each other.
-        /// </summary>
-        public static List<Vector2> ConnectorPoints(Rect parent, Rect child, float artPixel = 2f)
-        {
-            bool below = child.yMin > parent.yMax;
-            Vector2 a = new Vector2(parent.center.x, parent.yMax);
-            Vector2 b = new Vector2(child.center.x, below ? child.yMin : child.yMax);
-            List<Vector2> pts = new List<Vector2> { a };
-            if (!below || Mathf.Abs(a.x - b.x) > 0.5f)
-            {
-                float gap = b.y - a.y;
-                float midY = !below ? Mathf.Max(a.y, b.y) + 4f * artPixel : a.y + (gap >= 15f * artPixel ? 11f * artPixel : gap * 0.5f);
-                pts.Add(new Vector2(a.x, midY));
-                pts.Add(new Vector2(b.x, midY));
-            }
-            pts.Add(b);
-            return pts;
         }
     }
 }

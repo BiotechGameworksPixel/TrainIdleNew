@@ -25,6 +25,23 @@ namespace TrainIdle.EditorTools
         [Tooltip("Answers travel events when glancing.")]
         public bool answersEvents = true;
         public int days = 7;
+        [Tooltip("Build paths in the order the points are spent (\"tour\", \"tour\", \"city\"...). Empty = never spends a point, and then Tier 4 stays closed.")]
+        public string[] build = { "freight", "freight", "freight", "freight", "freight" };
+
+        /// <summary>The builds that must all work: each path to the end, and pairs of three and two ranks.</summary>
+        public static readonly (string name, string[] build)[] Builds =
+        {
+            ("No build", new string[0]),
+            ("Freight Baron", new[] { "freight", "freight", "freight", "freight", "freight" }),
+            ("City Lines", new[] { "city", "city", "city", "city", "city" }),
+            ("Grand Tour", new[] { "tour", "tour", "tour", "tour", "tour" }),
+            ("Valley Builder", new[] { "valley", "valley", "valley", "valley", "valley" }),
+            ("Freight + Valley", new[] { "freight", "freight", "freight", "valley", "valley" }),
+            ("City + Tour", new[] { "city", "city", "city", "tour", "tour" }),
+            ("Tour + Valley", new[] { "tour", "tour", "tour", "valley", "valley" }),
+        };
+
+        public PlaytestProfile With(string title, string[] path) { name = $"{name}, {title}"; build = path; return this; }
 
         public static PlaytestProfile WidgetWorker => new PlaytestProfile();
         public static PlaytestProfile Engaged => new PlaytestProfile { name = "Engaged", liveHoursPerDay = 12f, checkInMinutes = 6f, firstHourCheckInMinutes = 1f };
@@ -60,9 +77,12 @@ namespace TrainIdle.EditorTools
             /// <summary>Open hours each tier should take, from its first locomotive to the next tier's (docs/ROADMAP.md).</summary>
             public static readonly double[] TierTargetHours = { 10d / 60d, 1d, 3d, 6d, 8d };
 
+            /// <summary>The last tier has no next locomotive: it ends with the last contract, The Golden Spike.</summary>
+            public const string LastTierEnd = "quest:golden_spike";
+
             /// <summary>Open seconds from the first locomotive of this tier to the first of the next; -1 when it wasn't finished.</summary>
             public double TierOpenSeconds(int tier) =>
-                FirstOpen.TryGetValue($"tier:{tier + 1}", out double to) && (tier == 0 || FirstOpen.ContainsKey($"tier:{tier}"))
+                FirstOpen.TryGetValue(tier >= TierTargetHours.Length - 1 ? LastTierEnd : $"tier:{tier + 1}", out double to) && (tier == 0 || FirstOpen.ContainsKey($"tier:{tier}"))
                     ? to - (tier == 0 ? 0d : FirstOpen[$"tier:{tier}"]) : -1d;
             /// <summary>Net money spent per category (research, lines, wagons, upgrades).</summary>
             public readonly Dictionary<string, double> Spent = new Dictionary<string, double>();
@@ -241,7 +261,7 @@ namespace TrainIdle.EditorTools
                     played += dt;
                     real += dt;
                     left -= dt;
-                    if (played - lastSnapshot >= 3600d * (played < 6 * 3600d ? 1d : 4d)) Snapshot();
+                    if (played - lastSnapshot >= 3600d * (played < 14 * 3600d ? 1d : 4d)) Snapshot();
                     WatchProgress();
                 }
             }
@@ -280,13 +300,14 @@ namespace TrainIdle.EditorTools
 
             private string Summary()
             {
+                string build = ctx.Tech.DescribeBuild();
                 double perMin = ctx.Fleet.Trains.Sum(t => ctx.Fleet.EstimateIncomePerMinute(t).ToDouble());
                 string lines = string.Join(", ", ctx.Fleet.Trains.Select(t =>
                 {
                     LocomotiveDef l = ctx.Fleet.GetLocomotive(t);
                     return $"{(l != null ? l.Id : "?")}L{t.locomotiveLevel}+{t.wagons.Count}w";
                 }));
-                return $"${ctx.Wallet.Money} (+${perMin:0}/min), lifetime ${ctx.Wallet.LifetimeEarned}, Manager Lv.{ctx.Manager.Level}, " +
+                return $"{(build.Length > 0 ? build + ": " : "")}${ctx.Wallet.Money} (+${perMin:0}/min), lifetime ${ctx.Wallet.LifetimeEarned}, Manager Lv.{ctx.Manager.Level}, " +
                        $"Welfare {HighestWelfare()}, lines {ctx.Fleet.Trains.Count}/{ctx.Fleet.MaxTrains} on {DifferentRoutes(ctx)} routes [{lines}], " +
                        $"steel {Mat("scrap_steel")} gears {Mat("brass_gears")} lumber {Mat("resin_lumber")}";
             }
@@ -302,7 +323,24 @@ namespace TrainIdle.EditorTools
             {
                 lastSnapshot = played;
                 string research = string.Join(", ", ctx.Tech.Active.Select(a => $"{a.id} {a.remaining / 60f:0}m"));
-                Report.Snapshots.Add($"- **{played / 3600d:0}h** {Summary()}; researching [{research}]");
+                Report.Snapshots.Add($"- **{played / 3600d:0}h** {Summary()}; researching [{research}]; next: {NextUp()}");
+            }
+
+            /// <summary>What the next top-priority research is waiting for (balance debugging).</summary>
+            private string NextUp()
+            {
+                List<string> found = new List<string>();
+                foreach (TechTreeDef tree in ctx.Tech.Trees)
+                    foreach (TechSlot s in tree.Slots)
+                    {
+                        if (s == null || Priority(s) != 0) continue;
+                        TechSlotState st = ctx.Tech.GetSlotState(tree, s);
+                        if (st == TechSlotState.Available)
+                            found.Add($"{s.id} costs ${new BigNumber(s.moneyCost)} + {string.Join(" ", s.materials.Where(m => m.resource != null).Select(m => $"{m.amount} {m.resource.Id}"))}");
+                        else if (st == TechSlotState.Locked && s.prerequisites.All(id => ctx.Tech.IsSlotResearched(id)))
+                            found.Add($"{s.id} needs {string.Join(" + ", s.requirements.Where(q => q != null && !ctx.Tech.IsRequirementMet(q)).Select(ctx.Tech.DescribeRequirement))}");
+                    }
+                return found.Count == 0 ? "nothing" : string.Join("; ", found);
             }
 
             // ---------------------------------------------------------------- Check-in
@@ -329,7 +367,9 @@ namespace TrainIdle.EditorTools
                     if (ctx.Fleet.AutoRepairUnlocked && !t.autoRepair) { ctx.Fleet.SetAutoRepair(t.id, true); actions++; }
                 }
 
+                actions += DoBuild();
                 actions += Track("research", DoResearch);
+                actions += Track("upgrades", DoWantedLevels);
                 actions += Track("stations", DoStations);
                 actions += Track("lines", DoNewLines);
                 foreach (TrainState t in ctx.Fleet.Trains.ToList())
@@ -354,6 +394,40 @@ namespace TrainIdle.EditorTools
 
             private int BestLocoTier() => ctx.Fleet.Trains.Select(t => ctx.Fleet.GetLocomotive(t)).Where(l => l != null && l.Set != null).Select(l => l.Set.Tier).DefaultIfEmpty(0).Max();
 
+            /// <summary>Spends free build points on the next rank of the planned paths.</summary>
+            private int DoBuild()
+            {
+                int n = 0;
+                while (ctx.Tech.FreeBuildPoints > 0 && ctx.Tech.SpentBuildPoints < p.build.Length)
+                {
+                    string path = p.build[ctx.Tech.SpentBuildPoints];
+                    if (!ctx.Tech.TryStartSlot($"build_{path}_{ctx.Tech.GetPathRank(path) + 1}", out string why)) { Report.Warnings.Add($"Build rank on {path}: {why}"); break; }
+                    n++;
+                }
+                return n;
+            }
+
+            private HashSet<string> buildChain;
+
+            /// <summary>The models this build's path ranks unlock, and every model that has to be researched before them.</summary>
+            private bool OfPath(TechSlot s)
+            {
+                if (buildChain == null)
+                {
+                    buildChain = new HashSet<string>();
+                    List<TechSlot> all = ctx.Tech.Trees.SelectMany(t => t.Slots).Where(x => x != null && x.kind != TechSlotKind.BuildRank).ToList();
+                    var open = new Queue<TechSlot>(all.Where(x => x.requirements.Any(r =>
+                        r != null && r.type == TechRequirementType.PathRank && p.build.Count(b => b == r.text) >= r.intValue)));
+                    while (open.Count > 0)
+                    {
+                        TechSlot next = open.Dequeue();
+                        if (!buildChain.Add(next.id)) continue;
+                        foreach (TechSlot before in all.Where(x => next.prerequisites.Contains(x.id))) open.Enqueue(before);
+                    }
+                }
+                return buildChain.Contains(s.id);
+            }
+
             /// <summary>Lower = sooner. Locomotive "standard" line and slot/line milestones first, then wagons we can use, then upgrades.</summary>
             private int Priority(TechSlot s)
             {
@@ -363,7 +437,7 @@ namespace TrainIdle.EditorTools
                     // The standard line drives the tiers; a tier without a standard model (Electric) counts its first locomotives.
                     int tier = l.Set != null ? l.Set.Tier : 0;
                     bool tierHasStandard = ctx.Definitions.All<LocomotiveDef>().Any(x => x.Role == LocomotiveRole.Standard && x.Set != null && x.Set.Tier == tier);
-                    return l.Role == LocomotiveRole.Standard || (!tierHasStandard && tier > BestLocoTier()) ? 0 : 3;
+                    return l.Role == LocomotiveRole.Standard || (!tierHasStandard && tier > BestLocoTier()) ? 0 : OfPath(s) ? 1 : 3;
                 }
                 if (s.item is WagonDef w) return w.Set != null && w.Set.Tier <= BestLocoTier() + 1 ? 1 : 4;
                 return 5;
@@ -374,16 +448,16 @@ namespace TrainIdle.EditorTools
                 int n = 0;
                 for (int guard = 0; guard < 8 && ctx.Tech.FreeResearchSlots > 0; guard++)
                 {
-                    var options = new List<(int prio, double cost, Func<bool> start, string label)>();
+                    var options = new List<(int prio, double cost, Func<bool> start, IReadOnlyList<ResourceAmount> mats)>();
                     foreach (TechTreeDef tree in ctx.Tech.Trees)
                         foreach (TechSlot s in tree.Slots)
                         {
-                            if (s == null) continue;
+                            if (s == null || s.kind == TechSlotKind.BuildRank) continue; // DoBuild spends the points
                             TechSlotState st = ctx.Tech.GetSlotState(tree, s);
                             if (st == TechSlotState.Available)
                             {
                                 TechSlot slot = s;
-                                options.Add((Priority(s), s.moneyCost, () => ctx.Tech.TryStartSlot(slot.id, out _), s.id));
+                                options.Add((Priority(s), s.moneyCost, () => ctx.Tech.TryStartSlot(slot.id, out _), s.materials));
                             }
                             else if (st == TechSlotState.Researched)
                             {
@@ -391,7 +465,7 @@ namespace TrainIdle.EditorTools
                                 {
                                     if (u == null || ctx.Tech.GetUpgradeLockReason(s, u) != null) continue;
                                     TechUpgrade up = u;
-                                    options.Add((2, ctx.Tech.GetUpgradeMoneyCost(u).ToDouble(), () => ctx.Tech.TryStartUpgrade(up.id, out _), u.id));
+                                    options.Add((2, ctx.Tech.GetUpgradeMoneyCost(u).ToDouble(), () => ctx.Tech.TryStartUpgrade(up.id, out _), u.materials));
                                 }
                             }
                         }
@@ -399,10 +473,11 @@ namespace TrainIdle.EditorTools
 
                     bool started = false;
                     double money = ctx.Wallet.Money.ToDouble();
+                    double goal = SavingsGoal();
                     foreach (var o in options.OrderBy(o => o.prio).ThenBy(o => o.cost))
                     {
-                        // Save up for a top-priority item that is within reach instead of starting a minor one.
-                        if (o.prio > 0 && options.Any(x => x.prio == 0 && x.cost > money && x.cost <= money * 4d)) break;
+                        // While saving up for something big, only small projects run on the side.
+                        if (o.prio > 0 && ((goal > 0d && o.cost > goal * 0.1d && money - o.cost < goal) || !CanSpare(o.mats))) continue;
                         if (o.start()) { started = true; n++; break; }
                     }
                     if (!started) return n;
@@ -441,34 +516,90 @@ namespace TrainIdle.EditorTools
                 return 0;
             }
 
-            /// <summary>At the line limit: put the best affordable locomotive in front of the weakest line.</summary>
+            /// <summary>
+            /// At the line limit: the swap that adds the most income, with the wagons that would be bought for it. Nobody
+            /// swaps for a locomotive that earns less than the old one.
+            /// </summary>
             private int DoReplaceLocomotive()
             {
-                TrainState weakest = null;
-                double weakestIncome = double.MaxValue;
+                TrainState line = null;
+                LocomotiveDef best = null;
+                double bestGain = 0d;
+                int level = 0;
+                SavingsGoal();
+                int newestTier = ctx.Definitions.All<LocomotiveDef>().Where(l => ctx.Tech.IsItemUnlocked(l)).Select(TierOf).DefaultIfEmpty(0).Max();
                 foreach (TrainState t in ctx.Fleet.Trains)
                 {
-                    double inc = ctx.Fleet.EstimateIncomePerMinute(t).ToDouble();
-                    if (inc < weakestIncome) { weakestIncome = inc; weakest = t; }
+                    if (!FleetManager.HasLine(t)) continue;
+                    double now = ctx.Fleet.EstimateIncomePerMinute(t).ToDouble();
+                    int tier = TierOf(ctx.Fleet.GetLocomotive(t));
+                    foreach (LocomotiveDef l in ctx.Definitions.All<LocomotiveDef>())
+                    {
+                        bool sidestep = p.build.Length > 0 && TierOf(l) == tier && l.Id != t.locomotiveId; // a build swaps to its own type
+                        if ((TierOf(l) <= tier && !sidestep) || ctx.Fleet.GetReplaceLocomotiveBlockReason(t, l) != null || !ctx.Fleet.CanAffordLocomotive(l, out _)) continue;
+                        if (TierOf(l) < newestTier && !CanSpare(l.CraftMaterials)) continue; // an older model isn't worth the materials the next tier needs
+                        TrainState plan = WithNewWagons(ctx.Fleet.SketchWithLocomotive(t, l), l);
+                        double gain = Income(plan) - now;
+                        if (sidestep && gain < now * 0.15d) continue;
+                        if (gain > bestGain) { bestGain = gain; best = l; line = t; level = plan.locomotiveLevel; }
+                    }
                 }
-                if (weakest == null) return 0;
-                // The oldest line gets the newest locomotive a player can build (tier first, standard role preferred).
-                weakest = ctx.Fleet.Trains.OrderBy(t => { LocomotiveDef l0 = ctx.Fleet.GetLocomotive(t); return l0 != null && l0.Set != null ? l0.Set.Tier : 0; })
-                    .ThenBy(t => ctx.Fleet.EstimateIncomePerMinute(t).ToDouble()).First();
-                LocomotiveDef current = ctx.Fleet.GetLocomotive(weakest);
-                int currentTier = current != null && current.Set != null ? current.Set.Tier : 0;
-                LocomotiveDef best = ctx.Definitions.All<LocomotiveDef>()
-                    .Where(l => (l.Set != null ? l.Set.Tier : 0) > currentTier && ctx.Fleet.GetReplaceLocomotiveBlockReason(weakest, l) == null)
-                    .OrderByDescending(l => l.Set != null ? l.Set.Tier : 0).ThenBy(l => l.Role == LocomotiveRole.Standard ? 0 : 1)
-                    .FirstOrDefault();
-                if (best != null && !ctx.Fleet.CanAffordLocomotive(best, out _)) best = null;
                 if (best == null) return 0;
-                if (!ctx.Fleet.TryReplaceLocomotive(weakest.id, best, out _)) return 0;
-                Mark($"swap:{weakest.id}:{best.Id}", $"Swapped {current?.DisplayName} → {best.DisplayName} on {weakest.name}");
+                LocomotiveDef old = ctx.Fleet.GetLocomotive(line);
+                if (!ctx.Fleet.TryReplaceLocomotive(line.id, best, out _)) return 0;
+                Mark($"swap:{line.id}:{best.Id}", $"Swapped {old?.DisplayName} → {best.DisplayName} on {line.name}");
                 Mark($"loco:{best.Id}", $"First {best.DisplayName} built");
-                DoWagons(weakest);
+                DoWagons(line);
+                while (line.locomotiveLevel < level && ctx.Fleet.TryUpgradeLocomotive(line.id, out _)) { } // the levels the swap was judged with
                 return 1;
             }
+
+            /// <summary>The train with every free slot filled, every wagon replaced that a new Lv.0 one beats, and the locomotive levels the rest of the money and materials buy.</summary>
+            private TrainState WithNewWagons(TrainState sketch, LocomotiveDef loco)
+            {
+                RouteData line = FleetManager.LineOf(sketch);
+                TrainState p1 = Probe(sketch, line, sketch.wagons);
+                double left = ctx.Wallet.Money.ToDouble() - loco.CraftMoney;
+                List<WagonDef> models = ctx.Definitions.All<WagonDef>().Where(w => w.Category != WagonCategory.Special && ctx.Tech.IsItemUnlocked(w) &&
+                    loco.CanPull(w) && (w.Set != null ? w.Set.Tier : 0) <= TierOf(loco) && (w.Set != null ? w.Set.Tier : 0) >= TierOf(loco) - 1).ToList();
+                double best = Income(p1);
+                for (int i = 0; i < 12; i++)
+                {
+                    TrainStats stats = ctx.Fleet.GetStats(p1);
+                    List<WagonDef> defs = ctx.Fleet.GetWagonDefs(p1);
+                    bool free = i >= p1.wagons.Count;
+                    if (free && p1.wagons.Count >= stats.WagonSlots) break;
+                    WagonState pick = null;
+                    foreach (WagonDef w in models)
+                    {
+                        if (w.CraftMoney > left) continue;
+                        if (free && defs.Count(d => d != null && d.Category == w.Category) >= (w.Category == WagonCategory.Passenger ? stats.PassengerSlots : stats.CargoSlots)) continue;
+                        if (!free && (defs[i] == null || defs[i].Category != w.Category)) continue;
+                        WagonState fresh = new WagonState { defId = w.Id };
+                        List<WagonState> trial = new List<WagonState>(p1.wagons);
+                        if (free) trial.Add(fresh); else trial[i] = fresh;
+                        double income = Income(Probe(p1, line, trial));
+                        if (income > best) { best = income; pick = fresh; }
+                    }
+                    if (pick == null) { if (free) break; continue; }
+                    if (free) p1.wagons.Add(pick); else p1.wagons[i] = pick;
+                    left -= models.First(w => w.Id == pick.defId).CraftMoney;
+                }
+                UpgradeCostCurve curve = loco.UpgradeCost;
+                Dictionary<string, long> used = loco.CraftMaterials.Where(m => m.resource != null).GroupBy(m => m.resource.Id).ToDictionary(g => g.Key, g => g.Sum(m => m.amount));
+                while (p1.locomotiveLevel < ctx.Fleet.GetLocomotiveMaxLevel(p1))
+                {
+                    int lv = p1.locomotiveLevel;
+                    left -= curve.MoneyCostAt(lv).ToDouble();
+                    foreach (ResourceAmount m in curve.materials)
+                        if (m.resource != null) used[m.resource.Id] = (used.TryGetValue(m.resource.Id, out long u) ? u : 0L) + curve.MaterialCostAt(m, lv);
+                    if (left < 0d || used.Any(u => ctx.Inventory.GetAmount(u.Key) < u.Value)) break;
+                    p1.locomotiveLevel++;
+                }
+                return p1;
+            }
+
+            private static int TierOf(LocomotiveDef l) => l != null && l.Set != null ? l.Set.Tier : 0;
 
             private TrainState Probe(TrainState t, RouteData route, IEnumerable<WagonState> wagons)
             {
@@ -491,8 +622,14 @@ namespace TrainIdle.EditorTools
 
             private double Income(TrainState probe) => ctx.Fleet.EstimateIncomePerMinute(probe).ToDouble();
 
+            /// <summary>When each line was last planned, and with what train: nobody replans every line at every glance.</summary>
+            private readonly Dictionary<int, (string train, double at)> planned = new Dictionary<int, (string, double)>();
+
             private int DoRoute(TrainState t, bool force = false)
             {
+                string key = $"{t.locomotiveId} {t.wagons.Count} {ctx.Network.Tracks.Count(ctx.Access.IsTrackUnlocked)}";
+                if (!force && planned.TryGetValue(t.id, out var plan) && plan.train == key && played - plan.at < 3600d) return 0;
+                planned[t.id] = (key, played);
                 // A brand-new line has no wagons yet: judge routes as if it had the starter pair.
                 IEnumerable<WagonState> probeWagons = t.wagons.Count > 0 ? (IEnumerable<WagonState>)t.wagons
                     : ctx.Balance.starterWagons.Where(w => w != null).Select(w => new WagonState { defId = w.Id }).ToList();
@@ -562,19 +699,20 @@ namespace TrainIdle.EditorTools
                 if (!FleetManager.HasLine(t)) return 0;
                 RouteData line = FleetManager.LineOf(t);
                 List<WagonDef> all = ctx.Definitions.All<WagonDef>().ToList();
+                double goal = SavingsGoal();
                 for (int guard = 0; guard < 12; guard++)
                 {
                     TrainStats stats = ctx.Fleet.GetStats(t);
                     double baseInc = Income(Probe(t, line, t.wagons));
                     WagonDef bestDef = null;
                     double bestGain = 0d;
-                    int sellIndex = -1;
+                    int sellIndex = -1, swapLevel = 0;
 
                     bool free = t.wagons.Count < stats.WagonSlots;
                     foreach (WagonDef w in all)
                     {
                         if (!ctx.Tech.IsItemUnlocked(w) || w.Category == WagonCategory.Special) continue;
-                        if (!ctx.Wallet.CanAfford(new BigNumber(w.CraftMoney)) || !ctx.Inventory.CanAffordMaterials(w.CraftMaterials, out _)) continue;
+                        if (!ctx.Wallet.CanAfford(new BigNumber(w.CraftMoney)) || !ctx.Inventory.CanAffordMaterials(w.CraftMaterials, out _) || (t.wagons.Count >= 2 && !CanSpare(w.CraftMaterials))) continue;
                         if (free)
                         {
                             if (ctx.Fleet.GetWagonAttachBlockReason(t, w) != null) continue;
@@ -590,13 +728,17 @@ namespace TrainIdle.EditorTools
                                 WagonDef old = ctx.Fleet.GetWagonDefs(t)[i];
                                 if (old == null || old.Category != w.Category || old.Id == w.Id) continue;
                                 LocomotiveDef lc = ctx.Fleet.GetLocomotive(t);
-                                if (lc == null || !lc.CanPullKind(w.Kind) || (w.Set != null && lc.Set != null && w.Set.Tier > lc.Set.Tier)) continue;
-                                var ws = t.wagons.Where((_, k) => k != i).Concat(new[] { new WagonState { defId = w.Id } });
-                                double gain = Income(Probe(t, line, ws)) - baseInc;
-                                if (gain > bestGain && gain > baseInc * 0.08d && w.CraftMoney < ctx.Wallet.Money.ToDouble() * 0.6d)
+                                if (lc == null || !lc.CanPull(w) || (w.Set != null && lc.Set != null && w.Set.Tier > lc.Set.Tier)) continue;
+                                // A new model starts at Lv.0 and the old one is levelled, so it is judged with the levels bought right after it.
+                                double price = w.CraftMoney - ctx.Fleet.GetWagonSellRefund(old).ToDouble();
+                                double most = ctx.Wallet.Money.ToDouble() * 0.6d;
+                                for (int lv = 0; lv <= ctx.Fleet.GetWagonMaxLevel(w) && price <= most; price += w.UpgradeCost.MoneyCostAt(lv).ToDouble(), lv++)
                                 {
-                                    // Kind / tier checks: temporarily remove and test.
-                                    bestGain = gain; bestDef = w; sellIndex = i;
+                                    var ws = t.wagons.Where((_, k) => k != i).Concat(new[] { new WagonState { defId = w.Id, level = lv } });
+                                    double gain = Income(Probe(t, line, ws)) - baseInc;
+                                    // Worth it: earned back within an hour and a half, or before the next big purchase.
+                                    if (gain <= baseInc * 0.03d || (price > gain * 90d && !Sooner(goal, price, gain))) continue;
+                                    if (gain > bestGain) { bestGain = gain; bestDef = w; sellIndex = i; swapLevel = lv; }
                                 }
                             }
                         }
@@ -615,6 +757,8 @@ namespace TrainIdle.EditorTools
                         Mark($"wagonswap:{bestDef.Id}", $"Swapped in {bestDef.DisplayName}");
                     }
                     else if (!ctx.Fleet.TryBuyWagon(t.id, bestDef, out _)) break;
+                    for (int i = 0; i < swapLevel && sellIndex >= 0; i++)
+                        if (!ctx.Fleet.TryUpgradeWagon(t.id, t.wagons.Count - 1, out _)) break;
                     Mark($"wagon:{bestDef.Id}", $"First {bestDef.DisplayName} bought");
                     n++;
                 }
@@ -623,57 +767,144 @@ namespace TrainIdle.EditorTools
 
             // ---------------------------------------------------------------- Upgrades
 
+            /// <summary>
+            /// Buys the upgrade that pays for itself soonest, but only while that also brings the next big purchase closer:
+            /// saving up plus the higher income must not take longer than just saving up. Levels that the next research
+            /// asks for ("Red Tank Engine at its cap") come first.
+            /// </summary>
             private int DoUpgrades()
             {
-                int n = 0;
+                int n = DoWantedLevels();
+                TrainState wanted = LineToLevel();
                 double goal = SavingsGoal();
+                if (wanted != null) goal = ctx.Fleet.GetLocomotiveUpgradeCost(wanted).ToDouble();
+                List<(int train, int part, double cost, double gain)> options = new List<(int, int, double, double)>();
+                foreach (TrainState t in ctx.Fleet.Trains) AddUpgradeOptions(options, t);
+                HashSet<(int, int)> cannot = new HashSet<(int, int)>();
                 for (int guard = 0; guard < 200; guard++)
                 {
-                    var options = new List<(double cost, Func<bool> act)>();
-                    foreach (TrainState t in ctx.Fleet.Trains)
-                    {
-                        TrainState train = t;
-                        if (t.locomotiveLevel < ctx.Fleet.GetLocomotiveMaxLevel(t))
-                            options.Add((ctx.Fleet.GetLocomotiveUpgradeCost(t).ToDouble(), () => ctx.Fleet.TryUpgradeLocomotive(train.id, out _)));
-                        List<WagonDef> defs = ctx.Fleet.GetWagonDefs(t);
-                        for (int i = 0; i < t.wagons.Count; i++)
-                        {
-                            int idx = i;
-                            if (defs[i] != null && t.wagons[i].level < ctx.Fleet.GetWagonMaxLevel(defs[i]))
-                                options.Add((ctx.Fleet.GetWagonUpgradeCost(t, i).ToDouble(), () => ctx.Fleet.TryUpgradeWagon(train.id, idx, out _)));
-                        }
-                    }
-                    bool done = false;
                     double money = ctx.Wallet.Money.ToDouble();
-                    foreach (var o in options.OrderBy(o => o.cost))
-                    {
-                        if (goal > 0d && money - o.cost < goal * 0.5d) break; // keep saving for research / the next line
-                        if (o.act()) { n++; done = true; break; }
-                    }
-                    if (!done) break;
+                    var next = options.Where(o => o.gain > 0d && o.cost <= money && !cannot.Contains((o.train, o.part))).OrderBy(o => o.cost / o.gain).FirstOrDefault();
+                    if (next.gain <= 0d) break;
+                    if (!Sooner(goal, next.cost, next.gain)) break;
+                    TrainState on = ctx.Fleet.GetTrain(next.train);
+                    UpgradeCostCurve curve = next.part < 0 ? ctx.Fleet.GetLocomotive(on).UpgradeCost : ctx.Fleet.GetWagonDefs(on)[next.part].UpgradeCost;
+                    int level = next.part < 0 ? on.locomotiveLevel : on.wagons[next.part].level;
+                    bool ok = !CanSpare(curve.materials, level, curve) ? false : next.part < 0 ? ctx.Fleet.TryUpgradeLocomotive(next.train, out _) : ctx.Fleet.TryUpgradeWagon(next.train, next.part, out _);
+                    if (!ok) { cannot.Add((next.train, next.part)); continue; } // no materials
+                    n++;
+                    options.RemoveAll(o => o.train == next.train);
+                    AddUpgradeOptions(options, ctx.Fleet.GetTrain(next.train));
                 }
                 return n;
+            }
+
+            /// <summary>Is the savings goal reached no later when this is bought first?</summary>
+            private bool Sooner(double goal, double cost, double gainPerMinute)
+            {
+                if (goal <= 0d) return true;
+                double money = ctx.Wallet.Money.ToDouble(), income = Math.Max(1e-6, ctx.Fleet.Trains.Sum(t => Income(t)));
+                return Math.Max(0d, goal - money + cost) / (income + gainPerMinute) <= Math.Max(0d, goal - money) / income + 1e-9;
+            }
+
+            private void AddUpgradeOptions(List<(int train, int part, double cost, double gain)> options, TrainState t)
+            {
+                if (!FleetManager.HasLine(t)) return;
+                RouteData line = FleetManager.LineOf(t);
+                double now = Income(Probe(t, line, t.wagons));
+                if (t.locomotiveLevel < ctx.Fleet.GetLocomotiveMaxLevel(t))
+                {
+                    TrainState p1 = Probe(t, line, t.wagons);
+                    p1.locomotiveLevel++;
+                    options.Add((t.id, -1, ctx.Fleet.GetLocomotiveUpgradeCost(t).ToDouble(), Income(p1) - now));
+                }
+                List<WagonDef> defs = ctx.Fleet.GetWagonDefs(t);
+                for (int i = 0; i < t.wagons.Count; i++)
+                {
+                    if (defs[i] == null || t.wagons[i].level >= ctx.Fleet.GetWagonMaxLevel(defs[i])) continue;
+                    TrainState p1 = Probe(t, line, t.wagons);
+                    p1.wagons[i].level++;
+                    options.Add((t.id, i, ctx.Fleet.GetWagonUpgradeCost(t, i).ToDouble(), Income(p1) - now));
+                }
+            }
+
+            private int DoWantedLevels()
+            {
+                int n = 0;
+                TrainState wanted = LineToLevel();
+                while (wanted != null && ctx.Fleet.TryUpgradeLocomotive(wanted.id, out _)) { n++; wanted = LineToLevel(); }
+                return n;
+            }
+
+            /// <summary>The line whose locomotive the next top-priority research wants at a higher level, or null.</summary>
+            private TrainState LineToLevel()
+            {
+                foreach (TechTreeDef tree in ctx.Tech.Trees)
+                    foreach (TechSlot s in tree.Slots)
+                    {
+                        if (s == null || Priority(s) != 0 || ctx.Tech.GetSlotState(tree, s) != TechSlotState.Locked) continue;
+                        if (s.prerequisites.Any(id => !ctx.Tech.IsSlotResearched(id))) continue;
+                        TechRequirement r = s.requirements.FirstOrDefault(x => x != null && !ctx.Tech.IsRequirementMet(x));
+                        if (r == null || r.type != TechRequirementType.ModelAtLevel) continue;
+                        return ctx.Fleet.Trains.Where(t => r.model != null && t.locomotiveId == r.model.Id).OrderByDescending(t => t.locomotiveLevel).FirstOrDefault();
+                    }
+                return null;
+            }
+
+            /// <summary>Materials for the next top-priority research and the next big purchase (see SavingsGoal): nobody spends the last gears they are waiting for.</summary>
+            private List<ResourceAmount> reserved = new List<ResourceAmount>();
+
+            /// <summary>Raises what is kept of each material to at least this much.</summary>
+            private void Reserve(IReadOnlyList<ResourceAmount> mats)
+            {
+                foreach (ResourceAmount m in mats)
+                {
+                    if (m.resource == null || reserved.Any(x => x.resource == m.resource && x.amount >= m.amount)) continue;
+                    reserved.RemoveAll(x => x.resource == m.resource);
+                    reserved.Add(m);
+                }
+            }
+
+            private bool CanSpare(IReadOnlyList<ResourceAmount> cost, int level = -1, UpgradeCostCurve curve = null)
+            {
+                foreach (ResourceAmount c in cost)
+                {
+                    if (c.resource == null) continue;
+                    long amount = curve != null ? curve.MaterialCostAt(c, level) : c.amount;
+                    if (amount <= 0) continue;
+                    long keep = reserved.Where(x => x.resource == c.resource).Sum(x => x.amount);
+                    if (keep > 0 && ctx.Inventory.GetAmount(c.resource.Id) - amount < keep) return false;
+                }
+                return true;
             }
 
             /// <summary>Money a sensible player keeps for the next top-priority research or locomotive.</summary>
             private double SavingsGoal()
             {
-                double money = ctx.Wallet.Money.ToDouble();
-                List<double> goals = new List<double>();
+                double goal = 0d;
+                reserved = new List<ResourceAmount>();
+                void Consider(double money, IReadOnlyList<ResourceAmount> mats)
+                {
+                    if (money <= 0d || (goal > 0d && money >= goal)) return;
+                    goal = money;
+                    Reserve(mats);
+                }
                 if (ctx.Tech.FreeResearchSlots > 0)
                     foreach (TechTreeDef tree in ctx.Tech.Trees)
                         foreach (TechSlot s in tree.Slots)
                             if (s != null && Priority(s) == 0 && ctx.Tech.GetSlotState(tree, s) == TechSlotState.Available)
-                                goals.Add(s.moneyCost);
+                            {
+                                Consider(s.moneyCost, s.materials);
+                                Reserve(s.materials);
+                            }
                 // Next line, or (at the line limit) the newest standard locomotive for an older line.
-                int lowestTier = ctx.Fleet.Trains.Select(t => ctx.Fleet.GetLocomotive(t)).Where(l => l != null).Select(l => l.Set != null ? l.Set.Tier : 0).DefaultIfEmpty(0).Min();
+                int lowestTier = ctx.Fleet.Trains.Select(t => TierOf(ctx.Fleet.GetLocomotive(t))).DefaultIfEmpty(0).Min();
                 bool atCap = ctx.Fleet.Trains.Count >= ctx.Fleet.MaxTrains;
                 LocomotiveDef newest = ctx.Definitions.All<LocomotiveDef>()
                     .Where(l => ctx.Tech.IsItemUnlocked(l) && (l.CraftMinWelfare <= 0 || HighestWelfare() >= l.CraftMinWelfare))
-                    .OrderByDescending(l => l.Set != null ? l.Set.Tier : 0).ThenBy(l => l.Role == LocomotiveRole.Standard ? 0 : 1).FirstOrDefault();
-                if (newest != null && (!atCap || (newest.Set != null ? newest.Set.Tier : 0) > lowestTier)) goals.Add(newest.CraftMoney);
-                double goal = goals.Where(g => g > 0d).DefaultIfEmpty(0d).Min();
-                return goal > money * 6d ? 0d : goal;
+                    .OrderByDescending(TierOf).ThenBy(l => l.Role == LocomotiveRole.Standard ? 0 : 1).FirstOrDefault();
+                if (newest != null && (!atCap || TierOf(newest) > lowestTier)) Consider(newest.CraftMoney, newest.CraftMaterials);
+                return goal;
             }
         }
     }

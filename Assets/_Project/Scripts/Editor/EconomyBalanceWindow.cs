@@ -219,11 +219,11 @@ namespace TrainIdle.EditorTools
                 TrainStats stats = TrainStats.Calculate(loco, lv, wagons, states, bal);
                 // Same formulas as the game: there and back on this track, with a rest at both ends.
                 FleetManager evaluator = new FleetManager(null, bal, null, new Wallet());
-                TravelProfile profile = evaluator.MakeProfile(track.Length, stats.MaxSpeed, stats.Acceleration);
+                TravelProfile profile = evaluator.MakeProfile(track.Length, stats.MaxSpeed * loco.LegSpeed(track.Length), stats.Acceleration);
                 double arrivesAt = Mathf.Max(stats.ConditionFloor, 1f - (float)(track.Length * evaluator.GetBaseWearPerUnit(stats)));
                 double fullRest = evaluator.GetRestSeconds(stats, arrivesAt, false);
                 double rest = autoRepairToggle.value ? evaluator.GetRestSeconds(stats, arrivesAt, true) : fullRest;
-                double legCycleTime = profile.TotalTime + System.Math.Max(bal.dockSeconds, rest);
+                double legCycleTime = profile.TotalTime + System.Math.Max(evaluator.GetStopSeconds(stats), rest);
 
                 double legPayout = evaluator.CalculateTripIncome(stats, track.Length, track.StationB, track.Scenic).ToDouble();
                 double tripsPerMin = legCycleTime > 1e-6 ? 60d / legCycleTime : 0d;

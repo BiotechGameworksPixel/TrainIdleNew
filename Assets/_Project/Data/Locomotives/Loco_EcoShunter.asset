@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.LocomotiveDef
   id: eco_shunter
   displayName: Eco Shunter
-  description: 'Tier 3 self-sustaining: barely wears.'
+  description: 'Tier 3 self-sustaining: barely wears, so it hardly rests even on
+    long lines. Carries less cargo.'
   icon: {fileID: 21300000, guid: 288b629e598c25b4ab8b938216a34ac3, type: 3}
   set: {fileID: 11400000, guid: 892e3b2dc82d5264e8c3d579c4d3c8d6, type: 2}
   role: 5
@@ -29,6 +30,7 @@ MonoBehaviour:
     raisePx: 0
     joinOffsetPx: 0
   smokePointPx: {x: -1, y: -1}
+  lampPointPx: {x: -1, y: -1}
   shakeAmount: 0.5
   customVibration: 0
   vibration:
@@ -63,31 +65,41 @@ MonoBehaviour:
   visualTint: {r: 0.6, g: 0.86, b: 0.62, a: 1}
   smokeEmitterOffset: {x: 96, y: 76}
   couplerGap: 10
-  baseSpeed: 21
-  acceleration: 13
-  wagonSlots: 5
+  hornSound: {fileID: 0}
+  baseSpeed: 29
+  acceleration: 15
+  shortLegSpeed: 1
+  longLegSpeed: 1
+  shortAndLongLeg: {x: 5000, y: 8000}
+  stopTime: 0
+  shortWagonCapacity: 1
+  wagonSlots: 8
   allowedWagonKinds: 
-  passengerSlots: 3
-  cargoSlots: 2
+  passengerSlots: 5
+  cargoSlots: 3
   requiredRailLevel: 0
   supportedBiomes: 1
-  craftMoney: 2700000
+  craftMoney: 1350000
   craftMaterials:
   - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-    amount: 35
+    amount: 30
   - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-    amount: 21
+    amount: 18
   craftMinWelfare: 3
   levelCapOverride: 0
   upgradeCost:
-    baseMoney: 540000
+    baseMoney: 67500
     growth: 1.28
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 14
-    materialGrowth: 1.3
+      amount: 3
+    materialGrowth: 1.12
     materialsFromLevel: 3
   maintenanceRate: 0.4
   conditionFloor: 0.55
-  restMinutes: 10.5
-  modifiers: []
+  restMinutes: 9
+  modifiers:
+  - stat: 5
+    op: 1
+    value: 0.8
+    appliesToResource: {fileID: 0}

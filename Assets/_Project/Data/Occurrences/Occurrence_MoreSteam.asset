@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73db935c0a083644a9e84779074730e8, type: 3}
+  m_Name: Occurrence_MoreSteam
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
+  id: more_steam
+  displayName: More steam!
+  description: The drivers found out how far the pressure needle can go. The mechanics
+    have gone rather pale. What now?
+  icon: {fileID: -1545192193, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
+  kind: 0
+  weight: 1
+  fromManagerLevel: 3
+  fromLines: 0
+  needsWagons: 
+  choices:
+  - label: Let the needle climb
+    result: Whoosh! Something small fell off. Probably fine.
+    minutes: 30
+    effects:
+    - stat: 0
+      op: 1
+      value: 1.12
+      roles: 
+      kinds: 
+    - stat: 9
+      op: 1
+      value: 1.4
+      roles: 
+      kinds: 
+    moneyMinutes: 0
+    materialMinutes: 0
+    condition: 0
+  - label: Listen to the mechanics
+    result: Calm engines, calm mechanics.
+    minutes: 40
+    effects:
+    - stat: 9
+      op: 1
+      value: 0.6
+      roles: 
+      kinds: 
+    - stat: 0
+      op: 1
+      value: 0.96
+      roles: 
+      kinds: 
+    moneyMinutes: 0
+    materialMinutes: 0
+    condition: 0

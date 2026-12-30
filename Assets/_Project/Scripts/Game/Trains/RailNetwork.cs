@@ -16,10 +16,77 @@ namespace TrainIdle.Game
     [Serializable]
     public class RouteData
     {
+        /// <summary>Every station along the way, also the ones the train only passes through.</summary>
         public List<string> stops = new List<string>();
+        /// <summary>True = passes through without stopping, station by station. Shorter than the stops (older saves): it stops at the rest.</summary>
+        public List<bool> pass = new List<bool>();
         public RouteMode mode;
 
-        public RouteData Clone() => new RouteData { stops = new List<string>(stops), mode = mode };
+        public RouteData Clone() => new RouteData
+        {
+            stops = new List<string>(stops), pass = pass != null ? new List<bool>(pass) : new List<bool>(), mode = mode
+        };
+
+        /// <summary>The train drives through this station. Never at the first one, nor at the far end of a ping-pong line.</summary>
+        public bool Passes(int index) =>
+            pass != null && index > 0 && index < pass.Count && index < stops.Count && pass[index] && !(mode == RouteMode.PingPong && index == stops.Count - 1);
+
+        public void SetPass(int index, bool passes)
+        {
+            if (pass == null) pass = new List<bool>();
+            while (pass.Count <= index) pass.Add(false);
+            pass[index] = passes;
+        }
+
+        public void Add(string stationId, bool passes = false)
+        {
+            stops.Add(stationId);
+            SetPass(stops.Count - 1, passes);
+        }
+
+        public void RemoveRange(int index, int count)
+        {
+            if (pass != null && index < pass.Count) pass.RemoveRange(index, Math.Min(count, pass.Count - index));
+            stops.RemoveRange(index, count);
+        }
+
+        /// <summary>How many entries the train stops at.</summary>
+        public int StopCount
+        {
+            get
+            {
+                int n = 0;
+                for (int i = 0; i < stops.Count; i++) if (!Passes(i)) n++;
+                return n;
+            }
+        }
+
+        /// <summary>The different stations the train stops at.</summary>
+        public HashSet<string> StationsServed()
+        {
+            HashSet<string> served = new HashSet<string>();
+            for (int i = 0; i < stops.Count; i++) if (!Passes(i)) served.Add(stops[i]);
+            return served;
+        }
+
+        /// <summary>The next entry on the way from one entry to another.</summary>
+        public int Towards(int at, int to) => mode == RouteMode.Loop ? (at + 1) % stops.Count : at + Math.Sign(to - at);
+    }
+
+    /// <summary>The way from one stop to the next: one track, or several when the train passes through stations.</summary>
+    public readonly struct RailLeg
+    {
+        public readonly bool Exists;
+        public readonly float Length;
+        /// <summary>Share of it on scenic tracks, 0..1.</summary>
+        public readonly float Scenic;
+
+        public RailLeg(float length, float scenic)
+        {
+            Exists = true;
+            Length = length;
+            Scenic = scenic;
+        }
     }
 
     /// <summary>Stations and tracks of the world, looked up by stable ids.</summary>
@@ -89,15 +156,68 @@ namespace TrainIdle.Game
                 }
             }
 
+            return ValidatePassing(route, out error);
+        }
+
+        /// <summary>A train needs two stops, can't turn round where it doesn't stop, and every trip leads to another station.</summary>
+        private bool ValidatePassing(RouteData route, out string error)
+        {
+            error = null;
+            int count = route.stops.Count;
+            if (route.StopCount < 2) { error = "The train has to stop at 2 stations at least."; return false; }
+            for (int i = 1; i < count; i++)
+                if (route.Passes(i) && route.stops[i - 1] == route.stops[(i + 1) % count])
+                {
+                    error = $"The train turns round at {Name(route.stops[i])}, so it has to stop there.";
+                    return false;
+                }
+            string last = route.stops[0];
+            for (int i = 1; i <= count; i++)
+            {
+                if (i == count && route.mode != RouteMode.Loop) break;
+                if (i < count && route.Passes(i)) continue;
+                string stop = route.stops[i % count];
+                if (stop == last) { error = $"The train would come back to {Name(stop)} without a stop on the way."; return false; }
+                last = stop;
+            }
             return true;
         }
 
-        /// <summary>Index of the stop after <paramref name="index"/>; updates the ping-pong direction.</summary>
+        /// <summary>The way between two entries of a route. Doesn't exist when a track is missing or they are the same entry.</summary>
+        public RailLeg GetLeg(RouteData route, int from, int to)
+        {
+            int count = route != null ? route.stops.Count : 0;
+            if (from == to || from < 0 || to < 0 || from >= count || to >= count) return default;
+            float length = 0f, scenic = 0f;
+            for (int at = from; at != to;)
+            {
+                int next = route.Towards(at, to);
+                TrackDef track = FindTrack(route.stops[at], route.stops[next]);
+                if (track == null) return default;
+                length += track.Length;
+                if (track.Scenic) scenic += track.Length;
+                at = next;
+            }
+            return new RailLeg(length, length > 0f ? scenic / length : 0f);
+        }
+
+        /// <summary>Index of the stop after <paramref name="index"/> (stations it passes through are skipped); updates the ping-pong direction.</summary>
         public static int NextStopIndex(RouteData route, int index, ref int direction)
         {
             int count = route.stops.Count;
             if (count < 2) return index;
+            int stop = index;
+            for (int i = 0; i < count; i++)
+            {
+                stop = NextStationIndex(route, stop, ref direction);
+                if (!route.Passes(stop)) break;
+            }
+            return stop;
+        }
 
+        private static int NextStationIndex(RouteData route, int index, ref int direction)
+        {
+            int count = route.stops.Count;
             if (route.mode == RouteMode.Loop) return (index + 1) % count;
 
             if (direction == 0) direction = 1;

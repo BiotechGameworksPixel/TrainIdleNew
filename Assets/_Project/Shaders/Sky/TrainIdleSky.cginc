@@ -277,9 +277,10 @@ float TI_SunRays(float2 px)
     float broad = smoothstep(0.50, 0.62, TI_Noise(float2(ang * 4.6 + t * 0.012, 1.0)));
     float thin = smoothstep(0.56, 0.66, TI_Noise(float2(ang * 11.0 - t * 0.021, 4.0)));
     float glimmer = 0.75 + 0.25 * TI_Noise(float2(ang * 3.0, t * 0.22));
-    float reach = lerp(205.0, 85.0, saturate((_TISun.y - _TILightDir.z) / 60.0));
+    float high = _TISun.z * 52.0 - 3.0; // by the hour, not in px: the sky can be low or high
+    float reach = lerp(205.0, 85.0, saturate(high / 60.0));
     float fall = saturate(1.0 - r / reach);
-    float low = 1.0 - smoothstep(28.0, 62.0, _TISun.y - _TILightDir.z);
+    float low = 1.0 - smoothstep(28.0, 62.0, high);
     return saturate((broad * 0.62 + thin * 0.38) * fall * (0.35 + 0.65 * fall) * glimmer * (0.18 + 0.82 * low) * power * 1.05);
 }
 
@@ -643,17 +644,17 @@ float4 TI_WeatherNear(float2 px, float railY)
     return o;
 }
 
-// The locomotive's lamp: a cone in flat steps, thicker in rain, snow and fog. p = px from the lamp, x ahead.
+// The locomotive's lamp: a cone whose light fades out smoothly (no dots), thicker in rain, snow and fog. p = px from the lamp, x ahead.
 float4 TI_Beam(float2 p)
 {
     float on = smoothstep(0.22, 0.55, _TIAmbient.w + _TIWeather.w * 0.25 + _TIWeather.x * 0.10);
-    if (on < 0.01 || p.x < 0.0) return float4(0.0, 0.0, 0.0, 0.0);
-    float w = 2.0 + p.x * 0.20;
+    if (on < 0.01) return float4(0.0, 0.0, 0.0, 0.0);
+    float w = 2.0 + max(p.x, 0.0) * 0.20;
     float across = abs(p.y + p.x * 0.05) / w;
-    float v = saturate(1.0 - across) * exp(-p.x / 82.0) * saturate((262.0 - p.x) / 110.0); // gone before the picture ends
+    float v = smoothstep(0.0, 1.0, 1.0 - across) * exp(-p.x / 82.0) * smoothstep(0.0, 1.0, (262.0 - p.x) / 160.0) * step(0.0, p.x); // gone before the picture ends
     float thick = 0.42 + 0.30 * _TIWeather.w + 0.22 * _TIWeather.x + 0.15 * _TIWeather.y;
-    float core = exp(-dot(p, p) / 30.0);
-    v = TI_Steps(saturate(v * thick + core * 0.9), 10.0, TI_Bayer(p));
+    float core = exp(-dot(p, p) / 30.0); // the shine around the lamp itself, also behind it
+    v = saturate(v * thick + core * 0.9);
     return float4(1.0, 0.88, 0.60, v * on * 0.85);
 }
 

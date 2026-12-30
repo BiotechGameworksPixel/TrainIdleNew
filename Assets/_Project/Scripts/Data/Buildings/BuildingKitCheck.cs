@@ -44,6 +44,18 @@ namespace TrainIdle.Data
                 return r;
             }
 
+            // Houses at an angle: faces that were forgotten, and faces nothing is drawn for.
+            List<BuildingPart> walls = kit.parts.FindAll(p => p != null && p.Usable && p.IsWall);
+            if (walls.Exists(p => p.HasFaces))
+            {
+                foreach (BuildingPart p in walls)
+                    if (!p.HasFaces) Add(false, $"“{p.Label}” has no faces marked: all of it counts as front.", p);
+                foreach (BuildingFace f in new[] { BuildingFace.Front, BuildingFace.Side })
+                    if (walls.Exists(p => p.takesWindows && p.faces.Exists(r => r.face == f)) && kit.parts.Exists(p => p != null && p.Usable && p.kind == BuildingPartKind.Window)
+                        && !kit.parts.Exists(p => p != null && p.Usable && p.kind == BuildingPartKind.Window && p.Fits(f)))
+                        Add(false, $"No window is drawn for {(f == BuildingFace.Side ? "side" : "front")} faces: they stay empty.");
+            }
+
             Dictionary<string, int> reasons = new Dictionary<string, int>();
             HashSet<string> inHouse = new HashSet<string>();
             for (int i = 0; i < tries; i++)
@@ -69,12 +81,27 @@ namespace TrainIdle.Data
                 if (p == null || !p.Usable || p.kind == BuildingPartKind.WholeHouse || r.Used.ContainsKey(p.id)) continue;
                 bool extra = p.kind == BuildingPartKind.OnRoof || p.kind == BuildingPartKind.OnWall || p.kind == BuildingPartKind.Beside;
                 if (extra && p.share <= 0f) continue;
-                string why = null;
+                string why = NoFace(walls, p);
+                if (why != null) { Add(false, $"“{p.Label}” is never used. {why}", p); continue; }
                 bool possible = false;
                 for (int i = 0; i < 6 && !possible; i++) possible = BuildingGenerator.Make(kit, i * 977 + 3, new BuildingWish { Must = p }, out why) != null;
                 if (!possible) Add(false, $"“{p.Label}” is never used. {why}", p);
             }
             return r;
+        }
+
+        /// <summary>Why no wall has a place for a door, window or sign that is drawn for one face, or null.</summary>
+        private static string NoFace(List<BuildingPart> walls, BuildingPart p)
+        {
+            if (!p.SitsOnFace) return null;
+            string name = p.face == BuildingFace.Side ? "side" : p.face == BuildingFace.Front ? "front" : "marked";
+            List<BuildingPart> able = walls.FindAll(w => w.TakesFaceOf(p) && (p.kind != BuildingPartKind.Door || w.kind == BuildingPartKind.GroundFloor));
+            if (able.Count == 0) return $"No {(p.kind == BuildingPartKind.Door ? "ground floor" : "wall")} has a {name} face.";
+            if (able.Exists(w => !w.HasFaces || w.width != BuildingPartWidth.OnePiece)) return null; // can be any width
+            int widest = 0;
+            foreach (BuildingPart w in able) foreach (BuildingFaceRegion r in w.faces) if (p.Fits(r.face)) widest = Mathf.Max(widest, r.width);
+            int past = p.kind == BuildingPartKind.Window ? 0 : 2 * Mathf.Max(0, p.overhang);
+            return p.W > widest + past ? $"It's {p.W} pixels wide, the widest {name} face only {widest}." : null;
         }
 
         /// <summary>
@@ -90,9 +117,11 @@ namespace TrainIdle.Data
             bool any = wall.CanStretch || wall.width == BuildingPartWidth.SideBySide;
             if (other.kind == BuildingPartKind.Roof && !any && !BuildingGenerator.RoofFits(kit, other, wall.W))
                 return other.W < wall.W ? $"Too narrow: {other.W} pixels on a wall of {wall.W}." : $"Too wide: {other.W} pixels on a wall of {wall.W}.";
+            if (other.SitsOnFace && !wall.TakesFaceOf(other)) return $"“{wall.Label}” has no {(other.face == BuildingFace.Side ? "side" : "front")} face.";
             if (a.kind != b.kind && other.IsWall)
             {
-                BuildingPart below = a.kind == BuildingPartKind.GroundFloor ? a : b, above = below == a ? b : a;
+                int Storey(BuildingPart p) => p.kind == BuildingPartKind.GroundFloor ? 0 : p.kind == BuildingPartKind.Floor ? 1 : 2;
+                BuildingPart below = Storey(a) < Storey(b) ? a : b, above = below == a ? b : a;
                 bool belowAny = below.CanStretch || below.width == BuildingPartWidth.SideBySide;
                 if (!belowAny && !BuildingGenerator.WallFits(kit, above, below.W)) return $"The widths don't match: {above.W} pixels on {below.W}.";
             }

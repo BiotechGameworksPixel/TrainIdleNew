@@ -17,12 +17,14 @@ namespace TrainIdle.Tests
         [Test]
         public void FontPixels_AreWholeScreenPixelsAtEveryUiSize()
         {
-            const float art = 2.5f, normal = 2f / 3f;
+            const float art = 2.5f, normal = 0.8f, title = 16f / 15f;
             float Screen(float size, float scale) => PixelText.UnitsPerFontPixel(size, art, scale) * scale;
             Assert.AreEqual(1f, Screen(normal, 0.8f), 1e-3f, "kit pixel 2: font pixel 1");
             Assert.AreEqual(2f, Screen(normal, 1.2f), 1e-3f, "kit pixel 3: font pixel 2");
-            Assert.AreEqual(2f, Screen(normal, 1.6f), 1e-3f, "kit pixel 4: rounded down, so it always fits");
-            Assert.AreEqual(3f, Screen(1f, 1.2f), 1e-3f, "titles: as big as the kit's pixels");
+            Assert.AreEqual(3f, Screen(normal, 1.6f), 1e-3f, "kit pixel 4: rounded down, so it always fits");
+            Assert.AreEqual(3f, Screen(normal, 1.5f), 1e-3f, "UI size 150% without crisp pixels");
+            Assert.AreEqual(4f, Screen(title, 1.5f), 1e-3f, "titles there");
+            Assert.AreEqual(3f, Screen(title, 1.2f), 1e-3f, "titles: as big as the kit's pixels");
             Assert.AreEqual(1f, Screen(normal, 0.4f), 1e-3f, "never less than one");
             Assert.AreEqual(normal * art, PixelText.UnitsPerFontPixel(normal, art, 0f), 1e-4f, "no screen known: as it is");
         }

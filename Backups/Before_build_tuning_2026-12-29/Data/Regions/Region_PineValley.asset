@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01ff806a84804d448be77c960b805330, type: 3}
+  m_Name: Region_PineValley
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.RegionDef
+  id: pine_valley
+  displayName: Pine Valley
+  description: A peaceful forested valley around a mountain lake.
+  icon: {fileID: 0}
+  biome: 1
+  mapOrder: 0
+  welfareLevels:
+  - cargoRequired: 100
+    railLevel: 1
+  - cargoRequired: 700
+    railLevel: 2
+  - cargoRequired: 5000
+    railLevel: 3
+  - cargoRequired: 100000
+    railLevel: 4
+  - cargoRequired: 1800000
+    railLevel: 5
+  unlock:
+    managerLevel: 0
+    completedQuests: []
+    deliveredResources: []
+  miniMapBackgroundSprite: {fileID: 21300000, guid: a5dd53f9a2316e444adc485325e10b67, type: 3}
+  miniMapTint: {r: 1, g: 1, b: 1, a: 1}
+  mountainSprite: {fileID: 21300000, guid: 8d39f6502eb92124cb2801b47f74ae35, type: 3}
+  cloudSprite: {fileID: 21300000, guid: d0acc920983f7af44a9fde36ebd8c5b6, type: 3}
+  treeSprite: {fileID: 21300000, guid: 04232bfd0511a89468cff3b723c6d788, type: 3}
+  groundSprite: {fileID: 21300000, guid: e1e7e21a2632d5345b1eff4cf37f1c45, type: 3}
+  parallaxBackground: {fileID: 0}
+  passengerVolumeWeight: 1
+  passengerLuxuryWeight: 1

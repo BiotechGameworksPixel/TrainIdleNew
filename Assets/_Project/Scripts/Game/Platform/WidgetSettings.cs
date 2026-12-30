@@ -56,7 +56,9 @@ namespace TrainIdle.Game
         Attention,
         /// <summary>New stations, welfare and town levels, new sets.</summary>
         World,
-        WelcomeBack
+        WelcomeBack,
+        /// <summary>Random occurrences: a decision waits, or its effects ran out.</summary>
+        Occurrences
     }
 
     /// <summary>A saved pop-up panel position (anchored position in design pixels).</summary>
@@ -180,6 +182,10 @@ namespace TrainIdle.Game
         public int liftPixels;
         /// <summary>The map device is put away (the arrow button beside it, see <see cref="UI.MapDrawer"/>).</summary>
         public bool mapHidden;
+        /// <summary>Corner mode: only the map device with the wear slider, in a corner (see <see cref="UI.CornerModeView"/>).</summary>
+        public bool cornerMode;
+        /// <summary>Corner mode stands in the left corner instead of the right one.</summary>
+        public bool cornerLeft;
 
         // ---- Look
         public int opacityPercent = 100;
@@ -197,6 +203,8 @@ namespace TrainIdle.Game
         public int weatherDensity = 100;
         /// <summary>How big the scenery, track and train are drawn in the strip (percent). 0 = the game's default.</summary>
         public int sceneZoomPercent;
+        /// <summary>How high the sky over the train reaches (percent): 0 = only the train strip, 100 = as high as the open windows. -1 = the game's default.</summary>
+        public int skyHeightPercent = -1;
         /// <summary>Accessibility: no train shake, no rising pop-ups.</summary>
         public bool reduceMotion;
 
@@ -212,6 +220,8 @@ namespace TrainIdle.Game
         public bool notifyAttention = true;
         public bool notifyWorld = true;
         public bool notifyWelcomeBack = true;
+        /// <summary>Decisions open their window by themselves and send messages. Off: only the button in the strip.</summary>
+        public bool notifyOccurrences = true;
         /// <summary>Every day between these local hours: no messages, no sound, low frame rate (like quiet mode).</summary>
         public bool quietHours;
         public int quietFrom = 22;   // local hour, inclusive
@@ -244,6 +254,8 @@ namespace TrainIdle.Game
         public Hotkey hotkeyShowHide = new Hotkey("W");
         public Hotkey hotkeyLock = new Hotkey("L");
         public Hotkey hotkeyAlwaysOnTop = new Hotkey("T");
+        /// <summary>Corner mode on / off.</summary>
+        public Hotkey hotkeyCorner = new Hotkey("C");
         /// <summary>Closes every open panel (works while another app has focus).</summary>
         public Hotkey hotkeyClosePanels = new Hotkey("");
 
@@ -265,6 +277,7 @@ namespace TrainIdle.Game
         public static readonly int[] IdleDelaySteps = { 3, 5, 10, 20, 30, 60 };
         /// <summary>Scene zoom choices in percent; 0 = the game's default.</summary>
         public static readonly int[] SceneZoomSteps = { 0, 100, 125, 150, 175, 200, 250, 300 };
+        public static readonly int[] SkyHeightSteps = { 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 };
         public static readonly int[] WeatherDensitySteps = { 25, 50, 75, 100, 125, 150 };
         public static readonly int[] DayMinuteSteps = { 10, 20, 30, 45, 60, 120, 240 };
         public static readonly int[] ActiveFpsSteps = { 30, 60, 90, 120, 144, 0 };
@@ -295,12 +308,14 @@ namespace TrainIdle.Game
             hotkeyShowHide = SanitizeHotkey(hotkeyShowHide, "W");
             hotkeyLock = SanitizeHotkey(hotkeyLock, "L");
             hotkeyAlwaysOnTop = SanitizeHotkey(hotkeyAlwaysOnTop, "T");
+            hotkeyCorner = SanitizeHotkey(hotkeyCorner, "C");
             hotkeyClosePanels = SanitizeHotkey(hotkeyClosePanels, "");
             if (!Enum.IsDefined(typeof(WidgetDisplayMode), displayMode)) displayMode = WidgetDisplayMode.DesktopWidget;
             if (!Enum.IsDefined(typeof(WidgetAlignment), alignment)) alignment = WidgetAlignment.Center;
             if (!Enum.IsDefined(typeof(WidgetScaleBasis), scaleBasis)) scaleBasis = WidgetScaleBasis.WindowsScaling;
             if (!Enum.IsDefined(typeof(BackgroundMotion), backgroundMotion)) backgroundMotion = BackgroundMotion.Full;
             if (sceneZoomPercent < 100 || sceneZoomPercent > 300) sceneZoomPercent = 0; // any value between: the mouse wheel sets it too
+            if (skyHeightPercent < 0 || skyHeightPercent > 100) skyHeightPercent = -1;
             if (!Enum.IsDefined(typeof(DayCycle), dayCycle)) dayCycle = DayCycle.Moving;
             if (!Enum.IsDefined(typeof(WeatherLevel), weather)) weather = WeatherLevel.All;
             dayMinutes = Mathf.Clamp(dayMinutes, 1, 1440);
@@ -348,6 +363,7 @@ namespace TrainIdle.Game
                 case NotifyKind.Attention: return notifyAttention;
                 case NotifyKind.World: return notifyWorld;
                 case NotifyKind.WelcomeBack: return notifyWelcomeBack;
+                case NotifyKind.Occurrences: return notifyOccurrences;
                 default: return true;
             }
         }

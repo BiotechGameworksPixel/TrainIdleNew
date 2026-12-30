@@ -32,9 +32,9 @@ namespace TrainIdle.Game
 
     public enum TechSlotState
     {
-        /// <summary>Not shown (reveal = Hidden and not yet available).</summary>
+        /// <summary>Not shown (reveal = Hidden and what it needs isn't researched).</summary>
         Hidden,
-        /// <summary>Shown as a silhouette (reveal = Silhouette and not yet available).</summary>
+        /// <summary>Unknown: a blacked-out box without details, until a model connected to it is researched.</summary>
         Silhouette,
         /// <summary>Visible but prerequisites / requirements not met.</summary>
         Locked,
@@ -63,7 +63,7 @@ namespace TrainIdle.Game
     /// Research takes game time, so it continues offline. Upgrade effects apply to every copy of their model
     /// (see <see cref="TrainStats"/>).
     /// </summary>
-    public sealed class TechTreeManager : ISaveable, IRunsInRealTime
+    public sealed partial class TechTreeManager : ISaveable, IRunsInRealTime
     {
         [Serializable]
         private class Snapshot
@@ -280,12 +280,35 @@ namespace TrainIdle.Game
             if (IsSlotResearched(slot.id)) return TechSlotState.Researched;
             if (IsResearching(slot.id)) return TechSlotState.Researching;
             if (GetSlotLockReason(tree, slot) == null) return TechSlotState.Available;
-            switch (slot.reveal)
-            {
-                case TechReveal.Hidden: return PrerequisitesMet(slot) ? TechSlotState.Locked : TechSlotState.Hidden;
-                case TechReveal.Silhouette: return PrerequisitesMet(slot) ? TechSlotState.Locked : TechSlotState.Silhouette;
-                default: return TechSlotState.Locked;
-            }
+            if (IsNextToResearched(tree, slot)) return TechSlotState.Locked;
+            return slot.reveal == TechReveal.Hidden ? TechSlotState.Hidden : TechSlotState.Silhouette;
+        }
+
+        /// <summary>True when the player may see what this slot is. An unknown one is a black box without any details.</summary>
+        public bool IsKnown(TechTreeDef tree, TechSlot slot)
+        {
+            TechSlotState state = GetSlotState(tree, slot);
+            return state != TechSlotState.Silhouette && state != TechSlotState.Hidden;
+        }
+
+        /// <summary>True when the player may see what this slot is (looks in all trees).</summary>
+        public bool IsKnown(string slotId) => !TryFindSlot(slotId, out TechTreeDef tree, out TechSlot slot) || IsKnown(tree, slot);
+
+        /// <summary>A model directly connected to this one is researched (for Silhouette and Hidden slots: all it needs).</summary>
+        private bool IsNextToResearched(TechTreeDef tree, TechSlot slot)
+        {
+            if (slot.reveal == TechReveal.Always) return true;
+            if (slot.reveal != TechReveal.Visible) return PrerequisitesMet(slot);
+            bool connected = false;
+            foreach (string p in slot.prerequisites)
+                if (!string.IsNullOrEmpty(p)) { if (IsSlotResearched(p)) return true; connected = true; }
+            if (slot.anyOfPrerequisites != null)
+                foreach (string p in slot.anyOfPrerequisites)
+                    if (!string.IsNullOrEmpty(p)) { if (IsSlotResearched(p)) return true; connected = true; }
+            if (connected) return false;
+            // Connected to nothing: known from the start, or once its era is open.
+            TechEra era = tree != null ? tree.EraOf(slot.tier) : null;
+            return era == null || string.IsNullOrEmpty(era.gateSlotId) || era.gateSlotId == slot.id || IsSlotResearched(era.gateSlotId);
         }
 
         private bool PrerequisitesMet(TechSlot slot)
@@ -336,6 +359,7 @@ namespace TrainIdle.Game
 
             foreach (TechRequirement r in slot.requirements)
                 if (!IsRequirementMet(r)) return $"Needs {DescribeRequirement(r)}.";
+            if (slot.kind == TechSlotKind.BuildRank && FreeBuildPoints <= 0) return "Needs a build point.";
             return null;
         }
 
@@ -535,6 +559,7 @@ namespace TrainIdle.Game
 
             researchedSlots.Add(slot.id);
             modifierCache.Clear();
+            fleetEffects = null;
             if (slot.unlocksAutoRepair) fleet?.UnlockAutoRepair();
 
             EventBus.Publish(new ResearchChanged(slot.id, true, slot.Title));
@@ -600,6 +625,7 @@ namespace TrainIdle.Game
                     return wallet == null || wallet.LifetimeEarned >= new BigNumber(r.moneyValue);
                 case TechRequirementType.UpgradeResearched: return GetUpgradeRank(r.text) >= Math.Max(1, r.intValue);
                 case TechRequirementType.ManagerLevel: return manager == null || manager.Level >= r.intValue;
+                case TechRequirementType.PathRank: return GetPathRank(r.text) >= Math.Max(1, r.intValue);
                 default: return true;
             }
         }
@@ -623,6 +649,7 @@ namespace TrainIdle.Game
                     return TryFindUpgrade(r.text, out _, out _, out TechUpgrade u)
                         ? $"{u.displayName}{(r.intValue > 1 ? $" rank {r.intValue}" : "")}" : $"upgrade {r.text}";
                 case TechRequirementType.ManagerLevel: return $"Manager Lv.{r.intValue}";
+                case TechRequirementType.PathRank: return $"{PathName(r.text)} rank {Math.Max(1, r.intValue)} (Builds)";
                 default: return r.type.ToString();
             }
         }
@@ -708,6 +735,11 @@ namespace TrainIdle.Game
                 case StatType.ConditionFloor: return "Condition Floor";
                 case StatType.RestTime: return "Rest Time";
                 case StatType.PlayerXp: return "XP";
+                case StatType.PassengerPay: return "Fares";
+                case StatType.CargoPay: return "Freight Pay";
+                case StatType.ServicePay: return "Standing Order Bonus";
+                case StatType.LuxuryPay: return "Pay of Luxury Wagons";
+                case StatType.BuildPrice: return "Price";
                 default: return stat.ToString();
             }
         }
@@ -741,6 +773,7 @@ namespace TrainIdle.Game
             researchedSlots.Clear();
             active.Clear();
             modifierCache.Clear();
+            fleetEffects = null;
 
             Snapshot snap = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<Snapshot>(json);
             if (snap != null)
@@ -774,6 +807,7 @@ namespace TrainIdle.Game
         {
             treeCache = null;
             modifierCache.Clear();
+            fleetEffects = null;
         }
     }
 }

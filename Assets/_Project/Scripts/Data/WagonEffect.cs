@@ -13,7 +13,7 @@ namespace TrainIdle.Data
     {
         /// <summary>Dining: every passenger fare of the train earns +value.</summary>
         PassengerIncome,
-        /// <summary>Sleeper: this wagon's seats earn +value on legs at least <c>threshold</c> long.</summary>
+        /// <summary>Sleeper: this wagon's seats earn +value on legs <c>threshold</c> long, and more the longer the leg (twice as long = twice the bonus). Nothing on shorter legs.</summary>
         LongRideFare,
         /// <summary>Tourist: this wagon's seats earn +value on scenic legs.</summary>
         ScenicFare,
@@ -25,6 +25,14 @@ namespace TrainIdle.Data
         ManagerXp,
         /// <summary>Crafting: every <c>distance</c> travelled, turns input into output in Universal Storage.</summary>
         ConvertMaterial,
+        /// <summary>Versatile: carries +value over its capacity (the price is a Speed modifier on the wagon), and that room takes a second kind of goods where the town has one.</summary>
+        Overload,
+        /// <summary>Fullback: carries +value while everything in the train's hold is one kind of goods.</summary>
+        SingleGoodsCapacity,
+        /// <summary>Max Capacity: this wagon's seats earn +value when the train is full, less the emptier it is.</summary>
+        FullTrainFare,
+        /// <summary>Luxury: this wagon's seats earn +value × how luxurious the towns of the line are together.</summary>
+        LuxuryLineFare,
     }
 
     /// <summary>One effect of a wagon. Strength grows with the wagon's level by <see cref="valuePerLevel"/>.</summary>
@@ -36,7 +44,7 @@ namespace TrainIdle.Data
         public float value = 0.25f;
         [Tooltip("Added per wagon level. Convert Material: +x work speed per level (0.05 = 5% shorter cycles).")]
         public float valuePerLevel;
-        [Tooltip("Long Ride Fare: minimum leg length that counts as a long ride.")]
+        [Tooltip("Long Ride Fare: shortest leg that counts as a long ride. The bonus is Value there and grows in step with the length.")]
         public float threshold = 7000f;
 
         [Header("Convert Material")]
@@ -60,8 +68,8 @@ namespace TrainIdle.Data
             string pct = $"+{ValueAt(level) * 100f:0.#}%";
             switch (type)
             {
-                case WagonEffectType.PassengerIncome: return $"{pct} on every fare of the train";
-                case WagonEffectType.LongRideFare: return $"Its seats earn {pct} on legs of {threshold:0}+";
+                case WagonEffectType.PassengerIncome: return $"{pct} on every fare of the train; each further one adds half as much";
+                case WagonEffectType.LongRideFare: return $"Its seats earn {pct} on legs of {threshold:0}+, more the longer the ride";
                 case WagonEffectType.ScenicFare: return $"Its seats earn {pct} on scenic legs";
                 case WagonEffectType.TownValueCargo: return $"Its cargo earns {pct} per town level at the destination";
                 case WagonEffectType.DevelopmentBoost: return $"Its cargo grows towns {pct} faster";
@@ -69,7 +77,11 @@ namespace TrainIdle.Data
                 case WagonEffectType.ConvertMaterial:
                     string inPart = input != null && inputAmount > 0 ? $"{inputAmount} {input.DisplayName}" : "nothing";
                     string outPart = output != null ? $"{outputAmount} {output.DisplayName}" : "?";
-                    return $"Turns {inPart} into {outPart} every {DistanceAt(level):0} travelled (Universal Storage)";
+                    return $"Turns {inPart} into {outPart} every {DistanceAt(level):0} travelled, while you have more {(input != null ? input.DisplayName : "of it")} than {(output != null ? output.DisplayName : "?")}";
+                case WagonEffectType.Overload: return $"Carries {pct} over its capacity, and a second kind of goods where a town has one";
+                case WagonEffectType.SingleGoodsCapacity: return $"Carries {pct} while the train holds one kind of goods";
+                case WagonEffectType.FullTrainFare: return $"Its seats earn up to {pct}, the fuller the train";
+                case WagonEffectType.LuxuryLineFare: return $"Its seats earn up to {pct}, the more luxurious the towns of the line";
                 default: return type.ToString();
             }
         }

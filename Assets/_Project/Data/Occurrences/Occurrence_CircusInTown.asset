@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73db935c0a083644a9e84779074730e8, type: 3}
+  m_Name: Occurrence_CircusInTown
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
+  id: circus_in_town
+  displayName: The circus is coming
+  description: The circus wants a ride and pays the same either way. You can take
+    the famous elephants or the brass band.
+  icon: {fileID: 1746611013, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
+  kind: 1
+  weight: 1
+  fromManagerLevel: 0
+  fromLines: 0
+  needsWagons: 
+  choices:
+  - label: Take the elephants
+    result: They are lovely. They are also everywhere.
+    minutes: 30
+    effects:
+    - stat: 4
+      op: 1
+      value: 0.85
+      roles: 
+      kinds: 
+    - stat: 11
+      op: 1
+      value: 1.5
+      roles: 
+      kinds: 
+    moneyMinutes: 3
+    materialMinutes: 0
+    condition: 0
+  - label: Take the brass band
+    result: Oompah all the way! The passengers sing along.
+    minutes: 30
+    effects:
+    - stat: 4
+      op: 1
+      value: 1.1
+      roles: 
+      kinds: 
+    moneyMinutes: 3
+    materialMinutes: 0
+    condition: 0

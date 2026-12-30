@@ -136,6 +136,9 @@ namespace TrainIdle.Data
         [Header("Motion")]
         [Tooltip("How fast it scrolls compared to the rails: 0 = fixed (sky), 0.005 = far mountains, 1 = rails, >1 = foreground.")]
         [ParallaxFactor] public float parallax = 0.5f;
+        [Tooltip("How far it shifts when you look around, compared to the rails. 0 = by itself: like Parallax, but things that float " +
+                 "(clouds, balloons, birds) move at least as much as the hills they are drawn between.")]
+        [Min(0f)] public float lookParallax;
         [Tooltip("Extra movement in pixels per second even when the train is stopped (wind on clouds). Negative = drifts right.")]
         public float drift;
 
@@ -208,6 +211,9 @@ namespace TrainIdle.Data
         [Min(0f)] public float bobFrequency = 1f;
 
         [Header("Towns (houses, fences, lamp posts…)")]
+        [Tooltip("Town tag: the layer is only there around stations. Its middle stands at the platform; it comes into the picture " +
+                 "from the side and leaves by the side. Town Range = how far it reaches to each side.")]
+        public bool town;
         [Tooltip("More copies of this layer near towns: they thicken as the train approaches a station and thin out " +
                  "after it leaves. Each copy is decided off-screen, so nothing pops in or out where you can see it.")]
         public bool townDensity;
@@ -220,19 +226,19 @@ namespace TrainIdle.Data
         [Tooltip("Houses from a building kit: a new town is a few houses around its station. Every town level adds houses and " +
                  "spreads them further out, up to Town Range at the highest level.")]
         public bool growWithTown;
-        [Tooltip("Houses from a building kit: how far before the station (canvas pixels of track) the town starts to appear. " +
-                 "House by house it fades in until the train is close, and out again after it leaves. 0 = the town just scrolls in.")]
-        [Min(0f)] public float townFadeIn;
+        /// <summary>Only there around stations: the Town tag, or a building kit without houses in the countryside.</summary>
+        public bool OnlyInTowns => town || (buildings != null && townDensity && townOutside <= 0f);
 
-        /// <summary>
-        /// 0..1: how much of a town is there with the train this far (pixels of track) from its station. On a short trip it
-        /// starts later, so the town left behind is gone before the next one appears.
-        /// </summary>
-        public float TownArrival(float distance, float trip)
+        /// <summary>Building kits: every town has its own street.</summary>
+        public bool HasTownStreets => town || townDensity;
+
+        /// <summary>Puts the Town tag on or takes it off (a building kit without it stands everywhere).</summary>
+        public void SetTown(bool on)
         {
-            if (townFadeIn <= 0f) return 1f;
-            float from = Mathf.Min(townFadeIn, Mathf.Max(1f, trip * 0.48f));
-            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from * 0.3f, from, Mathf.Abs(distance)));
+            town = on;
+            if (buildings == null) return;
+            townDensity = on;
+            if (on) townOutside = 0f;
         }
 
         /// <summary>Share of copies shown at a town presence (0 = far away, 1 = at the station), eased.</summary>
@@ -513,6 +519,33 @@ namespace TrainIdle.Data
         /// wide. Used by the game view and the simulator, so both look the same. Occasional layers need a running
         /// <see cref="ParallaxSimulation"/> (they have state), so they return nothing here.
         /// </summary>
+        /// <summary>
+        /// How far a layer shifts when the player looks around (0 = not at all, 1 = like the rails). Hills and houses: by their
+        /// own parallax. What floats in the air was often given next to none, so that it hangs there while the train drives;
+        /// looking around, it goes with the hills right behind and in front of it.
+        /// </summary>
+        public float LookDepth(ParallaxLayerDef layer)
+        {
+            if (layer == null || layer.mode == ParallaxLayerMode.Stretch) return 0f;
+            if (layer.isGround) return 1f;
+            if (layer.lookParallax > 0f) return layer.lookParallax;
+            if (layer.inFrontOfTrain || !Floats(layer)) return layer.parallax;
+            float behind = 0f, front = float.MaxValue;
+            bool passed = false;
+            foreach (ParallaxLayerDef l in layers)
+            {
+                if (l == layer) { passed = true; continue; }
+                if (l == null || !l.enabled || !l.HasContent || l.DrawGroup != 0 || l.parallax <= 0f || Floats(l)) continue;
+                if (passed) front = Mathf.Min(front, l.parallax);
+                else behind = Mathf.Max(behind, l.parallax);
+            }
+            if (behind <= 0f) return layer.parallax;
+            float between = front < float.MaxValue ? Mathf.Sqrt(behind * Mathf.Max(behind, front)) : behind;
+            return Mathf.Max(layer.parallax, between);
+        }
+
+        private static bool Floats(ParallaxLayerDef l) => l.mode == ParallaxLayerMode.Occasional || SkyLayers.KindOf(l) == ParallaxLightKind.Cloud;
+
         public void GetPlacements(ParallaxLayerDef layer, float groundScroll, float time, float viewWidth, float viewHeight,
             List<ParallaxPlacement> results) =>
             GetPlacements(layer, groundScroll, time, 0f, viewWidth, viewHeight, results);

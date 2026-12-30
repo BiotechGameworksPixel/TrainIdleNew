@@ -22,6 +22,19 @@ namespace TrainIdle.Data
         Beside,
         /// <summary>A finished house (church, water tower): used as it is, in between the others.</summary>
         WholeHouse,
+        /// <summary>The storey right under the roof, with its gables drawn on it. One at most, on top of all floors.</summary>
+        RoofFloor, // new kinds go to the end: kits save the number
+    }
+
+    /// <summary>Which way a part of a wall faces, on houses drawn at an angle. For a door, window or sign: which face it is drawn for.</summary>
+    public enum BuildingFace { Any, Front, Side }
+
+    /// <summary>A rectangle on a wall's sprite that faces one way (pixels from the sprite's bottom left).</summary>
+    [Serializable]
+    public struct BuildingFaceRegion
+    {
+        public BuildingFace face;
+        public int x, y, width, height;
     }
 
     /// <summary>How a wall or roof gets as wide as its house.</summary>
@@ -87,8 +100,14 @@ namespace TrainIdle.Data
         [Min(0)] public int sideMargin = 4;
         [Tooltip("Wall: how high windows sit (pixels from its bottom). -1 = in the middle.")]
         public int windowHeight = -1;
+        [Tooltip("Wall drawn at an angle: which part of it faces which way. Doors, windows and signs stay inside a face they are drawn for. None = the whole wall is one flat front.")]
+        public List<BuildingFaceRegion> faces = new List<BuildingFaceRegion>();
+        [Tooltip("Roof: only on a roof floor (its open gable shows the wall drawn there).")]
+        public bool needsRoofFloor;
 
         [Header("Extras")]
+        [Tooltip("Door, window, thing on a wall: the faces it is drawn for.")]
+        public BuildingFace face;
         [Tooltip("Share of the houses that get one (0.3 = about 3 in 10).")]
         [Range(0f, 1f)] public float share = 0.4f;
         [Tooltip("At most this many on one house (0 = no limit).")]
@@ -111,7 +130,17 @@ namespace TrainIdle.Data
         public bool Usable => enabled && sprite != null && often > 0f && kind != BuildingPartKind.NotSorted;
         public int W => sprite != null ? Mathf.RoundToInt(sprite.rect.width) : 0;
         public int H => sprite != null ? Mathf.RoundToInt(sprite.rect.height) : 0;
-        public bool IsWall => kind == BuildingPartKind.GroundFloor || kind == BuildingPartKind.Floor;
+        public bool IsWall => kind == BuildingPartKind.GroundFloor || kind == BuildingPartKind.Floor || kind == BuildingPartKind.RoofFloor;
+        /// <summary>Doors, windows and things on walls: they sit on one face of a house.</summary>
+        public bool SitsOnFace => kind == BuildingPartKind.Door || kind == BuildingPartKind.Window || kind == BuildingPartKind.OnWall;
+        /// <summary>A wall with marked faces.</summary>
+        public bool HasFaces => IsWall && faces != null && faces.Count > 0;
+        /// <summary>May it hang on a face like this?</summary>
+        public bool Fits(BuildingFace on) => !SitsOnFace || face == BuildingFace.Any || face == on;
+        /// <summary>Has this wall a face for the part? A wall without marks is all front.</summary>
+        public bool TakesFaceOf(BuildingPart o) => HasFaces ? faces.Exists(f => o.Fits(f.face)) : o.Fits(BuildingFace.Front);
+        /// <summary>May be mirrored on its own. Not when it's drawn for one face, or has faces: light and angle would be wrong.</summary>
+        public bool Mirrors => canFlip && !HasFaces && !(SitsOnFace && face != BuildingFace.Any);
         public bool IsAnimated => anim != null && anim.IsAnimated;
         /// <summary>Pixels at the left and right that aren't repeated.</summary>
         public int BorderLeft => edgeLeft >= 0 ? edgeLeft : sprite != null ? Mathf.RoundToInt(sprite.border.x) : 0;
@@ -256,6 +285,7 @@ namespace TrainIdle.Data
                 width = sprite != null && sprite.border.x + sprite.border.z > 0f ? BuildingPartWidth.RepeatMiddle : BuildingPartWidth.OnePiece,
                 overlap = kind == BuildingPartKind.OnRoof ? 3 : 0,
                 canFlip = kind != BuildingPartKind.OnWall,
+                share = kind == BuildingPartKind.RoofFloor ? 1f : 0.4f,
             };
             parts.Add(p);
             MarkChanged();

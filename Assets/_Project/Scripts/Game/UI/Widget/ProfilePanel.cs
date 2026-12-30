@@ -40,14 +40,14 @@ namespace TrainIdle.Game.UI
                 $"Lifetime earned ${ctx.Wallet.LifetimeEarned}");
 
             left.BeginRows();
-            left.AddRow().SetText($"Train lines {ctx.Fleet.Trains.Count}/{ctx.Fleet.MaxTrains}",
+            left.AddRow().SetKey("lines").SetText($"Train lines {ctx.Fleet.Trains.Count}/{ctx.Fleet.MaxTrains}",
                 $"{UiFormat.Count(trips)} trips completed · {ManagerLine(ctx)}");
             foreach (TrainState t in ctx.Fleet.Trains)
             {
                 TrainState line = t;
                 LocomotiveDef loco = ctx.Fleet.GetLocomotive(t);
                 bool selected = t == train;
-                left.AddRow()
+                left.AddRow().SetKey(selected ? "shown" : "line")
                     .SetIcon(loco != null ? (loco.Icon != null ? loco.Icon : loco.SideViewSprite) : null)
                     .SetText($"{t.name} — {(loco != null ? loco.DisplayName : "?")}",
                         $"{UiFormat.TrainStatus(ctx, t)}\n+${ctx.Fleet.EstimateLine(t).NetPerMinute}/min")
@@ -98,7 +98,7 @@ namespace TrainIdle.Game.UI
                 {
                     StationDef st = ctx.Network.GetStation(id);
                     double bonus = ctx.NewLines.GetBonus(id);
-                    right.AddRow()
+                    right.AddRow().SetKey("newline")
                         .SetIcon(st != null ? st.Icon : null)
                         .SetText($"NEW line: {ctx.Network.Name(id)} +{bonus * 100d:0}%",
                             $"Fades out over {UiFormat.Duration(ctx.NewLines.GetRemainingSeconds(id))}")

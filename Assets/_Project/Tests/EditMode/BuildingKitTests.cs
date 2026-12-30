@@ -99,6 +99,8 @@ namespace TrainIdle.Tests.EditMode
         [TestCase("ChimneyBase", BuildingPartKind.OnRoof)]
         [TestCase("ClockTower", BuildingPartKind.WholeHouse)]
         [TestCase("House_3", BuildingPartKind.WholeHouse)]
+        [TestCase("RoofFloor_Stone", BuildingPartKind.RoofFloor)]
+        [TestCase("Attic2", BuildingPartKind.RoofFloor)]
         [TestCase("Tileset_14", BuildingPartKind.NotSorted)]
         public void NamesSayWhatASpriteIs(string name, BuildingPartKind kind) => Assert.AreEqual(kind, BuildingNames.KindOf(name));
 
@@ -269,6 +271,125 @@ namespace TrainIdle.Tests.EditMode
             BuildingBaker.Destroy(atlas, sprites);
         }
 
+        // ------------------------------------------------------------------ Faces and roof floors
+
+        private static BuildingFaceRegion Face(BuildingFace f, int x, int y, int w, int h) => new BuildingFaceRegion { face = f, x = x, y = y, width = w, height = h };
+
+        /// <summary>Walls with a wide front on the left and a narrow side on the right, and a door and window for each.</summary>
+        private BuildingKitDef AtAnAngle()
+        {
+            BuildingKitDef k = Kit();
+            foreach (BuildingPart w in new[] { Add(k, BuildingPartKind.GroundFloor, "Ground", 100, 40), Add(k, BuildingPartKind.Floor, "Floor", 100, 40) })
+            {
+                w.sideMargin = 2;
+                w.faces.Add(Face(BuildingFace.Front, 0, 3, 64, 34));
+                w.faces.Add(Face(BuildingFace.Side, 66, 3, 34, 34));
+            }
+            Add(k, BuildingPartKind.Door, "DoorFront", 20, 28).face = BuildingFace.Front;
+            Add(k, BuildingPartKind.Door, "DoorSide", 20, 28).face = BuildingFace.Side;
+            Add(k, BuildingPartKind.Window, "WindowFront", 14, 16).face = BuildingFace.Front;
+            Add(k, BuildingPartKind.Window, "WindowSide", 14, 16).face = BuildingFace.Side;
+            return k;
+        }
+
+        [Test]
+        public void DoorsWindowsAndSigns_StayInsideAFaceTheyAreDrawnFor()
+        {
+            BuildingKitDef k = AtAnAngle();
+            BuildingPart sign = Add(k, BuildingPartKind.OnWall, "Poster", 8, 6), any = Add(k, BuildingPartKind.OnWall, "Ivy", 6, 6), box = Add(k, BuildingPartKind.OnWall, "Box", 14, 3);
+            sign.face = box.face = BuildingFace.Side;
+            sign.spot = any.spot = BuildingWallSpot.Anywhere;
+            box.spot = BuildingWallSpot.UnderWindows;
+            sign.share = any.share = box.share = 1f;
+            Dictionary<string, int> seen = new Dictionary<string, int>();
+            for (int seed = 0; seed < 200; seed++)
+            {
+                BuildingPlan plan = BuildingGenerator.Make(k, seed);
+                Assert.IsNotNull(plan);
+                List<BuildingGenerator.Area> areas = new List<BuildingGenerator.Area>();
+                foreach (BuildingPiece w in plan.pieces.Where(x => k.Find(x.part).IsWall))
+                {
+                    Assert.IsFalse(w.flip, "a wall with faces isn't mirrored");
+                    BuildingGenerator.AddFaces(areas, k.Find(w.part), w.x, w.y, w.width, w.flip);
+                }
+                foreach (BuildingPiece o in plan.pieces)
+                {
+                    BuildingPart part = k.Find(o.part);
+                    if (!part.SitsOnFace) continue;
+                    seen[part.name] = seen.TryGetValue(part.name, out int n) ? n + 1 : 1;
+                    Assert.IsTrue(areas.Any(a => part.Fits(a.Face) && o.x >= a.X && o.x + o.width <= a.X + a.W && o.y + o.height <= a.Y + a.H
+                        && (part.kind == BuildingPartKind.Door || part == box || o.y >= a.Y)), $"{part.name}, seed {seed}");
+                    if (part.face != BuildingFace.Any) Assert.IsFalse(o.flip);
+                }
+            }
+            foreach (BuildingPart p in k.parts.Where(p => p.SitsOnFace)) Assert.IsTrue(seen.ContainsKey(p.name), p.name + " is used");
+        }
+
+        [Test]
+        public void SidePartsNeedASide_AndTheCheckSaysSo()
+        {
+            BuildingKitDef k = TwoStyles();
+            BuildingPart window = Add(k, BuildingPartKind.Window, "SideWindow", 6, 6);
+            window.face = BuildingFace.Side;
+            for (int seed = 0; seed < 60; seed++) Assert.IsFalse(PartsOf(k, BuildingGenerator.Make(k, seed)).Contains(window), "flat walls are all front");
+            StringAssert.Contains("side face", BuildingKitCheck.Check(k).Problems.First(p => p.Part == window.id).Message);
+            StringAssert.Contains("side face", BuildingKitCheck.WhyNot(k, window, k.parts[0]));
+
+            BuildingKitDef a = AtAnAngle();
+            Assert.IsEmpty(BuildingKitCheck.Check(a).Problems);
+            BuildingPart wide = Add(a, BuildingPartKind.Door, "Wide", 50, 28);
+            wide.face = BuildingFace.Side;
+            StringAssert.Contains("34", BuildingKitCheck.Check(a).Problems.First(p => p.Part == wide.id).Message, "says how wide the face is");
+        }
+
+        [Test]
+        public void FacesRightOfARepeatingMiddleMoveWithTheWall()
+        {
+            BuildingKitDef k = Kit();
+            BuildingPart w = Add(k, BuildingPartKind.GroundFloor, "Wall", 40, 20, "", 10);
+            w.faces.Add(Face(BuildingFace.Front, 2, 0, 28, 20));
+            w.faces.Add(Face(BuildingFace.Side, 30, 0, 10, 20));
+            List<BuildingGenerator.Area> areas = new List<BuildingGenerator.Area>();
+            BuildingGenerator.AddFaces(areas, w, 5, 7, 60, false);
+            Assert.AreEqual((7, 48, 7), (areas[0].X, areas[0].W, areas[0].Y), "the front gets wider");
+            Assert.AreEqual((55, 10), (areas[1].X, areas[1].W), "the side keeps its size");
+        }
+
+        [Test]
+        public void RoofFloorStandsOnceRightUnderTheRoof()
+        {
+            BuildingKitDef k = TwoStyles();
+            BuildingPart attic = Add(k, BuildingPartKind.RoofFloor, "Attic", 24, 14, "", 4);
+            Assert.AreEqual(1f, attic.share, "every house gets one");
+            BuildingPart open = k.parts[4]; // the brick roof
+            open.needsRoofFloor = true;
+            for (int seed = 0; seed < 100; seed++)
+            {
+                BuildingPlan p = BuildingGenerator.Make(k, seed);
+                Assert.IsNotNull(p);
+                List<BuildingPartKind> stack = p.pieces.Select(x => k.Find(x.part).kind).Where(x => x == BuildingPartKind.GroundFloor || x == BuildingPartKind.Floor || x == BuildingPartKind.RoofFloor || x == BuildingPartKind.Roof).ToList();
+                Assert.AreEqual(p.floors + 2, stack.Count, "it isn't counted as a floor");
+                Assert.AreEqual(1, stack.Count(x => x == BuildingPartKind.RoofFloor));
+                Assert.AreEqual(BuildingPartKind.RoofFloor, stack[stack.Count - 2]);
+                Assert.AreEqual(BuildingPartKind.Roof, stack[stack.Count - 1]);
+            }
+            attic.share = 0f;
+            k.parts.RemoveAt(5); // the wooden roof
+            k.MarkChanged();
+            for (int seed = 0; seed < 60; seed++) Assert.IsFalse(PartsOf(k, BuildingGenerator.Make(k, seed) ?? new BuildingPlan()).Contains(open), "no roof floor, no open roof");
+            BuildingPlan asked = BuildingGenerator.Make(k, 1, new BuildingWish { Must = open });
+            Assert.IsTrue(PartsOf(k, asked).Contains(attic), "asked for, it brings its roof floor");
+        }
+
+        [Test]
+        public void TheCornerIsWhereTheLightChanges()
+        {
+            BuildingPixels.Image img = new BuildingPixels.Image { W = 101, H = 40, Px = new Color32[101 * 40] };
+            for (int i = 0; i < img.Px.Length; i++) img.Px[i] = i % 101 < 66 ? new Color32(155, 143, 155, 255) : new Color32(120, 110, 122, 255);
+            Assert.AreEqual(66, BuildingCorner.Find(img, out bool left));
+            Assert.IsTrue(left);
+        }
+
         // ------------------------------------------------------------------ Streets
 
         private static ParallaxLayerDef Layer(BuildingKitDef k) => new ParallaxLayerDef
@@ -365,29 +486,79 @@ namespace TrainIdle.Tests.EditMode
             sim.Dispose();
         }
 
-        [Test]
-        public void SlowLayersChangeOverHalfWay_InsteadOfJumping()
+        /// <summary>Drives past towns and checks that houses only come in on the right and leave on the left, always solid.</summary>
+        private void Drive(float parallax, float trip, float motion, int trips, bool mustShow)
         {
             BuildingKitDef k = TwoStyles();
             ParallaxLayerDef layer = Layer(k);
-            layer.parallax = 0.01f;
+            layer.parallax = parallax;
+            layer.growWithTown = true;
+            ParallaxBackgroundDef def = ScriptableObject.CreateInstance<ParallaxBackgroundDef>();
+            made.Add(def);
+            def.layers.Add(layer);
+            StationDef[] towns = { Town("alpha"), Town("beta") };
+            ParallaxSimulation sim = new ParallaxSimulation();
+            List<ParallaxPlacement> list = new List<ParallaxPlacement>();
+            const float dock = 600f, left = -300f, right = 1564f, step = 40f;
+            Dictionary<Sprite, float> before = null;
+            float scroll = 0f, time = 0f;
+            void Look(ParallaxTown a, ParallaxTown b, string when)
+            {
+                sim.SetTowns(a, b, dock, motion);
+                sim.GetPlacements(def, layer, scroll, time += 0.02f, left, right, 230f, list);
+                Dictionary<Sprite, float> now = new Dictionary<Sprite, float>();
+                foreach (ParallaxPlacement p in list)
+                {
+                    Assert.AreEqual(0f, p.Fade, when);
+                    now[p.Sprite] = p.X;
+                    if (before != null && !before.ContainsKey(p.Sprite)) Assert.Greater(p.X, right - step - 1f, when + ": a house came up in view");
+                }
+                if (before != null)
+                    foreach (KeyValuePair<Sprite, float> h in before)
+                        if (!now.ContainsKey(h.Key)) Assert.Less(h.Value + h.Key.rect.width, left + step + 1f, when + ": a house went away in view");
+                before = now;
+            }
+            for (int t = 0; t < trips; t++)
+            {
+                StationDef from = towns[t % 2], to = towns[(t + 1) % 2];
+                int level = t; // it grows on the way too
+                for (int i = 0; i < 5; i++) Look(ParallaxTown.At(dock, from, level + i / 3), ParallaxTown.At(dock, from, level + i / 3), "docked");
+                if (mustShow) Assert.Greater(list.Count, 1, "the town is there at its station");
+                for (float gone = 0f; gone < trip; gone += step, scroll += step * motion)
+                    Look(ParallaxTown.At(dock - gone, from, level + 1), ParallaxTown.At(dock + trip - gone, to, level + 1), $"{gone} of {trip}");
+            }
+            sim.Dispose();
+        }
+
+        [Test]
+        public void HousesOnlyComeAndGoAtTheEdges_HoweverFarAndFast()
+        {
+            Drive(0.8f, 20000f, 1f, 3, true);
+            Drive(0.42f, 20000f, 1f, 3, true);
+            Drive(0.8f, 1600f, 1f, 6, false);  // stations close together
+            Drive(0.42f, 20000f, 0.4f, 3, true); // Scenery motion: Calm
+            Drive(0.8f, 6000f, 0f, 3, false);  // Still
+            Drive(0.01f, 20000f, 1f, 4, false); // hardly moves at all
+        }
+
+        [Test]
+        public void AnotherTrainShowsItsTownAtOnce()
+        {
+            BuildingKitDef k = TwoStyles();
+            ParallaxLayerDef layer = Layer(k);
             ParallaxBackgroundDef def = ScriptableObject.CreateInstance<ParallaxBackgroundDef>();
             made.Add(def);
             def.layers.Add(layer);
             StationDef a = Town("alpha"), b = Town("beta");
             ParallaxSimulation sim = new ParallaxSimulation();
             List<ParallaxPlacement> list = new List<ParallaxPlacement>();
-            float before = -1f, jump = 0f;
-            for (int i = 0; i <= 200; i++)
-            {
-                float trip = i / 200f * 20000f;
-                sim.SetTowns(ParallaxTown.At(600f - trip, a), ParallaxTown.At(600f + 20000f - trip, b), 600f);
-                sim.GetPlacements(def, layer, trip, i * 0.02f, 0f, 1264f, 230f, list);
-                float solid = list.Sum(p => 1f - p.Fade);
-                if (before >= 0f) jump = Mathf.Max(jump, Mathf.Abs(solid - before));
-                before = solid;
-            }
-            Assert.Less(jump, 2.5f, "houses fade in and out one after another");
+            sim.SetTowns(ParallaxTown.At(600f, a), ParallaxTown.At(600f, a), 600f);
+            sim.GetPlacements(def, layer, 0f, 0f, 0f, 1264f, 230f, list);
+            int here = list.Count;
+            sim.SetTowns(ParallaxTown.At(600f, b), ParallaxTown.At(600f, b), 600f);
+            sim.GetPlacements(def, layer, 5f, 0.1f, 0f, 1264f, 230f, list);
+            Assert.Greater(list.Count, here / 2, "the whole street of the other town");
+            Assert.IsTrue(list.All(p => p.Fade == 0f));
             sim.Dispose();
         }
 
@@ -451,40 +622,5 @@ namespace TrainIdle.Tests.EditMode
             Assert.Less(middle.reach, big.reach);
         }
 
-        [Test]
-        public void ATownAppearsGraduallyAsTheTrainArrivesAndGoesAfterIt()
-        {
-            BuildingKitDef k = TwoStyles();
-            ParallaxLayerDef layer = Layer(k);
-            layer.parallax = 0.4f; // a far row: without this it would stand in view for half the trip
-            layer.townFadeIn = 4000f;
-            ParallaxBackgroundDef def = ScriptableObject.CreateInstance<ParallaxBackgroundDef>();
-            made.Add(def);
-            def.layers.Add(layer);
-            StationDef a = Town("alpha"), b = Town("beta");
-            ParallaxSimulation sim = new ParallaxSimulation();
-            List<ParallaxPlacement> list = new List<ParallaxPlacement>();
-            const float trip = 30000f;
-            float Solid(float gone, bool wide = true)
-            {
-                sim.SetTowns(ParallaxTown.At(600f - gone, a), ParallaxTown.At(600f + trip - gone, b), 600f);
-                sim.GetPlacements(def, layer, gone, gone * 0.003f, wide ? -20000f : 0f, wide ? 20000f : 1264f, 230f, list);
-                return list.Sum(p => 1f - p.Fade);
-            }
-            Assert.Greater(Solid(0f), 3f, "the town is there at the station");
-            Assert.AreEqual(0f, Solid(trip * 0.5f), 1e-3f, "open country in between");
-            float before = Solid(trip - 4200f);
-            Assert.AreEqual(0f, before, 1e-3f, "not there yet");
-            float full = Solid(trip);
-            for (float d = 4200f; d >= 0f; d -= 20f)
-            {
-                float now = Solid(trip - d);
-                Assert.GreaterOrEqual(now, before - 1e-3f, "it only gets more while the train arrives");
-                Assert.Less(now - before, full * 0.12f, "no town popping up at once");
-                before = now;
-            }
-            Assert.AreEqual(full, before, 1e-3f);
-            sim.Dispose();
-        }
     }
 }

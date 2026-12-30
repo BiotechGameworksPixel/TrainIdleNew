@@ -299,9 +299,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 10
-        y: 36
+        y: 33
         width: 16
-        height: 10
+        height: 13
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 2, y: 5, z: 2, w: 5}
@@ -321,9 +321,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 10
-        y: 25
+        y: 18
         width: 16
-        height: 10
+        height: 13
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 2, y: 5, z: 2, w: 5}
@@ -382,6 +382,50 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: GeneralComponents_13
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 33
+        width: 10
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eed979d6eb9e7684c98f1cfb818c072a
+      internalID: -656663012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GeneralComponents_14
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 17
+        width: 10
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b34ff632ab1ca544b3bbd0342849629
+      internalID: 1005056092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -401,6 +445,8 @@ TextureImporter:
       GeneralComponents_10: 242845529
       GeneralComponents_11: 241150721
       GeneralComponents_12: -215225177
+      GeneralComponents_13: -656663012
+      GeneralComponents_14: 1005056092
       GeneralComponents_2: 1639910590
       GeneralComponents_3: 967540310
       GeneralComponents_4: -573980792

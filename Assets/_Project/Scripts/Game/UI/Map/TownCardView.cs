@@ -32,7 +32,7 @@ namespace TrainIdle.Game.UI
             int level = ctx.Development.GetStationLevel(st);
             TrainState train = ctx.Fleet.Trains.Count > 0 ? ctx.Fleet.GetSelectedTrain() : null;
             if (title != null) title.text = level > 0 ? $"{st.DisplayName}  Lv.{level}" : st.DisplayName;
-            if (traits != null) traits.text = $"{st.TownTraitNames} · wants {st.Wants(level)}";
+            if (traits != null) traits.text = $"{(st.Sector != null ? st.Sector.DisplayName + " · " : "")}{st.TownTraitNames}"; // what it wants: the two sliders
             if (icon != null && st.Icon != null) icon.sprite = st.Icon;
             if (people != null) people.Set(st.PassengerLeanAt(level), st.PassengerDemand);
             if (cargo != null) cargo.Set(st.CargoLean, st.CargoDemand);
@@ -42,6 +42,8 @@ namespace TrainIdle.Game.UI
                 BigNumber price = new BigNumber(st.OpenPrice);
                 locked = ctx.Wallet.CanAfford(price) ? $"Click to open this station for ${price}" : $"Opens for ${price}: you have ${ctx.Wallet.Money}";
             }
+            string orders = UiFormat.Orders(ctx.Fleet, st);
+            if (traits != null && orders.Length > 0) traits.text += "\n" + orders;
             string busy = UiFormat.Busy(ctx.Fleet, ctx.Fleet.GetTownTraffic(st.Id));
             if (busy.Length > 0) busy = "\n" + busy;
             if (fit != null) fit.text = locked ?? (train != null ? $"{UiFormat.Fit(ctx.Fleet.GetTownFit(train, st))} · click to add{busy}" : "click to add");

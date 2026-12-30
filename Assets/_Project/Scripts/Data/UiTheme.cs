@@ -41,10 +41,19 @@ namespace TrainIdle.Data
         [Tooltip("UIBase: icon plate top left, title band, content area.")]
         public Sprite panelFrame;
         public UiStates closeButton;
-        [Tooltip("The i beside the close button: opens the window's help. Same size as the close button.")]
+        [Tooltip("The i beside the close button: starts the window's tour. 14 x 14 art pixels.")]
         public UiStates infoButton;
         [Tooltip("Copper plate with screws: money on the map, lane titles, messages, tooltips.")]
         public Sprite namePlate;
+
+        [Header("Tour (the plate the i opens)")]
+        [Tooltip("Stretched by its borders.")]
+        public Sprite tourPlate;
+        [Tooltip("Goes around what a step is about. See-through inside, stretched by its borders.")]
+        public Sprite tourFrame;
+        [Tooltip("From the plate to the frame, drawn pointing up.")]
+        public Sprite tourPointer;
+        public UiStates tourClose;
 
         [Header("Buttons")]
         [Tooltip("Buy, upgrade, claim, apply.")]
@@ -72,6 +81,12 @@ namespace TrainIdle.Data
         public Sprite scrollTrack;
         [Tooltip("Grip of the brake and speed levers. (The scrollbars use the slider knob.)")]
         public UiStates scrollHandle;
+        [Tooltip("Round button under each lever of the console: puts the lever back to normal.")]
+        public UiStates leverReset;
+        [Tooltip("The horn on the console, 36 x 10 art pixels, with room for the word on the right.")]
+        public UiStates hornButton;
+        [Tooltip("The same while blowing it does something: the train is loading or about to arrive.")]
+        public UiStates hornReady;
 
         [Header("Bars")]
         public Sprite barEmpty;
@@ -110,6 +125,10 @@ namespace TrainIdle.Data
         public Sprite signHide;
         public Sprite signLock;
         public Sprite signPin;
+        [Tooltip("On the map device's button: only the map, in the corner.")]
+        public Sprite signCorner;
+        [Tooltip("On the same button in corner mode: back to the whole widget.")]
+        public Sprite signFull;
 
         [Header("Console (bottom right) and left post")]
         [Tooltip("Column behind the rail buttons. The left rail uses it mirrored.")]
@@ -120,15 +139,21 @@ namespace TrainIdle.Data
         public Sprite consoleMap;
         [Tooltip("The same device with a see-through screen, drawn over the map so its corners stay clean.")]
         public Sprite consoleMapRim;
+        [Tooltip("Stands over the map device in corner mode, with the wear slider on it. 161 x 30 art pixels.")]
+        public Sprite consoleHood;
         [Tooltip("Only the screen's rim, see-through inside: frame of the big map.")]
         public Sprite consoleScreen;
 
         [Header("Tech tree")]
         public Sprite techPlate;
-        [Tooltip("Line to a model you can't reach yet, line from a researched one, and the dashed 'any of these' line.")]
+        [Tooltip("Thin bar between two things that belong together.")]
         public Sprite pipe;
-        public Sprite pipeLit;
-        public Sprite pipeDotted;
+        [Tooltip("The board behind the tree, stretched by its borders.")]
+        public Sprite treeBoard;
+        [Tooltip("Pattern on the board, repeated. It moves with the tree. (The lines' colours are on PF_Panel_Research ▸ TreeGrid.)")]
+        public Sprite treePattern;
+        [Tooltip("On the box of a model that is locked.")]
+        public Sprite techLock;
         [Tooltip("Frame round an era. Tinted per era.")]
         public Sprite eraFrame;
 
@@ -155,10 +180,10 @@ namespace TrainIdle.Data
         public Material textFontEdge;
         public Material textFontOutline;
         public Material textFontContour;
-        [Tooltip("Normal text: size of one font pixel in art pixels of the kit. 0.67 is exactly 2 screen pixels where the kit has 3.")]
-        [Range(0.25f, 2f)] public float textPixel = 2f / 3f;
-        [Tooltip("Window titles: size of one font pixel in art pixels. 1 = the same pixels as the kit.")]
-        [Range(0.25f, 2f)] public float titlePixel = 1f;
+        [Tooltip("Normal text: size of one font pixel in art pixels of the kit. 0.8 is 3 screen pixels where the kit has 3.75 or 4 (UI size 150%), 2 where it has 2.5 or 3.")]
+        [Range(0.25f, 2f)] public float textPixel = 0.8f;
+        [Tooltip("Window titles: size of one font pixel in art pixels. 1 = the same pixels as the kit; a little more so it isn't rounded down between two UI sizes.")]
+        [Range(0.25f, 2f)] public float titlePixel = 16f / 15f;
         [Tooltip("Window titles and headings, inside their white contour.")]
         public Color textTitle = new Color32(0xA3, 0x4A, 0x16, 0xFF);
         [Tooltip("Contour round window titles and headings.")]

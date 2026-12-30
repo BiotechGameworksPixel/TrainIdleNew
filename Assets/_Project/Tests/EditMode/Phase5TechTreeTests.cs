@@ -404,6 +404,72 @@ namespace TrainIdle.Tests
         }
 
         [Test]
+        public void UnknownModels_ShowOnlyOnceADirectlyConnectedOneIsResearched()
+        {
+            Rig rig = new Rig(customize: r =>
+            {
+                r.LocoSlots.Add(Slot("near", r.LocoX, "a", 2, 10d, "loco1"));
+                r.LocoSlots.Add(Slot("far", null, "std", 3, 10d, "near"));
+                TechSlot open = Slot("open", null, "b", 3, 10d, "near");
+                open.reveal = TechReveal.Always;
+                r.LocoSlots.Add(open);
+            });
+            TechSlotState State(string id) => rig.Tech.GetSlotState(rig.LocoTree, rig.LocoSlot(id));
+
+            Assert.AreEqual(TechSlotState.Available, State("loco1"), "next to the first locomotive");
+            Assert.AreEqual(TechSlotState.Silhouette, State("near"), "loco1 can be researched, but isn't yet");
+            Assert.AreEqual(TechSlotState.Silhouette, State("far"));
+            Assert.AreEqual(TechSlotState.Locked, State("open"), "set to be readable from the start");
+            Assert.IsFalse(rig.Tech.IsKnown("near"));
+            Assert.IsFalse(rig.Tech.TryStartSlot("near", out _));
+
+            rig.Research("loco1");
+            Assert.IsTrue(rig.Tech.IsKnown("near"));
+            Assert.AreEqual(TechSlotState.Silhouette, State("far"), "two steps away stays unknown");
+        }
+
+        [Test]
+        public void Lines_StartAndEndAtTheirBoxes_AndDifferentOnesNeverLieOnEachOther()
+        {
+            foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:TechTreeDef"))
+            {
+                TechTreeDef tree = UnityEditor.AssetDatabase.LoadAssetAtPath<TechTreeDef>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
+                TechTreeLayout layout = TechTreeLayout.Build(tree);
+                TechTreeLinks links = TechTreeLinks.From(tree, layout);
+                int wanted = 0, found = 0;
+                foreach (TechSlot s in tree.Slots) wanted += s.prerequisites.FindAll(p => tree.FindSlot(p) != null).Count + s.anyOfPrerequisites.FindAll(p => tree.FindSlot(p) != null).Count;
+
+                List<(TechTreeLinks.Line line, int y, int from, int to)> level = new List<(TechTreeLinks.Line, int, int, int)>();
+                foreach (TechTreeLinks.Line line in links.Lines)
+                    foreach (TechTreeLinks.Branch b in line.branches)
+                    {
+                        found++;
+                        Rect Grown(string id)
+                        {
+                            Rect r = layout.SlotRect(tree.FindSlot(id));
+                            return Rect.MinMaxRect(r.xMin / layout.ArtPixel - 1f, r.yMin / layout.ArtPixel - 1f, r.xMax / layout.ArtPixel + 1f, r.yMax / layout.ArtPixel + 1f);
+                        }
+                        Assert.IsTrue(Grown(line.parent).Contains((Vector2)b.points[0]), $"{line.parent} → {b.child} starts at its box");
+                        Assert.IsTrue(Grown(b.child).Contains((Vector2)b.points[b.points.Count - 1]), $"{line.parent} → {b.child} ends at its box");
+                        for (int k = 1; k < b.points.Count; k++)
+                        {
+                            Vector2Int p = b.points[k - 1], q = b.points[k];
+                            Assert.IsTrue(p.x == q.x || p.y == q.y, "only level or upright");
+                            if (p.y == q.y) level.Add((line, p.y, Mathf.Min(p.x, q.x), Mathf.Max(p.x, q.x)));
+                        }
+                    }
+                Assert.AreEqual(wanted, found, $"every connection of {tree.name} has a line");
+                foreach (var a in level)
+                    foreach (var b in level)
+                        if (a.line.parent != b.line.parent && a.from <= b.to && b.from <= a.to)
+                            Assert.GreaterOrEqual(Mathf.Abs(a.y - b.y), 3, $"{tree.name}: {a.line.parent} and {b.line.parent}");
+
+                Color32[] picture = links.Paint(_ => true, _ => true, TechTreeLinks.Colors.Default);
+                Assert.AreEqual(links.Width * links.Height, picture.Length);
+            }
+        }
+
+        [Test]
         public void Requirements_CrossTabSlot_TrainLines_AndModelOwned()
         {
             Rig rig = new Rig(customize: r =>

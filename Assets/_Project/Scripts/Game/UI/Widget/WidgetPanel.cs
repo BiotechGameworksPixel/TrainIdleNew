@@ -1,5 +1,6 @@
 using TMPro;
 using TrainIdle.Core;
+using TrainIdle.Data;
 using UnityEngine;
 
 namespace TrainIdle.Game.UI
@@ -17,7 +18,8 @@ namespace TrainIdle.Game.UI
         Research,
         Fleet,
         Map, // the big world map (plan train lines by clicking stations)
-        Welcome // what happened while the player was away
+        Welcome, // what happened while the player was away
+        Occurrence // a random occurrence waits for a decision
     }
 
     /// <summary>
@@ -38,13 +40,10 @@ namespace TrainIdle.Game.UI
         [Tooltip("Header area you grab to move the panel (TrainIdle ▸ Scene ▸ Sync Scene With Game adds one).")]
         [SerializeField] private PanelDragHandle dragHandle;
 
-        [Header("Help (the i beside the close button)")]
+        [Header("Tour (the i beside the close button)")]
         [SerializeField] private UnityEngine.UI.Button helpButton;
-        [Tooltip("Page that takes the place of the window's contents. Its texts are normal objects: edit, add or remove topics in the prefab.")]
-        [SerializeField] private GameObject helpPage;
-        [SerializeField] private UiButton helpBackButton;
-        [Tooltip("Hidden while the help shows.")]
-        [SerializeField] private GameObject[] helpHides = new GameObject[0];
+        [Tooltip("The steps the i goes through (Data/Tours). Their texts can be edited there.")]
+        [SerializeField] private UiTourDef tour;
 
         private float refreshTimer;
 
@@ -66,38 +65,81 @@ namespace TrainIdle.Game.UI
             titleText = title; closeButton = close; left = leftColumn; right = rightColumn;
         }
 
-        public void ConfigureHelp(UnityEngine.UI.Button button, GameObject page, UiButton back, GameObject[] hides)
-        {
-            helpButton = button; helpPage = page; helpBackButton = back; helpHides = hides;
-        }
+        // ---- The tour (UiTour)
 
-        public bool HasHelp => helpButton != null && helpPage != null;
-        public bool IsHelpOpen => helpPage != null && helpPage.activeSelf;
-        public GameObject HelpPage => helpPage;
+        public UnityEngine.UI.Button HelpButton => helpButton;
+        public UiTourDef Tour => tour;
+        public bool HasTour => helpButton != null && tour != null;
+
+        public void ConfigureTour(UnityEngine.UI.Button button, UiTourDef steps)
+        {
+            helpButton = button; tour = steps;
+        }
 
         private Sprite helpButtonFace;
 
-        /// <summary>Shows the window's little tutorial instead of its contents, or the contents again.</summary>
-        public void ShowHelp(bool show)
+        /// <summary>The i stays pressed in while the tour is on.</summary>
+        public void TourShown(bool on)
         {
-            if (!SetHelp(show)) return;
-            if (!show) RefreshNow();
+            if (helpButton == null || helpButton.image == null) return;
+            if (helpButtonFace == null) helpButtonFace = helpButton.image.sprite;
+            Sprite pressed = helpButton.spriteState.pressedSprite;
+            helpButton.image.sprite = on && pressed != null ? pressed : helpButtonFace;
         }
 
-        private bool SetHelp(bool show)
+        private void ToggleTour()
         {
-            if (helpPage == null || helpPage.activeSelf == show) return false;
-            helpPage.SetActive(show);
-            foreach (GameObject o in helpHides)
-                if (o != null) o.SetActive(!show);
-            // The i stays pressed in while its page shows.
-            if (helpButton != null && helpButton.image != null)
+            UiTour view = Hud != null ? Hud.Tour : null;
+            if (view == null) return;
+            if (view.Panel == this) view.End();
+            else view.Begin(this);
+        }
+
+        /// <summary>Tab or page that is open, by its label. Null = the window has none.</summary>
+        public virtual string TourTab { get => null; set { } }
+
+        /// <summary>Called before a step shows: a window can open what the step is about.</summary>
+        public virtual void PrepareTourStep(string target) { }
+
+        /// <summary>Finds what a step points at: a path in the window, or "@name" of something made by the game, with a path in it. Null = not there now.</summary>
+        public RectTransform FindTourTarget(string where)
+        {
+            if (string.IsNullOrEmpty(where)) return null;
+            Transform found = transform;
+            string path = where;
+            if (where[0] == '@')
             {
-                if (helpButtonFace == null) helpButtonFace = helpButton.image.sprite;
-                Sprite pressed = helpButton.spriteState.pressedSprite;
-                helpButton.image.sprite = show && pressed != null ? pressed : helpButtonFace;
+                int cut = where.IndexOf('/');
+                found = TourObject(cut < 0 ? where.Substring(1) : where.Substring(1, cut - 1));
+                path = cut < 0 ? null : where.Substring(cut + 1);
             }
-            return true;
+            if (found != null && path != null) found = found.Find(path);
+            return found != null && found.gameObject.activeInHierarchy ? found as RectTransform : null;
+        }
+
+        /// <summary>The first row or card that shows and goes by this name (<see cref="IUiTourTarget"/>).</summary>
+        protected virtual Transform TourObject(string key)
+        {
+            foreach (IUiTourTarget t in GetComponentsInChildren<IUiTourTarget>(false))
+                if (t.TourKey == key) return ((Component)t).transform;
+            return null;
+        }
+
+        /// <summary>Scrolls a list so far that the target is in view.</summary>
+        public virtual void RevealTourTarget(RectTransform target)
+        {
+            if (target.GetComponentInParent<IUiTourTarget>() is Component whole) target = (RectTransform)whole.transform; // the row, not only its button
+            UnityEngine.UI.ScrollRect scroll = target.parent != null ? target.parent.GetComponentInParent<UnityEngine.UI.ScrollRect>() : null;
+            if (scroll == null || scroll.content == null || !target.IsChildOf(scroll.content)) return;
+            RectTransform view = scroll.viewport != null ? scroll.viewport : (RectTransform)scroll.transform;
+            Bounds b = RectTransformUtility.CalculateRelativeRectTransformBounds(view, target);
+            Rect v = view.rect;
+            Vector2 move = Vector2.zero;
+            if (scroll.vertical) move.y = b.max.y > v.yMax || b.size.y > v.height ? v.yMax - b.max.y : b.min.y < v.yMin ? v.yMin - b.min.y : 0f;
+            if (scroll.horizontal) move.x = b.min.x < v.xMin || b.size.x > v.width ? v.xMin - b.min.x : b.max.x > v.xMax ? v.xMax - b.max.x : 0f;
+            if (move == Vector2.zero) return;
+            scroll.StopMovement();
+            scroll.content.anchoredPosition += move;
         }
 
         public void Initialize(WidgetHudController hud)
@@ -115,9 +157,8 @@ namespace TrainIdle.Game.UI
             if (helpButton != null)
             {
                 helpButton.onClick.RemoveAllListeners();
-                helpButton.onClick.AddListener(() => ShowHelp(!IsHelpOpen));
+                helpButton.onClick.AddListener(() => ToggleTour());
             }
-            if (helpBackButton != null) helpBackButton.Set("Got it", () => ShowHelp(false), true, UiButtonStyle.Main);
         }
 
         public void Open()
@@ -130,7 +171,7 @@ namespace TrainIdle.Game.UI
         public void Close()
         {
             OnClosed();
-            SetHelp(false);
+            if (Hud != null && Hud.Tour != null && Hud.Tour.Panel == this) Hud.Tour.End();
             if (gameObject.activeSelf) gameObject.SetActive(false);
         }
 
@@ -176,7 +217,7 @@ namespace TrainIdle.Game.UI
         private void Update()
         {
             refreshTimer -= Time.unscaledDeltaTime;
-            if (refreshTimer <= 0f && !IsHelpOpen) RefreshNow();
+            if (refreshTimer <= 0f) RefreshNow();
         }
     }
 }

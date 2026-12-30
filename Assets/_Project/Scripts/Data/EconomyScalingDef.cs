@@ -18,11 +18,26 @@ namespace TrainIdle.Data
         public float[] materials = { 1f, 1f, 1f, 1f, 1f };
         [Tooltip("Research time multiplier per tier (boxes and their upgrades).")]
         public float[] researchTime = { 1f, 1f, 1f, 1f, 1f };
+        [Tooltip("Seats and cargo of the wagons per tier.")]
+        public float[] capacity = { 1f, 1f, 1f, 1f, 1f };
+        [Tooltip("Extra multiplier on the build price of wagons per tier (on top of Money).")]
+        public float[] wagonBuild = { 1f, 1f, 1f, 1f, 1f };
+        [Tooltip("Extra multiplier on the price of levels per tier, locomotives and wagons (on top of Money).")]
+        public float[] levelPrice = { 1f, 1f, 1f, 1f, 1f };
+        [Tooltip("Extra multiplier on the materials of levels per tier (on top of Materials).")]
+        public float[] levelMaterials = { 1f, 1f, 1f, 1f, 1f };
+        [Tooltip("Each level needs this many times the materials of the one before (all locomotives and wagons). 0 = leave the assets alone.")]
+        public float materialGrowth;
 
         [Header("Applied (written by Apply Tier Scaling — don't edit)")]
         public float[] appliedMoney = { 1f, 1f, 1f, 1f, 1f };
         public float[] appliedMaterials = { 1f, 1f, 1f, 1f, 1f };
         public float[] appliedResearchTime = { 1f, 1f, 1f, 1f, 1f };
+        public float[] appliedCapacity = { 1f, 1f, 1f, 1f, 1f };
+        public float[] appliedWagonBuild = { 1f, 1f, 1f, 1f, 1f };
+        public float[] appliedLevelPrice = { 1f, 1f, 1f, 1f, 1f };
+        public float[] appliedLevelMaterials = { 1f, 1f, 1f, 1f, 1f };
+        public float appliedMaterialGrowth;
         [Tooltip("One-time pacing migrations already applied (Manager XP table, welfare targets, contract sizes).")]
         public int pacingRevision;
 

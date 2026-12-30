@@ -49,8 +49,8 @@ namespace TrainIdle.EditorTools
         /// <summary>How far the money plate stands out above the map device.</summary>
         private const float MoneyPlateRise = 7f;
         private const float ConsoleWidth = RailWidth + ControlWidth + MapWidth;
-        /// <summary>The strip runs on behind the console, up to here from the right screen edge.</summary>
-        private const float StripRight = MapWidth - 13f;
+        /// <summary>The strip runs on behind the console to the screen edge: the sky is higher than the console.</summary>
+        private const float StripRight = 0f;
 
         private static readonly Vector2 PanelSize = new Vector2(350f, 208f);
         /// <summary>Room between a window's edge and what's in it: clear of the frame, below the icon plate.</summary>
@@ -86,6 +86,12 @@ namespace TrainIdle.EditorTools
             ("infoButton.normal", ExtrasDir + "/InfoButton.png", "InfoButton_0"),
             ("infoButton.hover", ExtrasDir + "/InfoButton.png", "InfoButton_1"),
             ("infoButton.pressed", ExtrasDir + "/InfoButton.png", "InfoButton_2"),
+            ("tourPlate", ExtrasDir + "/TourPlate.png", null),
+            ("tourFrame", ExtrasDir + "/TourFrame.png", null),
+            ("tourPointer", ExtrasDir + "/TourPointer.png", null),
+            ("tourClose.normal", ExtrasDir + "/TourClose_Normal.png", null),
+            ("tourClose.hover", ExtrasDir + "/TourClose_Hover.png", null),
+            ("tourClose.pressed", ExtrasDir + "/TourClose_Pressed.png", null),
             ("namePlate", KitDir + "/GeneralComponents.png", "GeneralComponents_12"),
 
             ("buttonNeutral.normal", KitDir + "/Buttons.png", "Buttons_0"),
@@ -124,6 +130,16 @@ namespace TrainIdle.EditorTools
             ("scrollHandle.hover", KitDir + "/GeneralComponents.png", "GeneralComponents_10"),
             ("scrollHandle.pressed", KitDir + "/GeneralComponents.png", "GeneralComponents_10"),
 
+            ("leverReset.normal", KitDir + "/ConsoleButtons.png", "ConsoleButtons_0"),
+            ("leverReset.hover", KitDir + "/ConsoleButtons.png", "ConsoleButtons_1"),
+            ("leverReset.pressed", KitDir + "/ConsoleButtons.png", "ConsoleButtons_2"),
+            ("hornButton.normal", ExtrasDir + "/Horn_Normal.png", null),
+            ("hornButton.hover", ExtrasDir + "/Horn_Hover.png", null),
+            ("hornButton.pressed", ExtrasDir + "/Horn_Pressed.png", null),
+            ("hornReady.normal", ExtrasDir + "/Horn_Ready.png", null),
+            ("hornReady.hover", ExtrasDir + "/Horn_ReadyHover.png", null),
+            ("hornReady.pressed", ExtrasDir + "/Horn_Pressed.png", null),
+
             ("barFill", KitDir + "/GeneralComponents.png", "GeneralComponents_5"),
             ("barEmpty", KitDir + "/GeneralComponents.png", "GeneralComponents_6"),
             ("barFillGood", ExtrasDir + "/BarGreen.png", null),
@@ -154,6 +170,9 @@ namespace TrainIdle.EditorTools
             ("signHide", ExtrasDir + "/Glyphs.png", "Glyph_Hide"),
             ("signLock", ExtrasDir + "/Glyphs.png", "Glyph_Lock"),
             ("signPin", ExtrasDir + "/Glyphs.png", "Glyph_Pin"),
+            ("signCorner", ExtrasDir + "/Sign_Corner.png", null),
+            ("signFull", ExtrasDir + "/Sign_Full.png", null),
+            ("consoleHood", ExtrasDir + "/ConsoleHood.png", null),
 
             ("consoleRail", KitDir + "/ConsolenMap.png", "ConsolenMap_Rail"),
             ("consoleControl", KitDir + "/ConsolenMap.png", "ConsolenMap_Control"),
@@ -163,8 +182,9 @@ namespace TrainIdle.EditorTools
 
             ("techPlate", KitDir + "/TechPlate.png", null),
             ("pipe", ExtrasDir + "/Pipe.png", null),
-            ("pipeLit", ExtrasDir + "/PipeLit.png", null),
-            ("pipeDotted", ExtrasDir + "/PipeDotted.png", null),
+            ("treeBoard", ExtrasDir + "/TreeBoard.png", null),
+            ("treePattern", ExtrasDir + "/TreePattern.png", null),
+            ("techLock", ExtrasDir + "/Lock.png", null),
             ("eraFrame", ExtrasDir + "/EraFrame.png", null),
 
             ("mapTrackLine", ThemeArtDir + "/Spr_Theme_MapTrackLine.png", null),
@@ -383,6 +403,7 @@ namespace TrainIdle.EditorTools
             toastText.OneLine(cut: true);
             toast.gameObject.SetActive(false);
             BuildTooltip(hud);
+            InstallTour(hud);
 
             List<WidgetRailButton> rails = new List<WidgetRailButton>();
             if (leftRail != null) rails.AddRange(leftRail.GetComponentsInChildren<WidgetRailButton>(true));

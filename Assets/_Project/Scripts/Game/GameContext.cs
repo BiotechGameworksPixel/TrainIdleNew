@@ -30,6 +30,7 @@ namespace TrainIdle.Game
         public QuestManager Quests { get; }
         public ManagerProgression Manager { get; }
         public EncounterManager Encounters { get; }
+        public OccurrenceManager Occurrences { get; }
 
         public GameContext(DefinitionDatabase definitions, ITimeProvider time, SaveSystem saveSystem)
             : this(definitions, null, time, saveSystem)
@@ -61,9 +62,12 @@ namespace TrainIdle.Game
             Access.SetQuestLookup(Quests.IsCompleted);
             Tech.SetQuestLookup(Quests.IsCompleted);
             Encounters = new EncounterManager(definitions, balance, Wallet, Inventory, Fleet);
+            Occurrences = new OccurrenceManager(definitions, balance, Wallet, Inventory, Fleet);
+            Fleet.SetTemporaryEffects(Occurrences);
             Manager = new ManagerProgression(balance != null ? balance.managerLevels : null, definitions, Wallet, Fleet, Quests, Development);
             Manager.SetTechTree(Tech);
             Quests.SetManagerLevelLookup(() => Manager.Level);
+            Occurrences.SetManagerLevelLookup(() => Manager.Level);
             Fleet.SetManager(Manager);
             Tech.SetManager(Manager);
 
@@ -75,10 +79,12 @@ namespace TrainIdle.Game
             Saves.Register(Quests);
             Saves.Register(Access);
             Saves.Register(NewLines);
+            Saves.Register(Occurrences);
             Saves.Register(Manager); // last: old saves rebuild Manager XP from the restored fleet, research and contracts
 
             Ticks.Register(Fleet);
             Ticks.Register(Encounters);
+            Ticks.Register(Occurrences); // only brings new ones up; the effects run on the fleet's clock
             Ticks.Register(NewLines);
             Ticks.Register(Tech); // a clock: research runs for all of the time away, trains only for a share of it
 
@@ -119,6 +125,7 @@ namespace TrainIdle.Game
             Watch<RegionWelfareChanged>(on, OnWelfareChanged);
             Watch<ResearchChanged>(on, OnResearchChanged);
             Watch<StationUnlocked>(on, OnStationUnlocked);
+            Watch<OccurrenceAnswered>(on, OnOccurrenceAnswered);
         }
 
         private static void Watch<T>(bool on, Action<T> handler) where T : struct
@@ -135,6 +142,7 @@ namespace TrainIdle.Game
         private void OnWelfareChanged(RegionWelfareChanged _) => Saves.RequestSave();
         private void OnResearchChanged(ResearchChanged _) => Saves.RequestSave();
         private void OnStationUnlocked(StationUnlocked _) => Saves.RequestSave();
+        private void OnOccurrenceAnswered(OccurrenceAnswered _) => Saves.RequestSave();
 
         /// <summary>
         /// Saves from before stations had a price: every station a line stops at, or that already got freight, stays open.

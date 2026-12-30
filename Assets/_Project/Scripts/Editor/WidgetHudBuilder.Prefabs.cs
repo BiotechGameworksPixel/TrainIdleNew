@@ -78,14 +78,14 @@ namespace TrainIdle.EditorTools
             new PanelSpec { Name = "Profile", Component = typeof(ProfilePanel), Icon = t => t.iconProfile, RightSide = false,
                 Left = new ColumnSpec(BarKind.None, 0), Right = new ColumnSpec(BarKind.Progress, 0), Size = new Vector2(400f, 208f), LeftWidth = 212f },
             new PanelSpec { Name = "Shop", Component = typeof(ShopPanel), Icon = t => t.iconShop, RightSide = false,
-                Left = new ColumnSpec(BarKind.None, 0), Right = new ColumnSpec(BarKind.None, 0), Size = new Vector2(500f, 208f) },
+                Left = new ColumnSpec(BarKind.None, 0), OneColumn = true, Size = ShopPanelSize },
             new PanelSpec { Name = "Quests", Component = typeof(QuestsPanel), Icon = t => t.iconQuests, RightSide = false,
                 Left = new ColumnSpec(BarKind.None, 1), Right = new ColumnSpec(BarKind.Progress, 2), Size = new Vector2(430f, 208f), LeftWidth = 256f },
             new PanelSpec { Name = "Settings", Component = typeof(SettingsPanel), Icon = t => t.iconSettings, RightSide = false,
                 Left = new ColumnSpec(BarKind.None, 0), Right = new ColumnSpec(BarKind.None, 0),
                 Size = new Vector2(430f, 224f), LeftWidth = 127f },
             new PanelSpec { Name = "Inventory", Component = typeof(InventoryPanel), Icon = t => t.iconInventory, RightSide = true,
-                Left = new ColumnSpec(BarKind.Cargo, 2), Right = new ColumnSpec(BarKind.None, 1) },
+                Left = new ColumnSpec(BarKind.Cargo, 2), Right = new ColumnSpec(BarKind.None, 1), Size = InventoryPanelSize },
             new PanelSpec { Name = "Train", Component = typeof(TrainPanel), Icon = t => t.iconLines, RightSide = true,
                 Left = new ColumnSpec(BarKind.None, 1), Right = new ColumnSpec(BarKind.Condition, 1), Size = new Vector2(400f, 224f) },
             new PanelSpec { Name = "Route", Component = typeof(RoutePanel), Icon = t => t.iconMap, RightSide = true,
@@ -185,23 +185,25 @@ namespace TrainIdle.EditorTools
                     Style(title, Normal, theme.textLight, TextAnchor.MiddleCenter, Ink.Edge, face: Face.Head);
                     title.OneLine(cut: true);
                 }
+                LineSwitchView lines = EnsureLineSwitch(device);
 
                 // Money plate.
                 if (rt.Find("TopModeTab") is RectTransform tab)
                 {
-                    Place(tab, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, P(115f, 14f));
+                    Place(tab, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), P(-1.5f, 0f), P(148f, 14f));
                     tab.SetAsLastSibling();
                     SetSprite(tab, theme.namePlate, true);
                     Text money = tab.GetComponentInChildren<Text>(true);
                     money.text = "$0   +$0/min";
                     Style(money, Normal, theme.textOnPlate, TextAnchor.MiddleCenter, face: Face.Head);
-                    Stretch(money.rectTransform, P(5f, 2f), P(-5f, -1f));
+                    Stretch(money.rectTransform, P(2f, 2f), P(-1f, -1f));
                     money.OneLine(cut: true);
                     Button tabBtn = tab.GetComponent<Button>();
                     PlainButton(tabBtn, tab.GetComponent<Image>());
                     AddHoverRing(tab.gameObject);
                 }
 
+                AddCornerParts(rt);
                 DressMapLayers(screen);
                 foreach (MapStationPinView pin in root.GetComponentsInChildren<MapStationPinView>(true)) DressPin(pin);
                 DressTrainMarker(root.transform);
@@ -212,6 +214,7 @@ namespace TrainIdle.EditorTools
                     view.ConfigureLineSprites(theme.mapTrackLine, theme.mapRouteHighlight);
                     view.ConfigureMarkers(theme.badgeSmall != null ? theme.badgeSmall : theme.badge, P(7f), P(7f, 7f), 1f);
                     view.ConfigureDevice(rim, badgeImg, title);
+                    view.ConfigureLineSwitch(lines);
                     SerializedObject so = new SerializedObject(view);
                     SetColor(so, "defaultTrackColor", Color.white);
                     SetColor(so, "scenicTrackColor", new Color(0.90f, 1.00f, 0.88f, 1f));
@@ -380,6 +383,7 @@ namespace TrainIdle.EditorTools
                     Style(amount, Big, amount.color, TextAnchor.MiddleCenter, Ink.Outline, face: Face.Head);
                     amount.OneLine(cut: false);
                 }
+                AddStopObjects(root);
                 ApplyFont(root);
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }
@@ -473,8 +477,8 @@ namespace TrainIdle.EditorTools
             UiToggle toggle = MakeCheckbox("Checkbox", rt);
             Place((RectTransform)toggle.transform, right, right, right, P(-6f, 0f), P(12f, 12f));
 
-            UiStepper stepper = MakeStepper("Stepper", rt, 96f, plate: false);
-            Place((RectTransform)stepper.transform, right, right, right, P(-4f, arrowUp), P(96f, 17f));
+            UiStepper stepper = MakeStepper("Stepper", rt, 122f, plate: false);
+            Place((RectTransform)stepper.transform, right, right, right, P(-4f, arrowUp), P(122f, 17f));
 
             Image arrow = MakeImage("OpenArrow", rt, theme.arrowRight.normal, false);
             Place(arrow.rectTransform, right, right, right, P(-4f, arrowUp), P(12f, 17f));
@@ -484,8 +488,8 @@ namespace TrainIdle.EditorTools
             UiListRow row = go.AddComponent<UiListRow>();
             row.Configure(frame, icon, plate.gameObject, textArea, title, subtitle, bar, a, b, toggle, stepper, whole, ring, arrow, group,
                 theme.row, theme.rowHighlight, theme.arrowRight.normal, theme.arrowRight.pressed);
-            row.ConfigureSizes(U, P(height), P(20f), titleLine, P(3f), P(iconSlot), P(6f), P(20f), P(99f), P(16f));
-            row.ConfigureButtons(P(36f), P(28f), P(56f));
+            row.ConfigureSizes(U, P(height), P(20f), titleLine, P(3f), P(iconSlot), P(6f), P(20f), P(125f), P(16f));
+            row.ConfigureButtons(P(36f), P(28f), P(72f));
             row.ConfigureTooltip(go.AddComponent<UiTooltipTarget>());
             // What an ordinary row shows: icon, texts, bar, one button.
             b.gameObject.SetActive(false);
@@ -571,7 +575,7 @@ namespace TrainIdle.EditorTools
             return rb;
         }
 
-        /// <summary>Instruments from the kit's slider, scrollbar, arrows and name plate (see <see cref="ControlPanelView"/>).</summary>
+        /// <summary>Instruments from the kit's slider and scrollbar (see <see cref="ControlPanelView"/>).</summary>
         private static void BuildControlPanelPrefab()
         {
             GameObject go = new GameObject("PF_ControlPanel", typeof(RectTransform));
@@ -581,44 +585,159 @@ namespace TrainIdle.EditorTools
             Stretch(body.rectTransform, Vector2.zero, Vector2.zero);
 
             Vector2 topLeft = new Vector2(0f, 1f);
-            Image tripBar = MakeImage("TripBar", rt, theme.barEmpty, true);
-            Place(tripBar.rectTransform, topLeft, topLeft, topLeft, P(4f, -10f), P(36f, 3f));
-            Image tripKnob = MakeImage("Knob", tripBar.rectTransform, theme.sliderKnob.normal, false);
-            Center(tripKnob.rectTransform, P(10f, 10f));
-            tripKnob.rectTransform.anchoredPosition = P(0f, 0.5f); // 10 high on a bar of 3: on whole pixels again
-
             // Left = brake (up is off), right = speed (middle is normal).
             Image brakeTrack = MakeImage("BrakeTrack", rt, theme.scrollTrack, true);
-            Place(brakeTrack.rectTransform, topLeft, topLeft, topLeft, P(10f, -22f), P(4f, 44f));
+            Place(brakeTrack.rectTransform, topLeft, topLeft, topLeft, P(10f, -LeverTop), P(4f, 44f));
             Image brake = MakeImage("Lever", brakeTrack.rectTransform, theme.scrollHandle.normal, false);
             Center(brake.rectTransform, P(16f, 10f));
             brake.rectTransform.anchoredPosition = P(0f, 22f);
 
             Image speedTrack = MakeImage("SpeedTrack", rt, theme.scrollTrack, true);
-            Place(speedTrack.rectTransform, topLeft, topLeft, topLeft, P(31f, -22f), P(4f, 44f));
+            Place(speedTrack.rectTransform, topLeft, topLeft, topLeft, P(31f, -LeverTop), P(4f, 44f));
             Image speed = MakeImage("Lever", speedTrack.rectTransform, theme.scrollHandle.normal, false);
             Center(speed.rectTransform, P(16f, 10f));
 
             ControlPanelView view = go.AddComponent<ControlPanelView>();
             DressLevers(view, brakeTrack, brake, speedTrack, speed);
 
-            Button previous = MakeArrow("PreviousLine", rt, theme.arrowLeft);
-            Place((RectTransform)previous.transform, topLeft, topLeft, topLeft, P(4f, -73f), P(12f, 17f));
-            Button next = MakeArrow("NextLine", rt, theme.arrowRight);
-            Place((RectTransform)next.transform, topLeft, topLeft, topLeft, P(29f, -73f), P(12f, 17f));
-            Text count = MakeText("LineNumber", rt, "1", Normal, theme.textLight, TextAnchor.MiddleCenter, Ink.Edge, face: Face.Head);
-            Place(count.rectTransform, topLeft, topLeft, topLeft, P(16f, -73f), P(13f, 17f));
-            count.OneLine(cut: false);
+            view.Configure(brakeTrack.GetComponent<UiLever>(), speedTrack.GetComponent<UiLever>(),
+                speedTrack.transform.Find("HotMark") as RectTransform, speedTrack.transform.Find("SlowMark") as RectTransform, U);
+            DressWear(view, rt);
+            AddResets(view, rt);
+            AddHornButton(rt);
+            SavePrefab<RectTransform>(go, ControlPanelPrefabPath);
+        }
 
-            Image plate = MakeImage("LinePlate", rt, theme.namePlate, true);
-            Place(plate.rectTransform, topLeft, topLeft, topLeft, P(2f, -93f), P(41f, 14f));
+        /// <summary>Upper end of the two lever tracks, from the panel's top (art pixels).</summary>
+        private const float LeverTop = 32f;
+
+        /// <summary>The slider on top: how worn out the train is, and the percent (or what a lever does) under it.</summary>
+        private static void DressWear(ControlPanelView view, RectTransform panel)
+        {
+            Vector2 topLeft = new Vector2(0f, 1f);
+            Transform old = panel.Find("WearBar");
+            Image bar = old != null ? old.GetComponent<Image>() : MakeImage("WearBar", panel, theme.barEmpty, true);
+            if (old == null) Place(bar.rectTransform, topLeft, topLeft, topLeft, P(4f, -3f), P(36f, 3f));
+            bar.raycastTarget = true; // for the tooltip
+            bar.raycastPadding = new Vector4(-4f, -4f, -4f, -4f) * U;
+
+            Transform inner = bar.transform.Find("Inside");
+            RectTransform inside = inner as RectTransform;
+            if (inside == null)
+            {
+                inside = MakeRect("Inside", bar.rectTransform);
+                Stretch(inside, P(1f, 1f), P(-1f, -1f));
+            }
+            Image fill = EnsureImage(inside, "Fill", null, false, false);
+            Stretch(fill.rectTransform, Vector2.zero, Vector2.zero);
+            fill.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            fill.color = new Color32(0xF0, 0xB0, 0x3C, 0xFF);
+            inside.SetAsFirstSibling();
+
+            Image knob = EnsureImage(bar.transform, "Knob", theme.sliderKnob.normal, false, false);
+            Center(knob.rectTransform, P(10f, 10f));
+            knob.rectTransform.anchoredPosition = P(0f, 0.5f); // 10 high on a bar of 3: on whole pixels again
+            knob.transform.SetAsLastSibling();
+
+            Transform oldText = panel.Find("Readout");
+            Text text = oldText != null ? oldText.GetComponent<Text>() : MakeText("Readout", panel, "Worn 50%", Normal, theme.textLight, TextAnchor.MiddleCenter, Ink.Edge);
+            if (oldText == null) Place(text.rectTransform, topLeft, topLeft, topLeft, P(1f, -8f), P(42f, 9f));
+            text.OneLine(cut: false);
+
+            UiTooltipTarget tip = bar.GetComponent<UiTooltipTarget>();
+            if (tip == null) tip = bar.gameObject.AddComponent<UiTooltipTarget>();
+            tip.Text = "How worn out this train is. At 100% it drives at its slowest and rests longest at the end of the line.";
+            view.ConfigureWear(knob.rectTransform, fill, text);
+        }
+
+        /// <summary>A round button under each lever that puts it back to normal. Existing ones are left as they are.</summary>
+        private static bool AddResets(ControlPanelView view, RectTransform panel)
+        {
+            Button Reset(string name, float middle, string help)
+            {
+                if (panel.Find(name) is Transform old) return old.GetComponent<Button>();
+                Image img = MakeImage(name, panel, theme.leverReset.normal, false, raycast: true);
+                Vector2 topLeft = new Vector2(0f, 1f);
+                Place(img.rectTransform, topLeft, topLeft, new Vector2(0.5f, 1f), P(middle, -87f), P(12f, 15f));
+                Button b = img.gameObject.AddComponent<Button>();
+                SwapSprites(b, img, theme.leverReset);
+                img.gameObject.AddComponent<UiTooltipTarget>().Text = help;
+                return b;
+            }
+
+            bool added = panel.Find("BrakeReset") == null || panel.Find("SpeedReset") == null;
+            view.ConfigureResets(Reset("BrakeReset", 12f, "Lets the brake go."), Reset("SpeedReset", 33f, "Back to normal speed."));
+            return added;
+        }
+
+        /// <summary>Puts the two reset buttons into the existing control panel prefab, without rebuilding it.</summary>
+        public static bool AddLeverResets()
+        {
+            theme = EnsureTheme();
+            bool added = false;
+            EditPrefab(ControlPanelPrefabPath, root =>
+            {
+                ControlPanelView view = root.GetComponent<ControlPanelView>();
+                return added = view != null && theme.leverReset.IsSet && AddResets(view, (RectTransform)root.transform);
+            });
+            return added;
+        }
+
+        /// <summary>Under the map: the selected train line on a plate between two arrows. An existing one is left as it is.</summary>
+        private static LineSwitchView EnsureLineSwitch(RectTransform device)
+        {
+            // The place's name was here before; the plate shows the town under the mouse now.
+            if (device.Find("ZoomBadge") is RectTransform badge) badge.gameObject.SetActive(false);
+            if (device.Find("LineSwitch") is RectTransform there && there.TryGetComponent(out LineSwitchView old)) return old;
+
+            Vector2 bottom = new Vector2(0.5f, 0f);
+            RectTransform row = MakeRect("LineSwitch", device);
+            Place(row, bottom, bottom, bottom, P(4.5f, 2f), P(152f, 17f));
+            Button previous = MakeArrow("PreviousLine", row, theme.arrowLeft);
+            Place((RectTransform)previous.transform, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, P(12f, 17f));
+            Button next = MakeArrow("NextLine", row, theme.arrowRight);
+            Place((RectTransform)next.transform, Vector2.zero, Vector2.zero, Vector2.zero, P(140f, 0f), P(12f, 17f));
+            Image plate = MakeImage("LinePlate", row, theme.namePlate, true);
+            Place(plate.rectTransform, Vector2.zero, Vector2.zero, Vector2.zero, P(14f, 1f), P(124f, 14f));
             Text line = MakeText("LineName", plate.rectTransform, "Train 1", Normal, theme.textOnPlate, TextAnchor.MiddleCenter, face: Face.Head);
             Stretch(line.rectTransform, P(3f, 2f), P(-3f, -1f));
             line.OneLine(cut: true);
+            LineSwitchView view = row.gameObject.AddComponent<LineSwitchView>();
+            view.Configure(previous, next, line);
+            return view;
+        }
 
-            view.Configure(tripKnob.rectTransform, brakeTrack.GetComponent<UiLever>(), speedTrack.GetComponent<UiLever>(),
-                speedTrack.transform.Find("HotMark") as RectTransform, speedTrack.transform.Find("SlowMark") as RectTransform, previous, next, line, count, U);
-            SavePrefab<RectTransform>(go, ControlPanelPrefabPath);
+        /// <summary>
+        /// Changes the existing control panel and map device prefabs without rebuilding them: the top slider shows the wear,
+        /// the line's arrows and plate move from the panel to under the map. Hand edits to everything else stay.
+        /// </summary>
+        public static string MoveLineSwitchUnderMap()
+        {
+            theme = EnsureTheme();
+            System.Text.StringBuilder log = new System.Text.StringBuilder();
+            EditPrefab(ControlPanelPrefabPath, root =>
+            {
+                ControlPanelView view = root.GetComponent<ControlPanelView>();
+                RectTransform panel = (RectTransform)root.transform;
+                if (view == null || panel.Find("Readout") != null) return false;
+                foreach (string gone in new[] { "PreviousLine", "NextLine", "LineNumber", "LinePlate" })
+                    if (panel.Find(gone) is Transform t) Object.DestroyImmediate(t.gameObject);
+                if (panel.Find("TripBar") is Transform bar) bar.name = "WearBar";
+                foreach (string lever in new[] { "BrakeTrack", "SpeedTrack" }) // room for the percent
+                    if (panel.Find(lever) is RectTransform l) l.anchoredPosition = new Vector2(l.anchoredPosition.x, P(LeverTop) * -1f);
+                DressWear(view, panel);
+                log.Append("control panel; ");
+                return true;
+            });
+            EditPrefab(WidgetPrefabAndSceneBuilder.MiniMapPrefabPath, root =>
+            {
+                MiniMapWidgetView view = root.GetComponent<MiniMapWidgetView>();
+                if (view == null || !(root.transform.Find("DeviceFrame") is RectTransform device) || device.Find("LineSwitch") != null) return false;
+                view.ConfigureLineSwitch(EnsureLineSwitch(device));
+                log.Append("map device; ");
+                return true;
+            });
+            return log.Length > 0 ? log.ToString() : "nothing to do";
         }
 
         /// <summary>
@@ -741,7 +860,10 @@ namespace TrainIdle.EditorTools
                 leftLe.flexibleWidth = 0f;
             }
             PanelColumn right = spec.OneColumn ? null : MakeColumn("RightColumn", body, spec.Right, rowPrefab);
-            FinishPanel(rt, (WidgetPanel)rt.gameObject.AddComponent(spec.Component), title, close, left, right, handle);
+            WidgetPanel panel = (WidgetPanel)rt.gameObject.AddComponent(spec.Component);
+            if (panel is InventoryPanel inventory) AddInventoryTabs(rt, inventory, rowPrefab);
+            if (panel is ShopPanel shop) AddShopTabs(rt, shop, left, BuildShopCardPrefab());
+            FinishPanel(rt, panel, title, close, left, right, handle);
             SavePrefab<RectTransform>(rt.gameObject, PanelPrefabPath(spec.Name));
         }
 
@@ -749,7 +871,7 @@ namespace TrainIdle.EditorTools
         {
             panel.Configure(title, close, left, right);
             title.text = panel.Title;
-            AddHelp(rt, panel);
+            AddInfoButton(rt, panel);
             SerializedObject so = new SerializedObject(panel);
             SerializedProperty dh = so.FindProperty("dragHandle");
             if (dh == null) return;
@@ -903,14 +1025,14 @@ namespace TrainIdle.EditorTools
 
         // ------------------------------------------------------------------ Research (tech tree)
 
-        /// <summary>One box of the tree: the kit's TechPlate at its own size, icon, title, status, progress.</summary>
+        /// <summary>One box of the tree: the kit's TechPlate, wide enough for the longest names, icon, title, status, progress.</summary>
         private static TechSlotCard BuildTechCardPrefab()
         {
             GameObject go = new GameObject("PF_TechSlotCard", typeof(RectTransform));
             RectTransform rt = (RectTransform)go.transform;
-            rt.sizeDelta = P(88f, 46f); // TechTreeLayout uses the same size
+            rt.sizeDelta = P(126f, 46f); // TechTreeLayout uses the same size
             Image frame = go.AddComponent<Image>();
-            Dress(frame, theme.techPlate, false);
+            Dress(frame, theme.techPlate, true); // only its plain middle gets wider
             frame.raycastTarget = true;
             Button btn = go.AddComponent<Button>();
             PlainButton(btn, frame);
@@ -942,14 +1064,92 @@ namespace TrainIdle.EditorTools
 
             TechSlotCard card = go.AddComponent<TechSlotCard>();
             card.Configure(btn, frame, icon, picked, title, status, bar, group);
+            AddLock(card, inner);
             return SavePrefab<TechSlotCard>(go, TechCardPrefabPath);
         }
 
+        private static bool AddLock(TechSlotCard card, RectTransform inner)
+        {
+            if (card.HasLock) return false;
+            Image sign = MakeImage("Lock", inner, theme.techLock, false);
+            Vector2 corner = new Vector2(1f, 0f);
+            Place(sign.rectTransform, corner, corner, corner, P(-7f, 7f), P(11f, 13f));
+            sign.gameObject.SetActive(false);
+            card.ConfigureLock(sign);
+            return true;
+        }
+
+        /// <summary>The tabs stand on the upper edge of the tree's board, right of the window's icon plate.</summary>
+        private const float TabsLeft = 24f, TabWidth = 92f, TabsTop = 21f, TabHeight = 14f;
+
+        private static void PlaceTabs(RectTransform tabBar) =>
+            Place(tabBar, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), P(TabsLeft, -TabsTop), P(4f * (TabWidth + 2f) - 2f, TabHeight));
+
+        /// <summary>The status line has the title band to itself: from the title to the i.</summary>
+        private static void PlaceResearchStatus(RectTransform status) =>
+            Place(status, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), P(-43f, -3f), P(-(100f + 43f), 12f));
+
+        /// <summary>The board behind the tree: its frame, the pattern that moves along, dragging with both buttons and no scrollbars.</summary>
+        private static void DressTreeBoard(RectTransform grid, TechTreeGridView view)
+        {
+            Stretch(grid, Vector2.zero, P(-(ResearchDetailWidth + 7f), -(TabsTop + TabHeight - BodyTop)));
+            Dress(grid.GetComponent<Image>(), theme.treeBoard, true);
+            UnityEngine.UI.ScrollRect scroll = grid.GetComponent<UnityEngine.UI.ScrollRect>();
+            scroll.horizontalScrollbar = null;
+            scroll.verticalScrollbar = null;
+            foreach (string bar in new[] { "Scrollbar", "ScrollbarBottom" })
+                if (grid.Find(bar) != null) Object.DestroyImmediate(grid.Find(bar).gameObject);
+            Stretch(scroll.viewport, P(3f, 3f), P(-3f, -3f));
+
+            float repeat = theme.treePattern != null ? P(theme.treePattern.rect.width) : P(32f);
+            Image pattern = EnsureImage(scroll.viewport, "Pattern", theme.treePattern, false, raycast: false);
+            pattern.type = Image.Type.Tiled;
+            pattern.transform.SetAsFirstSibling();
+            RectTransform sheet = pattern.rectTransform; // one repeat bigger than the board, hung up by its upper left corner
+            Stretch(sheet, Vector2.zero, Vector2.zero);
+            sheet.pivot = new Vector2(0f, 1f);
+            sheet.offsetMin = new Vector2(0f, -repeat);
+            sheet.offsetMax = new Vector2(repeat, 0f);
+            view.ConfigureBoard(pattern.rectTransform, repeat, theme.textLight);
+            if (grid.GetComponent<UiMiddlePan>() == null) grid.gameObject.AddComponent<UiMiddlePan>();
+        }
+
         /// <summary>
-        /// PF_Panel_Research: one tab per tree and a status line in the title band, the scrolling tree grid (both ways)
-        /// and the detail column on the right.
+        /// Changes the research window and its boxes as they are to the board look, without rebuilding them: board, tabs on
+        /// its edge, no scrollbars, lock sign. Returns what it changed.
         /// </summary>
-        private const float TabsLeft = 92f, TabWidth = 80f;
+        public static string PutTreeOnBoard()
+        {
+            theme = EnsureTheme();
+            System.Text.StringBuilder log = new System.Text.StringBuilder();
+            if (theme.treeBoard == null || theme.treePattern == null || theme.techLock == null) return "sprites missing";
+            EditPrefab(TechCardPrefabPath, root =>
+            {
+                TechSlotCard card = root.GetComponent<TechSlotCard>();
+                bool added = card != null && root.transform.Find("Content") is RectTransform inner && AddLock(card, inner);
+                if (added) log.Append("lock; ");
+                return added;
+            });
+            EditPrefab(PanelPrefabPath(ResearchPanelName), root =>
+            {
+                TechTreeGridView view = root.GetComponentInChildren<TechTreeGridView>(true);
+                if (view == null) return false;
+                RectTransform grid = (RectTransform)view.transform;
+                DressTreeBoard(grid, view);
+                if (root.transform.Find("Tabs") is RectTransform tabs) PlaceTabs(tabs);
+                if (root.transform.Find("Status") is RectTransform status) PlaceResearchStatus(status);
+                Text template = grid.Find("LabelTemplate") != null ? grid.Find("LabelTemplate").GetComponent<Text>() : null;
+                if (template != null) Style(template, Normal, theme.textLight, TextAnchor.MiddleLeft, Ink.Edge, face: Face.Head);
+                log.Append("board, tabs; ");
+                return true;
+            });
+            return log.ToString();
+        }
+
+        /// <summary>
+        /// PF_Panel_Research: the tree on its board with one tab per tree on the upper edge, the detail column on the right
+        /// and a status line in the title band.
+        /// </summary>
 
         private static void BuildResearchPanelPrefab(UiListRow rowPrefab, TechSlotCard cardPrefab)
         {
@@ -958,7 +1158,7 @@ namespace TrainIdle.EditorTools
 
             // Tabs (one per tree; spare ones hide themselves).
             RectTransform tabBar = MakeRect("Tabs", rt);
-            Place(tabBar, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), P(TabsLeft, -3f), P(4f * (TabWidth + 2f) - 2f, 13f));
+            PlaceTabs(tabBar);
             UnityEngine.UI.HorizontalLayoutGroup tl = tabBar.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
             tl.spacing = P(2f);
             tl.childControlWidth = true;
@@ -974,18 +1174,17 @@ namespace TrainIdle.EditorTools
             }
 
             Text status = MakeText("Status", rt, "", Normal, theme.textMuted, TextAnchor.MiddleRight);
-            Place(status.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), P(-43f, -3f), P(-(TabsLeft + 3f * (TabWidth + 2f) + 4f + 43f), 12f)); // right of three tabs, left of the i
+            PlaceResearchStatus(status.rectTransform);
             status.OneLine(cut: true);
 
             RectTransform grid = MakeList("TreeGrid", body, vertical: true, horizontal: true, out UnityEngine.UI.ScrollRect scroll, out RectTransform content);
-            Stretch(grid, Vector2.zero, P(-(ResearchDetailWidth + 7f), -1f));
-
             // Label template lives outside Content (Content is cleared on every rebuild).
-            Text template = MakeText("LabelTemplate", grid, "Label", Normal, theme.textMain, TextAnchor.MiddleLeft, face: Face.Head);
+            Text template = MakeText("LabelTemplate", grid, "Label", Normal, theme.textLight, TextAnchor.MiddleLeft, Ink.Edge, face: Face.Head);
             template.gameObject.SetActive(false);
 
             TechTreeGridView view = grid.gameObject.AddComponent<TechTreeGridView>();
-            view.Configure(scroll, content, cardPrefab, template, theme.pipe, theme.pipeLit, theme.pipeDotted, theme.eraFrame, theme.namePlate, U);
+            view.Configure(scroll, content, cardPrefab, template, theme.eraFrame, theme.namePlate, U);
+            DressTreeBoard(grid, view);
 
             // Detail column on the right (progress bar + one footer for Research / Cancel / Craft).
             PanelColumn detail = MakeColumn("DetailColumn", body, new ColumnSpec(BarKind.Progress, 1), rowPrefab);
@@ -1001,7 +1200,7 @@ namespace TrainIdle.EditorTools
 
         /// <summary>
         /// PF_Panel_Map: the masked map viewport (MapZoomPan + Content that the map is copied into at runtime) inside the
-        /// kit's screen rim, with zoom buttons, line arrows, a hint and the town card; the plan column on the right.
+        /// kit's screen rim, with zoom buttons, line arrows, region arrows and the town card; the route column on the right.
         /// </summary>
         private static void BuildMapPanelPrefab(UiListRow rowPrefab)
         {
@@ -1036,23 +1235,76 @@ namespace TrainIdle.EditorTools
             UiStepper lines = MakeStepper("LineArrows", mapView, 100f, plate: true);
             Place((RectTransform)lines.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), P(9f, -9f), P(100f, 17f));
 
-            Image hintBg = MakeImage("Hint", mapView, theme.namePlate, true);
-            Vector2 bottomRight = new Vector2(1f, 0f); // the names of stations low on the left stay free
-            Place(hintBg.rectTransform, bottomRight, bottomRight, bottomRight, P(-9f, 6f), P(200f, 14f));
-            Text hint = MakeText("Text", hintBg.rectTransform, "Click stations to plan or open · scroll to zoom", Normal, theme.textOnPlate, TextAnchor.MiddleCenter);
-            Stretch(hint.rectTransform, P(5f, 2f), P(-5f, -1f));
-            hint.OneLine(cut: true);
-
             TownCardView card = MakeTownCard(mapView);
 
-            // Plan column on the right (draft stops; footers: mode, clear, apply).
+            // Route column on the right (stops; footers while planning: cancel, clear, apply).
             PanelColumn plan = MakeColumn("PlanColumn", body, new ColumnSpec(BarKind.None, 3), rowPrefab);
             DockRight((RectTransform)plan.transform, MapSideWidth);
 
             MapPanel panel = rt.gameObject.AddComponent<MapPanel>();
             FinishPanel(rt, panel, title, close, null, plan, handle);
-            panel.ConfigureMap(viewImg.rectTransform, content, zoomPan, plus, minus, fit, lines, hint, card);
+            panel.ConfigureMap(viewImg.rectTransform, content, zoomPan, plus, minus, fit, lines, card);
+            AddRegionAndModeButtons(rt, panel);
             SavePrefab<RectTransform>(rt.gameObject, PanelPrefabPath(MapPanelName));
+        }
+
+        /// <summary>
+        /// The region's name with its arrows at the bottom of the map, and Ping-Pong / Loop above the stops. Used by the
+        /// rebuild and by <see cref="UpdateMapPanel"/>.
+        /// </summary>
+        private static void AddRegionAndModeButtons(RectTransform window, MapPanel panel)
+        {
+            Transform mapView = window.Find("Body/MapView"), column = window.Find("Body/PlanColumn");
+            Vector2 bottom = new Vector2(0.5f, 0f);
+            UiStepper region = MakeStepper("RegionArrows", mapView, 150f, plate: true);
+            Place((RectTransform)region.transform, bottom, bottom, bottom, P(0f, 7f), P(150f, 17f));
+            Transform card = mapView.Find("TownCard");
+            if (card != null) region.transform.SetSiblingIndex(card.GetSiblingIndex()); // the card goes over it
+
+            RectTransform row = MakeRect("RouteMode", column);
+            row.SetSiblingIndex(1); // under the header
+            LayoutHeight(row.gameObject, P(14f));
+            UnityEngine.UI.HorizontalLayoutGroup hl = row.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+            hl.spacing = P(3f);
+            hl.childControlWidth = true;
+            hl.childControlHeight = true;
+            hl.childForceExpandWidth = true;
+            hl.childForceExpandHeight = true;
+            UiButton Mode(string name, string label, string tip)
+            {
+                UiButton b = MakeButton(name, row, label, big: false);
+                UnityEngine.UI.LayoutElement le = b.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
+                le.minWidth = le.preferredWidth = P(41f);
+                le.flexibleWidth = 1f;
+                b.gameObject.AddComponent<UiTooltipTarget>().Text = tip;
+                return b;
+            }
+            UiButton pingPong = Mode("PingPongButton", "Ping-Pong", "There and back. The train rests at both ends.");
+            UiButton loop = Mode("LoopButton", "Loop", "Round and round. The train rests at the first stop.");
+            panel.ConfigurePlanning(region, row.gameObject, pingPong, loop);
+        }
+
+        /// <summary>
+        /// Brings PF_Panel_Map up to date without rebuilding it: takes the hint plate off, adds the region arrows and the
+        /// Ping-Pong / Loop buttons. Everything else stays as it is.
+        /// </summary>
+        public static string UpdateMapPanel()
+        {
+            theme = EnsureTheme();
+            string log = "";
+            EditPrefab(PanelPrefabPath(MapPanelName), root =>
+            {
+                MapPanel panel = root.GetComponent<MapPanel>();
+                Transform view = root.transform.Find("Body/MapView");
+                if (panel == null || view == null || view.Find("RegionArrows") != null) { log = "nothing to do"; return false; }
+                Transform hint = view.Find("Hint");
+                if (hint != null) Object.DestroyImmediate(hint.gameObject);
+                AddRegionAndModeButtons((RectTransform)root.transform, panel);
+                ApplyFont(root);
+                log = "updated";
+                return true;
+            });
+            return log;
         }
 
         /// <summary>Small UIBase window next to a station: its icon on the plate, name in the band, two sliders.</summary>
@@ -1061,7 +1313,7 @@ namespace TrainIdle.EditorTools
             Vector2 topLeft = new Vector2(0f, 1f), topRight = new Vector2(1f, 1f);
             Image frame = MakeImage("TownCard", parent, theme.panelFrame, true);
             RectTransform rt = frame.rectTransform;
-            Place(rt, Vector2.zero, Vector2.zero, topLeft, P(100f, 140f), P(172f, 84f));
+            Place(rt, Vector2.zero, Vector2.zero, topLeft, P(100f, 140f), P(172f, 84f + 2f * Line));
 
             Image icon = MakeImage("Icon", rt, theme.iconMap, false);
             Place(icon.rectTransform, topLeft, topLeft, topLeft, P(3f, -7f), P(16f, 16f));
@@ -1071,14 +1323,14 @@ namespace TrainIdle.EditorTools
             title.OneLine(cut: true);
 
             Text traits = MakeText("Traits", rt, "Commuter town · wants lots of seats, any cargo", Normal, theme.textMuted, TextAnchor.UpperLeft);
-            Place(traits.rectTransform, topLeft, topRight, topLeft, P(27f, -20f), P(-35f, 2f * Line + 1f));
+            Place(traits.rectTransform, topLeft, topRight, topLeft, P(27f, -20f), P(-35f, 4f * Line + 1f));
             traits.Wrapped(cut: true);
 
-            TownSliderView people = MakeTownSlider("People", rt, "Comfort", "Crowds", -38f);
-            TownSliderView cargo = MakeTownSlider("Cargo", rt, "Careful", "Bulk", -50f);
+            TownSliderView people = MakeTownSlider("People", rt, "Comfort", "Crowds", -38f - 2f * Line);
+            TownSliderView cargo = MakeTownSlider("Cargo", rt, "Careful", "Bulk", -50f - 2f * Line);
 
             Text fit = MakeText("Fit", rt, "fits this train · click to add", Normal, theme.textAccent, TextAnchor.MiddleLeft);
-            Place(fit.rectTransform, topLeft, topRight, topLeft, P(19f, -62f), P(-27f, 2f * Line));
+            Place(fit.rectTransform, topLeft, topRight, topLeft, P(19f, -62f - 2f * Line), P(-27f, 2f * Line));
 
             TownCardView view = frame.gameObject.AddComponent<TownCardView>();
             view.Configure(title, traits, fit, icon, people, cargo);
@@ -1097,12 +1349,12 @@ namespace TrainIdle.EditorTools
                 Place(t.rectTransform, middleLeft, middleLeft, middleLeft, P(x, 0f), P(width, 8f));
                 t.OneLine(cut: false);
             }
-            Word("Label", label, 0f, 22f, TextAnchor.MiddleLeft, theme.textMain);
-            Word("Left", left, 26f, 24f, TextAnchor.MiddleRight, theme.textMuted);
-            Word("Right", right, 123f, 22f, TextAnchor.MiddleLeft, theme.textMuted);
+            Word("Label", label, 0f, 27f, TextAnchor.MiddleLeft, theme.textMain);
+            Word("Left", left, 26f, 35f, TextAnchor.MiddleRight, theme.textMuted);
+            Word("Right", right, 115f, 30f, TextAnchor.MiddleLeft, theme.textMuted);
 
             Image track = MakeImage("Track", rt, theme.barEmpty, true);
-            Place(track.rectTransform, middleLeft, middleLeft, middleLeft, P(56f, 0f), P(60f, 3f));
+            Place(track.rectTransform, middleLeft, middleLeft, middleLeft, P(66f, 0f), P(44f, 3f));
             Image middle = MakeImage("Middle", track.rectTransform, theme.barTick, false);
             Center(middle.rectTransform, P(1f, 7f));
             Image knob = MakeImage("Knob", track.rectTransform, theme.sliderKnob.normal, false);
@@ -1183,7 +1435,7 @@ namespace TrainIdle.EditorTools
         {
             RectTransform rt = MakeRect(name, parent);
             rt.sizeDelta = P(width, 17f);
-            float valueWidth = plate ? 0f : 18f;
+            float valueWidth = plate ? 0f : 21f;
             Vector2 left = new Vector2(0f, 0.5f), right = new Vector2(1f, 0.5f);
 
             Button previous = MakeArrow("Previous", rt, theme.arrowLeft);

@@ -17,6 +17,7 @@ MonoBehaviour:
   description: Two mills on the river bend, and a bakery people travel for.
   icon: {fileID: 21300000, guid: dfae56dcbd7c57f449aa887fc20721c4, type: 3}
   region: {fileID: 11400000, guid: a557a0a0813b7a04580c228fd4902dc2, type: 2}
+  sector: {fileID: 11400000, guid: e74484f1d13c017479582d3e8546685f, type: 2}
   mapPosition: {x: -30, y: -240}
   mapPinSprite: {fileID: 21300000, guid: dfae56dcbd7c57f449aa887fc20721c4, type: 3}
   mapPinColor: {r: 1, g: 1, b: 1, a: 1}
@@ -37,18 +38,20 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8b4a35c0477397545b01a8bf70ff2bca, type: 2}
   demands:
   - {fileID: 11400000, guid: 8688fddcad100e34abb15efdf9824d7a, type: 2}
+  - {fileID: 11400000, guid: 8b4a35c0477397545b01a8bf70ff2bca, type: 2}
   townCargoPerLevel: 120
   townBonusPerLevel: 0.06
   maxTownLevel: 10
   requiredWelfareLevel: 0
   unlockQuests: []
   openPrice: 1500
-  townTraits: 07000000
-  passengerLean: 0
-  cargoLean: 0.4
-  passengerDemand: 0.7
-  cargoDemand: 1.05
+  townTraits: 03000000
+  passengerLean: -0.1
+  cargoLean: -1
+  passengerDemand: 1
+  cargoDemand: 1
   poshPerLevel: 0.03
+  services: 0900000007000000
   passengerVolumeMultiplier: 1
   passengerLuxuryMultiplier: 1
   canCraftLocomotives: 0

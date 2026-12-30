@@ -18,8 +18,6 @@ namespace TrainIdle.Data
             /// <summary>Left edge in canvas pixels, from the middle of town (or the start of the band).</summary>
             public float X;
             public float Width, Height, YOffset, Shade;
-            /// <summary>0..1: houses with a low number are there first when a town fades in.</summary>
-            public float Dice;
             /// <summary>0..1: the order they are built in as the town grows (the middle of town first).</summary>
             public float BuiltAt;
             /// <summary>Its pieces that move (smoke, flags), by number. Null when there are none.</summary>
@@ -157,13 +155,13 @@ namespace TrainIdle.Data
         private void Put(BuildingKitDef kit, ParallaxLayerDef layer, BuildingPlan plan, float pixels, float x, float range, System.Random rng)
         {
             float w = plan.width * pixels;
-            float dice = (float)rng.NextDouble(), order = (float)rng.NextDouble();
+            rng.NextDouble(); // keeps every town's street as it was
+            float order = (float)rng.NextDouble();
             float y = (float)rng.NextDouble() * 2f - 1f, shade = (float)rng.NextDouble() * 2f - 1f;
             houses.Add(new House
             {
                 Plan = plan, X = x, Width = w, Height = plan.height * pixels,
                 YOffset = Mathf.Round(y * layer.yJitter), Shade = shade * layer.shadeJitter,
-                Dice = dice,
                 // From the station outwards, with a little chance in it so the edge of a growing town is loose.
                 BuiltAt = Mathf.Lerp(Mathf.Clamp01(Mathf.Abs(x + w * 0.5f) / range), order, 0.15f),
                 Moving = MovingPieces(kit, plan),
@@ -213,9 +211,9 @@ namespace TrainIdle.Data
     }
 
     /// <summary>
-    /// Where the houses of every <see cref="ParallaxLayerDef.buildings"/> layer are this frame. A town's street belongs to its
+    /// Where the houses of every <see cref="ParallaxLayerDef.buildings"/> layer, and the copies of every layer with the Town tag, are this frame. A town's street belongs to its
     /// station: with the train at the platform its middle is right there, and it comes and goes with the station at the
-    /// layer's own parallax speed. Streets are made when a town is first in reach and thrown away after it.
+    /// layer's own parallax speed. Houses are solid: they come in from the side and leave by the side, never by fading. Streets are made when a town is first in reach and thrown away after it.
     /// </summary>
     public sealed class TownStreets
     {
@@ -224,12 +222,29 @@ namespace TrainIdle.Data
             public TownStreet Street;
             public int Key;
             public int Used;
-            public float Grown = -1f;
+        }
+
+        /// <summary>One time that a town goes by. It moves with its layer until it has left the picture, whatever the train does.</summary>
+        private sealed class Visit
+        {
+            public ParallaxTown Town;
+            /// <summary>Middle of its street (view px).</summary>
+            public float X;
+            /// <summary>Houses left of this (px from the middle) were left out: they would have come up in view.</summary>
+            public float From;
+            public int Key;
+            /// <summary>Per house: 0 not up yet, 1 it stands, -1 it doesn't. Decided outside the picture.</summary>
+            public sbyte[] Stands;
+            /// <summary>The same for the copies of a layer of sprites with the Town tag, by copy.</summary>
+            public Dictionary<int, bool> Copies;
+            public bool Wanted;
         }
 
         private sealed class LayerStreets
         {
             public readonly List<Kept> Towns = new List<Kept>();
+            public readonly List<Visit> Visits = new List<Visit>();
+            public float LastScroll;
             public Kept Band;
             // The countryside: which copies are there was decided when they first came up (off-screen).
             public readonly Dictionary<int, bool> Decided = new Dictionary<int, bool>();
@@ -238,7 +253,6 @@ namespace TrainIdle.Data
         private const int KeepStreets = 4;
         private readonly Dictionary<ParallaxLayerDef, LayerStreets> layers = new Dictionary<ParallaxLayerDef, LayerStreets>();
         private int frame;
-        private float lastTime;
 
         /// <summary>Streets that exist right now (tests).</summary>
         public int Count
@@ -265,16 +279,14 @@ namespace TrainIdle.Data
             ParallaxTown previous, ParallaxTown next, float dockX, float motion, List<ParallaxPlacement> results)
         {
             results.Clear();
-            if (layer == null || !layer.enabled || layer.buildings == null || layer.mode == ParallaxLayerMode.Occasional || layer.mode == ParallaxLayerMode.Stretch) return;
+            if (layer == null || !layer.enabled || (layer.buildings == null && !(layer.town && layer.sprite != null)) || layer.mode == ParallaxLayerMode.Occasional || layer.mode == ParallaxLayerMode.Stretch) return;
             if (!layers.TryGetValue(layer, out LayerStreets own)) layers[layer] = own = new LayerStreets();
             frame++;
-            float dt = Mathf.Clamp(time - lastTime, 0f, 0.25f);
-            lastTime = time;
             float pixels = Mathf.Max(0.05f, def.pixelScale) * Mathf.Max(0.05f, layer.scale);
             int settings = Settings(layer, pixels);
             float speed = layer.parallax * motion;
 
-            if (!layer.townDensity || layer.townOutside > 0f)
+            if (layer.buildings != null && !layer.OnlyInTowns)
             {
                 BuildingKitDef kit = layer.buildings;
                 int key = Key(settings, kit, 0, null);
@@ -287,32 +299,36 @@ namespace TrainIdle.Data
                 DrawBand(layer, kit, own, ParallaxBackgroundDef.LayerScroll(layer, scroll, time), time, xMin, xMax, pixels,
                     StreetX(previous, dockX, speed), StreetX(next, dockX, speed), results);
             }
-            if (!layer.townDensity) return;
+            if (!layer.HasTownStreets) return;
 
             bool one = previous.Exists && next.Exists && previous.Station == next.Station && Mathf.Abs(previous.X - next.X) < 1f;
-            float fadePrevious = 1f, fadeNext = 1f;
-            if (layer.townFadeIn > 0f)
+            foreach (Visit v in own.Visits)
             {
-                // The town appears as the train arrives and goes after it has left.
-                float trip = previous.Exists && next.Exists && !one ? next.X - previous.X : float.MaxValue;
-                if (previous.Exists) fadePrevious = layer.TownArrival(previous.X - dockX, trip);
-                if (next.Exists) fadeNext = layer.TownArrival(next.X - dockX, trip);
+                v.X -= (scroll - own.LastScroll) * layer.parallax;
+                v.Wanted = false;
             }
-            else if (previous.Exists && next.Exists && !one)
-            {
-                // Far, slow layers barely move on a trip: both towns would be in view at once, or one would jump in. They
-                // change over half way instead, house by house.
-                float apart = (next.X - previous.X) * speed;
-                if (apart < (xMax - xMin) + 2f * layer.townRange)
-                {
-                    float trip = Mathf.Clamp01((dockX - previous.X) / Mathf.Max(1f, next.X - previous.X));
-                    fadePrevious = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0.6f, trip));
-                    fadeNext = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.4f, 0.7f, trip));
-                }
-            }
+            own.LastScroll = scroll;
+            float previousX = StreetX(previous, dockX, speed), nextX = one ? float.NaN : StreetX(next, dockX, speed);
+            Visit first = Follow(own, previous, previousX), second = Follow(own, next, nextX);
+            // Another train, or a long time went by at once: a new picture, with every house in its place from the start.
+            if (first == null && second == null) own.Visits.Clear();
+            bool fresh = own.Visits.Count == 0;
+            if (first == null && previous.Exists) Begin(own, layer, previous, previousX, fresh, xMax);
+            if (second == null && next.Exists && !one) Begin(own, layer, next, nextX, fresh, xMax);
+
             bool front = FrontRow(def, layer);
-            DrawTown(layer, own, settings, pixels, front, previous, StreetX(previous, dockX, speed), fadePrevious, dt, time, xMin, xMax, results);
-            if (!one) DrawTown(layer, own, settings, pixels, front, next, StreetX(next, dockX, speed), fadeNext, dt, time, xMin, xMax, results);
+            float reach = layer.townRange + (layer.buildings != null ? 300f * pixels : WidestCopy(def, layer));
+            for (int i = own.Visits.Count - 1; i >= 0; i--)
+            {
+                Visit v = own.Visits[i];
+                if (!v.Wanted && (v.X + reach < xMin || v.X - reach > xMax)) own.Visits.RemoveAt(i);
+            }
+            foreach (Visit v in own.Visits)
+            {
+                if (v.X + reach < xMin || v.X - reach > xMax) continue;
+                if (layer.buildings != null) DrawTown(layer, own, settings, pixels, front, v, time, xMin, xMax, results);
+                else DrawCopies(def, layer, settings, v, time, xMin, xMax, results);
+            }
             Forget(own);
         }
 
@@ -322,7 +338,7 @@ namespace TrainIdle.Data
             for (int i = def.layers.Count - 1; i >= 0; i--)
             {
                 ParallaxLayerDef l = def.layers[i];
-                if (l != null && l.enabled && l.buildings != null && l.townDensity) return l == layer;
+                if (l != null && l.enabled && l.buildings != null && l.HasTownStreets) return l == layer;
             }
             return true;
         }
@@ -330,13 +346,41 @@ namespace TrainIdle.Data
         /// <summary>Where the middle of a town's street is: at the platform when the train is, and slower than the rails before and after.</summary>
         private static float StreetX(ParallaxTown town, float dockX, float speed) => town.Exists ? dockX + (town.X - dockX) * speed : float.NaN;
 
-        private void DrawTown(ParallaxLayerDef layer, LayerStreets own, int settings, float pixels, bool front, ParallaxTown town, float middle, float fade,
-            float dt, float time, float xMin, float xMax, List<ParallaxPlacement> results)
+        /// <summary>The visit that is this town's, put where the town is now. Null: there is none yet.</summary>
+        private static Visit Follow(LayerStreets own, ParallaxTown town, float x)
         {
-            if (!town.Exists || fade <= 0.001f) return;
-            float reach = layer.townRange + 300f * pixels;
-            if (middle + reach < xMin || middle - reach > xMax) return;
+            if (!town.Exists || float.IsNaN(x)) return null;
+            Visit best = null;
+            float nearest = 400f; // small corrections; further off it is another visit
+            foreach (Visit v in own.Visits)
+            {
+                float d = Mathf.Abs(v.X - x);
+                if (v.Wanted || v.Town.Station != town.Station || d > nearest) continue;
+                nearest = d;
+                best = v;
+            }
+            if (best == null) return null;
+            best.Town = town;
+            best.X = x;
+            best.Wanted = true;
+            return best;
+        }
 
+        /// <summary>
+        /// A town comes up. Houses that would stand in the picture already (a short trip, a layer that hardly moves), or in the
+        /// street of the town before, are left out: a house only ever comes in from the side.
+        /// </summary>
+        private static void Begin(LayerStreets own, ParallaxLayerDef layer, ParallaxTown town, float x, bool fresh, float xMax)
+        {
+            float from = fresh ? float.NegativeInfinity : xMax;
+            foreach (Visit v in own.Visits) from = Mathf.Max(from, v.X + layer.townRange);
+            own.Visits.Add(new Visit { Town = town, X = x, From = from - x, Wanted = true });
+        }
+
+        private void DrawTown(ParallaxLayerDef layer, LayerStreets own, int settings, float pixels, bool front, Visit visit,
+            float time, float xMin, float xMax, List<ParallaxPlacement> results)
+        {
+            ParallaxTown town = visit.Town;
             BuildingKitDef kit = town.Station != null && town.Station.BuildingKit != null ? town.Station.BuildingKit : layer.buildings;
             IReadOnlyList<string> styles = town.Station != null ? town.Station.BuildingStyles : null;
             int seed = unchecked(town.Seed * 31 + layer.seed);
@@ -350,19 +394,58 @@ namespace TrainIdle.Data
             }
             kept.Used = frame;
             float grown = layer.growWithTown ? town.Grown : 1f;
-            kept.Grown = kept.Grown < 0f ? grown : Mathf.MoveTowards(kept.Grown, grown, dt * 0.05f); // a new level: houses fade in one by one
 
             IReadOnlyList<TownStreet.House> houses = kept.Street.Houses;
+            if (visit.Stands == null || visit.Key != key)
+            {
+                if (visit.Stands != null) visit.From = float.NegativeInfinity; // the kit or the layer was edited: show all of it
+                visit.Stands = new sbyte[houses.Count];
+                visit.Key = key;
+            }
             for (int i = 0; i < houses.Count; i++)
             {
                 TownStreet.House h = houses[i];
-                float x = middle + h.X - layer.startOffset;
-                if (x + h.Width < xMin || x > xMax) continue;
-                float show = Mathf.Clamp01(fade * 2.5f - h.Dice * 1.5f) * Mathf.Clamp01((kept.Grown - h.BuiltAt) / 0.05f + 1f);
-                if (show <= 0.001f) continue;
-                Add(layer, kit, h, x, 1f - show, time, pixels, i, results);
+                float at = h.X - layer.startOffset, x = visit.X + at;
+                if (x > xMax) { visit.Stands[i] = 0; continue; }
+                if (x + h.Width < xMin) continue;
+                // A level gained while the town is in view builds its houses for the next visit, or out of sight.
+                if (visit.Stands[i] == 0) visit.Stands[i] = (sbyte)(at >= visit.From && grown >= h.BuiltAt - 0.001f ? 1 : -1);
+                if (visit.Stands[i] > 0) Add(layer, kit, h, x, time, pixels, i, results);
             }
         }
+
+        private static float WidestCopy(ParallaxBackgroundDef def, ParallaxLayerDef layer)
+        {
+            float w = 0f;
+            for (int i = 0; i < layer.VariantCount; i++) w = Mathf.Max(w, def.SpriteSize(layer, i).x);
+            return w * (1f + layer.scaleJitter);
+        }
+
+        /// <summary>
+        /// A layer of sprites with the Town tag. Tile: the first copy stands in the middle of the station, the others to both
+        /// sides of it. Scatter: every town shows another stretch of the layer. Drift (wind) doesn't move them.
+        /// </summary>
+        private void DrawCopies(ParallaxBackgroundDef def, ParallaxLayerDef layer, int settings, Visit visit, float time, float xMin, float xMax,
+            List<ParallaxPlacement> results)
+        {
+            if (visit.Copies == null || visit.Key != settings)
+            {
+                if (visit.Copies != null) visit.From = float.NegativeInfinity; // edited: show all of it
+                visit.Copies = new Dictionary<int, bool>();
+                visit.Key = settings;
+            }
+            float along = layer.mode == ParallaxLayerMode.Tile ? def.SpriteSize(layer).x * 0.5f : (visit.Town.Seed & 127) * 977f;
+            def.GetPlacements(layer, 0f, time, xMin, xMax, 0f, copies, along + layer.startOffset - visit.X - ParallaxBackgroundDef.LayerScroll(layer, 0f, time));
+            foreach (ParallaxPlacement p in copies)
+            {
+                float at = p.X - visit.X;
+                if (!visit.Copies.TryGetValue(p.CopyId, out bool there))
+                    visit.Copies[p.CopyId] = there = at >= visit.From && Mathf.Abs(at + p.Width * 0.5f + layer.startOffset) <= Mathf.Max(layer.townRange, p.Width * 0.5f);
+                if (there) results.Add(p);
+            }
+        }
+
+        private readonly List<ParallaxPlacement> copies = new List<ParallaxPlacement>();
 
         private static void DrawBand(ParallaxLayerDef layer, BuildingKitDef kit, LayerStreets own, float scroll, float time, float xMin, float xMax,
             float pixels, float townA, float townB, List<ParallaxPlacement> results)
@@ -381,7 +464,7 @@ namespace TrainIdle.Data
                     if (x > xMax) break;
                     if (x + h.Width < xMin) continue;
                     int id = unchecked(cycle * 4099 + i);
-                    if (layer.townDensity)
+                    if (layer.HasTownStreets)
                     {
                         if (!own.Decided.TryGetValue(id, out bool there))
                         {
@@ -393,7 +476,7 @@ namespace TrainIdle.Data
                         }
                         if (!there) continue;
                     }
-                    Add(layer, kit, h, x, 0f, time, pixels, id, results);
+                    Add(layer, kit, h, x, time, pixels, id, results);
                 }
             }
         }
@@ -410,13 +493,13 @@ namespace TrainIdle.Data
         private static bool Near(float x, float town, float range) => !float.IsNaN(town) && Mathf.Abs(x - town) < range;
 
         /// <summary>The house, and its animated parts on top of it.</summary>
-        private static void Add(ParallaxLayerDef layer, BuildingKitDef kit, TownStreet.House h, float x, float fade, float time, float pixels, int id, List<ParallaxPlacement> results)
+        private static void Add(ParallaxLayerDef layer, BuildingKitDef kit, TownStreet.House h, float x, float time, float pixels, int id, List<ParallaxPlacement> results)
         {
             if (h.Sprite == null) return;
             float y = layer.y + h.YOffset;
             results.Add(new ParallaxPlacement
             {
-                X = x, Y = y, Width = h.Width, Height = h.Height, Sprite = h.Sprite, Shade = h.Shade, Fade = fade, AnimTime = time, CopyId = id, LayerX = h.X,
+                X = x, Y = y, Width = h.Width, Height = h.Height, Sprite = h.Sprite, Shade = h.Shade, AnimTime = time, CopyId = id, LayerX = h.X,
             });
             if (h.Moving == null) return;
             foreach (int i in h.Moving)
@@ -429,7 +512,7 @@ namespace TrainIdle.Data
                 results.Add(new ParallaxPlacement
                 {
                     X = x + p.x * pixels, Y = y + p.y * pixels, Width = p.width * pixels, Height = p.height * pixels, Flip = p.flip,
-                    Sprite = s, Shade = h.Shade, Fade = fade, AnimTime = time, CopyId = id, LayerX = h.X,
+                    Sprite = s, Shade = h.Shade, AnimTime = time, CopyId = id, LayerX = h.X,
                 });
             }
         }
@@ -475,7 +558,7 @@ namespace TrainIdle.Data
                 h = h * 31 + l.townOutside.GetHashCode();
                 h = h * 31 + l.yJitter.GetHashCode();
                 h = h * 31 + l.shadeJitter.GetHashCode();
-                return h * 31 + (int)l.mode * 2 + (l.townDensity ? 1 : 0);
+                return h * 31 + (int)l.mode * 2 + (l.HasTownStreets ? 1 : 0);
             }
         }
 

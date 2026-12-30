@@ -61,7 +61,7 @@ namespace TrainIdle.EditorTools
         /// a 3rd line around the Tier 1 research, 4–5 lines in the Tier 2–3 range, ~9 lines at the end of the table.
         /// </summary>
         /// <summary>Total XP per level (2026-12 playtest: early lines stay quick, Lv.15 takes about a week of widget play).</summary>
-        public static readonly long[] FactoryXp = { 0, 40, 110, 220, 450, 900, 1600, 2600, 4000, 6000, 9000, 18000, 30000, 48000, 72000 };
+        public static readonly long[] FactoryXp = { 0, 40, 110, 220, 450, 900, 1600, 2600, 4000, 6000, 9000, 13000, 18000, 24000, 40000 };
 
         private static void Fill(ManagerLevelsDef t)
         {

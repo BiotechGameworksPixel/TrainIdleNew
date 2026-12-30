@@ -1,0 +1,190 @@
+using System;
+using TMPro;
+using UnityEngine;
+
+namespace TrainIdle.Data
+{
+    /// <summary>The three looks of something clickable: at rest, mouse over it, held down.</summary>
+    [Serializable]
+    public struct UiStates
+    {
+        public Sprite normal;
+        public Sprite hover;
+        public Sprite pressed;
+
+        public bool IsSet => normal != null;
+    }
+
+    /// <summary>
+    /// Every sprite slot and colour of the widget UI, in one asset (Assets/_Project/Data/UiTheme.asset).
+    /// The slots point at the kit in Assets/_Project/Art/UINew (one art pixel = 2 UI units, so the sheets import at
+    /// 50 pixels per unit) and at UINew/Extras for the few pieces the kit doesn't have yet.
+    /// Swap art either way: draw over the PNG, or point a slot at another sprite and run
+    /// TrainIdle ▸ UI ▸ Rebuild Widget UI (the prefabs keep their own copy of each sprite, so you can also just
+    /// change it in the prefab).
+    /// </summary>
+    [CreateAssetMenu(menuName = "TrainIdle/UI Theme", fileName = "UiTheme")]
+    public class UiTheme : ScriptableObject
+    {
+        [Header("Pixel size")]
+        [Tooltip("Pixels Per Unit Multiplier of every kit image, the same number as on an Image. Lower = bigger pixels. " +
+                 "Icons, buttons, rails and windows are sized to match: change it, then run TrainIdle ▸ UI ▸ Rebuild Widget UI.")]
+        [Range(0.4f, 1.5f)] public float pixelsPerUnitMultiplier = 0.8f;
+
+        /// <summary>
+        /// UI units per art pixel of the kit: the canvas counts 100 pixels per unit, the sheets are imported at 50, so
+        /// one art pixel is 2 units at a multiplier of 1 and 2.5 at 0.8.
+        /// </summary>
+        public float ArtPixel => 2f / Mathf.Max(0.1f, pixelsPerUnitMultiplier);
+
+        [Header("Window")]
+        [Tooltip("UIBase: icon plate top left, title band, content area.")]
+        public Sprite panelFrame;
+        public UiStates closeButton;
+        [Tooltip("The i beside the close button: opens the window's help. Same size as the close button.")]
+        public UiStates infoButton;
+        [Tooltip("Copper plate with screws: money on the map, lane titles, messages, tooltips.")]
+        public Sprite namePlate;
+
+        [Header("Buttons")]
+        [Tooltip("Buy, upgrade, claim, apply.")]
+        public UiStates buttonGo;
+        [Tooltip("Everyday buttons.")]
+        public UiStates buttonNeutral;
+        [Tooltip("Opens something: research, other panels, the chosen tab.")]
+        public UiStates buttonOpen;
+        [Tooltip("Remove, sell, cancel.")]
+        public UiStates buttonDanger;
+        [Tooltip("The big orange one: a panel's main action. Drawn 19 art pixels high and at least 49 wide.")]
+        public UiStates buttonMain;
+        [Tooltip("Shown when a button can't be pressed right now.")]
+        public Sprite buttonOff;
+        [Tooltip("Square button: rails, map zoom, window buttons.")]
+        public UiStates squareButton;
+        public UiStates arrowLeft;
+        public UiStates arrowRight;
+
+        [Header("Checkbox, slider, scrollbar")]
+        public Sprite checkboxOff;
+        public Sprite checkboxOn;
+        [Tooltip("Knob on a slider (the slider's track is the empty bar, its filled part the bar fill) and on every scrollbar.")]
+        public UiStates sliderKnob;
+        public Sprite scrollTrack;
+        [Tooltip("Grip of the brake and speed levers. (The scrollbars use the slider knob.)")]
+        public UiStates scrollHandle;
+        [Tooltip("Round button under each lever of the console: puts the lever back to normal.")]
+        public UiStates leverReset;
+        [Tooltip("The horn on the console, 36 x 10 art pixels, with room for the word on the right.")]
+        public UiStates hornButton;
+        [Tooltip("The same while blowing it does something: the train is loading or about to arrive.")]
+        public UiStates hornReady;
+
+        [Header("Bars")]
+        public Sprite barEmpty;
+        public Sprite barFill;
+        public Sprite barFillGood;
+        public Sprite barFillInfo;
+        public Sprite barFillBad;
+        [Tooltip("Small line across a bar (cargo limit, condition floor).")]
+        public Sprite barTick;
+
+        [Header("Lists")]
+        public Sprite row;
+        public Sprite rowHighlight;
+        [Tooltip("Plate behind a row's icon.")]
+        public Sprite iconPlate;
+        [Tooltip("White ring: picked or under the mouse.")]
+        public Sprite outline;
+        public Sprite badge;
+        [Tooltip("A 7 pixel badge: over a train on the map that needs attention.")]
+        public Sprite badgeSmall;
+
+        [Header("Icons")]
+        public Sprite iconProfile;
+        public Sprite iconShop;
+        public Sprite iconQuests;
+        public Sprite iconSettings;
+        public Sprite iconMap;
+        public Sprite iconLines;
+        public Sprite iconInventory;
+        public Sprite iconResearch;
+
+        [Header("Small signs")]
+        public Sprite signPlus;
+        public Sprite signMinus;
+        public Sprite signFit;
+        public Sprite signHide;
+        public Sprite signLock;
+        public Sprite signPin;
+
+        [Header("Console (bottom right) and left post")]
+        [Tooltip("Column behind the rail buttons. The left rail uses it mirrored.")]
+        public Sprite consoleRail;
+        [Tooltip("Control panel column.")]
+        public Sprite consoleControl;
+        [Tooltip("The map device.")]
+        public Sprite consoleMap;
+        [Tooltip("The same device with a see-through screen, drawn over the map so its corners stay clean.")]
+        public Sprite consoleMapRim;
+        [Tooltip("Only the screen's rim, see-through inside: frame of the big map.")]
+        public Sprite consoleScreen;
+
+        [Header("Tech tree")]
+        public Sprite techPlate;
+        [Tooltip("Thin bar between two things that belong together.")]
+        public Sprite pipe;
+        [Tooltip("The board behind the tree, stretched by its borders.")]
+        public Sprite treeBoard;
+        [Tooltip("Pattern on the board, repeated. It moves with the tree. (The lines' colours are on PF_Panel_Research ▸ TreeGrid.)")]
+        public Sprite treePattern;
+        [Tooltip("On the box of a model that is locked.")]
+        public Sprite techLock;
+        [Tooltip("Frame round an era. Tinted per era.")]
+        public Sprite eraFrame;
+
+        [Header("Map lines")]
+        public Sprite mapTrackLine;
+        public Sprite mapRouteHighlight;
+
+        [Header("World strip & backdrop")]
+        public Sprite stripBottomBar;
+        public Sprite stripBallast;
+        public Sprite skyStar;
+
+        [Header("Text")]
+        [Tooltip("TextMeshPro font of titles, headings, names, buttons and plates. To use another pixel font: TrainIdle ▸ UI ▸ Pixel Font.")]
+        public TMP_FontAsset font;
+        [Tooltip("The same font with a dark shadow below right: light text on buttons and metal.")]
+        public Material fontEdge;
+        [Tooltip("The same font with a dark line all around: text straight on the scenery or the map.")]
+        public Material fontOutline;
+        [Tooltip("The same font with a white line all around, one font pixel wide with square corners: window titles and headings.")]
+        public Material fontContour;
+        [Tooltip("TextMeshPro font of descriptions, values, hints and messages: a thinner one. Empty = the font above.")]
+        public TMP_FontAsset textFont;
+        public Material textFontEdge;
+        public Material textFontOutline;
+        public Material textFontContour;
+        [Tooltip("Normal text: size of one font pixel in art pixels of the kit. 0.67 is exactly 2 screen pixels where the kit has 3.")]
+        [Range(0.25f, 2f)] public float textPixel = 2f / 3f;
+        [Tooltip("Window titles: size of one font pixel in art pixels. 1 = the same pixels as the kit.")]
+        [Range(0.25f, 2f)] public float titlePixel = 1f;
+        [Tooltip("Window titles and headings, inside their white contour.")]
+        public Color textTitle = new Color32(0xA3, 0x4A, 0x16, 0xFF);
+        [Tooltip("Contour round window titles and headings.")]
+        public Color textContour = Color.white;
+        [Tooltip("On the paper-coloured surfaces.")]
+        public Color textMain = new Color32(0x2E, 0x1E, 0x29, 0xFF);
+        public Color textMuted = new Color32(0x40, 0x2D, 0x37, 0xFF);
+        public Color textAccent = new Color32(0x6A, 0x2A, 0x12, 0xFF);
+        [Tooltip("On buttons, metal plates and the console.")]
+        public Color textLight = new Color32(0xFF, 0xFA, 0xF0, 0xFF);
+        public Color textLightMuted = new Color32(0xE6, 0xDC, 0xE4, 0xFF);
+        [Tooltip("Edge behind light text.")]
+        public Color textEdge = new Color32(0x24, 0x18, 0x26, 0xFF);
+        [Tooltip("On a button that can't be pressed.")]
+        public Color textOff = new Color32(0x5F, 0x4A, 0x48, 0xFF);
+        [Tooltip("On the copper name plate.")]
+        public Color textOnPlate = new Color32(0x2A, 0x12, 0x18, 0xFF);
+    }
+}

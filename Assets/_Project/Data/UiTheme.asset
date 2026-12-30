@@ -23,6 +23,13 @@ MonoBehaviour:
     hover: {fileID: -1328130656, guid: 06afcf6ff74d45f5b1654bd674532d5a, type: 3}
     pressed: {fileID: -1877071848, guid: 06afcf6ff74d45f5b1654bd674532d5a, type: 3}
   namePlate: {fileID: -215225177, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+  tourPlate: {fileID: 21300000, guid: afc8724c12d703a4a97a74cb32ee9ee6, type: 3}
+  tourFrame: {fileID: 21300000, guid: e0e9869775d2fcb42bc3ea8b4e264b24, type: 3}
+  tourPointer: {fileID: 21300000, guid: f089a0430d59cc24482c3d0a79955409, type: 3}
+  tourClose:
+    normal: {fileID: 21300000, guid: e7b9516a4874bc34496e17551b98df0d, type: 3}
+    hover: {fileID: 21300000, guid: a5bc27f100c8236489de3e92b6f99996, type: 3}
+    pressed: {fileID: 21300000, guid: c1cd82eb62f28f74ba036c1d0bc794b2, type: 3}
   buttonGo:
     normal: {fileID: 1048853791, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
     hover: {fileID: 1964125030, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
@@ -67,6 +74,18 @@ MonoBehaviour:
     normal: {fileID: 1952848628, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
     hover: {fileID: 242845529, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
     pressed: {fileID: 242845529, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+  leverReset:
+    normal: {fileID: -1226280594, guid: f963298842bb1db439f4d2ccdd456d59, type: 3}
+    hover: {fileID: -430687031, guid: f963298842bb1db439f4d2ccdd456d59, type: 3}
+    pressed: {fileID: -298082688, guid: f963298842bb1db439f4d2ccdd456d59, type: 3}
+  hornButton:
+    normal: {fileID: 21300000, guid: 6072d803d03629d49bb41a65c39ebfea, type: 3}
+    hover: {fileID: 21300000, guid: f3b45392d74dc274ba37c18ece4c2e9a, type: 3}
+    pressed: {fileID: 21300000, guid: e84983e48e33c014891add11b7a9fc6e, type: 3}
+  hornReady:
+    normal: {fileID: 21300000, guid: eacf63f27904ba040b84baa99376034c, type: 3}
+    hover: {fileID: 21300000, guid: 71e2203bb7eac46479cefe8d656e1949, type: 3}
+    pressed: {fileID: 21300000, guid: e84983e48e33c014891add11b7a9fc6e, type: 3}
   barEmpty: {fileID: 301630552, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
   barFill: {fileID: -604364473, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
   barFillGood: {fileID: 21300000, guid: 7b84eab018623ae4a8f51e34ea905600, type: 3}
@@ -93,15 +112,19 @@ MonoBehaviour:
   signHide: {fileID: 1013807005, guid: 10717f94277c77349857e8ec0fe0fe91, type: 3}
   signLock: {fileID: 294489379, guid: 10717f94277c77349857e8ec0fe0fe91, type: 3}
   signPin: {fileID: -512865695, guid: 10717f94277c77349857e8ec0fe0fe91, type: 3}
+  signCorner: {fileID: 21300000, guid: 5382c8650e4f3cd4dbc56b26b7901560, type: 3}
+  signFull: {fileID: 21300000, guid: f999b7f81a1b6f54b8b40180db6a6ab4, type: 3}
   consoleRail: {fileID: -358702981, guid: 1e06da1ab0029c24f83e9a55ed205eae, type: 3}
   consoleControl: {fileID: -498286824, guid: 1e06da1ab0029c24f83e9a55ed205eae, type: 3}
   consoleMap: {fileID: 828180288, guid: 1e06da1ab0029c24f83e9a55ed205eae, type: 3}
   consoleMapRim: {fileID: 432865312, guid: 936f0544aa94e234eb3f3397b593b3ed, type: 3}
+  consoleHood: {fileID: 21300000, guid: d719a8712ebfaa04599b83d69c2e7a50, type: 3}
   consoleScreen: {fileID: -1613889328, guid: 936f0544aa94e234eb3f3397b593b3ed, type: 3}
   techPlate: {fileID: 21300000, guid: ee428121d2956d04f9197182ba5e5cf6, type: 3}
   pipe: {fileID: 21300000, guid: b676af9f80cf67948bb548c75bdec4f6, type: 3}
-  pipeLit: {fileID: 21300000, guid: 163d741d9cbb6654e88184966df1a4de, type: 3}
-  pipeDotted: {fileID: 21300000, guid: c033a426329bbe349aa0733cbe8a3d88, type: 3}
+  treeBoard: {fileID: 21300000, guid: f6af803d7ad24aeeae0b49dd5a18be5f, type: 3}
+  treePattern: {fileID: 21300000, guid: 10d139e79dd54bc389bae5bd539422b1, type: 3}
+  techLock: {fileID: 21300000, guid: e0e63495b5834accbd9d5ed595fdb3d0, type: 3}
   eraFrame: {fileID: 21300000, guid: 0168cb6e999889f42a58a4eedb9bf8bf, type: 3}
   mapTrackLine: {fileID: 21300000, guid: d496be16f3f50154ab838961b5654324, type: 3}
   mapRouteHighlight: {fileID: 21300000, guid: 60a230a5ff6fd494b8c1d35984131a94, type: 3}
@@ -116,8 +139,8 @@ MonoBehaviour:
   textFontEdge: {fileID: 2100000, guid: 1a5896a9998139a4fb0bb37b9f0b6953, type: 2}
   textFontOutline: {fileID: 2100000, guid: 3e6b7c0fe0fed0646990f424913ce9b0, type: 2}
   textFontContour: {fileID: 2100000, guid: c97a01ff5f8d27242940a4950d254c79, type: 2}
-  textPixel: 0.6666667
-  titlePixel: 1
+  textPixel: 0.8
+  titlePixel: 1.0666667
   textTitle: {r: 0.6392157, g: 0.2901961, b: 0.08627451, a: 1}
   textContour: {r: 1, g: 1, b: 1, a: 1}
   textMain: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}

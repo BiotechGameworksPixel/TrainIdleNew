@@ -16,6 +16,11 @@ namespace TrainIdle.Data
         /// <summary>The part of the world that shows (px, y from the bottom of the world) and where the land ends and the sky begins.</summary>
         public Rect View;
         public float Horizon;
+        /// <summary>
+        /// The way of sun and moon: where it starts and how high it goes (px), and how many px one step on the screen is. They
+        /// hang on the screen, not in the landscape, so zooming doesn't move them. PathUnit 0 = from Horizon to the top of View.
+        /// </summary>
+        public float PathLow, PathTop, PathUnit;
         /// <summary>Seconds, how far wind / rain / snow / air came (px), and how much falling things lean because the train drives.</summary>
         public float Time, WindTravel, RainTravel, SnowTravel, AirTravel, Lean;
         /// <summary>How far the ground came past the picture (px; driving and looking around), and the part of it that the rain's slant doesn't show.</summary>
@@ -73,14 +78,15 @@ namespace TrainIdle.Data
             // Sun: up on the left, highest at noon, down on the right.
             float day = Mathf.Max(0.1f, def.sunset - def.sunrise), u = (i.Hour - def.sunrise) / day;
             float up = Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp01(u)));
-            float skyHeight = Mathf.Max(20f, v.yMax - i.Horizon);
-            float sunX = v.x + v.width * (0.13f + 0.74f * u), sunY = i.Horizon - 3f + Mathf.Sin(Mathf.PI * u) * (skyHeight - 7f);
+            bool own = i.PathUnit > 0f;
+            float unit = own ? i.PathUnit : 1f, low0 = own ? i.PathLow : i.Horizon, skyHeight = Mathf.Max(20f * unit, (own ? i.PathTop : v.yMax) - low0);
+            float sunX = v.x + v.width * (0.13f + 0.74f * u), sunY = low0 - 3f * unit + Mathf.Sin(Mathf.PI * u) * (skyHeight - 7f * unit);
             float sunSeen = u > -0.03f && u < 1.03f ? 1f : 0f;
 
             // Moon: the same way through the night.
             float nightLength = Mathf.Max(0.1f, def.moonset + 24f - def.moonrise), late = i.Hour < 12f ? i.Hour + 24f : i.Hour, m = (late - def.moonrise) / nightLength;
             float moonSeen = Smooth(-0.02f, 0.06f, m) * (1f - Smooth(0.94f, 1.02f, m));
-            float moonX = v.x + v.width * (0.12f + 0.76f * m), moonY = i.Horizon - 6f + Mathf.Sin(Mathf.PI * Mathf.Clamp01(m)) * (skyHeight - 19f);
+            float moonX = v.x + v.width * (0.12f + 0.76f * m), moonY = low0 - 6f * unit + Mathf.Sin(Mathf.PI * Mathf.Clamp01(m)) * (skyHeight - 19f * unit);
             float full = 0.5f - 0.5f * Mathf.Cos(i.Moon * 2f * Mathf.PI);
             float byMoon = Smooth(0.45f, 0.75f, night); // the light changes hands at dusk and dawn
 

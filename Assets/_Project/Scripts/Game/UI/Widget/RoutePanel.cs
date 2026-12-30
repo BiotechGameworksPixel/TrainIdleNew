@@ -55,7 +55,7 @@ namespace TrainIdle.Game.UI
             left.SetHeader($"{train.name} — Active and draft route");
             left.ShowBar(false);
             left.SetInfo(
-                $"Active: {UiFormat.Route(ctx.Network, FleetManager.LineOf(train).stops, FleetManager.LineOf(train).mode)}\n" +
+                $"Active: {UiFormat.Route(ctx.Network, FleetManager.LineOf(train))}\n" +
                 $"{UiFormat.TrainStatus(ctx, train)}\n" +
                 (draftStops.Count == 0
                     ? "Draft: add stations from the list or click pins on the map."

@@ -24,6 +24,8 @@ namespace TrainIdle.Game
         public readonly List<string> BrokeDown = new List<string>();
         public readonly List<string> Research = new List<string>();
         public readonly List<string> NewStations = new List<string>();
+        /// <summary>Occurrences whose effects ran out.</summary>
+        public readonly List<string> Ended = new List<string>();
         /// <summary>Station id → its town level now, for towns that grew.</summary>
         public readonly Dictionary<string, int> Towns = new Dictionary<string, int>();
 
@@ -60,6 +62,7 @@ namespace TrainIdle.Game
             EventBus.Subscribe<TownLevelChanged>(OnTown);
             EventBus.Subscribe<TrainTrouble>(OnTrouble);
             EventBus.Subscribe<RegionWelfareChanged>(OnWelfare);
+            EventBus.Subscribe<OccurrenceEnded>(OnEnded);
         }
 
         public void Dispose()
@@ -72,6 +75,7 @@ namespace TrainIdle.Game
             EventBus.Unsubscribe<TownLevelChanged>(OnTown);
             EventBus.Unsubscribe<TrainTrouble>(OnTrouble);
             EventBus.Unsubscribe<RegionWelfareChanged>(OnWelfare);
+            EventBus.Unsubscribe<OccurrenceEnded>(OnEnded);
         }
 
         public AwayReport Finish(OfflineProgress.Result time)
@@ -99,6 +103,7 @@ namespace TrainIdle.Game
             if (train != null) report.BrokeDown.Add(train.name);
         }
         private void OnTown(TownLevelChanged e) => report.Towns[e.StationId] = e.NewLevel;
+        private void OnEnded(OccurrenceEnded e) => report.Ended.Add(e.Definition.DisplayName);
         private void OnWelfare(RegionWelfareChanged e) => report.NewWelfareLevel = e.NewWelfareLevel;
     }
 }

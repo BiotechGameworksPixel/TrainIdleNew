@@ -1,0 +1,1140 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 159f1297d49a3514d9cc4b439cb427e7, type: 3}
+  m_Name: Buildings_Example
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.BuildingKitDef
+  parts:
+  - id: aaf7cf22
+    name: Ground Plaster
+    enabled: 1
+    kind: 1
+    sprite: {fileID: 21300000, guid: a08c481a08e04a74ea0817559d7555bf, type: 3}
+    often: 1
+    styles:
+    - plaster
+    never: []
+    always: []
+    width: 1
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 1
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 00b0a4bf
+    name: Ground Brick
+    enabled: 1
+    kind: 1
+    sprite: {fileID: 21300000, guid: 354f02109416ece4d8e163065357ac65, type: 3}
+    often: 1
+    styles:
+    - brick
+    never: []
+    always: []
+    width: 1
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: d9a76d3e
+    name: Ground Wood
+    enabled: 1
+    kind: 1
+    sprite: {fileID: 21300000, guid: f9fb948fd2104274e95fb3da8b911d97, type: 3}
+    often: 1
+    styles:
+    - wood
+    never: []
+    always: []
+    width: 1
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 3dd37cbb
+    name: Ground Stone
+    enabled: 1
+    kind: 1
+    sprite: {fileID: 21300000, guid: 87895f653b92a93429ef6dfeaea3060c, type: 3}
+    often: 0.6
+    styles:
+    - plaster
+    - brick
+    never: []
+    always: []
+    width: 1
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 671fd968
+    name: Floor Plaster
+    enabled: 1
+    kind: 2
+    sprite: {fileID: 21300000, guid: b9b607bdaaaae504e9c0c0696b0ed8a0, type: 3}
+    often: 1
+    styles:
+    - plaster
+    never: []
+    always: []
+    width: 1
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 1
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 325a4bec
+    name: Floor Brick
+    enabled: 1
+    kind: 2
+    sprite: {fileID: 21300000, guid: 2c89625c42381b24687b87712ce2f587, type: 3}
+    often: 1
+    styles:
+    - brick
+    never: []
+    always: []
+    width: 1
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: ae5395ff
+    name: Floor Wood
+    enabled: 1
+    kind: 2
+    sprite: {fileID: 21300000, guid: 62e4617cba7f8734faf93df33cd45d1b, type: 3}
+    often: 1
+    styles:
+    - wood
+    never: []
+    always: []
+    width: 1
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 775b6830
+    name: Roof Tiles
+    enabled: 1
+    kind: 3
+    sprite: {fileID: 21300000, guid: f1368e1631da9754bbe9eb3fc913e864, type: 3}
+    often: 1
+    styles:
+    - plaster
+    - brick
+    never: []
+    always: []
+    width: 1
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 2
+    overhang: 3
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 2
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: c9514e96
+    name: Roof Gable
+    enabled: 1
+    kind: 3
+    sprite: {fileID: 21300000, guid: 808e44171ea82ed40acdbc47b21c576f, type: 3}
+    often: 1
+    styles:
+    - plaster
+    - wood
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 1
+    overhang: 3
+    minFloors: 1
+    maxFloors: 2
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 2
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: fb917ae3
+    name: Roof Shingles
+    enabled: 1
+    kind: 3
+    sprite: {fileID: 21300000, guid: 0a917eefecb8cbc4e8efd7abe6782532, type: 3}
+    often: 1
+    styles:
+    - wood
+    never: []
+    always: []
+    width: 1
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 2
+    overhang: 3
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 6d9b02e5
+    name: Roof Flat
+    enabled: 1
+    kind: 3
+    sprite: {fileID: 21300000, guid: 6414a0a5302b0c2449a03626272e27e1, type: 3}
+    often: 0.7
+    styles:
+    - brick
+    never: []
+    always: []
+    width: 1
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 1
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: cf6ebcb1
+    name: Door Wood
+    enabled: 1
+    kind: 4
+    sprite: {fileID: 21300000, guid: dd05c0e66e0815540862161d34439a7c, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: d7d9223b
+    name: Door Green
+    enabled: 1
+    kind: 4
+    sprite: {fileID: 21300000, guid: 59b37e2ee5c560143a374dc3b52e71c2, type: 3}
+    often: 1
+    styles:
+    - plaster
+    - brick
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 11d627eb
+    name: Door Shop
+    enabled: 1
+    kind: 4
+    sprite: {fileID: 21300000, guid: 3178b3a4449a8624ba2d397fc4a91c6b, type: 3}
+    often: 1
+    styles:
+    - brick
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 0
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 87536091
+    name: Window Small
+    enabled: 1
+    kind: 5
+    sprite: {fileID: 21300000, guid: db7e2ed6cb8ce014f82aea1cf2d4d936, type: 3}
+    often: 1
+    styles:
+    - wood
+    - plaster
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: ba38b8f7
+    name: Window Shutters
+    enabled: 1
+    kind: 5
+    sprite: {fileID: 21300000, guid: 8899aadbe09b449419dad9df802a4a02, type: 3}
+    often: 1
+    styles:
+    - plaster
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: a9e7235d
+    name: Window Tall
+    enabled: 1
+    kind: 5
+    sprite: {fileID: 21300000, guid: 915c0f12938a49d46a68c9abcbeef629, type: 3}
+    often: 1
+    styles:
+    - brick
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 46aad37f
+    name: Chimney Brick
+    enabled: 1
+    kind: 6
+    sprite: {fileID: 21300000, guid: 22a2613040e32f44685f6ea90df99ec0, type: 3}
+    often: 1
+    styles:
+    - plaster
+    - brick
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 4
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.5
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 491fc33f
+    name: Chimney Smoke
+    enabled: 1
+    kind: 6
+    sprite: {fileID: 21300000, guid: 858aee98cf17c97428d690f98f93b933, type: 3}
+    often: 1
+    styles:
+    - wood
+    - plaster
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 4
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.35
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames:
+      - {fileID: 21300000, guid: 2e1c5f9fe2c43fe46ba585a24eed6208, type: 3}
+      - {fileID: 21300000, guid: 6c915747af2fdd24fae4e96c0ba99e7e, type: 3}
+      - {fileID: 21300000, guid: f1fb7be12a85c6f4f903ef3a4497467d, type: 3}
+      fps: 5
+      pingPong: 0
+      randomStart: 1
+  - id: 1ac0cd79
+    name: Sign Shop
+    enabled: 1
+    kind: 7
+    sprite: {fileID: 21300000, guid: a25d25ef32e499b49a78bc2568e7b9f7, type: 3}
+    often: 1
+    styles:
+    - wood
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.35
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 1
+    onePerTown: 0
+    canFlip: 0
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 2b869031
+    name: Awning Striped
+    enabled: 1
+    kind: 7
+    sprite: {fileID: 21300000, guid: fb5f4c8cfa32f8644adefcf81eac6a82, type: 3}
+    often: 1
+    styles:
+    - brick
+    - plaster
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 3
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.35
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 0
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: c6d0418a
+    name: Lantern
+    enabled: 1
+    kind: 7
+    sprite: {fileID: 21300000, guid: 9f93741a7248ed6478aa4b0856d1414d, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.3
+    most: 1
+    spot: 1
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 0
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: cd9539de
+    name: Flowerbox
+    enabled: 1
+    kind: 7
+    sprite: {fileID: 21300000, guid: 9f5d0fc8c3173cd4cb3bdd40d2fb96e5, type: 3}
+    often: 1
+    styles:
+    - plaster
+    - wood
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 1
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.3
+    most: 0
+    spot: 2
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 0
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 6917fec9
+    name: Barrel
+    enabled: 1
+    kind: 8
+    sprite: {fileID: 21300000, guid: e80bd8067e3e32241b4e91dcbb7e1728, type: 3}
+    often: 1
+    styles:
+    - wood
+    - brick
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.2
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 882b7b42
+    name: Crates
+    enabled: 1
+    kind: 8
+    sprite: {fileID: 21300000, guid: c97227c52206052469b5e34d26d02271, type: 3}
+    often: 1
+    styles:
+    - wood
+    - brick
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.15
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: c9886f8d
+    name: Fence
+    enabled: 1
+    kind: 8
+    sprite: {fileID: 21300000, guid: 92b8f719d69ba744e8b74708c5480593, type: 3}
+    often: 1
+    styles:
+    - wood
+    - plaster
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.25
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: a62a7512
+    name: Bush
+    enabled: 1
+    kind: 8
+    sprite: {fileID: 21300000, guid: a215ddbfb867ea443b095d15fb1d8417, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.25
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 6684cf4d
+    name: WaterTower
+    enabled: 1
+    kind: 9
+    sprite: {fileID: 21300000, guid: aa33448b1e44a1d4dbbc7d1cef5d07c9, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 1
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: e08ca0a0
+    name: Church
+    enabled: 1
+    kind: 9
+    sprite: {fileID: 21300000, guid: 4042eff05688f3c4b99326feb0bfb213, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 1
+    canFlip: 0
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  styles:
+  - plaster
+  - brick
+  - wood
+  minFloors: 1
+  maxFloors: 3
+  height: 0.5
+  minWidth: 34
+  maxWidth: 72
+  maxStep: 3
+  maxOverhang: 8
+  sameFloors: 1
+  sameWindows: 1
+  windowDensity: 0.7
+  windowGap: 4
+  wholeHouses: 0.1
+  tallInTheMiddle: 1
+  wallColours:
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 0.9, b: 0.78, a: 1}
+  - {r: 0.86, g: 0.92, b: 0.95, a: 1}
+  - {r: 1, g: 0.84, b: 0.8, a: 1}
+  - {r: 0.88, g: 0.94, b: 0.8, a: 1}
+  roofColours:
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 0.78, g: 0.72, b: 0.86, a: 1}
+  - {r: 0.9, g: 0.95, b: 0.72, a: 1}
+  - {r: 1, g: 0.92, b: 0.78, a: 1}
+  detailColours: []
+  saved:
+  - name: House 1
+    seed: 314610239
+    width: 54
+    height: 80
+    floors: 2
+    pieces:
+    - part: 46aad37f
+      x: 30
+      y: 65
+      width: 8
+      height: 15
+      flip: 1
+      colour: 0
+    - part: 3dd37cbb
+      x: 3
+      y: 0
+      width: 48
+      height: 28
+      flip: 1
+      colour: 0
+    - part: 671fd968
+      x: 3
+      y: 28
+      width: 48
+      height: 24
+      flip: 1
+      colour: 3
+    - part: cf6ebcb1
+      x: 32
+      y: 0
+      width: 11
+      height: 18
+      flip: 1
+      colour: 0
+    - part: ba38b8f7
+      x: 8
+      y: 7
+      width: 17
+      height: 11
+      flip: 0
+      colour: 0
+    - part: ba38b8f7
+      x: 8
+      y: 35
+      width: 17
+      height: 11
+      flip: 0
+      colour: 0
+    - part: ba38b8f7
+      x: 29
+      y: 35
+      width: 17
+      height: 11
+      flip: 0
+      colour: 0
+    - part: 2b869031
+      x: 25
+      y: 15
+      width: 24
+      height: 8
+      flip: 0
+      colour: 0
+    - part: c9514e96
+      x: 0
+      y: 51
+      width: 54
+      height: 28
+      flip: 1
+      colour: 2
+  savedHouses: 0.25

@@ -117,6 +117,34 @@ namespace TrainIdle.Tests
         // ------------------------------------------------------------------ Levers
 
         [Test]
+        public void TopSlider_GoesFromFreshToWornOut()
+        {
+            Rig rig = new Rig();
+            float floor = rig.Fleet.GetConditionFloor(rig.Train);
+            rig.Train.condition = 1d;
+            Assert.AreEqual(0f, ControlPanelView.WornOut(rig.Fleet, rig.Train), 1e-4f);
+            rig.Train.condition = (1d + floor) * 0.5d;
+            Assert.AreEqual(0.5f, ControlPanelView.WornOut(rig.Fleet, rig.Train), 1e-3f);
+            rig.Train.condition = floor;
+            Assert.AreEqual(1f, ControlPanelView.WornOut(rig.Fleet, rig.Train), 1e-3f, "as worn as it gets");
+        }
+
+        [Test]
+        public void Console_HasTheLineSwitchUnderTheMap()
+        {
+            GameObject panel = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/UI/Widget/PF_ControlPanel.prefab");
+            Assert.IsNotNull(panel.transform.Find("WearBar/Knob"));
+            Assert.IsNotNull(panel.transform.Find("Readout"));
+            Assert.IsNull(panel.transform.Find("PreviousLine"), "the arrows are gone from the panel");
+            Assert.IsNotNull(panel.transform.Find("BrakeReset").GetComponent<UnityEngine.UI.Button>());
+            Assert.IsNotNull(panel.transform.Find("SpeedReset").GetComponent<UnityEngine.UI.Button>());
+            GameObject map = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/UI/PF_MiniMapDevice.prefab");
+            LineSwitchView lines = map.GetComponentInChildren<LineSwitchView>(true);
+            Assert.IsNotNull(lines);
+            Assert.AreEqual(2, lines.GetComponentsInChildren<UnityEngine.UI.Button>(true).Length);
+        }
+
+        [Test]
         public void Levers_ChangeTheSpeed_AndTheTrainKeepsItsPlace()
         {
             Rig rig = new Rig(10000f);

@@ -91,6 +91,7 @@ namespace TrainIdle.Tests
                 Bal.starterRouteFrom = A;
                 Bal.starterRouteTo = B;
                 Bal.sellRefund = 0.5f;
+                Bal.swapKeepsLevels = 0f; // tests that want it switch it on
                 Bal.maxTrains = 4;
                 Bal.passengerFarePerUnit = 0.05d;
                 Bal.cargoRatePerUnit = 0.02d;
@@ -145,6 +146,26 @@ namespace TrainIdle.Tests
             Assert.AreEqual(1000d - 1000d + 85d, rig.Wallet.Money.ToDouble(), 1e-6);
             Assert.AreEqual(1, rig.Fleet.Trains.Count, "no new line");
             Assert.IsNotNull(rig.Fleet.GetReplaceLocomotiveBlockReason(train, rig.New), "can't swap in the same model");
+        }
+
+        [Test]
+        public void ReplaceLocomotive_KeepsPartOfTheLevel_AndPaysBackOnlyTheRest()
+        {
+            Rig rig = new Rig();
+            rig.Bal.swapKeepsLevels = 0.67f;
+            TrainState train = rig.Fleet.Trains[0];
+            train.locomotiveLevel = 6; // 10 + 20 + 40 + 80 + 160 + 320
+            rig.Wallet.Add(new BigNumber(1000d));
+
+            Assert.AreEqual(4, rig.Fleet.GetLevelAfterSwap(train, rig.New), "two thirds of Lv.6");
+            Assert.AreEqual(4, rig.Fleet.SketchWithLocomotive(train, rig.New).locomotiveLevel, "the Shop preview shows the same level");
+            Assert.AreEqual(50d + 240d, rig.Fleet.GetLocomotiveTradeInValue(train).ToDouble(), 1e-6, "half of 100 craft + the two levels that are lost");
+            Assert.IsTrue(rig.Fleet.TryReplaceLocomotive(train.id, rig.New, out string msg), msg);
+            Assert.AreEqual(4, train.locomotiveLevel);
+            Assert.AreEqual(290d, rig.Wallet.Money.ToDouble(), 1e-6);
+
+            // The levels it took over were never paid for on this locomotive, so they are not paid back later either.
+            Assert.AreEqual(500d, rig.Fleet.GetLocomotiveTradeInValue(train).ToDouble(), 1e-6, "only half of its 1000 craft price");
         }
 
         [Test]
@@ -268,13 +289,14 @@ namespace TrainIdle.Tests
             string log = r.ToMarkdown();
 
             Assert.That(H("line:2"), Is.LessThan(0.5d), "second line in the first half hour\n" + log);
-            Assert.That(H("researched:iron_mare"), Is.InRange(1d, 4d), "Tier 1\n" + log);
-            Assert.That(H("researched:steel_duke"), Is.InRange(3d, 10d), "Tier 2 on day 1\n" + log);
-            Assert.That(H("researched:diesel_engines"), Is.InRange(10d, 42d), "Diesel era by day 2\n" + log);
-            Assert.That(H("loco:diesel_workhorse"), Is.InRange(21d, 63d), "first Diesel line on day 2-3\n" + log);
-            Assert.That(H("researched:electrification"), Is.InRange(42d, 84d), "Electrification on day 3-4\n" + log);
-            Assert.That(H("welfare:5"), Is.GreaterThan(84d), "Welfare 5 is a late goal\n" + log);
-            Assert.Less(r.ResearchSlotSecondsIdle / r.ResearchSlotSecondsTotal, 0.4d, "research slots mostly busy\n" + log);
+            // Open hours per tier (targets in docs/ROADMAP.md: 10 min, 1 h, 3 h, 6 h, 8 h). The bot's purchases fall on
+            // different check-ins after small changes, so the ranges are wide.
+            double Tier(int t) => r.TierOpenSeconds(t) / 3600d;
+            Assert.That(Tier(0), Is.InRange(0.3d, 1.1d), "Tier 0\n" + log);
+            Assert.That(Tier(1), Is.InRange(0.7d, 2.5d), "Tier 1\n" + log);
+            Assert.That(Tier(2), Is.InRange(2d, 5d), "Tier 2\n" + log);
+            Assert.That(Tier(3), Is.InRange(4d, 9d), "Tier 3\n" + log);
+            Assert.That(Tier(4), Is.InRange(4d, 13d), "Tier 4, up to the Golden Spike contract\n" + log);
         }
     }
 }

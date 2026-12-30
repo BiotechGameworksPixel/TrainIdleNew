@@ -18,6 +18,7 @@ namespace TrainIdle.EditorTools
             (BuildingPartKind.NotSorted, "Not sorted yet", "", "Choose what each one is on the right, or drag it into its section."),
             (BuildingPartKind.GroundFloor, "Ground floors", "ground floor", "Every house starts with one."),
             (BuildingPartKind.Floor, "Upper floors", "upper floor", "Stacked on the ground floor."),
+            (BuildingPartKind.RoofFloor, "Roof floors", "roof floor", "Under the roof, gables drawn on it."),
             (BuildingPartKind.Roof, "Roofs", "roof", "On top. Without any: flat tops."),
             (BuildingPartKind.Door, "Doors", "door", "One on every ground floor."),
             (BuildingPartKind.Window, "Windows", "window", "In columns on the walls."),
@@ -27,7 +28,7 @@ namespace TrainIdle.EditorTools
             (BuildingPartKind.WholeHouse, "Whole houses", "whole house", "Finished drawings: a church."),
         };
         /// <summary>Sections up to this one stand on the left when there's room for two columns.</summary>
-        private const int FirstColumn = 5;
+        private const int FirstColumn = 6;
 
         private const float CellW = 74f, CellH = 82f;
         private const string DragKey = "TrainIdle.BuildingParts";
@@ -131,6 +132,7 @@ namespace TrainIdle.EditorTools
             {
                 case EventType.MouseDown when e.button == 0:
                     pressedPart = p.id;
+                    facePicked = -1;
                     partPressedAt = e.mousePosition;
                     if (e.control || e.command) { if (!picked.Remove(p.id)) picked.Add(p.id); }
                     else if (!on) { picked.Clear(); picked.Add(p.id); }
@@ -208,6 +210,7 @@ namespace TrainIdle.EditorTools
                 if (p.kind == kind) continue;
                 p.kind = kind;
                 if (kind == BuildingPartKind.OnRoof && p.overlap == 0) p.overlap = 3;
+                if (kind == BuildingPartKind.RoofFloor) p.share = 1f;
             }
         });
 
@@ -359,6 +362,7 @@ namespace TrainIdle.EditorTools
             {
                 GUILayout.Label($"{list.Count} parts", EditorStyles.boldLabel);
                 DrawKindButtons(list);
+                if (list.All(o => o.SitsOnFace)) DrawFaceChoice(list);
                 DrawStyles(list);
                 GUILayout.Space(8f);
                 if (GUILayout.Button("Delete these parts")) DeletePicked();
@@ -403,15 +407,23 @@ namespace TrainIdle.EditorTools
             }
             if (report != null && p.kind != BuildingPartKind.WholeHouse) GUILayout.Label($"In {Mathf.RoundToInt(report.Share(p.id) * 100f)}% of all houses.", Styles.Hint);
 
+            if (p.kind == BuildingPartKind.RoofFloor) Slide("Houses with one", "Of the houses it goes with. The others get their roof right on the last floor", p.share, 0f, 1f, v => p.share = v, v => $"{Mathf.RoundToInt(v * 100f)}%");
+
+            if (p.IsWall) DrawFaces(p);
             DrawStyles(list);
             GUILayout.Space(6f);
             GUILayout.Label("Settings", EditorStyles.boldLabel);
+            if (p.SitsOnFace) DrawFaceChoice(list);
+            if (p.kind == BuildingPartKind.Door || p.kind == BuildingPartKind.OnWall)
+                Whole("May stick out", "On walls with marked faces: pixels it may reach past its face on each side (a canopy)", p.overhang, 0, 20, v => p.overhang = v);
             switch (p.kind)
             {
                 case BuildingPartKind.GroundFloor:
                 case BuildingPartKind.Floor:
+                case BuildingPartKind.RoofFloor:
                 case BuildingPartKind.Roof:
                     DrawWidth(p);
+                    if (p.kind == BuildingPartKind.Roof) Tick("Needs a roof floor", "On: only on houses with a roof floor (a gable roof that is open underneath)", p.needsRoofFloor, v => p.needsRoofFloor = v);
                     if (p.kind == BuildingPartKind.Roof) Whole("Sticks out", "Pixels past the wall on each side (roofs that repeat, or one-piece roofs on walls that repeat)", p.overhang, 0, 30, v => p.overhang = v);
                     if (p.kind != BuildingPartKind.GroundFloor) Whole("Overlaps below", "Pixels it covers of the part under it", p.overlap, 0, 30, v => p.overlap = v);
                     FloorsRow(p);
@@ -443,7 +455,8 @@ namespace TrainIdle.EditorTools
                     GUILayout.Label("House ▸ Whole houses sets how often they turn up.", Styles.Hint);
                     break;
             }
-            Tick("May be mirrored", "Off for signs with text", p.canFlip, v => p.canFlip = v);
+            if (p.canFlip && !p.Mirrors) GUILayout.Label(p.IsWall ? "Never mirrored: its faces are marked." : "Never mirrored: it's drawn for one face.", Styles.Hint);
+            else Tick("May be mirrored", "Off for signs with text", p.canFlip, v => p.canFlip = v);
             Choice("Colour", p.colour, new[] { "As drawn", "One of the wall colours", "One of the roof colours", "One of the detail colours" }, v => p.colour = v);
             DrawAnimation(p);
             if (p.kind != BuildingPartKind.WholeHouse) DrawGoesWith(p);
@@ -453,10 +466,10 @@ namespace TrainIdle.EditorTools
         {
             GUILayout.Space(6f);
             GUILayout.Label("What is it?", EditorStyles.boldLabel);
-            for (int row = 0; row < 3; row++)
+            for (int row = 0; 1 + row * 3 < Kinds.Length; row++)
             {
                 GUILayout.BeginHorizontal();
-                for (int i = 0; i < 3; i++)
+                for (int i = 0; i < 3 && 1 + row * 3 + i < Kinds.Length; i++)
                 {
                     (BuildingPartKind kind, string title, string _, string hint) = Kinds[1 + row * 3 + i];
                     Color bg = GUI.backgroundColor;
@@ -634,6 +647,7 @@ namespace TrainIdle.EditorTools
             GUILayout.Space(4f);
             GUILayout.Label("Size", EditorStyles.boldLabel);
             Range("Floors", "With the ground floor", kit.minFloors, kit.maxFloors, 1, 12, (a, b) => { kit.minFloors = a; kit.maxFloors = b; }, "");
+            if (kit.parts.Exists(p => p != null && p.kind == BuildingPartKind.RoofFloor)) GUILayout.Label("The roof floor comes on top of these.", Styles.Hint);
             Slide("Mostly", "How the heights are spread between the two numbers above", kit.height, 0f, 1f, v => kit.height = v, v => v < 0.35f ? "low" : v > 0.65f ? "high" : "mixed");
             Range("Wall width", "For walls that repeat their middle or are made of pieces side by side", kit.minWidth, kit.maxWidth, 8, 240, (a, b) => { kit.minWidth = a; kit.maxWidth = b; }, " px");
             Tick("Highest in the middle", "The middle of town gets the highest houses, its edge the lowest", kit.tallInTheMiddle, v => kit.tallInTheMiddle = v);

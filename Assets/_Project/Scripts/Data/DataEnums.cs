@@ -46,7 +46,12 @@ namespace TrainIdle.Data
         Crafting,     // transforms resources using the train's momentum
 
         // Cargo (appended: kinds are saved by number)
-        CarefulVan    // little room, high Care: delicate goods for Artisan towns, Upscale cities, Resorts
+        CarefulVan,   // little room, high Care: delicate goods for Artisan towns, Upscale cities, Resorts
+
+        // Appended for the builds (docs/BUILDS.md)
+        Versatile,    // cargo: more than its capacity in exchange for speed, several kinds of goods at once
+        Fullback,     // cargo: carries more when it carries only one kind of goods
+        MaxCapacity   // passenger: earns more the fuller it is
     }
 
     public enum LocomotiveRole
@@ -56,7 +61,18 @@ namespace TrainIdle.Data
         Express,        // less of each, much faster
         LongRunner,     // faster on long rides without stopping
         RapidTransit,   // faster acceleration, little stop penalty
-        SelfSustaining  // less maintenance, lower cargo capacity
+        SelfSustaining, // less maintenance, lower cargo capacity
+        // Append only: roles are saved by number.
+        Shortstack,     // carries much more when it pulls short wagons
+        Fullride        // carries less, but is the only one that can pull long wagons
+    }
+
+    /// <summary>How long a wagon is: Shortstack locomotives like short ones, only Fullride can pull long ones. Append only.</summary>
+    public enum WagonLength
+    {
+        Standard,
+        Short,
+        Long
     }
 
     public enum StatType
@@ -72,13 +88,25 @@ namespace TrainIdle.Data
         PlayerXp,
         MaintenanceRate,
         WelfareRate,
+        /// <summary>How long a train stands at a station (x0.9 = 10% shorter).</summary>
         StopPenalty,
         // Phase 5 (append only: values are serialized by index)
         PassengerSlots,
         CargoSlots,
         ConditionFloor,
         /// <summary>How long a locomotive rests at the end of its line (x0.9 = 10% shorter).</summary>
-        RestTime
+        RestTime,
+        // Builds (docs/BUILDS.md)
+        /// <summary>Fares of the train (or of the wagon kinds a build rank names).</summary>
+        PassengerPay,
+        /// <summary>Freight money of the train (or of the wagon kinds a build rank names).</summary>
+        CargoPay,
+        /// <summary>What towns add for their standing orders (x1.2 = a fifth more bonus).</summary>
+        ServicePay,
+        /// <summary>Comfort Rider: pay of Luxury wagons.</summary>
+        LuxuryPay,
+        /// <summary>Eco Loco: price of building and upgrading this model (x0.8 = 20% cheaper).</summary>
+        BuildPrice
     }
 
     public enum ModifierOp

@@ -51,6 +51,8 @@ namespace TrainIdle.Game.UI
         public Vector2 CanvasSize => canvasRect != null ? canvasRect.rect.size : Vector2.zero;
         public RectTransform Frame => frame;
         public float ArtPixel => artPixel;
+        /// <summary>Corner mode: the frame is only this wide, in a corner (the HUD sets it). 0 = the whole widget.</summary>
+        public float CornerWidth { get; set; }
 
         /// <summary>Pixel size of the kit and the room the HUD needs (HUD builder).</summary>
         public void Configure(float unitsPerArtPixel, Vector2 required, float narrowestFrame)
@@ -159,11 +161,16 @@ namespace TrainIdle.Game.UI
             PixelText.SetCanvasScale(Scale); // letters on whole screen pixels too
         }
 
+        /// <summary>Puts the frame in place now instead of at the end of the frame.</summary>
+        public void ApplyFrameNow() => ApplyFrame(WidgetSettingsStore.Current);
+
         private void ApplyFrame(WidgetSettings s)
         {
             if (frame == null || canvasRect == null) return;
             Vector2 size = canvasRect.rect.size;
-            (float x, float w) = WidgetLayoutMath.FrameSpan(size.x, s.widthPercent, s.alignment, minFrameWidth);
+            (float x, float w) = CornerWidth > 0f
+                ? WidgetLayoutMath.CornerSpan(size.x, CornerWidth, s.cornerLeft)
+                : WidgetLayoutMath.FrameSpan(size.x, s.widthPercent, s.alignment, minFrameWidth);
             float lift = WidgetLayoutMath.ClampLift(size.y, s.liftPixels, requiredSize.y);
             Vector2 min = new Vector2(x, lift);
             Vector2 max = new Vector2(-(size.x - x - w), 0f);

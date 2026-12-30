@@ -261,12 +261,8 @@ namespace TrainIdle.EditorTools
             }
 
             // Connectors.
-            foreach (TechSlot s in tree.Slots)
-            {
-                if (s == null) continue;
-                foreach (string p in s.prerequisites) DrawConnector(p, s, false);
-                foreach (string p in s.anyOfPrerequisites) DrawConnector(p, s, true);
-            }
+            foreach (TechTreeLinks.Line line in TechTreeLinks.From(tree, layout).Lines)
+                foreach (TechTreeLinks.Branch branch in line.branches) DrawConnector(line.parent, branch);
 
             // Boxes.
             foreach (TechSlot s in tree.Slots)
@@ -309,21 +305,19 @@ namespace TrainIdle.EditorTools
                     "Empty tree. Add lanes and tier rows (toolbar), then right-click a cell to add a model.", MessageType.Info);
         }
 
-        private void DrawConnector(string parentId, TechSlot child, bool anyOf)
+        /// <summary>The same lines the game draws.</summary>
+        private void DrawConnector(string parentId, TechTreeLinks.Branch branch)
         {
-            TechSlot parent = tree.FindSlot(parentId);
-            if (parent == null) return;
-            List<Vector2> pts = TechTreeLayout.ConnectorPoints(layout.SlotRect(parent), layout.SlotRect(child));
-            bool hot = parent.id == selectedId || child.id == selectedId;
-            Handles.color = anyOf ? new Color(0.55f, 0.75f, 1f, hot ? 1f : 0.7f) : new Color(0.9f, 0.85f, 0.75f, hot ? 1f : 0.55f);
-            for (int k = 0; k < pts.Count - 1; k++)
+            bool hot = parentId == selectedId || branch.child == selectedId;
+            Handles.color = branch.anyOf ? new Color(0.55f, 0.75f, 1f, hot ? 1f : 0.7f) : new Color(0.9f, 0.85f, 0.75f, hot ? 1f : 0.55f);
+            Vector2 At(int k) => Z(((Vector2)branch.points[k] + Vector2.one) * layout.ArtPixel);
+            for (int k = 1; k < branch.points.Count; k++)
             {
-                Vector3 a = Z(pts[k]), b = Z(pts[k + 1]);
-                if (anyOf) Handles.DrawDottedLine(a, b, 4f);
-                else Handles.DrawAAPolyLine(hot ? 4f : 2.5f, a, b);
+                if (branch.anyOf) Handles.DrawDottedLine(At(k - 1), At(k), 4f);
+                else Handles.DrawAAPolyLine(hot ? 4f : 2.5f, At(k - 1), At(k));
             }
-            Vector2 end = Z(pts[pts.Count - 1]);
-            EditorGUI.DrawRect(new Rect(end.x - 3f, end.y - 5f, 6f, 5f), Handles.color);
+            Vector2 end = At(branch.points.Count - 1);
+            EditorGUI.DrawRect(new Rect(end.x - 3f, end.y - 3f, 6f, 5f), Handles.color);
         }
 
         private void DrawSlot(TechSlot s, Rect r, float alpha)
@@ -345,7 +339,7 @@ namespace TrainIdle.EditorTools
             float pad = 5f * zoom;
             Rect iconRect = new Rect(r.x + pad, r.y + pad, r.height - pad * 2f, r.height - pad * 2f);
             Color tint = s.item is LocomotiveDef li ? li.VisualTint : s.item is WagonDef wi ? wi.VisualTint : Color.white;
-            if (s.reveal != TechReveal.Visible) tint *= new Color(0.55f, 0.55f, 0.6f, 1f);
+            if (s.reveal == TechReveal.Silhouette || s.reveal == TechReveal.Hidden) tint *= new Color(0.55f, 0.55f, 0.6f, 1f);
             DrawSprite(iconRect, s.Icon, tint);
 
             Rect text = new Rect(iconRect.xMax + pad, r.y + pad * 0.6f, r.xMax - iconRect.xMax - pad * 2f, r.height);

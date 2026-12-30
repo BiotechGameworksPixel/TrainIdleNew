@@ -25,7 +25,10 @@ namespace TrainIdle.Editor
             else Debug.Log(report);
         }
 
-        public static string Run(out int pass, out int fail)
+        public static string Run(out int pass, out int fail) => Run(null, ResultPath, out pass, out fail);
+
+        /// <summary>Runs only the named test classes (null = all), for a quick check of one area.</summary>
+        public static string Run(string[] classes, string resultPath, out int pass, out int fail)
         {
             pass = 0;
             fail = 0;
@@ -37,11 +40,11 @@ namespace TrainIdle.Editor
             if (asm == null)
             {
                 string missing = "[HeadlessTestRunner] TrainIdle.Tests.EditMode assembly not loaded.";
-                File.WriteAllText(ResultPath, missing);
+                File.WriteAllText(resultPath, missing);
                 return missing;
             }
 
-            foreach (Type type in asm.GetTypes().Where(t => t.IsClass && !t.IsAbstract && t.IsPublic))
+            foreach (Type type in asm.GetTypes().Where(t => t.IsClass && !t.IsAbstract && t.IsPublic && (classes == null || classes.Contains(t.Name))))
             {
                 MethodInfo[] methods = type.GetMethods(BindingFlags.Public | BindingFlags.Instance);
                 MethodInfo setup = methods.FirstOrDefault(m => HasAttribute(m, "SetUpAttribute"));
@@ -92,7 +95,7 @@ namespace TrainIdle.Editor
             }
 
             string report = $"[HeadlessTestRunner] {pass} passed, {fail} failed, {skipped} skipped ({DateTime.Now:HH:mm:ss})\n{failures}";
-            File.WriteAllText(ResultPath, report);
+            File.WriteAllText(resultPath, report);
             return report;
         }
 

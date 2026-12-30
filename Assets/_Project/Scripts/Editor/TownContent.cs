@@ -56,7 +56,7 @@ namespace TrainIdle.EditorTools
             ("lakeside", new[] { TownTrait.CommuterTown }),        // junction town by the lake
             ("millbrook", new[] { TownTrait.FarmingVillage }),     // windmills on the plains
             ("cedar_falls", new[] { TownTrait.IndustrialTown }),   // sawmill town, mill workers ride
-            ("watchtower", new[] { TownTrait.ArtisanTown }),       // glassworks on the ridge: delicate goods
+            ("watchtower", new[] { TownTrait.Resort, TownTrait.ArtisanTown }), // sightseers and a glassworks on the ridge
             ("summit_lodge", new[] { TownTrait.Resort }),          // mountain resort for wealthy tourists
         };
 

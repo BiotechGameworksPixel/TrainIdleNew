@@ -104,6 +104,8 @@ namespace TrainIdle.Data
         public const float StripWidth = 1264f;
         /// <summary>How high the train strip is in the game (UI units).</summary>
         public const float StripHeight = 200f;
+        /// <summary>About the shortest way between two stations (px of track).</summary>
+        private const float ShortTrip = 79000f;
 
         public static void FindProblems(ParallaxBackgroundDef def, List<ParallaxProblem> results)
         {
@@ -125,6 +127,10 @@ namespace TrainIdle.Data
                 void Add(ParallaxProblemLevel lv, string m) => results.Add(new ParallaxProblem { Layer = i, Level = lv, Message = m });
 
                 if (l.isGround && !l.inFrontOfTrain) anyGround = true;
+                if (l.OnlyInTowns && l.mode == ParallaxLayerMode.Stretch)
+                    Add(ParallaxProblemLevel.Warning, "Town tag: Stretch layers fill the picture and never move, so it stays there all the time. Use Tile or Scatter.");
+                else if (l.OnlyInTowns && l.mode != ParallaxLayerMode.Occasional && l.parallax * ShortTrip < StripWidth + 2f * l.townRange)
+                    Add(ParallaxProblemLevel.Info, $"Town tag at ×{ParallaxDepth.Format(l.parallax)}: so far away that a town may not be out of the picture when the next one comes, and parts of the next are left out then. Nearer layers (from about ×{(StripWidth + 2f * l.townRange) / ShortTrip:0.##}) have room.");
                 if (l.buildings != null)
                 {
                     if (l.mode == ParallaxLayerMode.Stretch || l.mode == ParallaxLayerMode.Occasional)
@@ -156,7 +162,7 @@ namespace TrainIdle.Data
                 Vector2 size = def.SpriteSize(l);
                 if (l.mode != ParallaxLayerMode.Stretch)
                 {
-                    if (l.y >= StripHeight) Add(ParallaxProblemLevel.Warning, $"Y {l.y:0} is above the strip ({StripHeight:0}): invisible (Lower ground can bring it in).");
+                    if (l.y >= StripHeight) Add(ParallaxProblemLevel.Warning, $"Y {l.y:0} is above the train strip ({StripHeight:0}): only seen while the player's sky is higher than that.");
                     else if (l.y + size.y <= 0f) Add(ParallaxProblemLevel.Warning, "Entirely below the strip: invisible.");
                     float total = def.pixelScale * l.scale;
                     if (Mathf.Abs(total - Mathf.Round(total)) > 0.01f && total > 0.99f)

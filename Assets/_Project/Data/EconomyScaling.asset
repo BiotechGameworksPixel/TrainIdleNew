@@ -14,38 +14,88 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.EconomyScalingDef
   money:
   - 3
-  - 20
-  - 60
-  - 150
-  - 250
+  - 7
+  - 30
+  - 75
+  - 175
   materials:
+  - 0.5
   - 1
   - 1.25
   - 1.5
   - 1.75
-  - 2
   researchTime:
   - 1
-  - 1.5
-  - 3
-  - 5
-  - 4
+  - 0.5
+  - 0.4
+  - 0.4
+  - 0.3
+  capacity:
+  - 1
+  - 1.1
+  - 1.35
+  - 2
+  - 2.4
+  wagonBuild:
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  levelPrice:
+  - 1
+  - 0.25
+  - 0.25
+  - 0.25
+  - 0.4
+  levelMaterials:
+  - 1
+  - 0.5
+  - 0.3
+  - 0.25
+  - 0.25
+  materialGrowth: 1.12
   appliedMoney:
   - 3
-  - 20
-  - 60
-  - 150
-  - 250
+  - 7
+  - 30
+  - 75
+  - 175
   appliedMaterials:
+  - 0.5
   - 1
   - 1.25
   - 1.5
   - 1.75
-  - 2
   appliedResearchTime:
   - 1
-  - 1.5
-  - 3
-  - 5
-  - 4
+  - 0.5
+  - 0.4
+  - 0.4
+  - 0.3
+  appliedCapacity:
+  - 1
+  - 1.1
+  - 1.35
+  - 2
+  - 2.4
+  appliedWagonBuild:
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  appliedLevelPrice:
+  - 1
+  - 0.25
+  - 0.25
+  - 0.25
+  - 0.4
+  appliedLevelMaterials:
+  - 1
+  - 0.5
+  - 0.3
+  - 0.25
+  - 0.25
+  appliedMaterialGrowth: 1.12
   pacingRevision: 1

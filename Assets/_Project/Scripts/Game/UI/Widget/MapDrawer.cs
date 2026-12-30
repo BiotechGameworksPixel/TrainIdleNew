@@ -65,7 +65,8 @@ namespace TrainIdle.Game.UI
                 button.onClick.AddListener(Toggle);
             }
             WidgetSettingsStore.Changed += OnSettings;
-            JumpTo(WidgetSettingsStore.Current.mapHidden);
+            corner = WidgetSettingsStore.Current.cornerMode;
+            JumpTo(Hidden(WidgetSettingsStore.Current));
         }
 
         private void OnDestroy() => WidgetSettingsStore.Changed -= OnSettings;
@@ -76,11 +77,18 @@ namespace TrainIdle.Game.UI
             WidgetSettingsStore.Edit(s => s.mapHidden = !s.mapHidden);
         }
 
+        private bool corner;
+
+        /// <summary>Corner mode is the map, so there it is never away.</summary>
+        private static bool Hidden(WidgetSettings s) => s.mapHidden && !s.cornerMode;
+
         private void OnSettings(WidgetSettings s)
         {
-            if (s.mapHidden == MapHidden) return;
-            if (s.reduceMotion || slideSeconds <= 0f) { JumpTo(s.mapHidden); return; }
-            MapHidden = s.mapHidden;
+            bool switched = corner != s.cornerMode;
+            corner = s.cornerMode;
+            if (Hidden(s) == MapHidden && !switched) return;
+            if (switched || s.reduceMotion || slideSeconds <= 0f) { JumpTo(Hidden(s)); return; }
+            MapHidden = Hidden(s);
             ShowLook();
             Changed?.Invoke();
         }

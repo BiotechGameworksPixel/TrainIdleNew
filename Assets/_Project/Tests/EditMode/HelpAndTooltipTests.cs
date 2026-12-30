@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace TrainIdle.Tests
 {
-    /// <summary>The i button with a window's help, and the tooltips on list rows.</summary>
+    /// <summary>The tooltip and the tooltips on list rows. (The windows' i buttons: UiTourTests.)</summary>
     public class HelpAndTooltipTests
     {
         private GameObject root;
@@ -70,26 +70,6 @@ namespace TrainIdle.Tests
             Assert.AreEqual("Space between the taskbar and the widget.", target.Text);
             r.BeginFill().SetText("Width").EndFill();
             Assert.IsTrue(string.IsNullOrEmpty(target.Text), "a reused row doesn't keep the old one");
-        }
-
-        [Test]
-        public void Windows_HaveHelp_ThatSwapsWithTheContents(
-            [Values("Profile", "Shop", "Quests", "Settings", "Inventory", "Train", "Route", "Fleet", "Research", "Map")] string name)
-        {
-            root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(WidgetHudBuilder.PanelPrefabPath(name)));
-            WidgetPanel panel = root.GetComponent<WidgetPanel>();
-            Assert.IsTrue(panel.HasHelp);
-            GameObject body = root.transform.Find("Body").gameObject;
-            Assert.IsFalse(panel.IsHelpOpen);
-            Assert.IsTrue(body.activeSelf);
-            Assert.Greater(panel.HelpPage.GetComponentsInChildren<TMP_Text>(true).Length, 4);
-
-            panel.ShowHelp(true);
-            Assert.IsTrue(panel.IsHelpOpen);
-            Assert.IsFalse(body.activeSelf);
-            panel.ShowHelp(false);
-            Assert.IsFalse(panel.IsHelpOpen);
-            Assert.IsTrue(body.activeSelf);
         }
 
         private static RectTransform Child(string name, Transform parent)

@@ -81,8 +81,20 @@ namespace TrainIdle.Game
             ResyncSegmentForNewSpeed(train, position);
         }
 
-        /// <summary>Speed of the trip: wear and check-up × how it is driven.</summary>
-        private float EvaluateSpeedFactor(TrainState train) => train == null ? 0f : EvaluateConditionSpeedFactor(train) * (float)Drive(train);
+        /// <summary>Speed of the trip: wear and check-up × how it is driven × how the locomotive likes a leg this long.</summary>
+        private float EvaluateSpeedFactor(TrainState train)
+        {
+            if (train == null) return 0f;
+            RailLeg leg = train.docked ? default : GetCurrentLeg(train);
+            return EvaluateConditionSpeedFactor(train) * (float)Drive(train) * (leg.Exists ? GetLegSpeed(train, leg.Length) : 1f);
+        }
+
+        /// <summary>What a leg of this length does to the train's speed (Long Runner: faster on long ones; Rapid Transit: on short ones).</summary>
+        public float GetLegSpeed(TrainState train, float length)
+        {
+            LocomotiveDef loco = GetLocomotive(train);
+            return loco != null ? loco.LegSpeed(length) : 1f;
+        }
 
         // ------------------------------------------------------------------ Wear
 
@@ -123,6 +135,9 @@ namespace TrainIdle.Game
 
         /// <summary>How bored the passengers of this line are, 0..1.</summary>
         public double GetBoredom(TrainState train) => train == null ? 0d : SlowEffect(train.slowSeconds);
+
+        /// <summary>How many of this line's usual passengers still come, 0..1.</summary>
+        public double GetPassengerShare(TrainState train) => PassengerShare(GetBoredom(train));
 
         /// <summary>How many of the usual passengers still come.</summary>
         private double PassengerShare(double bored) => 1d - bored * (balance != null ? Mathf.Clamp01(balance.boredPassengerLoss) : 0d);
@@ -188,8 +203,7 @@ namespace TrainIdle.Game
         public void BreakDown(TrainState train)
         {
             if (train == null || train.docked || train.breakdownRemaining > 0d) return;
-            TrackDef track = GetCurrentTrack(train);
-            if (track == null) return;
+            if (!GetCurrentLeg(train).Exists) return;
             double position = CaptureCurrentSegmentPosition(train);
 
             UnloadDeliveries(train);
@@ -199,10 +213,11 @@ namespace TrainIdle.Game
             train.speedLever = train.brake = 0f;
             train.drive = 1f;
             train.brokenDown = true;
+            train.hurried = false;
             train.breakdownRemaining = balance != null ? Math.Max(0f, balance.breakdownStopSeconds) : 60d;
 
             // On its way to a new line it just goes on, empty.
-            if (!train.toStart) TurnBack(train, track, ref position);
+            if (!train.toStart) TurnBack(train, ref position);
             train.toStartLoaded = false;
             ResyncSegmentForNewSpeed(train, position);
 
@@ -211,18 +226,19 @@ namespace TrainIdle.Game
         }
 
         /// <summary>From the middle of a trip back to the first stop of the line, whichever way is shorter.</summary>
-        private void TurnBack(TrainState train, TrackDef track, ref double position)
+        private void TurnBack(TrainState train, ref double position)
         {
             RouteData line = train.route;
-            string behind = line.stops[train.stopIndex], ahead = line.stops[train.nextStopIndex], start = line.stops[0];
+            TrainPlace place = GetPlace(train); // it can turn at a station it only passes through, too
+            string behind = place.From, ahead = place.To, start = line.stops[0];
             List<string> back = WayAlongOpenTracks(behind, start), forth = WayAlongOpenTracks(ahead, start);
             if (back == null && forth == null) return;
-            double left = Math.Max(0d, track.Length - position);
-            bool onwards = back == null || (forth != null && left + WayLength(forth) <= position + WayLength(back));
+            double left = Math.Max(0d, place.Length - place.Position);
+            bool onwards = back == null || (forth != null && left + WayLength(forth) <= place.Position + WayLength(back));
 
             List<string> way = new List<string> { onwards ? behind : ahead };
             way.AddRange(onwards ? forth : back);
-            if (!onwards) position = left;
+            position = onwards ? place.Position : left;
 
             train.nextRoute = line;
             train.route = new RouteData { mode = RouteMode.PingPong, stops = way };
@@ -251,6 +267,10 @@ namespace TrainIdle.Game
             t.slowSeconds = Math.Max(0d, t.slowSeconds);
             t.freightSlowSeconds = Math.Max(0d, t.freightSlowSeconds);
             t.breakdownRemaining = Math.Max(0d, t.breakdownRemaining);
+            // Saves from before stops took loading time have no totals: the seconds left are all there is.
+            t.dockRemaining = Math.Max(0d, t.dockRemaining);
+            t.dockTotal = Math.Max(t.dockRemaining, t.dockTotal);
+            t.dockUnload = Math.Clamp(t.dockUnload, 0d, t.dockTotal);
         }
     }
 }

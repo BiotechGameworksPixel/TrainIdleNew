@@ -31,34 +31,46 @@ MonoBehaviour:
     width: 1
     tint: {r: 0.7, g: 0.7, b: 0.75, a: 1}
     description: Carries more, slows the train.
+  - id: fullback
+    title: Fullback
+    column: 2
+    width: 1
+    tint: {r: 0.85, g: 0.65, b: 0.4, a: 1}
+    description: Carries more with only one kind of goods.
+  - id: versatile
+    title: Versatile
+    column: 3
+    width: 1
+    tint: {r: 0.75, g: 0.75, b: 0.6, a: 1}
+    description: Takes more than it should and mixes goods, but slows the train.
   - id: careful
     title: Careful
-    column: 2
+    column: 4
     width: 1
     tint: {r: 0.82, g: 0.72, b: 0.95, a: 1}
     description: 'Little room, high Care: delicate goods for Artisan towns, Upscale
       cities and Resorts.'
   - id: tanker
     title: Tanker
-    column: 3
+    column: 5
     width: 1
     tint: {r: 0.55, g: 0.75, b: 0.95, a: 1}
     description: Liquids for region development.
   - id: vault
     title: Vault
-    column: 4
+    column: 6
     width: 1
     tint: {r: 1, g: 0.85, b: 0.4, a: 1}
     description: Valuable goods, high passive income.
   - id: crafting
     title: Crafting (special)
-    column: 5
+    column: 7
     width: 1
     tint: {r: 0.9, g: 0.6, b: 0.45, a: 1}
     description: 'Special: turns resources into parts on the move.'
   - id: crew
     title: Crew (special)
-    column: 6
+    column: 8
     width: 1
     tint: {r: 0.8, g: 0.55, b: 0.55, a: 1}
     description: 'Special wagons for any train (cabooses): fit any free slot.'
@@ -157,7 +169,7 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 2
+        amount: 1
       researchSeconds: 600
       researchGrowth: 1.3
       effects:
@@ -180,7 +192,7 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 2
+        amount: 1
       researchSeconds: 600
       researchGrowth: 1.3
       effects:
@@ -203,7 +215,7 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
+        amount: 2
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -214,6 +226,8 @@ MonoBehaviour:
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -241,11 +255,11 @@ MonoBehaviour:
       quest: {fileID: 0}
       customLabel: 
     reveal: 0
-    moneyCost: 18000
+    moneyCost: 6300
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 5
-    researchSeconds: 1350
+      amount: 4
+    researchSeconds: 450
     upgrades:
     - id: t1_hoppers
       displayName: Steel Hoppers
@@ -256,12 +270,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 14000
+      moneyCost: 4900
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
         amount: 2
-      researchSeconds: 1350
+      researchSeconds: 450
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -279,12 +293,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 40000
+      moneyCost: 14000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 5
-      researchSeconds: 2700
+        amount: 4
+      researchSeconds: 900
       researchGrowth: 1.3
       effects:
       - stat: 10
@@ -302,12 +316,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 40000
+      moneyCost: 14000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 5
-      researchSeconds: 2700
+        amount: 4
+      researchSeconds: 900
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -317,6 +331,8 @@ MonoBehaviour:
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds:
@@ -345,11 +361,11 @@ MonoBehaviour:
       quest: {fileID: 0}
       customLabel: 
     reveal: 0
-    moneyCost: 24000
+    moneyCost: 8400
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 10
-    researchSeconds: 1800
+      amount: 8
+    researchSeconds: 600
     upgrades:
     - id: iron_flatbed_racks
       displayName: Load Racks
@@ -360,12 +376,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 7200
+      moneyCost: 2520
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
-      researchSeconds: 450
+      researchSeconds: 150
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -374,8 +390,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: iron_flatbed_express
-      displayName: Express Handling
-      description: +30% passive income. Excludes Town Contracts.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - iron_flatbed_racks
@@ -383,22 +399,22 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 19200
+      moneyCost: 6720
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
-      researchSeconds: 900
+      researchSeconds: 300
       researchGrowth: 1.3
       effects:
-      - stat: 7
+      - stat: 18
         op: 1
-        value: 1.3
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: iron_flatbed_towns
-      displayName: Town Contracts
-      description: Deliveries grow towns 10% faster. Excludes Express Handling.
+      displayName: All-Rounder
+      description: More room, wherever it goes.
       icon: {fileID: 0}
       prerequisites:
       - iron_flatbed_racks
@@ -406,21 +422,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 19200
+      moneyCost: 6720
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
-      researchSeconds: 900
+      researchSeconds: 300
       researchGrowth: 1.3
       effects:
-      - stat: 10
+      - stat: 5
         op: 1
-        value: 1.1
+        value: 1.12
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -448,11 +466,11 @@ MonoBehaviour:
       quest: {fileID: 0}
       customLabel: 
     reveal: 0
-    moneyCost: 240000
+    moneyCost: 120000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 18
-    researchSeconds: 9000
+      amount: 15
+    researchSeconds: 1200
     upgrades:
     - id: steel_boxcar_racks
       displayName: Load Racks
@@ -463,12 +481,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 72000
+      moneyCost: 36000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 2250
+        amount: 3
+      researchSeconds: 300
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -477,8 +495,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: steel_boxcar_express
-      displayName: Express Handling
-      description: +30% passive income. Excludes Town Contracts.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - steel_boxcar_racks
@@ -486,22 +504,22 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 192000
+      moneyCost: 96000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 4500
+        amount: 3
+      researchSeconds: 600
       researchGrowth: 1.3
       effects:
-      - stat: 7
+      - stat: 18
         op: 1
-        value: 1.3
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: steel_boxcar_towns
-      displayName: Town Contracts
-      description: Deliveries grow towns 10% faster. Excludes Express Handling.
+      displayName: All-Rounder
+      description: More room, wherever it goes.
       icon: {fileID: 0}
       prerequisites:
       - steel_boxcar_racks
@@ -509,21 +527,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 192000
+      moneyCost: 96000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 4500
+        amount: 3
+      researchSeconds: 600
       researchGrowth: 1.3
       effects:
-      - stat: 10
+      - stat: 5
         op: 1
-        value: 1.1
+        value: 1.12
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -542,13 +562,22 @@ MonoBehaviour:
     - iron_flatbed
     anyOfPrerequisites: []
     exclusiveGroup: 
-    requirements: []
+    requirements:
+    - type: 10
+      intValue: 1
+      moneyValue: 0
+      text: freight
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 270000
+    moneyCost: 135000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 24
-    researchSeconds: 9000
+      amount: 12
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 8
+    researchSeconds: 1200
     upgrades:
     - id: steel_flatbed_racks
       displayName: Load Racks
@@ -559,12 +588,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 81000
+      moneyCost: 40500
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 2250
+        amount: 3
+      researchSeconds: 300
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -573,8 +602,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: steel_flatbed_express
-      displayName: Express Handling
-      description: +30% passive income. Excludes Town Contracts.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - steel_flatbed_racks
@@ -582,22 +611,22 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 216000
+      moneyCost: 108000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 4500
+        amount: 3
+      researchSeconds: 600
       researchGrowth: 1.3
       effects:
-      - stat: 7
+      - stat: 18
         op: 1
-        value: 1.3
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: steel_flatbed_towns
-      displayName: Town Contracts
-      description: Deliveries grow towns 10% faster. Excludes Express Handling.
+      displayName: All-Rounder
+      description: More room, wherever it goes.
       icon: {fileID: 0}
       prerequisites:
       - steel_flatbed_racks
@@ -605,21 +634,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 216000
+      moneyCost: 108000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 4500
+        amount: 3
+      researchSeconds: 600
       researchGrowth: 1.3
       effects:
-      - stat: 10
+      - stat: 5
         op: 1
-        value: 1.1
+        value: 1.12
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -638,15 +669,22 @@ MonoBehaviour:
     - iron_hopper
     anyOfPrerequisites: []
     exclusiveGroup: 
-    requirements: []
+    requirements:
+    - type: 10
+      intValue: 1
+      moneyValue: 0
+      text: valley
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 300000
+    moneyCost: 150000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 21
+      amount: 14
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 9
-    researchSeconds: 10800
+      amount: 10
+    researchSeconds: 1440
     upgrades:
     - id: oil_tanker_racks
       displayName: Load Racks
@@ -657,12 +695,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 90000
+      moneyCost: 45000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 2700
+        amount: 3
+      researchSeconds: 360
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -671,8 +709,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: oil_tanker_express
-      displayName: Express Handling
-      description: +30% passive income. Excludes Town Contracts.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - oil_tanker_racks
@@ -680,22 +718,22 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 240000
+      moneyCost: 120000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 5400
+        amount: 3
+      researchSeconds: 720
       researchGrowth: 1.3
       effects:
-      - stat: 7
+      - stat: 18
         op: 1
-        value: 1.3
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: oil_tanker_towns
-      displayName: Town Contracts
-      description: Deliveries grow towns 10% faster. Excludes Express Handling.
+      displayName: All-Rounder
+      description: More room, wherever it goes.
       icon: {fileID: 0}
       prerequisites:
       - oil_tanker_racks
@@ -703,21 +741,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 240000
+      moneyCost: 120000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 5400
+        amount: 3
+      researchSeconds: 720
       researchGrowth: 1.3
       effects:
-      - stat: 10
+      - stat: 5
         op: 1
-        value: 1.1
+        value: 1.12
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -745,14 +785,21 @@ MonoBehaviour:
       model: {fileID: 0}
       quest: {fileID: 0}
       customLabel: 
+    - type: 10
+      intValue: 1
+      moneyValue: 0
+      text: valley
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 360000
+    moneyCost: 180000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 27
+      amount: 19
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 12
-    researchSeconds: 10800
+      amount: 13
+    researchSeconds: 1440
     upgrades:
     - id: strongbox_car_racks
       displayName: Load Racks
@@ -763,12 +810,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 108000
+      moneyCost: 54000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 2700
+        amount: 3
+      researchSeconds: 360
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -777,8 +824,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: strongbox_car_express
-      displayName: Express Handling
-      description: +30% passive income. Excludes Town Contracts.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - strongbox_car_racks
@@ -786,22 +833,22 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 288000
+      moneyCost: 144000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 5400
+        amount: 3
+      researchSeconds: 720
       researchGrowth: 1.3
       effects:
-      - stat: 7
+      - stat: 18
         op: 1
-        value: 1.3
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: strongbox_car_towns
-      displayName: Town Contracts
-      description: Deliveries grow towns 10% faster. Excludes Express Handling.
+      displayName: All-Rounder
+      description: More room, wherever it goes.
       icon: {fileID: 0}
       prerequisites:
       - strongbox_car_racks
@@ -809,21 +856,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 288000
+      moneyCost: 144000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 5400
+        amount: 3
+      researchSeconds: 720
       researchGrowth: 1.3
       effects:
-      - stat: 10
+      - stat: 5
         op: 1
-        value: 1.1
+        value: 1.12
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -844,11 +893,13 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 0
-    moneyCost: 2250000
+    moneyCost: 1120000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 52
-    researchSeconds: 36000
+      amount: 27
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 18
+    researchSeconds: 2880
     upgrades:
     - id: diesel_boxcar_racks
       displayName: Load Racks
@@ -859,12 +910,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 675000
+      moneyCost: 338000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 9000
+        amount: 6
+      researchSeconds: 720
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -873,8 +924,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: diesel_boxcar_express
-      displayName: Express Handling
-      description: +30% passive income. Excludes Town Contracts.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - diesel_boxcar_racks
@@ -882,22 +933,22 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 1800000
+      moneyCost: 900000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 18000
+        amount: 6
+      researchSeconds: 1440
       researchGrowth: 1.3
       effects:
-      - stat: 7
+      - stat: 18
         op: 1
-        value: 1.3
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: diesel_boxcar_towns
-      displayName: Town Contracts
-      description: Deliveries grow towns 10% faster. Excludes Express Handling.
+      displayName: All-Rounder
+      description: More room, wherever it goes.
       icon: {fileID: 0}
       prerequisites:
       - diesel_boxcar_racks
@@ -905,21 +956,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 1800000
+      moneyCost: 900000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 18000
+        amount: 6
+      researchSeconds: 1440
       researchGrowth: 1.3
       effects:
-      - stat: 10
+      - stat: 5
         op: 1
-        value: 1.1
+        value: 1.12
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -938,15 +991,22 @@ MonoBehaviour:
     - oil_tanker
     anyOfPrerequisites: []
     exclusiveGroup: 
-    requirements: []
+    requirements:
+    - type: 10
+      intValue: 2
+      moneyValue: 0
+      text: valley
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 2700000
+    moneyCost: 1350000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 45
+      amount: 34
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 21
-    researchSeconds: 36000
+      amount: 23
+    researchSeconds: 2880
     upgrades:
     - id: chem_tanker_racks
       displayName: Load Racks
@@ -957,12 +1017,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 810000
+      moneyCost: 405000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 9000
+        amount: 6
+      researchSeconds: 720
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -971,8 +1031,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: chem_tanker_express
-      displayName: Express Handling
-      description: +30% passive income. Excludes Town Contracts.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - chem_tanker_racks
@@ -980,22 +1040,22 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 2160000
+      moneyCost: 1080000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 18000
+        amount: 6
+      researchSeconds: 1440
       researchGrowth: 1.3
       effects:
-      - stat: 7
+      - stat: 18
         op: 1
-        value: 1.3
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: chem_tanker_towns
-      displayName: Town Contracts
-      description: Deliveries grow towns 10% faster. Excludes Express Handling.
+      displayName: All-Rounder
+      description: More room, wherever it goes.
       icon: {fileID: 0}
       prerequisites:
       - chem_tanker_racks
@@ -1003,21 +1063,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 2160000
+      moneyCost: 1080000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 18000
+        amount: 6
+      researchSeconds: 1440
       researchGrowth: 1.3
       effects:
-      - stat: 10
+      - stat: 5
         op: 1
-        value: 1.1
+        value: 1.12
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -1036,15 +1098,22 @@ MonoBehaviour:
     - strongbox_car
     anyOfPrerequisites: []
     exclusiveGroup: 
-    requirements: []
+    requirements:
+    - type: 10
+      intValue: 2
+      moneyValue: 0
+      text: valley
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 3300000
+    moneyCost: 1650000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 63
+      amount: 47
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 28
-    researchSeconds: 45000
+      amount: 31
+    researchSeconds: 3600
     upgrades:
     - id: armored_vault_racks
       displayName: Load Racks
@@ -1055,12 +1124,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 990000
+      moneyCost: 495000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 11250
+        amount: 6
+      researchSeconds: 900
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -1069,8 +1138,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: armored_vault_express
-      displayName: Express Handling
-      description: +30% passive income. Excludes Town Contracts.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - armored_vault_racks
@@ -1078,22 +1147,22 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 2640000
+      moneyCost: 1320000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 22500
+        amount: 6
+      researchSeconds: 1800
       researchGrowth: 1.3
       effects:
-      - stat: 7
+      - stat: 18
         op: 1
-        value: 1.3
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: armored_vault_towns
-      displayName: Town Contracts
-      description: Deliveries grow towns 10% faster. Excludes Express Handling.
+      displayName: All-Rounder
+      description: More room, wherever it goes.
       icon: {fileID: 0}
       prerequisites:
       - armored_vault_racks
@@ -1101,21 +1170,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 2640000
+      moneyCost: 1320000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 22500
+        amount: 6
+      researchSeconds: 1800
       researchGrowth: 1.3
       effects:
-      - stat: 10
+      - stat: 5
         op: 1
-        value: 1.1
+        value: 1.12
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -1133,18 +1204,17 @@ MonoBehaviour:
     researchedAtStart: 0
     prerequisites:
     - steel_boxcar
-    - oil_tanker
     anyOfPrerequisites: []
     exclusiveGroup: 
     requirements: []
     reveal: 1
-    moneyCost: 3000000
+    moneyCost: 1500000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 35
+      amount: 30
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 35
-    researchSeconds: 45000
+      amount: 30
+    researchSeconds: 3600
     upgrades:
     - id: workshop_car_racks
       displayName: Load Racks
@@ -1155,12 +1225,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 900000
+      moneyCost: 450000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 11250
+        amount: 6
+      researchSeconds: 900
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -1169,8 +1239,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: workshop_car_express
-      displayName: Express Handling
-      description: +30% passive income. Excludes Town Contracts.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - workshop_car_racks
@@ -1178,22 +1248,22 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 2400000
+      moneyCost: 1200000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 22500
+        amount: 6
+      researchSeconds: 1800
       researchGrowth: 1.3
       effects:
-      - stat: 7
+      - stat: 18
         op: 1
-        value: 1.3
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: workshop_car_towns
-      displayName: Town Contracts
-      description: Deliveries grow towns 10% faster. Excludes Express Handling.
+      displayName: All-Rounder
+      description: More room, wherever it goes.
       icon: {fileID: 0}
       prerequisites:
       - workshop_car_racks
@@ -1201,21 +1271,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 2400000
+      moneyCost: 1200000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 22500
+        amount: 6
+      researchSeconds: 1800
       researchGrowth: 1.3
       effects:
-      - stat: 10
+      - stat: 5
         op: 1
-        value: 1.1
+        value: 1.12
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -1236,11 +1308,13 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 0
-    moneyCost: 15000000
+    moneyCost: 10500000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 120
-    researchSeconds: 57600
+      amount: 63
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 42
+    researchSeconds: 4320
     upgrades:
     - id: electric_boxcar_racks
       displayName: Load Racks
@@ -1251,12 +1325,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 4500000
+      moneyCost: 3150000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 14400
+        amount: 9
+      researchSeconds: 1080
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -1265,8 +1339,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: electric_boxcar_express
-      displayName: Express Handling
-      description: +30% passive income. Excludes Town Contracts.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - electric_boxcar_racks
@@ -1274,22 +1348,22 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 12000000
+      moneyCost: 8400000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 28800
+        amount: 9
+      researchSeconds: 2160
       researchGrowth: 1.3
       effects:
-      - stat: 7
+      - stat: 18
         op: 1
-        value: 1.3
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: electric_boxcar_towns
-      displayName: Town Contracts
-      description: Deliveries grow towns 10% faster. Excludes Express Handling.
+      displayName: All-Rounder
+      description: More room, wherever it goes.
       icon: {fileID: 0}
       prerequisites:
       - electric_boxcar_racks
@@ -1297,21 +1371,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 12000000
+      moneyCost: 8400000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 28800
+        amount: 9
+      researchSeconds: 2160
       researchGrowth: 1.3
       effects:
-      - stat: 10
+      - stat: 5
         op: 1
-        value: 1.1
+        value: 1.12
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -1330,13 +1406,22 @@ MonoBehaviour:
     - steel_flatbed
     anyOfPrerequisites: []
     exclusiveGroup: 
-    requirements: []
+    requirements:
+    - type: 10
+      intValue: 3
+      moneyValue: 0
+      text: freight
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 16300000
+    moneyCost: 11400000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 160
-    researchSeconds: 57600
+      amount: 84
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 56
+    researchSeconds: 4320
     upgrades:
     - id: mega_flatbed_racks
       displayName: Load Racks
@@ -1347,12 +1432,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 4880000
+      moneyCost: 3420000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 14400
+        amount: 9
+      researchSeconds: 1080
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -1361,8 +1446,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: mega_flatbed_express
-      displayName: Express Handling
-      description: +30% passive income. Excludes Town Contracts.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - mega_flatbed_racks
@@ -1370,22 +1455,22 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 13000000
+      moneyCost: 9100000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 28800
+        amount: 9
+      researchSeconds: 2160
       researchGrowth: 1.3
       effects:
-      - stat: 7
+      - stat: 18
         op: 1
-        value: 1.3
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: mega_flatbed_towns
-      displayName: Town Contracts
-      description: Deliveries grow towns 10% faster. Excludes Express Handling.
+      displayName: All-Rounder
+      description: More room, wherever it goes.
       icon: {fileID: 0}
       prerequisites:
       - mega_flatbed_racks
@@ -1393,21 +1478,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 13000000
+      moneyCost: 9100000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 28800
+        amount: 9
+      researchSeconds: 2160
       researchGrowth: 1.3
       effects:
-      - stat: 10
+      - stat: 5
         op: 1
-        value: 1.1
+        value: 1.12
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -1426,15 +1513,22 @@ MonoBehaviour:
     - armored_vault
     anyOfPrerequisites: []
     exclusiveGroup: 
-    requirements: []
+    requirements:
+    - type: 10
+      intValue: 3
+      moneyValue: 0
+      text: valley
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 1
-    moneyCost: 22500000
+    moneyCost: 15700000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 120
+      amount: 105
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 80
-    researchSeconds: 72000
+      amount: 70
+    researchSeconds: 5400
     upgrades:
     - id: bullion_vault_racks
       displayName: Load Racks
@@ -1445,12 +1539,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 6750000
+      moneyCost: 4720000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 18000
+        amount: 9
+      researchSeconds: 1350
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -1459,8 +1553,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: bullion_vault_express
-      displayName: Express Handling
-      description: +30% passive income. Excludes Town Contracts.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - bullion_vault_racks
@@ -1468,22 +1562,22 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 18000000
+      moneyCost: 12600000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 36000
+        amount: 9
+      researchSeconds: 2700
       researchGrowth: 1.3
       effects:
-      - stat: 7
+      - stat: 18
         op: 1
-        value: 1.3
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: bullion_vault_towns
-      displayName: Town Contracts
-      description: Deliveries grow towns 10% faster. Excludes Express Handling.
+      displayName: All-Rounder
+      description: More room, wherever it goes.
       icon: {fileID: 0}
       prerequisites:
       - bullion_vault_racks
@@ -1491,21 +1585,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 18000000
+      moneyCost: 12600000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 36000
+        amount: 9
+      researchSeconds: 2700
       researchGrowth: 1.3
       effects:
-      - stat: 10
+      - stat: 5
         op: 1
-        value: 1.1
+        value: 1.12
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -1530,11 +1626,13 @@ MonoBehaviour:
     moneyCost: 750
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 2
+      amount: 1
     researchSeconds: 300
     upgrades: []
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -1555,11 +1653,11 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 0
-    moneyCost: 20000
+    moneyCost: 7000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 5
-    researchSeconds: 1350
+      amount: 4
+    researchSeconds: 450
     upgrades:
     - id: water_tanker_racks
       displayName: Load Racks
@@ -1570,12 +1668,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 6000
+      moneyCost: 2100
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
-      researchSeconds: 338
+      researchSeconds: 113
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -1584,8 +1682,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: water_tanker_express
-      displayName: Express Handling
-      description: +30% passive income. Excludes Town Contracts.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - water_tanker_racks
@@ -1593,22 +1691,22 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 16000
+      moneyCost: 5600
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
-      researchSeconds: 675
+      researchSeconds: 225
       researchGrowth: 1.3
       effects:
-      - stat: 7
+      - stat: 18
         op: 1
-        value: 1.3
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: water_tanker_towns
-      displayName: Town Contracts
-      description: Deliveries grow towns 10% faster. Excludes Express Handling.
+      displayName: All-Rounder
+      description: More room, wherever it goes.
       icon: {fileID: 0}
       prerequisites:
       - water_tanker_racks
@@ -1616,21 +1714,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 16000
+      moneyCost: 5600
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
-      researchSeconds: 675
+      researchSeconds: 225
       researchGrowth: 1.3
       effects:
-      - stat: 10
+      - stat: 5
         op: 1
-        value: 1.1
+        value: 1.12
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -1652,13 +1752,13 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements: []
     reveal: 0
-    moneyCost: 24000
+    moneyCost: 8400
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 7
+      amount: 6
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
       amount: 2
-    researchSeconds: 1800
+    researchSeconds: 600
     upgrades:
     - id: tinker_wagon_racks
       displayName: Load Racks
@@ -1669,12 +1769,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 7200
+      moneyCost: 2520
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
-      researchSeconds: 450
+      researchSeconds: 150
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -1683,8 +1783,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: tinker_wagon_express
-      displayName: Express Handling
-      description: +30% passive income. Excludes Town Contracts.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - tinker_wagon_racks
@@ -1692,22 +1792,22 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 19200
+      moneyCost: 6720
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
-      researchSeconds: 900
+      researchSeconds: 300
       researchGrowth: 1.3
       effects:
-      - stat: 7
+      - stat: 18
         op: 1
-        value: 1.3
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: tinker_wagon_towns
-      displayName: Town Contracts
-      description: Deliveries grow towns 10% faster. Excludes Express Handling.
+      displayName: All-Rounder
+      description: More room, wherever it goes.
       icon: {fileID: 0}
       prerequisites:
       - tinker_wagon_racks
@@ -1715,21 +1815,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 19200
+      moneyCost: 6720
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
-      researchSeconds: 900
+      researchSeconds: 300
       researchGrowth: 1.3
       effects:
-      - stat: 10
+      - stat: 5
         op: 1
-        value: 1.1
+        value: 1.12
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -1758,11 +1860,11 @@ MonoBehaviour:
       quest: {fileID: 0}
       customLabel: 
     reveal: 0
-    moneyCost: 19800
+    moneyCost: 6930
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 5
-    researchSeconds: 1485
+      amount: 4
+    researchSeconds: 495
     upgrades:
     - id: padded_van_t1_hoppers
       displayName: Steel Hoppers
@@ -1773,12 +1875,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 14000
+      moneyCost: 4900
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
         amount: 2
-      researchSeconds: 1350
+      researchSeconds: 450
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -1796,12 +1898,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 40000
+      moneyCost: 14000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 5
-      researchSeconds: 2700
+        amount: 4
+      researchSeconds: 900
       researchGrowth: 1.3
       effects:
       - stat: 10
@@ -1819,12 +1921,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 40000
+      moneyCost: 14000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 5
-      researchSeconds: 2700
+        amount: 4
+      researchSeconds: 900
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -1834,6 +1936,8 @@ MonoBehaviour:
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds:
@@ -1861,12 +1965,19 @@ MonoBehaviour:
       model: {fileID: 0}
       quest: {fileID: 0}
       customLabel: 
+    - type: 10
+      intValue: 1
+      moneyValue: 0
+      text: valley
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 264000
+    moneyCost: 132000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 18
-    researchSeconds: 9900
+      amount: 15
+    researchSeconds: 1320
     upgrades:
     - id: insulated_van_steel_boxcar_racks
       displayName: Load Racks
@@ -1877,12 +1988,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 72000
+      moneyCost: 36000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 2250
+        amount: 3
+      researchSeconds: 300
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -1891,8 +2002,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: insulated_van_steel_boxcar_express
-      displayName: Express Handling
-      description: +30% passive income. Excludes Town Contracts.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - insulated_van_steel_boxcar_racks
@@ -1900,22 +2011,22 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 192000
+      moneyCost: 96000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 4500
+        amount: 3
+      researchSeconds: 600
       researchGrowth: 1.3
       effects:
-      - stat: 7
+      - stat: 18
         op: 1
-        value: 1.3
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: insulated_van_steel_boxcar_towns
-      displayName: Town Contracts
-      description: Deliveries grow towns 10% faster. Excludes Express Handling.
+      displayName: All-Rounder
+      description: More room, wherever it goes.
       icon: {fileID: 0}
       prerequisites:
       - insulated_van_steel_boxcar_racks
@@ -1923,21 +2034,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 192000
+      moneyCost: 96000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
-      researchSeconds: 4500
+        amount: 3
+      researchSeconds: 600
       researchGrowth: 1.3
       effects:
-      - stat: 10
+      - stat: 5
         op: 1
-        value: 1.1
+        value: 1.12
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -1956,13 +2069,22 @@ MonoBehaviour:
     - insulated_van
     anyOfPrerequisites: []
     exclusiveGroup: 
-    requirements: []
+    requirements:
+    - type: 10
+      intValue: 2
+      moneyValue: 0
+      text: valley
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 2475000
+    moneyCost: 1240000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 52
-    researchSeconds: 39600
+      amount: 27
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 18
+    researchSeconds: 3168
     upgrades:
     - id: climate_van_diesel_boxcar_racks
       displayName: Load Racks
@@ -1973,12 +2095,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 675000
+      moneyCost: 338000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 9000
+        amount: 6
+      researchSeconds: 720
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -1987,8 +2109,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: climate_van_diesel_boxcar_express
-      displayName: Express Handling
-      description: +30% passive income. Excludes Town Contracts.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - climate_van_diesel_boxcar_racks
@@ -1996,22 +2118,22 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 1800000
+      moneyCost: 900000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 18000
+        amount: 6
+      researchSeconds: 1440
       researchGrowth: 1.3
       effects:
-      - stat: 7
+      - stat: 18
         op: 1
-        value: 1.3
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: climate_van_diesel_boxcar_towns
-      displayName: Town Contracts
-      description: Deliveries grow towns 10% faster. Excludes Express Handling.
+      displayName: All-Rounder
+      description: More room, wherever it goes.
       icon: {fileID: 0}
       prerequisites:
       - climate_van_diesel_boxcar_racks
@@ -2019,21 +2141,23 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 1800000
+      moneyCost: 900000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 7
-      researchSeconds: 18000
+        amount: 6
+      researchSeconds: 1440
       researchGrowth: 1.3
       effects:
-      - stat: 10
+      - stat: 5
         op: 1
-        value: 1.1
+        value: 1.12
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
@@ -2052,13 +2176,22 @@ MonoBehaviour:
     - climate_van
     anyOfPrerequisites: []
     exclusiveGroup: 
-    requirements: []
+    requirements:
+    - type: 10
+      intValue: 3
+      moneyValue: 0
+      text: valley
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 16500000
+    moneyCost: 11500000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 120
-    researchSeconds: 63360
+      amount: 63
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 42
+    researchSeconds: 4752
     upgrades:
     - id: air_ride_van_electric_boxcar_racks
       displayName: Load Racks
@@ -2069,12 +2202,12 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 3
-      moneyCost: 4500000
+      moneyCost: 3150000
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 14400
+        amount: 9
+      researchSeconds: 1080
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -2083,8 +2216,8 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: air_ride_van_electric_boxcar_express
-      displayName: Express Handling
-      description: +30% passive income. Excludes Town Contracts.
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
       icon: {fileID: 0}
       prerequisites:
       - air_ride_van_electric_boxcar_racks
@@ -2092,22 +2225,22 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 12000000
+      moneyCost: 8400000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 28800
+        amount: 9
+      researchSeconds: 2160
       researchGrowth: 1.3
       effects:
-      - stat: 7
+      - stat: 18
         op: 1
-        value: 1.3
+        value: 1.25
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     - id: air_ride_van_electric_boxcar_towns
-      displayName: Town Contracts
-      description: Deliveries grow towns 10% faster. Excludes Express Handling.
+      displayName: All-Rounder
+      description: More room, wherever it goes.
       icon: {fileID: 0}
       prerequisites:
       - air_ride_van_electric_boxcar_racks
@@ -2115,21 +2248,661 @@ MonoBehaviour:
       requiredModelLevel: 0
       requirements: []
       maxRank: 1
-      moneyCost: 12000000
+      moneyCost: 8400000
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 10
-      researchSeconds: 28800
+        amount: 9
+      researchSeconds: 2160
       researchGrowth: 1.3
       effects:
-      - stat: 10
+      - stat: 5
         op: 1
-        value: 1.1
+        value: 1.12
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: iron_fullback
+    kind: 0
+    item: {fileID: 11400000, guid: 1081093816115ca42b5dcc863af15b61, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: fullback
+    tier: 1
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - timber_boxcar
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements:
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: iron_mare
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 8400
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 8
+    researchSeconds: 600
+    upgrades:
+    - id: iron_fullback_racks
+      displayName: Load Racks
+      description: +10% cargo per rank (Iron Fullback).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 2520
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 150
+      researchGrowth: 1.3
+      effects:
+      - stat: 5
+        op: 1
+        value: 1.1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: iron_fullback_express
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
+      icon: {fileID: 0}
+      prerequisites:
+      - iron_fullback_racks
+      line: Iron Fullback Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 6720
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 300
+      researchGrowth: 1.3
+      effects:
+      - stat: 18
+        op: 1
+        value: 1.25
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: iron_fullback_towns
+      displayName: All-Rounder
+      description: More room, wherever it goes.
+      icon: {fileID: 0}
+      prerequisites:
+      - iron_fullback_racks
+      line: Iron Fullback Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 6720
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 300
+      researchGrowth: 1.3
+      effects:
+      - stat: 5
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: steel_fullback
+    kind: 0
+    item: {fileID: 11400000, guid: 52942bb85c6f4cf47bdc76a44c95b735, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: fullback
+    tier: 2
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - iron_fullback
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements:
+    - type: 10
+      intValue: 1
+      moneyValue: 0
+      text: freight
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 135000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 12
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 8
+    researchSeconds: 1200
+    upgrades:
+    - id: steel_fullback_racks
+      displayName: Load Racks
+      description: +10% cargo per rank (Steel Fullback).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 40500
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 3
+      researchSeconds: 300
+      researchGrowth: 1.3
+      effects:
+      - stat: 5
+        op: 1
+        value: 1.1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: steel_fullback_express
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
+      icon: {fileID: 0}
+      prerequisites:
+      - steel_fullback_racks
+      line: Steel Fullback Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 108000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 3
+      researchSeconds: 600
+      researchGrowth: 1.3
+      effects:
+      - stat: 18
+        op: 1
+        value: 1.25
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: steel_fullback_towns
+      displayName: All-Rounder
+      description: More room, wherever it goes.
+      icon: {fileID: 0}
+      prerequisites:
+      - steel_fullback_racks
+      line: Steel Fullback Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 108000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 3
+      researchSeconds: 600
+      researchGrowth: 1.3
+      effects:
+      - stat: 5
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: diesel_fullback
+    kind: 0
+    item: {fileID: 11400000, guid: 054b9b5a1ee9f4548bc531048a4f6c3d, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: fullback
+    tier: 3
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - steel_fullback
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements:
+    - type: 10
+      intValue: 2
+      moneyValue: 0
+      text: freight
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 1120000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 27
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 18
+    researchSeconds: 2880
+    upgrades:
+    - id: diesel_fullback_racks
+      displayName: Load Racks
+      description: +10% cargo per rank (Diesel-Era Fullback).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 338000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 6
+      researchSeconds: 720
+      researchGrowth: 1.3
+      effects:
+      - stat: 5
+        op: 1
+        value: 1.1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_fullback_express
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
+      icon: {fileID: 0}
+      prerequisites:
+      - diesel_fullback_racks
+      line: Diesel-Era Fullback Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 900000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 6
+      researchSeconds: 1440
+      researchGrowth: 1.3
+      effects:
+      - stat: 18
+        op: 1
+        value: 1.25
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_fullback_towns
+      displayName: All-Rounder
+      description: More room, wherever it goes.
+      icon: {fileID: 0}
+      prerequisites:
+      - diesel_fullback_racks
+      line: Diesel-Era Fullback Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 900000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 6
+      researchSeconds: 1440
+      researchGrowth: 1.3
+      effects:
+      - stat: 5
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: electric_fullback
+    kind: 0
+    item: {fileID: 11400000, guid: 0d83cea3e238af745887470091ff5c92, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: fullback
+    tier: 4
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - diesel_fullback
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements:
+    - type: 10
+      intValue: 3
+      moneyValue: 0
+      text: freight
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 11400000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 84
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 56
+    researchSeconds: 4320
+    upgrades:
+    - id: electric_fullback_racks
+      displayName: Load Racks
+      description: +10% cargo per rank (Electric-Era Fullback).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 3420000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 9
+      researchSeconds: 1080
+      researchGrowth: 1.3
+      effects:
+      - stat: 5
+        op: 1
+        value: 1.1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: electric_fullback_express
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
+      icon: {fileID: 0}
+      prerequisites:
+      - electric_fullback_racks
+      line: Electric-Era Fullback Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 9100000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 9
+      researchSeconds: 2160
+      researchGrowth: 1.3
+      effects:
+      - stat: 18
+        op: 1
+        value: 1.25
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: electric_fullback_towns
+      displayName: All-Rounder
+      description: More room, wherever it goes.
+      icon: {fileID: 0}
+      prerequisites:
+      - electric_fullback_racks
+      line: Electric-Era Fullback Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 9100000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 9
+      researchSeconds: 2160
+      researchGrowth: 1.3
+      effects:
+      - stat: 5
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: iron_combi
+    kind: 0
+    item: {fileID: 11400000, guid: 7923c46870c695740a1efc016622c13b, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: versatile
+    tier: 1
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - timber_boxcar
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements:
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: iron_mare
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 8400
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 8
+    researchSeconds: 600
+    upgrades:
+    - id: iron_combi_racks
+      displayName: Load Racks
+      description: +10% cargo per rank (Iron Combi).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 2520
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 150
+      researchGrowth: 1.3
+      effects:
+      - stat: 5
+        op: 1
+        value: 1.1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: iron_combi_express
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
+      icon: {fileID: 0}
+      prerequisites:
+      - iron_combi_racks
+      line: Iron Combi Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 6720
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 300
+      researchGrowth: 1.3
+      effects:
+      - stat: 18
+        op: 1
+        value: 1.25
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: iron_combi_towns
+      displayName: All-Rounder
+      description: More room, wherever it goes.
+      icon: {fileID: 0}
+      prerequisites:
+      - iron_combi_racks
+      line: Iron Combi Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 6720
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 300
+      researchGrowth: 1.3
+      effects:
+      - stat: 5
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: diesel_combi
+    kind: 0
+    item: {fileID: 11400000, guid: 6e5a855b66490cf42a178e62321eec85, type: 2}
+    displayName: 
+    description: 
+    icon: {fileID: 0}
+    laneId: versatile
+    tier: 3
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - iron_combi
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements:
+    - type: 10
+      intValue: 2
+      moneyValue: 0
+      text: freight
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    reveal: 0
+    moneyCost: 1120000
+    materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 27
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 18
+    researchSeconds: 2880
+    upgrades:
+    - id: diesel_combi_racks
+      displayName: Load Racks
+      description: +10% cargo per rank (Diesel-Era Combi).
+      icon: {fileID: 0}
+      prerequisites: []
+      line: 
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 3
+      moneyCost: 338000
+      moneyGrowth: 1.6
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 6
+      researchSeconds: 720
+      researchGrowth: 1.3
+      effects:
+      - stat: 5
+        op: 1
+        value: 1.1
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_combi_express
+      displayName: Town Specialist
+      description: 'Built for what towns ask for: their standing orders pay more.'
+      icon: {fileID: 0}
+      prerequisites:
+      - diesel_combi_racks
+      line: Diesel-Era Combi Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 900000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 6
+      researchSeconds: 1440
+      researchGrowth: 1.3
+      effects:
+      - stat: 18
+        op: 1
+        value: 1.25
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    - id: diesel_combi_towns
+      displayName: All-Rounder
+      description: More room, wherever it goes.
+      icon: {fileID: 0}
+      prerequisites:
+      - diesel_combi_racks
+      line: Diesel-Era Combi Fit-out
+      requiredModelLevel: 0
+      requirements: []
+      maxRank: 1
+      moneyCost: 900000
+      moneyGrowth: 1
+      materials:
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 6
+      researchSeconds: 1440
+      researchGrowth: 1.3
+      effects:
+      - stat: 5
+        op: 1
+        value: 1.12
+        appliesToResource: {fileID: 0}
+      unlocksAutoRepair: 0
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects: []
     unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []

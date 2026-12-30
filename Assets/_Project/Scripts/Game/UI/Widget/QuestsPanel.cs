@@ -61,7 +61,7 @@ namespace TrainIdle.Game.UI
                     icon = q.Objectives[0].resource.Icon;
 
                 QuestDef quest = q;
-                left.AddRow()
+                left.AddRow().SetKey("contract")
                     .SetIcon(icon)
                     .SetText(q.DisplayName, sb.ToString())
                     .SetBar(prog)

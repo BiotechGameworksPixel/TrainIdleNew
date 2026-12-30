@@ -99,18 +99,17 @@ Shader "TrainIdle/UI/Window Glow"
 
             float4 frag(v2f IN) : SV_Target
             {
-                // Per pixel of the sprite, so the dots sit still on a car that moves and trembles.
+                // Per pixel of the sprite, so the light sits still on a car that moves and trembles.
                 float2 t = floor(IN.texcoord * _Size.xy) + 0.5;
                 float3 g = _Glow.SampleLevel(sampler_point_clamp, t / _Size.xy, 0).xyz;
                 float on = TI_WindowsOn() * _TIWindowGlow * IN.color.a;
                 clip(on * (g.x + g.y) - 0.002);
 
-                float dots = TI_Bayer(t);
-                float close = TI_Steps(1.0 - exp(-g.x * 2.0), 10.0, dots), wide = TI_Steps(1.0 - exp(-g.y * 3.0), 12.0, dots);
+                float close = 1.0 - exp(-g.x * 2.0), wide = 1.0 - exp(-g.y * 3.0);
                 float3 add = 0.0;
                 float cover = 0.0;
                 if (g.z > 0.5)
-                    add = float3(0.0, 0.17, 0.24) * TI_Steps(saturate((g.x - 0.45) * 2.0), 4.0, dots) * min(on, 1.0); // brightest in the middle
+                    add = float3(0.0, 0.17, 0.24) * saturate((g.x - 0.45) * 2.0) * min(on, 1.0); // brightest in the middle
                 else
                 {
                     float2 p = t - _Size.z;

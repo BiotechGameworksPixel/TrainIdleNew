@@ -19,6 +19,7 @@ MonoBehaviour:
   set: {fileID: 11400000, guid: 0325974c01a21e7429b9330fc8b7e78b, type: 2}
   category: 0
   kind: 5
+  length: 0
   sideViewSprite: {fileID: 21300000, guid: 8da4ae6aed9fbc64a9169cfb3629a95b, type: 3}
   look:
     frames: []
@@ -33,22 +34,23 @@ MonoBehaviour:
   visualSize: {x: 120, y: 64}
   visualTint: {r: 0.72, g: 0.78, b: 0.92, a: 1}
   couplerGap: 10
-  capacity: 14
+  capacity: 15
+  fixedCapacity: 0
   comfort: 1.3
   passiveIncome: 0
   requiredRailLevel: 0
-  craftMoney: 6000
+  craftMoney: 2100
   craftMaterials:
   - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-    amount: 3
+    amount: 2
   levelCapOverride: 0
   upgradeCost:
-    baseMoney: 2700
+    baseMoney: 240
     growth: 1.25
     materials:
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 2
-    materialGrowth: 1.3
+      amount: 1
+    materialGrowth: 1.12
     materialsFromLevel: 3
   modifiers: []
   effects:

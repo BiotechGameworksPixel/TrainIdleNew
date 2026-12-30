@@ -2,22 +2,30 @@ using TMPro;
 using TrainIdle.Core;
 using TrainIdle.Data;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.Serialization;
 
 namespace TrainIdle.Game.UI
 {
     /// <summary>
-    /// The control panel between the train rail and the map, for the selected train line. The knob on top travels with the
-    /// trip to the next stop. The left lever is the brake (up = off, pull it down), the right lever the speed (middle = normal,
-    /// up = faster, down = slower; see FleetManager.Driving.cs). The plate shows what a lever does while the mouse is on it. The
-    /// arrows switch between train lines. Every part is a normal object in PF_ControlPanel: leave a field empty and
+    /// The control panel between the train rail and the map, for the selected train line. The slider on top shows how worn out
+    /// the train is: left = fresh, right = as worn as it gets, with the percent under it. The left lever is the brake (up = off, pull it down), the right lever the speed (middle = normal,
+    /// up = faster, down = slower; see FleetManager.Driving.cs). While the mouse is on a lever, the text shows what that lever
+    /// does. The arrows between train lines are under the map (<see cref="LineSwitchView"/>). Every part is a normal object in PF_ControlPanel: leave a field empty and
     /// that part is only decoration.
     /// </summary>
     public sealed class ControlPanelView : MonoBehaviour
     {
         [Header("Instruments")]
-        [Tooltip("Slides along its parent from left (just left) to right (arriving).")]
-        [SerializeField] private RectTransform tripKnob;
+        [Tooltip("Slides along its parent from left (fresh) to right (worn out: at its slowest).")]
+        [FormerlySerializedAs("tripKnob")]
+        [SerializeField] private RectTransform wearKnob;
+        [Tooltip("Coloured part of the bar, from its left end to the knob.")]
+        [SerializeField] private UnityEngine.UI.Image wearFill;
+        [SerializeField] private Color freshColor = new Color32(0x6F, 0xB5, 0x4A, 0xFF);
+        [SerializeField] private Color halfWornColor = new Color32(0xF0, 0xB0, 0x3C, 0xFF);
+        [SerializeField] private Color wornColor = new Color32(0xE8, 0x3B, 0x2E, 0xFF);
+        [Tooltip("\"Worn 43%\"; \"Speed 125%\" and \"Brake -40%\" while the mouse is on a lever.")]
+        [SerializeField] private TMP_Text readout;
         [Tooltip("How quickly the instruments follow.")]
         [SerializeField, Min(0.5f)] private float follow = 6f;
         [Tooltip("UI units per art pixel: the knob moves in whole art pixels.")]
@@ -28,29 +36,46 @@ namespace TrainIdle.Game.UI
         [SerializeField] private UiLever brakeLever;
         [Tooltip("Right: middle = normal speed.")]
         [SerializeField] private UiLever speedLever;
+        [Tooltip("Under the brake: lets it go (lever up).")]
+        [SerializeField] private UnityEngine.UI.Button brakeReset;
+        [Tooltip("Under the speed lever: back to normal speed (lever in the middle).")]
+        [SerializeField] private UnityEngine.UI.Button speedReset;
         [Tooltip("The speed lever clicks into the middle this close to it.")]
         [SerializeField, Range(0f, 0.2f)] private float middleCatch = 0.05f;
-        [Tooltip("Red mark at the top of the speed track: the engine gets hot. Its height follows GameBalance.")]
+        [Tooltip("Red mark at the top of the speed track: the engine gets hot. Its height follows GameBalance. Switch the object off if the track's picture shows it already.")]
         [SerializeField] private RectTransform hotMark;
-        [Tooltip("Blue mark at the bottom of the speed track: passengers get bored. Its height follows GameBalance.")]
+        [Tooltip("Blue mark at the bottom of the speed track: passengers get bored. Its height follows GameBalance. Switch the object off if the track's picture shows it already.")]
         [SerializeField] private RectTransform slowMark;
 
-        [Header("Train line")]
-        [SerializeField] private Button previousLine;
-        [SerializeField] private Button nextLine;
-        [SerializeField] private TMP_Text lineName;
-        [Tooltip("\"2/3\" between the arrows.")]
-        [SerializeField] private TMP_Text lineNumber;
-
-        private float trip, toTrip, readTimer;
+        private float wear, toWear, readTimer;
         private float brakeShown = 1f, speedShown = 0.5f;
         private bool started, marksLaid;
 
-        public void Configure(RectTransform trip1, UiLever brake, UiLever speed, RectTransform hot, RectTransform slow, Button previous, Button next, TMP_Text line, TMP_Text number, float unitsPerArtPixel)
+        public void Configure(UiLever brake, UiLever speed, RectTransform hot, RectTransform slow, float unitsPerArtPixel)
         {
             artPixel = unitsPerArtPixel;
-            tripKnob = trip1; ConfigureLevers(brake, speed, hot, slow);
-            previousLine = previous; nextLine = next; lineName = line; lineNumber = number;
+            ConfigureLevers(brake, speed, hot, slow);
+        }
+
+        public void ConfigureWear(RectTransform knob, UnityEngine.UI.Image fill, TMP_Text text)
+        {
+            wearKnob = knob; wearFill = fill; readout = text;
+        }
+
+        public void ConfigureResets(UnityEngine.UI.Button brake, UnityEngine.UI.Button speed)
+        {
+            brakeReset = brake; speedReset = speed;
+        }
+
+        /// <summary>
+        /// How worn out the train is, 0..1: 0 = fresh, 1 = its condition is at the lowest its locomotive lets it get, where it
+        /// drives slowest and rests longest.
+        /// </summary>
+        public static float WornOut(FleetManager fleet, TrainState train)
+        {
+            if (fleet == null || train == null) return 0f;
+            float floor = Mathf.Min(0.99f, fleet.GetConditionFloor(train));
+            return Mathf.Clamp01((1f - (float)train.condition) / (1f - floor));
         }
 
         public void ConfigureLevers(UiLever brake, UiLever speed, RectTransform hot, RectTransform slow)
@@ -73,8 +98,6 @@ namespace TrainIdle.Game.UI
 
         private void Start()
         {
-            if (previousLine != null) previousLine.onClick.AddListener(() => StepLine(-1));
-            if (nextLine != null) nextLine.onClick.AddListener(() => StepLine(1));
             if (brakeLever != null)
             {
                 brakeLever.Moved += OnBrake;
@@ -85,6 +108,8 @@ namespace TrainIdle.Game.UI
                 speedLever.Moved += OnSpeed;
                 speedLever.Released += TellSpeed;
             }
+            if (brakeReset != null) brakeReset.onClick.AddListener(ResetBrake);
+            if (speedReset != null) speedReset.onClick.AddListener(ResetSpeed);
         }
 
         // ------------------------------------------------------------------ Levers
@@ -102,7 +127,7 @@ namespace TrainIdle.Game.UI
             float brake = 1f - up;
             fleet.SetBrake(train.id, brake < 0.05f ? 0f : brake);
             brakeLever.Show(brakeShown = 1f - train.brake);
-            ShowPlate(fleet, train);
+            ShowReadout(fleet, train);
         }
 
         private void OnSpeed(float up)
@@ -111,7 +136,25 @@ namespace TrainIdle.Game.UI
             if (train == null) return;
             fleet.SetSpeedLever(train.id, Mathf.Abs(up - 0.5f) <= middleCatch ? 0f : up * 2f - 1f);
             speedLever.Show(speedShown = (train.speedLever + 1f) * 0.5f);
-            ShowPlate(fleet, train);
+            ShowReadout(fleet, train);
+        }
+
+        /// <summary>Lets the brake go; the lever glides up.</summary>
+        public void ResetBrake()
+        {
+            TrainState train = Selected(out FleetManager fleet);
+            if (train == null || train.brake <= 0f) return;
+            fleet.SetBrake(train.id, 0f);
+            TellBrake();
+        }
+
+        /// <summary>Back to normal speed; the lever glides to the middle.</summary>
+        public void ResetSpeed()
+        {
+            TrainState train = Selected(out FleetManager fleet);
+            if (train == null || train.speedLever == 0f) return;
+            fleet.SetSpeedLever(train.id, 0f);
+            TellSpeed();
         }
 
         private void TellBrake()
@@ -133,17 +176,17 @@ namespace TrainIdle.Game.UI
             EventBus.Publish(new FleetChanged(train.id)); // incomes and windows follow
         }
 
-        /// <summary>The line's name; while the mouse is on a lever, what that lever is or does.</summary>
-        private void ShowPlate(FleetManager fleet, TrainState train)
+        /// <summary>How worn out the train is; while the mouse is on a lever, what that lever does.</summary>
+        private void ShowReadout(FleetManager fleet, TrainState train)
         {
-            if (lineName == null) return;
-            string text = train.name;
-            if (speedLever != null && speedLever.Held) text = $"{fleet.LeverSpeed(train.speedLever) * 100f:0}%";
-            else if (brakeLever != null && brakeLever.Held)
-                text = train.brake <= 0f ? "Off" : $"-{(1f - fleet.WantedDrive(train) / fleet.LeverSpeed(train.speedLever)) * 100f:0}%";
-            else if (speedLever != null && speedLever.Hovered) text = "Speed";
-            else if (brakeLever != null && brakeLever.Hovered) text = "Brake";
-            if (lineName.text != text) lineName.text = text;
+            if (readout == null) return;
+            string text;
+            if (speedLever != null && (speedLever.Held || (speedLever.Hovered && !(brakeLever != null && brakeLever.Held))))
+                text = $"Speed {fleet.LeverSpeed(train.speedLever) * 100f:0}%";
+            else if (brakeLever != null && (brakeLever.Held || brakeLever.Hovered))
+                text = train.brake <= 0f ? "Brake off" : $"Brake -{(1f - fleet.WantedDrive(train) / fleet.LeverSpeed(train.speedLever)) * 100f:0}%";
+            else text = $"Worn {toWear * 100f:0}%";
+            if (readout.text != text) readout.text = text;
         }
 
         // ------------------------------------------------------------------ Every frame
@@ -162,29 +205,27 @@ namespace TrainIdle.Game.UI
             }
             float k = started ? 1f - Mathf.Exp(-Time.unscaledDeltaTime * follow) : 1f;
             started = true;
-            trip = Mathf.Lerp(trip, toTrip, k);
-            Slide(tripKnob, trip);
+            wear = Mathf.Lerp(wear, toWear, k);
+            float knobAt = Slide(wearKnob, wear);
+            if (wearFill != null)
+            {
+                RectTransform fill = wearFill.rectTransform;
+                Vector2 end = new Vector2(knobAt, fill.anchorMax.y);
+                if ((fill.anchorMax - end).sqrMagnitude > 1e-6f) fill.anchorMax = end;
+                Color c = wear < 0.5f ? Color.Lerp(freshColor, halfWornColor, wear * 2f) : Color.Lerp(halfWornColor, wornColor, wear * 2f - 1f);
+                if (wearFill.color != c) wearFill.color = c;
+            }
             // Another line, or a breakdown: the levers go to their new places by themselves.
             brakeShown = Mathf.Lerp(brakeShown, 1f - train.brake, k);
             speedShown = Mathf.Lerp(speedShown, (train.speedLever + 1f) * 0.5f, k);
             if (brakeLever != null && !brakeLever.Held) brakeLever.Show(brakeShown);
             if (speedLever != null && !speedLever.Held) speedLever.Show(speedShown);
-            ShowPlate(ctx.Fleet, train);
+            ShowReadout(ctx.Fleet, train);
         }
 
         private void Read(GameContext ctx, TrainState train)
         {
-            bool several = ctx.Fleet.Trains.Count > 1;
-            if (previousLine != null && previousLine.interactable != several) previousLine.interactable = several;
-            if (nextLine != null && nextLine.interactable != several) nextLine.interactable = several;
-            if (lineNumber != null)
-            {
-                int at = 1;
-                for (int i = 0; i < ctx.Fleet.Trains.Count; i++) if (ctx.Fleet.Trains[i] == train) at = i + 1;
-                string text = $"{at}/{ctx.Fleet.Trains.Count}";
-                if (lineNumber.text != text) lineNumber.text = text;
-            }
-            toTrip = train.docked ? 0f : ctx.Fleet.GetNormalizedProgress(train);
+            toWear = WornOut(ctx.Fleet, train);
             if (!marksLaid && ctx.Balance != null) LayMarks(ctx.Balance);
         }
 
@@ -198,19 +239,24 @@ namespace TrainIdle.Game.UI
 
         private void Lay(RectTransform mark, float share)
         {
-            if (mark == null || !(mark.parent is RectTransform track)) return;
+            if (mark == null || !mark.gameObject.activeSelf || !(mark.parent is RectTransform track)) return; // switched off by hand: stays off
             float height = Mathf.Round(share * track.rect.height / artPixel) * artPixel;
-            if (mark.gameObject.activeSelf != height > 0f) mark.gameObject.SetActive(height > 0f);
+            if (height <= 0f) mark.gameObject.SetActive(false);
             if (!Mathf.Approximately(mark.sizeDelta.y, height)) mark.sizeDelta = new Vector2(mark.sizeDelta.x, height);
         }
 
-        /// <summary>Puts a knob at 0..1 along its parent, in whole art pixels.</summary>
-        private void Slide(RectTransform knob, float t)
+        /// <summary>
+        /// Puts a knob at 0..1 along its parent, in whole art pixels; at both ends it stays on the bar. Returns where on the
+        /// bar it stands (0..1).
+        /// </summary>
+        private float Slide(RectTransform knob, float t)
         {
-            if (knob == null || !(knob.parent is RectTransform track)) return;
-            float at = Mathf.Round((t - 0.5f) * track.rect.width / artPixel) * artPixel;
+            if (knob == null || !(knob.parent is RectTransform track) || track.rect.width < 1f) return t;
+            float room = Mathf.Max(0f, track.rect.width - knob.rect.width * 0.8f);
+            float at = Mathf.Round((t - 0.5f) * room / artPixel) * artPixel;
             Vector2 pos = new Vector2(at, knob.anchoredPosition.y);
             if (knob.anchoredPosition != pos) knob.anchoredPosition = pos;
+            return 0.5f + at / track.rect.width;
         }
     }
 }

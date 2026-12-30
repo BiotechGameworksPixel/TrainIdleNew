@@ -27,19 +27,19 @@ These targets drive every balance decision. Check them with the Economy & Curve 
 
 *Decided 2026-12-28:* tiers are timed in **open hours**: only the time the widget is open counts. A tier lasts from its first locomotive to the first one of the next tier. The playtest bot reports this clock ("Tiers in open hours").
 
-| Stage | Target (open hours) | Measured 2026-12-28 (Widget bot) |
-|---|---|---|
-| Tier 0 (tutorial set) | 10 min | 2.7 h |
-| Tier 1 | 1 h | 3.3 h |
-| Tier 2 | 3 h | 11.3 h |
-| Tier 3 | 6 h | 18.7 h |
-| Tier 4 | 8 h | not finished in 14 days |
-| Later tiers | at most 8 h each | |
+| Stage | Target (open hours) | Before (2026-12-28, Widget bot) | Now (2026-12-29): Widget / Engaged / Casual |
+|---|---|---|---|
+| Tier 0 (tutorial set) | 10 min (*proposed: 25-30 min until the short tutorial track exists*) | 2.7 h | 0.7 / 0.8 / 0.9 h |
+| Tier 1 | 1 h | 3.3 h | 1.3 / 1.4 / 3.2 h |
+| Tier 2 | 3 h | 11.3 h | 3.7 / 3.0 / 2.0 h |
+| Tier 3 | 6 h | 18.7 h | 7.0 / 6.8 / 6.0 h |
+| Tier 4 (up to The Golden Spike) | 8 h | not finished in 14 days | 5.3 / 11.4 / 9.0 h |
+| Later tiers | at most 8 h each | | |
 
 - The curve is slightly exponential, offset by the player running more train lines over time.
 - Idle/offline play always makes progress; active play is faster but never required.
 
-**Measured by the playtest bot (2026-12-14, real content, 10 days).** "Widget" = open 9 h a day with a glance every 20 min, closed overnight (offline capped at 12 h). Times are hours of game time; d = day. Checked by `ProgressionTests.WidgetPlayer_ReachesEachTierOnSchedule`.
+**Measured by the playtest bot (2026-12-14, before the tier balance of 2026-12-29, so out of date; 10 days).** "Widget" = open 9 h a day with a glance every 20 min, closed overnight (offline capped at 12 h). Times are hours of game time; d = day. Checked by `ProgressionTests.WidgetPlayer_ReachesEachTierOnSchedule`.
 
 | Milestone | Engaged (12 h/day, every 6 min) | Widget (9 h/day, every 20 min) | Casual (6 h/day, every 90 min) |
 |---|---|---|---|
@@ -132,6 +132,11 @@ Scope: **Pine Valley only.** The world map and new regions are deferred (see "La
 - ✅ New-line bonus (Open Question 12) and Phase 4 content added to the factory-defaults tool.
 - ✅ UI overhaul (2026-11-05), following the approved layout: left rail (Profile · Shop · Quests · Settings) | bottom train strip | train rail (Inventory · Locomotive & Wagons with maintenance · 2 free slots) | control panel (decoration) | always-open map with a money tab, +/− zoom and a route icon top-left. One pop-up panel at a time; rail badges for claimable contracts, events, overload and wear.
 - ✅ Sprite slots: every HUD visual uses its own named placeholder sprite from `Data/UiTheme.asset` (45 PNGs in `Art/UI/Theme/`). White-pixel images in the scene went from 73 to 1 (the invisible click area on the trackside pickup). `TrainIdle ▸ UI ▸ Rebuild Widget UI` rebuilds it.
+- ✅ Stops and the horn (2026-12-29): trains unload and load at every station, the horn on the console makes it 5 times faster; first sounds in the game. Tier times unchanged (Widget bot: 2.7 / 3.3 / 11.7 / 18.3 open hours). 407/407 EditMode tests pass; not yet tried in Play mode or a Windows build.
+- ✅ The horn shortens rests (2026-12-30): a click halves the rest that is left, once per rest. Tried in Play mode, at a stop and at a rest; the horn, line, driving and route tests pass. Not yet tried in a Windows build; tier times with a player who always blows it are not measured.
+- ✅ Corner map (2026-12-29): only the map device with the wear slider, in the right or left corner of the screen; button, tray menu, Settings and Ctrl+Alt+C. Not yet tried in a Windows build.
+- ✅ Shop tabs and cards (2026-12-29): Locomotives, Passenger, Cargo and Special, a card per model with short stats, yellow buy buttons.
+- ✅ Inventory tabs (2026-12-29): Trains and Wagons with filter and sort buttons, and Materials (cargo hold and Universal Storage).
 - ✅ Console levers (2026-12-28): brake and speed for the selected line, breakdowns from full speed, bored passengers and spoiled freight when too slow (GDD, section 5).
 - Later: Shop ▸ Locomotives shows "Soon" until Phase 5; the free train-rail slot became Research in Phase 5b.
 
@@ -239,17 +244,50 @@ From the full review of 2026-12-25, in four phases:
 2. ✅ **Resting and routes:** worn trains rest at the end of the line (free, paying ends it), Auto-Repair halves it, bonus for many stations, a new route is driven to instead of teleported to; income previews in Shop, Train and Map; wrong texts fixed.
 3. **Tier balance** ⬅ now (*decided 2026-12-28: before the bigger map*): each tier = grind for its wagons → min-max the routes → grind to the next; income grows with tier × upgrades × number of lines.
    - ✅ **Busy towns and wagon numbers (2026-12-28):** crowded towns pay less; Vault, Tourist and Sleeper effects lowered, no second scenic bonus, Electric Commuter 48 → 120 seats, fares ×2. Best Tier 4 fleet: 1 → 7 different lines, 1 → 3 locomotives. The bot ends on 7 routes instead of 2.
-   - Next: a swap keeps part of the level (the bot still ends with ten Metro Sprinters); wagons dearer, levels cheaper (wagons are 0.6% of spending); test runs and shorter research so the tiers fit their open hours; Tier 0 as a tutorial.
+   - ✅ **Tier times (2026-12-29):** a swap keeps 67% of the level; levels cheaper, so wagons are now about a third of spending (was 0.6%); research 3 to 13 times shorter in Tiers 1-4; wagon capacity ×1.1 to ×2.4 by tier; lower Welfare and late Manager goals. All values: `docs/BALANCE_CHANGES_2026-12-29.md`. The playtest bot now buys by payback, saves money and materials for the next goal, and ends Tier 4 at The Golden Spike.
+   - Next: Tier 0 as a tutorial with a short track; something to spend on after The Golden Spike (the bot has billions left on day 4 and research slots stand empty).
 4. ✅ **Bigger map (2026-12-28):** one painted world of 692 × 424 px (was 109 × 66); Pine Valley grew from 7 to 22 towns and 7 to 37 tracks; four later regions show as land with a name, no stations; locked stations show only next to open ones and are bought on the map ($500 to $40K); `previewUnlockAll` is off; busy towns are marked on the map. Bot, 14 days: every town open after 3 h, tiers unchanged (2.7 / 3.3 / 11.7 / 18.3 open hours), day-14 income $0.92M → $1.92M/min (less crowding), 7 → 10 different routes.
    - Next: real prices once the tier balance is done; the later regions as playable ones (Phase 9).
 
 ---
 
+## Player Builds ⬅ IN PROGRESS (2026-12-29)
+Four paths (Freight Baron, City Lines, Grand Tour, Valley Builder), five build points, towns with standing orders: see `docs/BUILDS.md`. In the game and compiled. Playtest results: `docs/playtests/2026-12-29-builds/`, one run per case. Hours with the game open, all seven builds:
+
+| Player | Tier 0 | Tier 1 | Tier 2 | Tier 3 | Tier 4 |
+|---|---|---|---|---|---|
+| Target | 0.17 | 1 | 3 | 6 | 8 |
+| Widget worker | 0.9 | 1.2 to 1.5 | 3.0 to 4.3 | 6.0 to 7.7 | 4.7 to 14.0 |
+| Casual | 0.9 | 3.2 | 2.0 | 3.0 | 7.5 to 13.5 |
+
+**Sectors (2026-12-30):** Pine Valley has four sectors with mixed towns, see `docs/BUILDS.md`. Builds now have different best lines from Tier 2 on. Numbers and new results: `docs/BALANCE_CHANGES_2026-12-30.md`.
+
+Left to do:
+- Freight + Valley still earns least (8.5M a minute at the end of day 3, the single paths 10 to 11M). Not run since the sectors: City + Tour, Tour + Valley, Casual, Engaged.
+- Engaged player (12 hours a day): five of seven builds ran, results in `docs/playtests/2026-12-29-builds/engaged_not_on_page/`, not on the graph page yet. City + Tour and Tour + Valley are missing. Freight Baron and Freight + Valley both need 20.3 h for Tier 3 there (target 6): find out why.
+- Full test suite on 2026-12-30: 479 passed, 1 failed, 1 skipped. The failure (Tier 3 fleet variety) is fixed and its test class passes. `WidgetPlayer_ReachesEachTierOnSchedule` was not among the failures.
+- Look at the new parts on screen, on a spare save slot: Builds tab, rank details, reset, "Show path" button, Builds help topic, town cards with standing orders, map tooltips, new wagon cards in Research and Shop.
+- Every run still waits for Electrification overnight, and most lines in Tier 3 still use the Diesel Workhorse, whatever the build.
+- Tier 0 takes 0.9 h against a target of 10 minutes (Tier 0 as a short tutorial is still open).
+
+## Random Decisions ✅ (2026-12-30, 493 tests pass)
+36 events in a pop-up with two answers, see `docs/GDD.md` section 7. Add more in `OccurrenceEvents.Table.cs`.
+
+Left to do:
+- Tune how often they come up and how strong they are after playing with them. The numbers come from a rough income model of 9 sample railways, and the playtest bot doesn't answer decisions.
+- Own pictures for the events; they use icons of the UI kit.
+
+## Scenery fixes ✅ (2026-12-30, 502 tests pass)
+Sun and moon stay put while zooming; clouds, balloons and birds shift when looking around; houses come and go only at the edges, always solid; higher sky with Settings ▸ Look ▸ Sky height; Town tag in the Parallax Simulator.
+
+Left to do:
+- Try the click-through of the high sky in a Windows build (it only matters there).
+
 ## Phase 8 – UI, Audio & Polish (3–4 wks)
 - Final art pass: trains, wagons, stations, parallax layers.
-- ✅ Towns fade in house by house as the train arrives and grow outward from the station with their level; no name sign on stations (2026-12-28, 382/382 EditMode tests pass; not yet watched in Play mode or a Windows build).
+- ✅ Towns come up as the train arrives (since 2026-12-30 from the side instead of fading) and grow outward from the station with their level; no name sign on stations (2026-12-28, 382/382 EditMode tests pass; not yet watched in Play mode or a Windows build).
 - ✅ Day, night, moon phases and weather in the strip (2026-12-28, 326/326 EditMode tests pass; not yet tried in Play mode or a Windows build).
-- Audio: ambience, train sounds, UI feedback.
+- Audio: ambience, train sounds, UI feedback. (The horns are in since 2026-12-29, placeholders.)
 - Tutorial and onboarding (first 10 minutes), on a **short tutorial track** so the player maxes the Tier 0 set in a couple of minutes before moving to the real 5–10 minute legs.
 - Performance with many trains running in the background all day (CPU/GPU budget for a widget that's always on).
 
@@ -322,7 +360,7 @@ Estimates assume a solo or very small team. Add about 30% buffer.
 Fixed in P3.5 (from the 2026-11-05 playtest): set wall in ~2 min, hands-off train stopping forever, materials with no use, offline salvage without travel, debug buttons in release builds.
 
 Still open:
-- All 176 UI texts use Unity's built-in font; swap in a pixel font with the Content & UI Hub's font tool once you have one.
+- UI text (pixel fonts) went one sharp step up on 2026-12-30: normal text is 0.8 and titles 1.067 of an art pixel per font pixel (`UiTheme.textPixel` / `titlePixel`, rounded to whole screen pixels by `PixelText`). At UI sizes that give 2 or 3 screen pixels per art pixel, normal text stays the size it was.
 - 73 UI elements share one `Spr_UI_WhitePixel` sprite (bars, fills, map lines, sky stars), so they can't be reskinned separately yet. The UI overhaul gives each its own sprite slot.
 - After the Tier 0 wall, the Tier 0 tech tree and a second Tier 0 line (Endurance Switcher) are now money sinks; Tier 1 prices still need a balance pass.
 - Tier 0 takes ~24 min without the tutorial; the short tutorial track (P8) should bring it down to a couple of minutes.

@@ -22,6 +22,8 @@ namespace TrainIdle.EditorTools
             [LocomotiveRole.LongRunner] = 0.6f,     // built for long lines
             [LocomotiveRole.RapidTransit] = 0.9f,
             [LocomotiveRole.SelfSustaining] = 0.7f,
+            [LocomotiveRole.Shortstack] = 1f,
+            [LocomotiveRole.Fullride] = 0.9f,
         };
 
         [MenuItem("TrainIdle/Setup/Ensure Locomotive Rest Times", priority = 30)]

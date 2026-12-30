@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7246d2112b6186c4f8d1f0b164bf0dd0, type: 3}
+  m_Name: EconomyScaling
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.EconomyScalingDef
+  money:
+  - 3
+  - 7
+  - 30
+  - 75
+  - 175
+  materials:
+  - 0.5
+  - 1
+  - 1.25
+  - 1.5
+  - 1.75
+  researchTime:
+  - 1
+  - 0.5
+  - 0.4
+  - 0.4
+  - 0.3
+  capacity:
+  - 1
+  - 1.1
+  - 1.35
+  - 2
+  - 2.4
+  wagonBuild:
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  levelPrice:
+  - 1
+  - 0.25
+  - 0.25
+  - 0.25
+  - 0.4
+  levelMaterials:
+  - 1
+  - 0.5
+  - 0.3
+  - 0.25
+  - 0.25
+  materialGrowth: 1.12
+  appliedMoney:
+  - 3
+  - 7
+  - 30
+  - 75
+  - 175
+  appliedMaterials:
+  - 0.5
+  - 1
+  - 1.25
+  - 1.5
+  - 1.75
+  appliedResearchTime:
+  - 1
+  - 0.5
+  - 0.4
+  - 0.4
+  - 0.3
+  appliedCapacity:
+  - 1
+  - 1.1
+  - 1.35
+  - 2
+  - 2.4
+  appliedWagonBuild:
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  appliedLevelPrice:
+  - 1
+  - 0.25
+  - 0.25
+  - 0.25
+  - 0.4
+  appliedLevelMaterials:
+  - 1
+  - 0.5
+  - 0.3
+  - 0.25
+  - 0.25
+  appliedMaterialGrowth: 1.12
+  pacingRevision: 1
