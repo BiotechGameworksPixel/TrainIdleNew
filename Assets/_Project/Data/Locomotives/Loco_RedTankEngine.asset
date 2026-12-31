@@ -28,7 +28,7 @@ MonoBehaviour:
     speedMultiplier: 1
     raisePx: 0
     joinOffsetPx: 0
-  smokePointPx: {x: -1, y: -1}
+  smokePointPx: {x: 106, y: 55}
   lampPointPx: {x: 115, y: 27}
   shakeAmount: 1
   customVibration: 0
@@ -67,6 +67,11 @@ MonoBehaviour:
   hornSound: {fileID: 0}
   baseSpeed: 14
   acceleration: 9
+  shortLegSpeed: 1
+  longLegSpeed: 1
+  shortAndLongLeg: {x: 5000, y: 8000}
+  stopTime: 0
+  shortWagonCapacity: 1
   wagonSlots: 4
   allowedWagonKinds: 
   passengerSlots: 3

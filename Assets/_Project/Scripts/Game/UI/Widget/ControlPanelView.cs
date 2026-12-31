@@ -10,7 +10,7 @@ namespace TrainIdle.Game.UI
     /// The control panel between the train rail and the map, for the selected train line. The slider on top shows how worn out
     /// the train is: left = fresh, right = as worn as it gets, with the percent under it. The left lever is the brake (up = off, pull it down), the right lever the speed (middle = normal,
     /// up = faster, down = slower; see FleetManager.Driving.cs). While the mouse is on a lever, the text shows what that lever
-    /// does. The arrows between train lines are under the map (<see cref="LineSwitchView"/>). Every part is a normal object in PF_ControlPanel: leave a field empty and
+    /// does. The small screen at the bottom shows how fast the train is going right now. The arrows between train lines are under the map (<see cref="LineSwitchView"/>). Every part is a normal object in PF_ControlPanel: leave a field empty and
     /// that part is only decoration.
     /// </summary>
     public sealed class ControlPanelView : MonoBehaviour
@@ -26,6 +26,10 @@ namespace TrainIdle.Game.UI
         [SerializeField] private Color wornColor = new Color32(0xE8, 0x3B, 0x2E, 0xFF);
         [Tooltip("\"Worn 43%\"; \"Speed 125%\" and \"Brake -40%\" while the mouse is on a lever.")]
         [SerializeField] private TMP_Text readout;
+        [Tooltip("How fast the train is going right now, the same number as on the map's closest zoom. 0.0 while it stands.")]
+        [SerializeField] private TMP_Text speedText;
+        [Tooltip("On the speed's screen: also says how fast the train can go now.")]
+        [SerializeField] private UiTooltipTarget speedTip;
         [Tooltip("How quickly the instruments follow.")]
         [SerializeField, Min(0.5f)] private float follow = 6f;
         [Tooltip("UI units per art pixel: the knob moves in whole art pixels.")]
@@ -60,6 +64,11 @@ namespace TrainIdle.Game.UI
         public void ConfigureWear(RectTransform knob, UnityEngine.UI.Image fill, TMP_Text text)
         {
             wearKnob = knob; wearFill = fill; readout = text;
+        }
+
+        public void ConfigureSpeed(TMP_Text text, UiTooltipTarget tip)
+        {
+            speedText = text; speedTip = tip;
         }
 
         public void ConfigureResets(UnityEngine.UI.Button brake, UnityEngine.UI.Button speed)
@@ -226,7 +235,20 @@ namespace TrainIdle.Game.UI
         private void Read(GameContext ctx, TrainState train)
         {
             toWear = WornOut(ctx.Fleet, train);
+            ShowSpeed(ctx.Fleet, train);
             if (!marksLaid && ctx.Balance != null) LayMarks(ctx.Balance);
+        }
+
+        private void ShowSpeed(FleetManager fleet, TrainState train)
+        {
+            if (speedText != null)
+            {
+                string now = UiFormat.Speed(fleet.GetCurrentSpeed(train));
+                if (speedText.text != now) speedText.text = now;
+            }
+            if (speedTip == null) return;
+            string tip = $"How fast this train is going now. With its levers and wear as they are, it can reach {UiFormat.Speed(fleet.GetEffectiveMaxSpeed(train, fleet.GetStats(train)))}.";
+            if (speedTip.Text != tip) speedTip.Text = tip;
         }
 
         /// <summary>The coloured ends of the speed track reach as far as GameBalance says.</summary>

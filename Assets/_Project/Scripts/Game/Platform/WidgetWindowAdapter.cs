@@ -3,6 +3,10 @@ using UnityEngine;
 
 namespace TrainIdle.Game
 {
+    /// <summary>Edges of a screen (Left = 1 &lt;&lt; ABE_LEFT and so on, as Windows numbers them).</summary>
+    [System.Flags]
+    public enum ScreenEdges { None = 0, Left = 1, Top = 2, Right = 4, Bottom = 8 }
+
     /// <summary>A monitor: device name, full bounds and work area (without the taskbar), in desktop pixels.</summary>
     public struct WidgetMonitor
     {
@@ -59,6 +63,8 @@ namespace TrainIdle.Game
         void SetAlwaysOnTop(bool onTop);
         void SetShowInTaskbar(bool show);
         void SetBounds(RectInt desktopRect);
+        /// <summary>Where the window really is now (false: unknown, or minimized).</summary>
+        bool TryGetBounds(out RectInt desktopRect);
         void SetVisible(bool visible);
         void Minimize();
         void Activate();
@@ -67,6 +73,8 @@ namespace TrainIdle.Game
         bool TryGetCursorClientPoint(out Vector2 clientPoint);
         float GetDpi();
         List<WidgetMonitor> GetMonitors();
+        /// <summary>Edges of this monitor where a taskbar (or another bar) hides until the mouse touches the edge.</summary>
+        ScreenEdges GetAutoHideEdges(WidgetMonitor monitor);
         /// <summary>Path of the running executable (empty when unknown).</summary>
         string ExecutablePath { get; }
         System.IntPtr Handle { get; }
@@ -89,6 +97,7 @@ namespace TrainIdle.Game
         public void SetAlwaysOnTop(bool onTop) => IsAlwaysOnTop = onTop;
         public void SetShowInTaskbar(bool show) { }
         public void SetBounds(RectInt desktopRect) { }
+        public bool TryGetBounds(out RectInt desktopRect) { desktopRect = default; return false; }
         public void SetVisible(bool visible) => IsVisible = visible;
         public void Minimize() { }
         public void Activate() { }
@@ -101,6 +110,8 @@ namespace TrainIdle.Game
             RectInt r = new RectInt(0, 0, Screen.currentResolution.width, Screen.currentResolution.height);
             return new List<WidgetMonitor> { new WidgetMonitor { Device = "", Bounds = r, WorkArea = r, Primary = true, Dpi = GetDpi() } };
         }
+
+        public ScreenEdges GetAutoHideEdges(WidgetMonitor monitor) => ScreenEdges.None;
 
         public string ExecutablePath => "";
         public System.IntPtr Handle => System.IntPtr.Zero;

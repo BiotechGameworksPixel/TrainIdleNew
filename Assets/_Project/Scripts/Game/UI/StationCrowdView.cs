@@ -22,6 +22,7 @@ namespace TrainIdle.Game.UI
         private readonly List<Image> pool = new List<Image>();
         private int planned;
         private bool hasPlan;
+        private SkyView sky;
         private double shown; // seconds of the stop, smooth between the simulation's steps
 
         public StationCrowdDef Settings => settings;
@@ -74,6 +75,7 @@ namespace TrainIdle.Game.UI
 
         private void Draw(Material material)
         {
+            if (sky == null) sky = GetComponentInParent<SkyView>();
             int used = 0;
             foreach (StationCrowd.Walker w in crowd.Walkers)
             {
@@ -82,7 +84,8 @@ namespace TrainIdle.Game.UI
                 if (s == null) continue;
                 Image img = GetImage(used++);
                 if (img.sprite != s) img.sprite = s;
-                if (material != null && img.material != material) img.material = material;
+                Material look = sky != null ? sky.PersonMaterial(s, material) : material;
+                if (look != null && img.material != look) img.material = look;
                 RectTransform rt = img.rectTransform;
                 rt.sizeDelta = s.rect.size * settings.scale;
                 // Up the step at the door.

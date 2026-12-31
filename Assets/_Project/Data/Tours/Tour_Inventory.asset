@@ -33,8 +33,9 @@ MonoBehaviour:
     elsewhere: 
     textElsewhere: 
   - title: Sort
-    text: Puts the list in order. Click the same button again to turn the order around.
-    target: Body/TrainsColumn/Sorting
+    text: Click the button to sort by train, tier, level or name. The arrow turns
+      the order around.
+    target: Body/TrainsColumn/Sorting/Order + Body/TrainsColumn/Sorting/Sort
     tab: Trains and Wagons
     elsewhere: 
     textElsewhere: 

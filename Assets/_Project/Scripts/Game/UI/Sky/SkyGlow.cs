@@ -10,6 +10,7 @@ namespace TrainIdle.Game.UI
         public const string ObjectName = "SkyWindowGlow";
 
         private Sprite shown;
+        private Vector2 who;
 
         public override Texture mainTexture => shown != null ? shown.texture : s_WhiteTexture;
 
@@ -18,6 +19,8 @@ namespace TrainIdle.Game.UI
         {
             if (shown != picture.sprite) { shown = picture.sprite; SetMaterialDirty(); }
             if (material != look) material = look;
+            Vector2 life = picture.TryGetComponent(out PixelEdges edges) ? edges.Who : Vector2.zero;
+            if (life != who) { who = life; SetVerticesDirty(); }
             RectTransform from = picture.rectTransform, to = rectTransform;
             Rect r = from.rect, art = shown.packed ? shown.textureRect : shown.rect;
             Vector2 margin = new Vector2(SkyGlowMaps.Margin * r.width / Mathf.Max(1f, art.width), SkyGlowMaps.Margin * r.height / Mathf.Max(1f, art.height));
@@ -49,10 +52,10 @@ namespace TrainIdle.Game.UI
             Rect r = rectTransform.rect; // not rounded to screen pixels, or it would slide against the car
             vh.Clear();
             Color32 c = color;
-            vh.AddVert(new Vector3(r.xMin, r.yMin), c, new Vector2(0f, 0f));
-            vh.AddVert(new Vector3(r.xMin, r.yMax), c, new Vector2(0f, 1f));
-            vh.AddVert(new Vector3(r.xMax, r.yMax), c, new Vector2(1f, 1f));
-            vh.AddVert(new Vector3(r.xMax, r.yMin), c, new Vector2(1f, 0f));
+            vh.AddVert(new Vector3(r.xMin, r.yMin), c, new Vector4(0f, 0f, who.x, who.y));
+            vh.AddVert(new Vector3(r.xMin, r.yMax), c, new Vector4(0f, 1f, who.x, who.y));
+            vh.AddVert(new Vector3(r.xMax, r.yMax), c, new Vector4(1f, 1f, who.x, who.y));
+            vh.AddVert(new Vector3(r.xMax, r.yMin), c, new Vector4(1f, 0f, who.x, who.y));
             vh.AddTriangle(0, 1, 2);
             vh.AddTriangle(2, 3, 0);
         }

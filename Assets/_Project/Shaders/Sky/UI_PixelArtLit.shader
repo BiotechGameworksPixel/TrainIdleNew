@@ -6,8 +6,10 @@ Shader "TrainIdle/UI/Pixel Art Lit"
     Properties
     {
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
+        _GlassPaint ("Window glass (a = 1: only this colour)", Vector) = (0, 0, 0, 0)
         _Color ("Tint", Color) = (1,1,1,1)
         [NoScaleOffset] _LightMap ("Light map (made by the game)", 2D) = "gray" {}
+        [NoScaleOffset] _WindowMap ("Window map (made by the game)", 2D) = "black" {}
         _Layer ("Kind, far, ground, sway", Vector) = (0,0,0,0)
         _Shift ("How far the layer has moved (px)", Float) = 0
 
@@ -63,7 +65,7 @@ Shader "TrainIdle/UI/Pixel Art Lit"
             {
                 float4 vertex   : POSITION;
                 float4 color    : COLOR;
-                float2 texcoord : TEXCOORD0;
+                float4 texcoord : TEXCOORD0; // zw which car or house and what lives in it (PixelEdges.SetLife)
                 float4 edges    : TEXCOORD1; // where the sprite ends on its sheet (PixelEdges), or nothing
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
@@ -76,11 +78,13 @@ Shader "TrainIdle/UI/Pixel Art Lit"
                 float4 worldPosition : TEXCOORD1;
                 float2 px       : TEXCOORD2;
                 nointerpolation float4 edges : TEXCOORD3;
+                nointerpolation float2 who : TEXCOORD4;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
             Texture2D _MainTex;
             Texture2D _LightMap;
+            Texture2D _WindowMap;
             SamplerState sampler_linear_clamp;
             SamplerState sampler_point_clamp;
             float4 _MainTex_TexelSize;
@@ -98,7 +102,8 @@ Shader "TrainIdle/UI/Pixel Art Lit"
                 OUT.worldPosition = v.vertex;
                 OUT.vertex = UnityObjectToClipPos(v.vertex);
                 OUT.px = mul(_TIWorldToPx, float4(mul(unity_ObjectToWorld, v.vertex).xyz, 1.0)).xy;
-                OUT.texcoord = v.texcoord;
+                OUT.texcoord = v.texcoord.xy;
+                OUT.who = v.texcoord.zw;
                 OUT.edges = v.edges;
                 OUT.color = v.color * _Color;
                 return OUT;
@@ -151,7 +156,8 @@ Shader "TrainIdle/UI/Pixel Art Lit"
                     spot = clamp(spot, low, high);
                     at = clamp(at, low, high);
                 }
-                float4 art = (_MainTex.SampleLevel(sampler_linear_clamp, spot / size, 0) + _TextureSampleAdd) * IN.color;
+                float4 paint = _MainTex.SampleLevel(sampler_linear_clamp, spot / size, 0) + _TextureSampleAdd;
+                float4 art = paint * IN.color;
 
                 #ifdef UNITY_UI_CLIP_RECT
                 art.a *= UnityGet2DClipping(IN.worldPosition.xy, _ClipRect);
@@ -160,8 +166,19 @@ Shader "TrainIdle/UI/Pixel Art Lit"
 
                 float4 open = _LightMap.SampleLevel(sampler_point_clamp, at / size, 0);
                 float pane = 0.0;
-                [branch] if (_Layer.x > 0.5 && _Layer.x < 1.5 && _TIAmbient.w + _TIWeather.x * 0.12 > 0.18) pane = Pane(at, size, low, high);
-                float4 c = TI_Light(float4(TI_In(art.rgb), art.a), open, flip, _Layer.x, _Layer.y, land, at, world, _Layer.z, pane);
+                float2 life = float2(1.0, 0.0);
+                [branch] if (TI_HasWindows(_Layer.x) && _TIAmbient.w + _TIWeather.x * 0.12 > 0.10)
+                {
+                    pane = Pane(at, size, low, high);
+                    float4 sides = floor(_WindowMap.SampleLevel(sampler_point_clamp, at / size, 0) * 255.0 + 0.5); // px to the window's edges
+                    [branch] if (sides.x > 0.5 && IN.who.y > 0.5)
+                    {
+                        float2 p = at - low + 0.5; // in the sprite
+                        float4 window = float4(floor(p) - sides.xy + 1.0, floor(p) + sides.zw);
+                        life = float2(TI_WindowLevel(window, IN.who), TI_WindowPerson(window, IN.who, p, high.x - low.x + 1.0));
+                    }
+                }
+                float4 c = TI_Light(float4(TI_In(art.rgb), art.a), TI_In(paint.rgb), open, flip, _Layer.x, _Layer.y, land, at, world, _Layer.z, pane, life);
                 return float4(TI_Out(c.rgb), c.a);
             }
         ENDCG

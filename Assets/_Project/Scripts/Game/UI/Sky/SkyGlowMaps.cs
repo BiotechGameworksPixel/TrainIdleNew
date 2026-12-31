@@ -14,24 +14,27 @@ namespace TrainIdle.Game.UI
 
         private sealed class Entry
         {
-            public RenderTexture Map;
+            public RenderTexture Map, Near;
             public Material Look;
             public uint Version;
+            public Vector4 Glass;
         }
 
         private static readonly Dictionary<Sprite, Entry> maps = new Dictionary<Sprite, Entry>();
         private static readonly List<Sprite> gone = new List<Sprite>();
-        private static readonly int RectId = Shader.PropertyToID("_SpriteRect"), SizeId = Shader.PropertyToID("_Size"), WayId = Shader.PropertyToID("_Way"), GlowId = Shader.PropertyToID("_Glow");
+        private static readonly int RectId = Shader.PropertyToID("_SpriteRect"), SizeId = Shader.PropertyToID("_Size"), WayId = Shader.PropertyToID("_Way"), GlowId = Shader.PropertyToID("_Glow"), NearId = Shader.PropertyToID("_Near"), GlassId = Shader.PropertyToID("_GlassPaint");
         private static Material baker;
 
         /// <summary>The material that draws the glow of this sprite. Null without a sprite or shaders.</summary>
-        public static Material For(Sprite sprite, Shader look, Shader bake)
+        /// <param name="glass">The glass colour named for this picture (<see cref="TrainIdle.Data.SkyDef.GlassOf"/>); zero = clear blue is glass.</param>
+        public static Material For(Sprite sprite, Shader look, Shader bake, Vector4 glass = default, Shader windows = null)
         {
             if (sprite == null || sprite.texture == null || look == null || bake == null) return null;
             if (!maps.TryGetValue(sprite, out Entry e)) maps[sprite] = e = new Entry();
-            if (e.Map != null && e.Map.IsCreated() && e.Look != null && e.Version == sprite.texture.updateCount) return e.Look;
+            if (e.Map != null && e.Map.IsCreated() && e.Look != null && e.Version == sprite.texture.updateCount && e.Glass == glass) return e.Look;
 
             Kill(e.Map);
+            Kill(e.Near);
             Rect r = sprite.packed ? sprite.textureRect : sprite.rect;
             Vector4 rect = new Vector4(r.x, r.y, r.width, r.height);
             int w = Mathf.CeilToInt(r.width) + 2 * Margin, h = Mathf.CeilToInt(r.height) + 2 * Margin;
@@ -39,21 +42,25 @@ namespace TrainIdle.Game.UI
             e.Map = Picture(w, h);
             e.Map.name = sprite.name + " (glow)";
             e.Version = sprite.texture.updateCount;
+            e.Glass = glass;
             if (baker == null) baker = new Material(bake) { hideFlags = HideFlags.HideAndDontSave };
-            RenderTexture was = RenderTexture.active, glass = Picture(w, h), half = Picture(w, h);
+            RenderTexture was = RenderTexture.active, panes = Picture(w, h), half = Picture(w, h);
             baker.SetVector(RectId, rect);
+            baker.SetVector(GlassId, glass);
             baker.SetVector(SizeId, size);
-            Graphics.Blit(sprite.texture, glass, baker, 0);
+            Graphics.Blit(sprite.texture, panes, baker, 0);
             baker.SetVector(WayId, new Vector4(1f / w, 0f));
-            Graphics.Blit(glass, half, baker, 1);
+            Graphics.Blit(panes, half, baker, 1);
             baker.SetVector(WayId, new Vector4(0f, 1f / h));
             Graphics.Blit(half, e.Map, baker, 1);
             RenderTexture.active = was;
-            Kill(glass);
+            Kill(panes);
             Kill(half);
 
             if (e.Look == null) e.Look = new Material(look) { name = "Glow " + sprite.name, hideFlags = HideFlags.HideAndDontSave };
             e.Look.SetTexture(GlowId, e.Map);
+            e.Near = SkyWindowMaps.Nearest(sprite, bake, windows, glass);
+            e.Look.SetTexture(NearId, e.Near);
             e.Look.SetVector(RectId, rect);
             e.Look.SetVector(SizeId, size);
             return e.Look;
@@ -88,7 +95,7 @@ namespace TrainIdle.Game.UI
             return t;
         }
 
-        private static void Drop(Entry e) { Kill(e.Map); Kill(e.Look); }
+        private static void Drop(Entry e) { Kill(e.Map); Kill(e.Near); Kill(e.Look); }
 
         private static void Kill(Object o)
         {

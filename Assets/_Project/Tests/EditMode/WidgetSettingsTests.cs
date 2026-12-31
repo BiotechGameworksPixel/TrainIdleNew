@@ -146,6 +146,35 @@ namespace TrainIdle.Tests
         }
 
         [Test]
+        public void AutoHiddenTaskbar_KeepsItsLineFree_AndAVisibleOneChangesNothing()
+        {
+            RectInt screen = new RectInt(0, 0, 2560, 1440);
+            Assert.AreEqual(new RectInt(0, 0, 2560, 1438), WidgetLayoutMath.LeaveAutoHideLine(screen, screen, ScreenEdges.Bottom));
+            Assert.AreEqual(new RectInt(2, 0, 2558, 1440), WidgetLayoutMath.LeaveAutoHideLine(screen, screen, ScreenEdges.Left));
+            Assert.AreEqual(new RectInt(0, 2, 2558, 1438), WidgetLayoutMath.LeaveAutoHideLine(screen, screen, ScreenEdges.Top | ScreenEdges.Right));
+
+            RectInt aboveTaskbar = new RectInt(0, 0, 2560, 1400);
+            Assert.AreEqual(aboveTaskbar, WidgetLayoutMath.LeaveAutoHideLine(aboveTaskbar, screen, ScreenEdges.None), "always visible");
+            Assert.AreEqual(aboveTaskbar, WidgetLayoutMath.LeaveAutoHideLine(aboveTaskbar, screen, ScreenEdges.Bottom), "already clear of the edge");
+
+            RectInt second = new RectInt(-1920, 200, 1920, 1080); // a monitor to the left of the main one
+            Assert.AreEqual(new RectInt(-1920, 200, 1920, 1078), WidgetLayoutMath.LeaveAutoHideLine(second, second, ScreenEdges.Bottom));
+        }
+
+        [Test]
+        public void AutoHiddenTaskbar_DoesNotChangeTheWidgetsSize()
+        {
+            const float art = 2f / 0.8f, needWidth = 639f * art, needHeight = 240f + 250f * art;
+            foreach (WidgetScaleBasis basis in new[] { WidgetScaleBasis.WindowsScaling, WidgetScaleBasis.ScreenHeight })
+            foreach ((int w, int h, int dpi) in new[] { (1366, 768, 96), (1920, 1080, 96), (1920, 1080, 120), (2560, 1440, 96), (2560, 1440, 120), (3840, 2160, 144), (3840, 2160, 192) })
+            {
+                WidgetSettings s = new WidgetSettings { scaleBasis = basis };
+                float At(int height) => WidgetLayoutMath.ResolveScale(w, height, dpi, s, out _, art, needWidth, needHeight);
+                Assert.AreEqual(At(h), At(h - WidgetLayoutMath.AutoHideLine), 1e-4f, $"{w}x{h} at {dpi} dpi, {basis}");
+            }
+        }
+
+        [Test]
         public void Opacity_FadesOnlyWhenIdle()
         {
             WidgetSettings s = new WidgetSettings { opacityPercent = 90, fadeWhenIdle = true, idleOpacityPercent = 40, idleDelaySeconds = 10 };

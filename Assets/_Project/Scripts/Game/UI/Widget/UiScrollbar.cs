@@ -31,7 +31,10 @@ namespace TrainIdle.Game.UI
             artPixel = unitsPerArtPixel;
         }
 
-        private void LateUpdate()
+        private void LateUpdate() => Refresh();
+
+        /// <summary>Shows or hides the bar for what is in the list now, and puts the handle in its place.</summary>
+        public void Refresh()
         {
             if (!Application.isPlaying || scroll == null || scroll.content == null || track == null || handle == null) return;
             RectTransform view = scroll.viewport != null ? scroll.viewport : (RectTransform)scroll.transform;

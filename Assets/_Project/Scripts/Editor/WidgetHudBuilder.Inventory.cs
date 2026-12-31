@@ -3,7 +3,9 @@ using TrainIdle.Game.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using Button = UnityEngine.UI.Button;
 using HorizontalLayoutGroup = UnityEngine.UI.HorizontalLayoutGroup;
+using Image = UnityEngine.UI.Image;
 using LayoutElement = UnityEngine.UI.LayoutElement;
 
 namespace TrainIdle.EditorTools
@@ -11,7 +13,7 @@ namespace TrainIdle.EditorTools
     /// <summary>Window tabs that any panel can use, and the tabs of the Inventory.</summary>
     public static partial class WidgetHudBuilder
     {
-        private static Vector2 InventoryPanelSize => new Vector2(400f, 224f);
+        private static Vector2 InventoryPanelSize => new Vector2(324f, 224f);
 
         // ------------------------------------------------------------------ For every window
 
@@ -75,9 +77,8 @@ namespace TrainIdle.EditorTools
             PanelColumn trains = MakeColumn("TrainsColumn", body, new ColumnSpec(BarKind.None, 0), rowPrefab);
             trains.transform.SetAsFirstSibling();
             UiButton[] filters = AddButtonRow("Filters", trains.transform, 1, 68f, "All", "Locomotives", "Passenger", "Cargo", "Special");
-            filters[1].GetComponent<LayoutElement>().preferredWidth = P(80f); // room for the count behind the longer words
-            filters[2].GetComponent<LayoutElement>().preferredWidth = P(74f);
-            UiButton[] sorts = AddButtonRow("Sorting", trains.transform, 2, 68f, "Train", "Tier", "Level", "Name");
+            SizeFilters(filters);
+            UiButton[] sorts = AddButtonRow("Sorting", trains.transform, 2, 68f, "Train");
             TMPro.TextMeshProUGUI by = MakeText("SortLabel", sorts[0].transform.parent, "Sort by", Normal, theme.textMuted, TextAnchor.MiddleLeft);
             by.gameObject.AddComponent<LayoutElement>().preferredWidth = P(68f);
             by.transform.SetAsFirstSibling();
@@ -85,12 +86,35 @@ namespace TrainIdle.EditorTools
 
             foreach (string column in new[] { "LeftColumn", "RightColumn" })
                 if (body.Find(column) != null) body.Find(column).gameObject.SetActive(false); // the first tab is the open one
-            panel.ConfigureTabs(tabs, trains, filters, sorts);
+            panel.ConfigureTabs(tabs, trains, filters);
+            AddSortButton(panel);
             return true;
         }
 
         /// <summary>
-        /// Gives the existing Inventory window its tabs without rebuilding it, and the window in the open scene its new size.
+        /// "Sort by", the arrow button that turns the order around, and one button that goes through what to sort by. A window
+        /// that still has a button for each keeps the first one.
+        /// </summary>
+        private static bool AddSortButton(InventoryPanel panel)
+        {
+            Transform row = panel.transform.Find("Body/TrainsColumn/Sorting");
+            if (row == null || panel.HasSortButton) return false;
+            UiButton[] old = row.GetComponentsInChildren<UiButton>(true);
+            if (old.Length == 0) return false;
+            for (int i = 1; i < old.Length; i++) Object.DestroyImmediate(old[i].gameObject);
+            old[0].name = "Sort";
+            Transform label = row.Find("SortLabel");
+            if (label != null) label.GetComponent<LayoutElement>().preferredWidth = P(40f);
+
+            Button order = MakeSquareButton("Order", row, theme.signUp, P(14f, 14f), P(9f, 9f));
+            order.gameObject.AddComponent<LayoutElement>().preferredWidth = P(14f);
+            order.transform.SetSiblingIndex(old[0].transform.GetSiblingIndex());
+            panel.ConfigureSort(old[0], order, order.transform.Find("Sign").GetComponent<Image>(), theme.signUp, theme.signDown);
+            return true;
+        }
+
+        /// <summary>
+        /// Gives the existing Inventory window its tabs and its sort button without rebuilding it, and the window in the open scene its new size.
         /// Returns what it changed.
         /// </summary>
         public static string UpdateInventoryPanel()
@@ -102,10 +126,16 @@ namespace TrainIdle.EditorTools
             {
                 InventoryPanel panel = root.GetComponent<InventoryPanel>();
                 RectTransform window = (RectTransform)root.transform;
-                if (panel == null || !AddInventoryTabs(window, panel, row)) return false;
-                window.sizeDelta = P(InventoryPanelSize.x, InventoryPanelSize.y);
-                ApplyFont(root);
-                log = "tabs; ";
+                if (panel == null) return false;
+                if (AddInventoryTabs(window, panel, row))
+                {
+                    window.sizeDelta = P(InventoryPanelSize.x, InventoryPanelSize.y);
+                    ApplyFont(root);
+                    log = "tabs; ";
+                    return true;
+                }
+                if (!AddSortButton(panel)) return false;
+                log = "sort button; ";
                 return true;
             });
 

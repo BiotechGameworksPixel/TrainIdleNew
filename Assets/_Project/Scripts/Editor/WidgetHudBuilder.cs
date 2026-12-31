@@ -54,7 +54,7 @@ namespace TrainIdle.EditorTools
 
         private static readonly Vector2 PanelSize = new Vector2(350f, 208f);
         /// <summary>Room between a window's edge and what's in it: clear of the frame, below the icon plate.</summary>
-        private const float BodyLeft = 18f, BodyRight = 8f, BodyTop = 28f, BodyBottom = 9f;
+        private const float BodyLeft = 18f, BodyRight = 8f, BodyTop = 25f, BodyBottom = 9f;
         /// <summary>
         /// The Research panel is wide: tree grid on the left (four lanes fit), detail column on the right. It decides how big
         /// the UI can get (<see cref="RequiredSize"/>): at this size a 1080p screen with a taskbar just has room for 3 screen pixels per art pixel.
@@ -62,7 +62,7 @@ namespace TrainIdle.EditorTools
         private static readonly Vector2 ResearchPanelSize = new Vector2(608f, 250f);
         private const float ResearchDetailWidth = 141f;
         /// <summary>The big world map: map view on the left (the region map's own proportions), the train-line plan on the right.</summary>
-        private static readonly Vector2 MapPanelSize = new Vector2(532f, 250f);
+        private static readonly Vector2 MapPanelSize = new Vector2(540f, 250f);
         private const float MapSideWidth = 153f;
 
         /// <summary>Windows from the left rail stand on the strip (UI units).</summary>
@@ -86,7 +86,7 @@ namespace TrainIdle.EditorTools
             ("infoButton.normal", ExtrasDir + "/InfoButton.png", "InfoButton_0"),
             ("infoButton.hover", ExtrasDir + "/InfoButton.png", "InfoButton_1"),
             ("infoButton.pressed", ExtrasDir + "/InfoButton.png", "InfoButton_2"),
-            ("tourPlate", ExtrasDir + "/TourPlate.png", null),
+            ("tooltipPlate", ExtrasDir + "/Tooltip.png", null),
             ("tourFrame", ExtrasDir + "/TourFrame.png", null),
             ("tourPointer", ExtrasDir + "/TourPointer.png", null),
             ("tourClose.normal", ExtrasDir + "/TourClose_Normal.png", null),
@@ -103,6 +103,9 @@ namespace TrainIdle.EditorTools
             ("buttonGo.normal", KitDir + "/Buttons.png", "Buttons_6"),
             ("buttonGo.hover", KitDir + "/Buttons.png", "Buttons_7"),
             ("buttonGo.pressed", KitDir + "/Buttons.png", "Buttons_8"),
+            ("buttonBuy.normal", KitDir + "/Buttons.png", "Buttons_9"),
+            ("buttonBuy.hover", KitDir + "/Buttons.png", "Buttons_10"),
+            ("buttonBuy.pressed", KitDir + "/Buttons.png", "Buttons_11"),
             ("buttonDanger.normal", ExtrasDir + "/ButtonsRed.png", "ButtonsRed_0"),
             ("buttonDanger.hover", ExtrasDir + "/ButtonsRed.png", "ButtonsRed_1"),
             ("buttonDanger.pressed", ExtrasDir + "/ButtonsRed.png", "ButtonsRed_2"),
@@ -139,6 +142,7 @@ namespace TrainIdle.EditorTools
             ("hornReady.normal", ExtrasDir + "/Horn_Ready.png", null),
             ("hornReady.hover", ExtrasDir + "/Horn_ReadyHover.png", null),
             ("hornReady.pressed", ExtrasDir + "/Horn_Pressed.png", null),
+            ("speedDisplay", ExtrasDir + "/SpeedDisplay.png", null),
 
             ("barFill", KitDir + "/GeneralComponents.png", "GeneralComponents_5"),
             ("barEmpty", KitDir + "/GeneralComponents.png", "GeneralComponents_6"),
@@ -172,6 +176,8 @@ namespace TrainIdle.EditorTools
             ("signPin", ExtrasDir + "/Glyphs.png", "Glyph_Pin"),
             ("signCorner", ExtrasDir + "/Sign_Corner.png", null),
             ("signFull", ExtrasDir + "/Sign_Full.png", null),
+            ("signUp", ExtrasDir + "/Sign_Up.png", null),
+            ("signDown", ExtrasDir + "/Sign_Down.png", null),
             ("consoleHood", ExtrasDir + "/ConsoleHood.png", null),
 
             ("consoleRail", KitDir + "/ConsolenMap.png", "ConsolenMap_Rail"),

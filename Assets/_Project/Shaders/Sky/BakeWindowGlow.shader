@@ -1,9 +1,10 @@
 // Finds the window glass of one sprite and spreads its light (SkyGlowMaps draws it once per sprite, into a picture that is
 // a margin wider than the sprite on every side). Pass 0: the glass. Pass 1: spread along _Way.
+// Pass 0 also marks every lit window in w, the ones painted yellow too: Bake Window Rects starts from it.
 // Result: x light close to the window, y light far around it, z glass.
 Shader "Hidden/TrainIdle/Bake Window Glow"
 {
-    Properties { _MainTex ("Sheet", 2D) = "white" {} }
+    Properties { _MainTex ("Sheet", 2D) = "white" {} _GlassPaint ("Window glass (a = 1: only this colour)", Vector) = (0, 0, 0, 0) }
     SubShader
     {
         Cull Off ZWrite Off ZTest Always Blend Off
@@ -34,7 +35,7 @@ Shader "Hidden/TrainIdle/Bake Window Glow"
                 float4 c = Art(at);
                 if (c.a < 0.5) return 0.0;
                 if (TI_IsGlass(c.rgb)) return float4(1, 1, 1, 1);
-                if (!TI_MayBeGlass(c.rgb)) return 0.0;
+                if (!TI_MayBeGlass(c.rgb)) return float4(0, 0, 0, TI_IsYellowWindow(c.rgb)); // lamplight, not a cream wall
                 [loop] for (int i = 0; i < 4; i++)
                     [loop] for (int k = 1; k < 7; k++)
                     {

@@ -105,6 +105,15 @@ namespace TrainIdle.Data
         }
     }
 
+    /// <summary>The colour of the window glass in one picture (sprite sheet).</summary>
+    [Serializable]
+    public class WindowGlass
+    {
+        public Texture2D picture;
+        [Tooltip("Exactly the colour the glass is painted with.")]
+        public Color glass = new Color32(196, 232, 248, 255);
+    }
+
     /// <summary>
     /// Day and night, sun, moon and weather of the train strip. Edit it in TrainIdle ▸ Art ▸ Sky And Weather, with the
     /// scene as preview. Only for the eye: nothing in here changes what the trains earn.
@@ -132,6 +141,30 @@ namespace TrainIdle.Data
         [Min(0f)] public float sunBelowTop = 22f;
         [Tooltip("Warm light around the lit windows of the train and the stations at night. 0 = only the glass is lit.")]
         [Range(0f, 1.5f)] public float windowGlow = 1f;
+        [Tooltip("Pictures whose window glass is one named colour. Every other picture: clear blue is glass. Name it when a car or house is painted so blue that its walls light up at night, or when its glass is too pale to light up.")]
+        public List<WindowGlass> windowGlass = new List<WindowGlass>();
+
+        [Header("Life behind the windows (at night)")]
+        [Tooltip("Seconds between two moments at which a window may change its light. Every window has its own beat around this number.")]
+        [Min(5f)] public float windowEvery = 45f;
+        [Tooltip("How often such a moment dims the window. 0 = the light never changes, 1 = every time.")]
+        [Range(0f, 1f)] public float windowDims = 0.45f;
+        [Tooltip("How dark a dimmed window gets at most. 1 = off.")]
+        [Range(0f, 1f)] public float windowDimDepth = 0.65f;
+        [Tooltip("Of the dimmed windows of buildings, how many go out for a while instead: nobody home.")]
+        [Range(0f, 1f)] public float houseLightsOut = 0.25f;
+        [Tooltip("Seconds the light takes to dim or come back. Keep it slow: this sits on the desktop while people work.")]
+        [Min(0.5f)] public float windowFade = 1.8f;
+        [Tooltip("Seconds between two moments at which someone may walk past a window of a building, or through a passenger wagon.")]
+        [Min(5f)] public float personEvery = 40f;
+        [Tooltip("How often someone does. 0 = nobody.")]
+        [Range(0f, 1f)] public float personComes = 0.5f;
+        [Tooltip("How fast they walk (sprite pixels per second).")]
+        [Range(2f, 40f)] public float personSpeed = 9f;
+        [Tooltip("How dark they are against the light.")]
+        [Range(0f, 1f)] public float personDarkness = 0.8f;
+
+        [Header("More light and shadow")]
         [Tooltip("Shadows of clouds wandering over the hills.")]
         [Range(0f, 1f)] public float cloudShadows = 0.85f;
         [Tooltip("Shadows of the train, trees and fences on the ground.")]
@@ -165,6 +198,7 @@ namespace TrainIdle.Data
         public Shader lightMapShader;
         public Shader glowShader;
         public Shader glowMapShader;
+        public Shader windowMapShader;
 
         /// <summary>The hours at which dawn, day, evening and night begin (for the shares above).</summary>
         public const float DawnAt = 4.6f, DayAt = 8f, EveningAt = 16.4f, NightAt = 20.5f;
@@ -174,6 +208,15 @@ namespace TrainIdle.Data
         [NonSerialized] private int version;
         public int Version => version;
         public void MarkChanged() => version++;
+
+        /// <summary>The glass colour named for this picture, for the shaders (w = 1). Zero: clear blue is glass.</summary>
+        public Vector4 GlassOf(Texture picture)
+        {
+            if (picture != null && windowGlass != null)
+                foreach (WindowGlass g in windowGlass)
+                    if (g != null && g.picture == picture) return new Vector4(g.glass.r, g.glass.g, g.glass.b, 1f);
+            return Vector4.zero;
+        }
 
         public WeatherDef Find(WeatherKind kind)
         {

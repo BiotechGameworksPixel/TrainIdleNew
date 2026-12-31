@@ -34,6 +34,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0
+    lookParallax: 0
     drift: 0
     y: 51
     scale: 1
@@ -70,12 +71,12 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -101,6 +102,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.00133
+    lookParallax: 0
     drift: 2.5
     y: 93
     scale: 1
@@ -137,12 +139,12 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -168,6 +170,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.00814
+    lookParallax: 0
     drift: 0
     y: 51
     scale: 1
@@ -204,12 +207,12 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -235,6 +238,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.00256
+    lookParallax: 0
     drift: 4
     y: 76
     scale: 1
@@ -271,12 +275,12 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -303,6 +307,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.0193
+    lookParallax: 0
     drift: 0
     y: 42
     scale: 1
@@ -339,12 +344,12 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -373,6 +378,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.0329
+    lookParallax: 0
     drift: 0
     y: 40
     scale: 1
@@ -409,12 +415,12 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -440,6 +446,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.00856
+    lookParallax: 0
     drift: 10
     y: 70
     scale: 1
@@ -476,12 +483,12 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -506,6 +513,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.0529
+    lookParallax: 0
     drift: 0
     y: 34
     scale: 1
@@ -542,12 +550,12 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -576,6 +584,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.1
+    lookParallax: 0
     drift: 0
     y: 33
     scale: 1
@@ -612,12 +621,12 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -641,6 +650,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.0241
+    lookParallax: 0
     drift: 0
     y: 75
     scale: 1
@@ -677,12 +687,12 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 2
     bobFrequency: 0.9
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -711,6 +721,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.255
+    lookParallax: 0
     drift: 0
     y: 31
     scale: 1
@@ -747,12 +758,12 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -776,6 +787,7 @@ MonoBehaviour:
     isGround: 1
     groundRole: 0
     parallax: 1
+    lookParallax: 0
     drift: 0
     y: 2
     scale: 1
@@ -812,16 +824,154 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: 31
     solidSprite: {fileID: -2103117778, guid: bad4bbcdde7c26d4699dfaeabd1273db, type: 3}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: TownHills
+    enabled: 1
+    mode: 0
+    buildings: {fileID: 0}
+    sprite: {fileID: 1053415012, guid: c9eaed0a52fe2be46b9dcbe34224956f, type: 3}
+    variants:
+    - {fileID: 0}
+    - {fileID: -764869284, guid: c9eaed0a52fe2be46b9dcbe34224956f, type: 3}
+    - {fileID: -940906206, guid: c9eaed0a52fe2be46b9dcbe34224956f, type: 3}
+    - {fileID: -1809101552, guid: c9eaed0a52fe2be46b9dcbe34224956f, type: 3}
+    - {fileID: 252406359, guid: c9eaed0a52fe2be46b9dcbe34224956f, type: 3}
+    - {fileID: 1696432989, guid: c9eaed0a52fe2be46b9dcbe34224956f, type: 3}
+    - {fileID: -1686680393, guid: c9eaed0a52fe2be46b9dcbe34224956f, type: 3}
+    - {fileID: 434242857, guid: c9eaed0a52fe2be46b9dcbe34224956f, type: 3}
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0.1
+    lookParallax: 0
+    drift: 0
+    y: 26
+    scale: 1
+    gap: 0
+    gapMax: 400
+    startOffset: 0
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    town: 0
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Forest
+    enabled: 1
+    mode: 0
+    buildings: {fileID: 0}
+    sprite: {fileID: 606974508, guid: eda8cde62e007ae4b86f0a8af160a519, type: 3}
+    variants:
+    - {fileID: -1710819888, guid: eda8cde62e007ae4b86f0a8af160a519, type: 3}
+    - {fileID: 1424819513, guid: eda8cde62e007ae4b86f0a8af160a519, type: 3}
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0.236
+    lookParallax: 0
+    drift: 0
+    y: 22
+    scale: 1
+    gap: 0
+    gapMax: 400
+    startOffset: 0
+    flipAlternate: 0
+    seed: 1
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    town: 0
+    townDensity: 0
+    townInside: 1
+    townOutside: 0
+    townRange: 900
+    growWithTown: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
     light: 0
     sway: 0
     shadow: 0
@@ -844,6 +994,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.305
+    lookParallax: 0
     drift: 0
     y: 31
     scale: 1
@@ -880,12 +1031,140 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Houses copy
+    enabled: 1
+    mode: 2
+    buildings: {fileID: 11400000, guid: b544603af89ac3847b55de6e95051527, type: 2}
+    sprite: {fileID: 0}
+    variants: []
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0.672
+    lookParallax: 0
+    drift: 0
+    y: 24
+    scale: 0.6
+    gap: 0
+    gapMax: 26
+    startOffset: 137
+    flipAlternate: 0
+    seed: 513
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0.04
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    town: 1
+    townDensity: 1
+    townInside: 1
+    townOutside: 0
+    townRange: 1500
+    growWithTown: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    inFrontOfTrain: 0
+    solidTop: -1
+    solidSprite: {fileID: 0}
+    light: 0
+    sway: 0
+    shadow: 0
+  - name: Houses
+    enabled: 1
+    mode: 2
+    buildings: {fileID: 11400000, guid: b544603af89ac3847b55de6e95051527, type: 2}
+    sprite: {fileID: 0}
+    variants: []
+    weights: []
+    pick: 0
+    frameRate: 8
+    randomPhase: 1
+    spriteAnims: []
+    isGround: 0
+    groundRole: 0
+    parallax: 0.86
+    lookParallax: 0
+    drift: 0
+    y: 24
+    scale: 1
+    gap: 0
+    gapMax: 26
+    startOffset: 0
+    flipAlternate: 0
+    seed: 513
+    yJitter: 0
+    scaleJitter: 0
+    randomFlip: 0
+    shadeJitter: 0.04
+    intervalMin: 15
+    intervalMax: 45
+    firstDelay: 3
+    autoSpawn: 1
+    onlyWhenMoving: 0
+    maxActive: 1
+    groupMin: 1
+    groupMax: 1
+    groupSpacing: 24
+    formation: 0
+    speedJitter: 0
+    climbMin: 0
+    climbMax: 0
+    spawnArea: 0
+    lifeMin: 0
+    lifeMax: 0
+    fadeIn: 0.3
+    fadeOut: 0.5
+    moveSpeed: 0
+    moveDirection: 0
+    faceMovement: 1
+    spritesFaceRight: 1
+    bobAmplitude: 0
+    bobFrequency: 1
+    town: 1
+    townDensity: 1
+    townInside: 1
+    townOutside: 0
+    townRange: 1500
+    growWithTown: 1
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -894,7 +1173,7 @@ MonoBehaviour:
     sway: 0
     shadow: 0
   - name: Town (far)
-    enabled: 1
+    enabled: 0
     mode: 2
     buildings: {fileID: 11400000, guid: 0aa858f232ecb2348a522a2656e3f2c7, type: 2}
     sprite: {fileID: 0}
@@ -907,6 +1186,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.42
+    lookParallax: 0
     drift: 0
     y: 31
     scale: 1
@@ -943,12 +1223,12 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    town: 0
     townDensity: 1
     townInside: 1
     townOutside: 0
     townRange: 1200
     growWithTown: 1
-    townFadeIn: 7000
     tint: {r: 0.8, g: 0.8, b: 0.88, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -974,6 +1254,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.536
+    lookParallax: 0
     drift: 0
     y: 27
     scale: 1
@@ -1010,12 +1291,12 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -1024,7 +1305,7 @@ MonoBehaviour:
     sway: 0
     shadow: 0
   - name: Houses
-    enabled: 1
+    enabled: 0
     mode: 2
     buildings: {fileID: 11400000, guid: 0aa858f232ecb2348a522a2656e3f2c7, type: 2}
     sprite: {fileID: 0}
@@ -1037,6 +1318,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.8
+    lookParallax: 0
     drift: 0
     y: 31
     scale: 1
@@ -1073,12 +1355,12 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    town: 0
     townDensity: 1
     townInside: 1
     townOutside: 0
     townRange: 1500
     growWithTown: 1
-    townFadeIn: 4000
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1

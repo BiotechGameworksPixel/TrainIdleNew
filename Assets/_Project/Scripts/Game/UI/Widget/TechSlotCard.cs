@@ -32,6 +32,12 @@ namespace TrainIdle.Game.UI
         [Tooltip("Shown on locked and unknown models.")]
         [SerializeField] private Image lockSign;
 
+        [Header("Zoomed far out")]
+        [Tooltip("Big picture in the middle, shown instead of the small one and the texts.")]
+        [SerializeField] private Image briefIcon;
+        [Tooltip("Says the name and status while the texts are away.")]
+        [SerializeField] private UiTooltipTarget tooltip;
+
         [Header("Plate per state")]
         [SerializeField] private Look locked = new Look { tint = new Color(0.62f, 0.60f, 0.68f, 1f) };
         [SerializeField] private Look available = new Look { tint = Color.white };
@@ -47,6 +53,7 @@ namespace TrainIdle.Game.UI
         private Action onClick;
         private bool wired;
         private Sprite basePlate;
+        private bool brief;
 
         public RectTransform Rect => (RectTransform)transform;
 
@@ -58,6 +65,45 @@ namespace TrainIdle.Game.UI
 
         public void ConfigureLock(Image sign) => lockSign = sign;
         public bool HasLock => lockSign != null;
+
+        public void ConfigureBrief(Image picture, UiTooltipTarget tip)
+        {
+            briefIcon = picture;
+            tooltip = tip;
+        }
+
+        public bool HasBrief => briefIcon != null;
+
+        /// <summary>Zoomed far out the texts would be too small to read: only the picture is left, and the tooltip says the rest.</summary>
+        public void SetBrief(bool on)
+        {
+            if (briefIcon == null) return;
+            brief = on;
+            ShowBrief();
+        }
+
+        private void ShowBrief()
+        {
+            if (briefIcon == null) return;
+            if (icon != null)
+            {
+                briefIcon.sprite = icon.sprite;
+                briefIcon.color = icon.color;
+                briefIcon.enabled = icon.sprite != null;
+                Switch(icon.gameObject, !brief);
+            }
+            Switch(briefIcon.gameObject, brief);
+            if (title != null) Switch(title.gameObject, !brief);
+            if (status != null) Switch(status.gameObject, !brief);
+            if (tooltip == null) return;
+            string name = title != null ? title.text : "", more = status != null ? status.text : "";
+            tooltip.Text = !brief ? "" : name == "???" ? "Unknown model" : more.Length > 0 ? $"{name}\n{more}" : name;
+        }
+
+        private static void Switch(GameObject go, bool on)
+        {
+            if (go.activeSelf != on) go.SetActive(on);
+        }
 
         public void SetClick(Action click)
         {
@@ -103,6 +149,7 @@ namespace TrainIdle.Game.UI
             if (selectedOutline != null && selectedOutline.gameObject.activeSelf != selected)
                 selectedOutline.gameObject.SetActive(selected);
             if (content != null) content.alpha = state == TechSlotState.Locked ? lockedContentAlpha : 1f;
+            ShowBrief();
         }
 
         private Look LookFor(TechSlotState state)

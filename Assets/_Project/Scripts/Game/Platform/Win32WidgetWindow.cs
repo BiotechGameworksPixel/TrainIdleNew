@@ -83,6 +83,21 @@ namespace TrainIdle.Game
             public uint dwTimeout;
         }
 
+        [StructLayout(LayoutKind.Sequential)]
+        private struct APPBARDATA
+        {
+            public int cbSize;
+            public IntPtr hWnd;
+            public uint uCallbackMessage;
+            public uint uEdge;
+            public RECT rc;
+            public IntPtr lParam;
+        }
+
+        private const uint ABM_GETAUTOHIDEBAREX = 0xB;
+        /// <summary>Window property (documented by Microsoft): never treat this window as a fullscreen app.</summary>
+        private const string NotFullscreenProperty = "NonRudeHWND";
+
         private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
         private delegate bool MonitorEnumProc(IntPtr hMonitor, IntPtr hdc, ref RECT rect, IntPtr data);
 
@@ -114,6 +129,9 @@ namespace TrainIdle.Game
         [DllImport("user32.dll", EntryPoint = "SetWindowLong", SetLastError = true)] private static extern int SetWindowLong32(IntPtr hWnd, int nIndex, int value);
         [DllImport("user32.dll")] private static extern bool EnumDisplayMonitors(IntPtr hdc, IntPtr clip, MonitorEnumProc callback, IntPtr data);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool GetMonitorInfoW(IntPtr hMonitor, ref MONITORINFOEX info);
+        [DllImport("shell32.dll")] private static extern IntPtr SHAppBarMessage(uint message, ref APPBARDATA data);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool SetPropW(IntPtr hWnd, string name, IntPtr value);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr RemovePropW(IntPtr hWnd, string name);
         [DllImport("user32.dll")] private static extern bool FlashWindowEx(ref FLASHWINFO info);
         [DllImport("user32.dll")] private static extern uint GetDpiForWindow(IntPtr hWnd);
         [DllImport("shcore.dll")] private static extern int GetDpiForMonitor(IntPtr hMonitor, int dpiType, out uint dpiX, out uint dpiY);
@@ -193,6 +211,7 @@ namespace TrainIdle.Game
             if (!snapshot.IsValid || !IsAvailable) return;
             MARGINS none = new MARGINS();
             DwmExtendFrameIntoClientArea(hWnd, ref none);
+            RemovePropW(hWnd, NotFullscreenProperty);
             SetLong(hWnd, GWL_STYLE, snapshot.Style);
             SetLong(hWnd, GWL_EXSTYLE, snapshot.ExtendedStyle);
             RectInt b = snapshot.Bounds;
@@ -211,6 +230,8 @@ namespace TrainIdle.Game
             SetLong(hWnd, GWL_STYLE, style | WS_VISIBLE);
             SetLong(hWnd, GWL_EXSTYLE, GetLong(hWnd, GWL_EXSTYLE) | WS_EX_LAYERED);
             EnableTransparency();
+            // The see-through window is about as big as the screen; Windows must not put the taskbar away for it.
+            SetPropW(hWnd, NotFullscreenProperty, new IntPtr(1));
             SetWindowPos(hWnd, IntPtr.Zero, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
         }
 
@@ -268,6 +289,14 @@ namespace TrainIdle.Game
             if (!IsAvailable || r.width <= 0 || r.height <= 0) return;
             SetWindowPos(hWnd, IsAlwaysOnTop ? HWND_TOPMOST : HWND_NOTOPMOST, r.x, r.y, r.width, r.height,
                 SWP_FRAMECHANGED | SWP_NOACTIVATE | (IsWindowVisible(hWnd) ? SWP_SHOWWINDOW : 0));
+        }
+
+        public bool TryGetBounds(out RectInt r)
+        {
+            r = default;
+            if (!IsAvailable || IsIconic(hWnd) || !GetWindowRect(hWnd, out RECT now)) return false;
+            r = ToRect(now);
+            return true;
         }
 
         public void SetVisible(bool visible)
@@ -362,6 +391,22 @@ namespace TrainIdle.Game
             // Primary first, then left to right, so "Monitor 1" is the main one.
             monitorResults.Sort((a, b) => a.Primary != b.Primary ? (a.Primary ? -1 : 1) : a.Bounds.x.CompareTo(b.Bounds.x));
             return monitorResults;
+        }
+
+        public ScreenEdges GetAutoHideEdges(WidgetMonitor monitor)
+        {
+            ScreenEdges edges = ScreenEdges.None;
+            RectInt b = monitor.Bounds;
+            for (int edge = 0; edge < 4; edge++) // ABE_LEFT, ABE_TOP, ABE_RIGHT, ABE_BOTTOM
+            {
+                APPBARDATA data = new APPBARDATA
+                {
+                    cbSize = Marshal.SizeOf(typeof(APPBARDATA)), uEdge = (uint)edge,
+                    rc = new RECT { Left = b.xMin, Top = b.yMin, Right = b.xMax, Bottom = b.yMax },
+                };
+                if (SHAppBarMessage(ABM_GETAUTOHIDEBAREX, ref data) != IntPtr.Zero) edges |= (ScreenEdges)(1 << edge);
+            }
+            return edges;
         }
 
         public string ExecutablePath

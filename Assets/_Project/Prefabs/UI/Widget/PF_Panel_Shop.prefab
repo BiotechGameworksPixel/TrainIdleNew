@@ -178,9 +178,15 @@ MonoBehaviour:
     normal: {fileID: 0}
     hover: {fileID: 0}
     pressed: {fileID: 0}
+  buy:
+    normal: {fileID: 1819682933, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    hover: {fileID: -1472659768, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    pressed: {fileID: 2073670802, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
   offSprite: {fileID: 21300000, guid: e0a133b165e79ce419b8d0100e7e96fc, type: 3}
   labelColor: {r: 1, g: 0.98039216, b: 0.9411765, a: 1}
   offLabelColor: {r: 0.37254903, g: 0.2901961, b: 0.28235295, a: 1}
+  buyLabelColor: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
+  buyLabelLook: {fileID: -8668323019308001604, guid: e86ee8200f9ed054dba7532925679ae0, type: 2}
 --- !u!114 &5976387531309932649
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1127,9 +1133,15 @@ MonoBehaviour:
     normal: {fileID: 0}
     hover: {fileID: 0}
     pressed: {fileID: 0}
+  buy:
+    normal: {fileID: 1819682933, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    hover: {fileID: -1472659768, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    pressed: {fileID: 2073670802, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
   offSprite: {fileID: 21300000, guid: e0a133b165e79ce419b8d0100e7e96fc, type: 3}
   labelColor: {r: 1, g: 0.98039216, b: 0.9411765, a: 1}
   offLabelColor: {r: 0.37254903, g: 0.2901961, b: 0.28235295, a: 1}
+  buyLabelColor: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
+  buyLabelLook: {fileID: -8668323019308001604, guid: e86ee8200f9ed054dba7532925679ae0, type: 2}
 --- !u!114 &2708569968245456021
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1746,6 +1758,7 @@ MonoBehaviour:
   emptyHint: {fileID: 5599515837654674517}
   footerRoot: {fileID: 0}
   footerButtons: []
+  mostListHeight: 0
 --- !u!1 &5486594928088410861
 GameObject:
   m_ObjectHideFlags: 0
@@ -2420,7 +2433,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 77.5, y: 238}
-  m_SizeDelta: {x: 1490, y: 625}
+  m_SizeDelta: {x: 1145, y: 625}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &7250476583544287550
 CanvasRenderer:
@@ -2480,6 +2493,9 @@ MonoBehaviour:
   dragHandle: {fileID: 2866956492252798503}
   helpButton: {fileID: 7660494757790132540}
   tour: {fileID: 11400000, guid: c1dd6d01a32cf98418ab68f55df3c501, type: 2}
+  body: {fileID: 8889673457812414066}
+  heightRange: {x: 225, y: 625}
+  artPixel: 2.5
   tabButtons:
   - {fileID: 3145373338617622206}
   - {fileID: 6963590784893736597}
@@ -2898,9 +2914,15 @@ MonoBehaviour:
     normal: {fileID: 0}
     hover: {fileID: 0}
     pressed: {fileID: 0}
+  buy:
+    normal: {fileID: 1819682933, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    hover: {fileID: -1472659768, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    pressed: {fileID: 2073670802, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
   offSprite: {fileID: 21300000, guid: e0a133b165e79ce419b8d0100e7e96fc, type: 3}
   labelColor: {r: 1, g: 0.98039216, b: 0.9411765, a: 1}
   offLabelColor: {r: 0.37254903, g: 0.2901961, b: 0.28235295, a: 1}
+  buyLabelColor: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
+  buyLabelLook: {fileID: -8668323019308001604, guid: e86ee8200f9ed054dba7532925679ae0, type: 2}
 --- !u!114 &8063215295656099201
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3252,9 +3274,15 @@ MonoBehaviour:
     normal: {fileID: 0}
     hover: {fileID: 0}
     pressed: {fileID: 0}
+  buy:
+    normal: {fileID: 1819682933, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    hover: {fileID: -1472659768, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    pressed: {fileID: 2073670802, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
   offSprite: {fileID: 21300000, guid: e0a133b165e79ce419b8d0100e7e96fc, type: 3}
   labelColor: {r: 1, g: 0.98039216, b: 0.9411765, a: 1}
   offLabelColor: {r: 0.37254903, g: 0.2901961, b: 0.28235295, a: 1}
+  buyLabelColor: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
+  buyLabelLook: {fileID: -8668323019308001604, guid: e86ee8200f9ed054dba7532925679ae0, type: 2}
 --- !u!114 &7580467067981826192
 MonoBehaviour:
   m_ObjectHideFlags: 0

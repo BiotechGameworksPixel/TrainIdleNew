@@ -2513,9 +2513,15 @@ MonoBehaviour:
     normal: {fileID: -456087424, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
     hover: {fileID: 865984621, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
     pressed: {fileID: 1639910590, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+  buy:
+    normal: {fileID: 1819682933, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    hover: {fileID: -1472659768, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    pressed: {fileID: 2073670802, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
   offSprite: {fileID: 21300000, guid: e0a133b165e79ce419b8d0100e7e96fc, type: 3}
   labelColor: {r: 1, g: 0.98039216, b: 0.9411765, a: 1}
   offLabelColor: {r: 0.37254903, g: 0.2901961, b: 0.28235295, a: 1}
+  buyLabelColor: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
+  buyLabelLook: {fileID: -8668323019308001604, guid: e86ee8200f9ed054dba7532925679ae0, type: 2}
 --- !u!114 &2149114800675756579
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2781,6 +2787,7 @@ MonoBehaviour:
   - {fileID: 3233596327633438636}
   - {fileID: 3755700220074610602}
   - {fileID: 4833935428511105465}
+  mostListHeight: 0
 --- !u!1 &3374268134845913319
 GameObject:
   m_ObjectHideFlags: 0
@@ -3111,9 +3118,15 @@ MonoBehaviour:
     normal: {fileID: 0}
     hover: {fileID: 0}
     pressed: {fileID: 0}
+  buy:
+    normal: {fileID: 1819682933, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    hover: {fileID: -1472659768, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    pressed: {fileID: 2073670802, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
   offSprite: {fileID: 21300000, guid: e0a133b165e79ce419b8d0100e7e96fc, type: 3}
   labelColor: {r: 1, g: 0.98039216, b: 0.9411765, a: 1}
   offLabelColor: {r: 0.37254903, g: 0.2901961, b: 0.28235295, a: 1}
+  buyLabelColor: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
+  buyLabelLook: {fileID: -8668323019308001604, guid: e86ee8200f9ed054dba7532925679ae0, type: 2}
 --- !u!114 &7632783589372797902
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5383,9 +5396,15 @@ MonoBehaviour:
     normal: {fileID: -456087424, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
     hover: {fileID: 865984621, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
     pressed: {fileID: 1639910590, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+  buy:
+    normal: {fileID: 1819682933, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    hover: {fileID: -1472659768, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    pressed: {fileID: 2073670802, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
   offSprite: {fileID: 21300000, guid: e0a133b165e79ce419b8d0100e7e96fc, type: 3}
   labelColor: {r: 1, g: 0.98039216, b: 0.9411765, a: 1}
   offLabelColor: {r: 0.37254903, g: 0.2901961, b: 0.28235295, a: 1}
+  buyLabelColor: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
+  buyLabelLook: {fileID: -8668323019308001604, guid: e86ee8200f9ed054dba7532925679ae0, type: 2}
 --- !u!114 &5598795817182627796
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5635,8 +5654,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 12.5, y: -23.75}
-  m_SizeDelta: {x: -65, y: -92.5}
+  m_AnchoredPosition: {x: 12.5, y: -20}
+  m_SizeDelta: {x: -65, y: -85}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &6784832742307250690
 GameObject:
@@ -7076,7 +7095,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 77.5, y: 238}
-  m_SizeDelta: {x: 1330, y: 625}
+  m_SizeDelta: {x: 1350, y: 625}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &1972406533231522253
 CanvasRenderer:
@@ -7136,6 +7155,9 @@ MonoBehaviour:
   dragHandle: {fileID: 8391733794593772655}
   helpButton: {fileID: 2789149348505120174}
   tour: {fileID: 11400000, guid: fff2a6f0ce1333443bd67ae1bb9aee80, type: 2}
+  body: {fileID: 0}
+  heightRange: {x: 0, y: 0}
+  artPixel: 2.5
   viewport: {fileID: 1920362578537182319}
   content: {fileID: 3045223671688402835}
   zoomPan: {fileID: 6887582533646825761}
@@ -7466,9 +7488,15 @@ MonoBehaviour:
     normal: {fileID: 0}
     hover: {fileID: 0}
     pressed: {fileID: 0}
+  buy:
+    normal: {fileID: 1819682933, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    hover: {fileID: -1472659768, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    pressed: {fileID: 2073670802, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
   offSprite: {fileID: 21300000, guid: e0a133b165e79ce419b8d0100e7e96fc, type: 3}
   labelColor: {r: 1, g: 0.98039216, b: 0.9411765, a: 1}
   offLabelColor: {r: 0.37254903, g: 0.2901961, b: 0.28235295, a: 1}
+  buyLabelColor: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
+  buyLabelLook: {fileID: -8668323019308001604, guid: e86ee8200f9ed054dba7532925679ae0, type: 2}
 --- !u!114 &3911964425992824845
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7680,9 +7708,15 @@ MonoBehaviour:
     normal: {fileID: -456087424, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
     hover: {fileID: 865984621, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
     pressed: {fileID: 1639910590, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+  buy:
+    normal: {fileID: 1819682933, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    hover: {fileID: -1472659768, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    pressed: {fileID: 2073670802, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
   offSprite: {fileID: 21300000, guid: e0a133b165e79ce419b8d0100e7e96fc, type: 3}
   labelColor: {r: 1, g: 0.98039216, b: 0.9411765, a: 1}
   offLabelColor: {r: 0.37254903, g: 0.2901961, b: 0.28235295, a: 1}
+  buyLabelColor: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
+  buyLabelLook: {fileID: -8668323019308001604, guid: e86ee8200f9ed054dba7532925679ae0, type: 2}
 --- !u!114 &816345907071001826
 MonoBehaviour:
   m_ObjectHideFlags: 0

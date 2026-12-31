@@ -160,7 +160,7 @@ namespace TrainIdle.Game.UI
                     UnityEngine.UI.Image puff = steamPuffs[i];
                     if (puff == null) continue;
                     float t = Mathf.Repeat(unscaledTime * rate + (i / count), 1f);
-                    puff.rectTransform.anchoredPosition = new Vector2(2f, t * idleRiseHeight);
+                    puff.rectTransform.anchoredPosition = new Vector2(0f, t * idleRiseHeight);
                     puff.color = new Color(smokeBaseColor.r, smokeBaseColor.g, smokeBaseColor.b, (1f - t) * alpha);
                 }
             }

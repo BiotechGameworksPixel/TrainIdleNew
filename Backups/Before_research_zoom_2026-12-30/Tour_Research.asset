@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950a2945f35fd4c4b9ba16d8e2d52e20, type: 3}
+  m_Name: Tour_Research
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
+  steps:
+  - title: Trees
+    text: One tab each for locomotives, passenger wagons, cargo wagons and builds.
+    target: Tabs
+    tab: Locomotives
+    elsewhere: 
+    textElsewhere: 
+  - title: Research slots
+    text: How many projects run and how many can run at once. They go on while the
+      game is closed.
+    target: Status
+    tab: Locomotives
+    elsewhere: 
+    textElsewhere: 
+  - title: The board
+    text: Newer tiers are further down. Hold the left or middle mouse button and
+      drag to move. A solid line means you need that model first, a dashed one that
+      one of several is enough.
+    target: Body/TreeGrid
+    tab: Locomotives
+    elsewhere: 
+    textElsewhere: 
+  - title: A box
+    text: One model, with what it costs and how long it takes. Green is researched.
+      Click a box to see more.
+    target: '@box'
+    tab: Locomotives
+    elsewhere: Body/TreeGrid
+    textElsewhere: 
+  - title: Unknown models
+    text: Black boxes stay a secret until you research a model connected to them.
+    target: '@unknown'
+    tab: Locomotives
+    elsewhere: Body/TreeGrid
+    textElsewhere: 
+  - title: Details
+    text: 'What the picked model can do: its tier, speed, slots, level cap and price.'
+    target: Body/DetailColumn/Header + Body/DetailColumn/Info
+    tab: Locomotives
+    elsewhere: Body/DetailColumn
+    textElsewhere: 
+  - title: What it needs
+    text: Everything that must be done first. A tick means you have it.
+    target: '@requirement'
+    tab: Locomotives
+    elsewhere: Body/DetailColumn/List
+    textElsewhere: What must be done before you can research a model is listed here.
+  - title: Upgrades
+    text: Better parts for this model, for every copy you own. They take a research
+      slot too.
+    target: '@upgrade'
+    tab: Locomotives
+    elsewhere: Body/DetailColumn/List
+    textElsewhere: Upgrades of a model are listed here. They count for every copy
+      you own.
+  - title: Research
+    text: Starts the research. Once it is done, this button takes you to the Shop
+      to build the model.
+    target: Body/DetailColumn/Footer
+    tab: Locomotives
+    elsewhere: Body/DetailColumn
+    textElsewhere: 
+  - title: Builds
+    text: Here you choose what your railway is good at. There are four paths with
+      five ranks each. Higher ranks open that path's later models and make its trains
+      better.
+    target: Body/TreeGrid
+    tab: Builds
+    elsewhere: 
+    textElsewhere: 
+  - title: Build points
+    text: A rank costs one point. Points come with some big models and milestones
+      in the Locomotives tree. There are never enough for everything.
+    target: Status
+    tab: Builds
+    elsewhere: 
+    textElsewhere: 
+  - title: The paths
+    text: What the path is about and how many of its ranks you have.
+    target: '@path'
+    tab: Builds
+    elsewhere: Body/DetailColumn
+    textElsewhere: 
+  - title: Change the build
+    text: Gives all points back for a price. Models you researched stay.
+    target: '@reset'
+    tab: Builds
+    elsewhere: Body/DetailColumn
+    textElsewhere: Once you have spent points, a button here gives them all back
+      for a price. Models you researched stay.

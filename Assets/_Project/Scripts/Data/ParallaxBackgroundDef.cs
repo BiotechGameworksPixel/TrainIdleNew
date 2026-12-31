@@ -259,7 +259,7 @@ namespace TrainIdle.Data
         [HideInInspector] public Sprite solidSprite;
 
         [Header("Sky and weather")]
-        [Tooltip("How the day's light treats this layer. Auto finds out by itself.")]
+        [Tooltip("How the day's light treats this layer. Auto finds out by itself. Occasional layers have no windows that light up at night, unless this is Thing.")]
         public ParallaxLightKind light = ParallaxLightKind.Auto;
         [Tooltip("Bends in the wind (trees, bushes, tall grass). Auto: layers with tree, bush, forest or grass in a name that are near enough.")]
         public ParallaxSwitch sway = ParallaxSwitch.Auto;

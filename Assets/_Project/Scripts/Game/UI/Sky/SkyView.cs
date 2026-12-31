@@ -28,7 +28,8 @@ namespace TrainIdle.Game.UI
         private static readonly int
             LightMapId = Shader.PropertyToID("_LightMap"), LayerId = Shader.PropertyToID("_Layer"), ShiftId = Shader.PropertyToID("_Shift"),
             RailId = Shader.PropertyToID("_RailY"), BeamId = Shader.PropertyToID("_BeamAt"), BaseId = Shader.PropertyToID("_Base"),
-            ToPxId = Shader.PropertyToID("_TIWorldToPx"), ToWorldId = Shader.PropertyToID("_TIPxToWorld"), WindowGlowId = Shader.PropertyToID("_TIWindowGlow");
+            ToPxId = Shader.PropertyToID("_TIWorldToPx"), ToWorldId = Shader.PropertyToID("_TIPxToWorld"), WindowGlowId = Shader.PropertyToID("_TIWindowGlow"),
+            WindowMapId = Shader.PropertyToID("_WindowMap"), LifeId = Shader.PropertyToID("_TILife"), LifePeopleId = Shader.PropertyToID("_TILifePeople"), LifeHouseId = Shader.PropertyToID("_TILifeHouse"), GlassPaintId = Shader.PropertyToID("_GlassPaint");
 
         private BottomStripWorldView strip;
         private ParallaxBackgroundView land;
@@ -96,7 +97,7 @@ namespace TrainIdle.Game.UI
         /// <summary>Tells the material what kind of layer it draws (also after the layer was edited).</summary>
         public static void Describe(Material m, ParallaxLayerDef layer, ParallaxLightKind kind)
         {
-            m.SetVector(LayerId, new Vector4(kind == ParallaxLightKind.Cloud ? 2f : kind == ParallaxLightKind.Thing ? 1f : 0f, SkyLayers.FarOf(layer), layer.isGround && kind == ParallaxLightKind.Land ? 1f : 0f, SkyLayers.SwayOf(layer)));
+            m.SetVector(LayerId, new Vector4(kind == ParallaxLightKind.Cloud ? 2f : kind == ParallaxLightKind.Thing ? (SkyLayers.HasWindows(layer) ? 1f : 0.75f) : 0f, SkyLayers.FarOf(layer), layer.isGround && kind == ParallaxLightKind.Land ? 1f : 0f, SkyLayers.SwayOf(layer)));
         }
 
         public static void Move(Material m, float shift) => m.SetFloat(ShiftId, shift);
@@ -106,15 +107,30 @@ namespace TrainIdle.Game.UI
         {
             Texture map = SkyLightMaps.For(sprite, def.lightMapShader);
             if (map != null && m.GetTexture(LightMapId) != map) m.SetTexture(LightMapId, map);
+            float kind = m.GetVector(LayerId).x;
+            if (kind < 0.9f || kind > 1.5f) return; // the same as TI_HasWindows
+            Texture windows = SkyWindowMaps.For(sprite, def.glowMapShader, def.windowMapShader, def.GlassOf(sprite != null ? sprite.texture : null));
+            if (windows != null && m.GetTexture(WindowMapId) != windows) m.SetTexture(WindowMapId, windows);
+            Vector4 glass = def.GlassOf(sprite != null ? sprite.texture : null);
+            if (m.GetVector(GlassPaintId) != glass) m.SetVector(GlassPaintId, glass);
         }
 
-        private Material ThingMaterial(Sprite sprite)
+        /// <summary>Somebody on the platform, in the light of the day. People have no windows: their yellow and blue is only paint.</summary>
+        /// <param name="otherwise">What they are drawn with while the sky is off.</param>
+        public Material PersonMaterial(Sprite sprite, Material otherwise)
+        {
+            Material m = wasOn ? ThingMaterial(sprite, 0.75f) : null;
+            return m != null ? m : otherwise;
+        }
+
+        /// <param name="kind">1 = with windows, 0.75 = without (TI_HasWindows).</param>
+        private Material ThingMaterial(Sprite sprite, float kind = 1f)
         {
             if (sprite == null || sprite.texture == null) return null;
             if (!things.TryGetValue(sprite.texture, out Material m) || m == null)
             {
                 m = new Material(def.litShader) { name = "Lit " + sprite.texture.name, hideFlags = HideFlags.HideAndDontSave };
-                m.SetVector(LayerId, new Vector4(1f, 0f, 0f, 0f));
+                m.SetVector(LayerId, new Vector4(kind, 0f, 0f, 0f));
                 things[sprite.texture] = m;
             }
             Light(m, sprite);
@@ -420,9 +436,26 @@ namespace TrainIdle.Game.UI
             strip.CollectCars(cars);
             if (Application.isPlaying) foreach (Image i in cars) Dress(i);
             if (Application.isPlaying) ForExtras(dress ??= Dress);
+            LiveInCars();
             DrawBeam();
             DrawTrainShadows();
             DrawWindowGlows();
+        }
+
+        /// <summary>Every car has its own number, also when two look the same. People only walk about where passengers ride.</summary>
+        private void LiveInCars()
+        {
+            bool still = Application.isPlaying && Settings.reduceMotion;
+            Shader.SetGlobalVector(LifeId, new Vector4(def.windowEvery, still ? 0f : def.windowDims, def.windowDimDepth, def.windowFade));
+            Shader.SetGlobalVector(LifePeopleId, new Vector4(def.personEvery, still ? 0f : def.personComes, def.personSpeed, def.personDarkness));
+            Shader.SetGlobalVector(LifeHouseId, new Vector4(def.houseLightsOut, 0f, 0f, 0f));
+            for (int i = 0; i < cars.Count; i++)
+            {
+                if (cars[i] == null || !cars[i].TryGetComponent(out PixelEdges edges)) continue;
+                WagonVisualView wagon = i > 0 ? cars[i].GetComponentInParent<WagonVisualView>() : null;
+                bool passengers = wagon != null && wagon.PreviewDefinition != null && wagon.PreviewDefinition.Category == WagonCategory.Passenger;
+                edges.SetLife(i * 131 + 7, passengers ? PixelEdges.Life.Carriage : PixelEdges.Life.LightOnly);
+            }
         }
 
         private Action<Image> dress;
@@ -529,6 +562,8 @@ namespace TrainIdle.Game.UI
             {
                 Image building = s.BuildingImage;
                 if (building == null) continue;
+                // By its picture: a copied station shows the same light as the one it stands in for.
+                if (building.sprite != null && building.TryGetComponent(out PixelEdges edges)) edges.SetLife(BuildingGenerator.Hash(building.sprite.name), PixelEdges.Life.Building);
                 Transform parent = building.transform.parent, there = parent.Find(SkyGlow.ObjectName); // a copied station brings its own
                 SkyGlow glow = there != null ? there.GetComponent<SkyGlow>() : null;
                 if (glow == null)
@@ -551,7 +586,7 @@ namespace TrainIdle.Game.UI
         private void Glow(SkyGlow glow, Image over)
         {
             if (glow == null) return;
-            Material look = over != null && over.isActiveAndEnabled ? SkyGlowMaps.For(over.sprite, def.glowShader, def.glowMapShader) : null;
+            Material look = over != null && over.isActiveAndEnabled ? SkyGlowMaps.For(over.sprite, def.glowShader, def.glowMapShader, over.sprite != null ? def.GlassOf(over.sprite.texture) : default, def.windowMapShader) : null;
             if (look == null) { if (glow.enabled) glow.enabled = false; }
             else glow.Over(over, look);
         }
@@ -632,6 +667,7 @@ namespace TrainIdle.Game.UI
         {
             SkyLightMaps.Sweep();
             SkyGlowMaps.Sweep();
+            SkyWindowMaps.Sweep();
             List<Texture> gone = null;
             foreach (KeyValuePair<Texture, Material> kv in things) if (kv.Key == null) (gone ??= new List<Texture>()).Add(kv.Key);
             if (gone == null) return;
@@ -674,6 +710,7 @@ namespace TrainIdle.Game.UI
             groundShadow = trainShadow = null;
             SkyLightMaps.Clear();
             SkyGlowMaps.Clear();
+            SkyWindowMaps.Clear();
         }
 
         /// <summary>Objects can't be destroyed while the edited scene is being switched off: a moment later then.</summary>

@@ -74,7 +74,7 @@ namespace TrainIdle.Game.UI
         }
 
         /// <summary>The main button; it has the card's width to itself while there is no second one.</summary>
-        public ShopCard SetBuy(string label, Action onClick, bool interactable, UiButtonStyle style = UiButtonStyle.Main)
+        public ShopCard SetBuy(string label, Action onClick, bool interactable, UiButtonStyle style = UiButtonStyle.Buy)
         {
             if (buyButton != null) buyButton.Set(label, onClick, interactable, style);
             return this;
@@ -90,6 +90,20 @@ namespace TrainIdle.Game.UI
             float x = buyLeft + (string.IsNullOrEmpty(label) ? 0f : otherButtonRoom);
             if (!Mathf.Approximately(rt.offsetMin.x, x)) rt.offsetMin = new Vector2(x, rt.offsetMin.y);
             return this;
+        }
+
+        /// <summary>
+        /// How much of the prefab's height the card doesn't need: the note's room minus its lines. The note is at the top of
+        /// that room, so a lower card has the buttons closer under it.
+        /// </summary>
+        public float SpareHeight
+        {
+            get
+            {
+                if (note == null) return 0f;
+                RectTransform rt = note.rectTransform;
+                return Mathf.Max(0f, rt.rect.height - note.HeightFor(rt.rect.width));
+            }
         }
 
         public ShopCard SetDimmed(bool dimmed)

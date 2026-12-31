@@ -280,7 +280,7 @@ namespace TrainIdle.Game.UI
                 string path = silhouette ? null : tech.PathMissingFor(tree, slot);
                 if (path != null) right.SetFooter(0, $"Show {tech.PathName(path)}", () => { tab = TechTab.Builds; selected = null; RefreshNow(); }, true, UiButtonStyle.Main);
                 else right.SetFooter(0, label, () => { tech.TryStartSlot(slot.id, out string m); Toast(m); RefreshNow(); },
-                    lockReason == null && affordable && slotFree, UiButtonStyle.Main);
+                    lockReason == null && affordable && slotFree, UiButtonStyle.Buy);
             }
             right.HideFootersFrom(1);
         }
@@ -355,7 +355,7 @@ namespace TrainIdle.Game.UI
                     bool canStart = lockReason == null && tech.CanAffordUpgrade(u, out _) &&
                                     (tech.FreeResearchSlots > 0 || tech.GetUpgradeResearchSeconds(u) <= 0f);
                     row.SetButtonA(lockReason != null ? "Locked" : $"${tech.GetUpgradeMoneyCost(u)}",
-                        () => { tech.TryStartUpgrade(u.id, out string m); Toast(m); RefreshNow(); }, canStart);
+                        () => { tech.TryStartUpgrade(u.id, out string m); Toast(m); RefreshNow(); }, canStart, UiButtonStyle.Buy);
                 }
             }
         }

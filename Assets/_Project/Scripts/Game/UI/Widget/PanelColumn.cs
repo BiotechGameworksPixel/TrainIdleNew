@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace TrainIdle.Game.UI
 {
@@ -19,6 +20,8 @@ namespace TrainIdle.Game.UI
         [SerializeField] private TMP_Text emptyHint;
         [SerializeField] private GameObject footerRoot;
         [SerializeField] private UiButton[] footerButtons = new UiButton[0];
+        [Tooltip("In a window that follows its content: most height this list asks for (UI units). More scrolls. 0 = all of it.")]
+        [SerializeField, Min(0f)] private float mostListHeight;
 
         private readonly List<UiListRow> pool = new List<UiListRow>();
         private int usedRows;
@@ -32,6 +35,40 @@ namespace TrainIdle.Game.UI
         {
             header = headerText; info = infoText; bar = columnBar; listRoot = list; rowsContent = content;
             rowPrefab = prefab; emptyHint = empty; footerRoot = footer; footerButtons = buttons ?? new UiButton[0];
+        }
+
+        // ---- Room for the list, in a window that follows its content (WidgetPanel)
+
+        private LayoutElement listRoom;
+        private float leastList;
+
+        public void ConfigureListHeight(float most) => mostListHeight = most;
+
+        /// <summary>Tells the layout how high the list would like to be: its rows, or the hint when there are none.</summary>
+        public void AskForRoom()
+        {
+            if (listRoot == null || rowsContent == null || !listRoot.activeInHierarchy) return;
+            if (listRoom == null)
+            {
+                if (!listRoot.TryGetComponent(out listRoom)) listRoom = listRoot.AddComponent<LayoutElement>();
+                leastList = Mathf.Max(0f, listRoom.minHeight);
+            }
+            float want = rowsContent.rect.height;
+            if (emptyHint != null && emptyHint.gameObject.activeSelf)
+            {
+                RectTransform h = emptyHint.rectTransform;
+                want = Mathf.Max(want, emptyHint.HeightFor(h.rect.width) + h.offsetMin.y - h.offsetMax.y);
+            }
+            if (mostListHeight > 0f) want = Mathf.Min(want, mostListHeight);
+            float least = Mathf.Min(leastList, want);
+            if (!Mathf.Approximately(listRoom.preferredHeight, want)) listRoom.preferredHeight = want;
+            if (!Mathf.Approximately(listRoom.minHeight, least)) listRoom.minHeight = least;
+        }
+
+        /// <summary>Gives the rows their heights now instead of at the end of the frame.</summary>
+        public void LayOutRows()
+        {
+            if (rowsContent != null && rowsContent.gameObject.activeInHierarchy) LayoutRebuilder.ForceRebuildLayoutImmediate(rowsContent);
         }
 
         public void SetHeader(string text)

@@ -1005,7 +1005,7 @@ namespace TrainIdle.Game.UI
                 LineEstimate line = ctx.Fleet.EstimateLine(train);
                 closeUpInfoText.text =
                     $"<b>{train.name}</b>\n{UiFormat.TrainStatus(ctx, train)}\n" +
-                    $"Speed {ctx.Fleet.GetCurrentSpeed(train):F1} / {ctx.Fleet.GetEffectiveMaxSpeed(train, stats):F1}\n" +
+                    $"Speed {UiFormat.Speed(ctx.Fleet.GetCurrentSpeed(train))} / {UiFormat.Speed(ctx.Fleet.GetEffectiveMaxSpeed(train, stats))}\n" +
                     $"Condition {train.condition * 100d:0}%\n" +
                     $"+${line.NetPerMinute}/min{(line.RestShare >= 0.005d ? $" · rests {line.RestShare * 100d:0}%" : "")}\n" +
                     $"{stats.PassengerCapacity:0} seats (x{stats.Comfort:F2}) · {stats.CargoCapacity:0} cargo";

@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950a2945f35fd4c4b9ba16d8e2d52e20, type: 3}
+  m_Name: Tour_Settings
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
+  steps:
+  - title: Pages
+    text: Pick a page here. Every change counts at once and is saved.
+    target: Body/LeftColumn/List
+    tab: Window
+    elsewhere: 
+    textElsewhere: 
+  - title: Options
+    text: Hold the mouse on an option for a second to read more about it.
+    target: Body/RightColumn/List
+    tab: Window
+    elsewhere: 
+    textElsewhere: 
+  - title: Window
+    text: 'How the widget sits on your desktop: on top, locked, hidden, with a tray
+      icon, on which monitor. Corner map leaves only the map in a corner of the screen.'
+    target: Body/RightColumn/List
+    tab: Window
+    elsewhere: 
+    textElsewhere: 
+  - title: Panels
+    text: How windows like this one open and close. You can drag them by the header.
+      If one gets lost, Reset puts them all back.
+    target: Body/RightColumn/List
+    tab: Panels
+    elsewhere: 
+    textElsewhere: 
+  - title: Size and position
+    text: How big and how wide the widget is, and how far above the taskbar it stands.
+    target: Body/RightColumn/List
+    tab: Size and position
+    elsewhere: 
+    textElsewhere: 
+  - title: Look
+    text: How see-through the widget is, how close you see the train, how high the
+      sky goes, and day, night and weather. None of it changes what you earn.
+    target: Body/RightColumn/List
+    tab: Look
+    elsewhere: 
+    textElsewhere: 
+  - title: Notifications
+    text: Which messages you get, whether decisions pop up, and hours when it stays
+      quiet.
+    target: Body/RightColumn/List
+    tab: Notifications
+    elsewhere: 
+    textElsewhere: 
+  - title: Performance
+    text: Pictures per second while you use the widget and while you don't. Fewer
+      save power. Your trains work the same.
+    target: Body/RightColumn/List
+    tab: Performance
+    elsewhere: 
+    textElsewhere: 
+  - title: Audio
+    text: How loud everything is, and when it should be silent.
+    target: Body/RightColumn/List
+    tab: Audio
+    elsewhere: 
+    textElsewhere: 
+  - title: Game
+    text: How big numbers are written and how often the game saves. The last line
+      says how long your trains keep working while the game is closed.
+    target: Body/RightColumn/List
+    tab: Game
+    elsewhere: 
+    textElsewhere: 
+  - title: Hotkeys
+    text: Keys that work even while another app is in front, for example to hide
+      the widget.
+    target: Body/RightColumn/List
+    tab: Hotkeys
+    elsewhere: 
+    textElsewhere: 
+  - title: Controls
+    text: Keys for the windows and the horn. Press Change, then the new key.
+    target: Body/RightColumn/List
+    tab: Controls
+    elsewhere: 
+    textElsewhere: 
+  - title: Saves
+    text: Three games side by side. Below them are backups you can go back to.
+    target: Body/RightColumn/List
+    tab: Saves
+    elsewhere: 
+    textElsewhere: 

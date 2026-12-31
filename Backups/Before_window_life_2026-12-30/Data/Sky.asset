@@ -1,0 +1,384 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c03857e0cff6db9449a1ac6baa41cb8b, type: 3}
+  m_Name: Sky
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.SkyDef
+  dayMinutes: 30
+  dawnShare: 14
+  dayShare: 34
+  eveningShare: 28
+  nightShare: 24
+  sunrise: 6
+  sunset: 19.2
+  moonrise: 19.6
+  moonset: 5.4
+  nightsPerMoon: 8
+  keys:
+  - hour: 0
+    top: {r: 0.047058824, g: 0.07058824, b: 0.21176471, a: 1}
+    middle: {r: 0.101960786, g: 0.14901961, b: 0.3372549, a: 1}
+    horizon: {r: 0.2, g: 0.27058825, b: 0.4862745, a: 1}
+    light: {r: 0.62352943, g: 0.7372549, b: 1, a: 1}
+    lightStrength: 0.34
+    shade: {r: 0.22745098, g: 0.2901961, b: 0.5254902, a: 1}
+    haze: {r: 0.16470589, g: 0.22745098, b: 0.4392157, a: 1}
+    hazeAmount: 0.62
+    cloudLight: {r: 0.43529412, g: 0.50980395, b: 0.72156864, a: 1}
+    cloudShade: {r: 0.16862746, g: 0.20784314, b: 0.4, a: 1}
+    glow: {r: 0.6627451, g: 0.76862746, b: 1, a: 1}
+    glowStrength: 0
+    midday: 0.75
+    stars: 1
+    night: 1
+  - hour: 4.2
+    top: {r: 0.0627451, g: 0.09411765, b: 0.2627451, a: 1}
+    middle: {r: 0.13725491, g: 0.1882353, b: 0.41568628, a: 1}
+    horizon: {r: 0.27450982, g: 0.3372549, b: 0.5647059, a: 1}
+    light: {r: 0.62352943, g: 0.7372549, b: 1, a: 1}
+    lightStrength: 0.3
+    shade: {r: 0.24705882, g: 0.30588236, b: 0.54901963, a: 1}
+    haze: {r: 0.21960784, g: 0.28235295, b: 0.5019608, a: 1}
+    hazeAmount: 0.62
+    cloudLight: {r: 0.44705883, g: 0.5176471, b: 0.7294118, a: 1}
+    cloudShade: {r: 0.1882353, g: 0.22745098, b: 0.43137255, a: 1}
+    glow: {r: 0.6627451, g: 0.76862746, b: 1, a: 1}
+    glowStrength: 0
+    midday: 0.7
+    stars: 0.9
+    night: 0.95
+  - hour: 5.3
+    top: {r: 0.16862746, g: 0.21176471, b: 0.4509804, a: 1}
+    middle: {r: 0.41568628, g: 0.3529412, b: 0.5882353, a: 1}
+    horizon: {r: 0.8352941, g: 0.5411765, b: 0.57254905, a: 1}
+    light: {r: 0.8352941, g: 0.6039216, b: 0.65882355, a: 1}
+    lightStrength: 0.16
+    shade: {r: 0.39607844, g: 0.37254903, b: 0.5882353, a: 1}
+    haze: {r: 0.5882353, g: 0.45490196, b: 0.6039216, a: 1}
+    hazeAmount: 0.6
+    cloudLight: {r: 0.8509804, g: 0.6039216, b: 0.65882355, a: 1}
+    cloudShade: {r: 0.36078432, g: 0.30980393, b: 0.5254902, a: 1}
+    glow: {r: 1, g: 0.6117647, b: 0.5019608, a: 1}
+    glowStrength: 0.45
+    midday: 0.4
+    stars: 0.35
+    night: 0.55
+  - hour: 6.3
+    top: {r: 0.39215687, g: 0.47058824, b: 0.69803923, a: 1}
+    middle: {r: 0.85882354, g: 0.6392157, b: 0.62352943, a: 1}
+    horizon: {r: 1, g: 0.8117647, b: 0.54901963, a: 1}
+    light: {r: 1, g: 0.7411765, b: 0.5019608, a: 1}
+    lightStrength: 0.46
+    shade: {r: 0.627451, g: 0.56078434, b: 0.68235296, a: 1}
+    haze: {r: 0.91764706, g: 0.69803923, b: 0.5882353, a: 1}
+    hazeAmount: 0.52
+    cloudLight: {r: 1, g: 0.8784314, b: 0.7372549, a: 1}
+    cloudShade: {r: 0.7254902, g: 0.52156866, b: 0.6117647, a: 1}
+    glow: {r: 1, g: 0.8156863, b: 0.5019608, a: 1}
+    glowStrength: 1
+    midday: 0.35
+    stars: 0
+    night: 0.12
+  - hour: 7.8
+    top: {r: 0.30980393, g: 0.62352943, b: 0.8784314, a: 1}
+    middle: {r: 0.5921569, g: 0.8039216, b: 0.9411765, a: 1}
+    horizon: {r: 0.9529412, g: 0.9372549, b: 0.80784315, a: 1}
+    light: {r: 1, g: 0.9019608, b: 0.7058824, a: 1}
+    lightStrength: 0.5
+    shade: {r: 0.5803922, g: 0.6666667, b: 0.79607844, a: 1}
+    haze: {r: 0.8117647, g: 0.8862745, b: 0.8862745, a: 1}
+    hazeAmount: 0.42
+    cloudLight: {r: 1, g: 0.98039216, b: 0.9411765, a: 1}
+    cloudShade: {r: 0.7019608, g: 0.7764706, b: 0.8862745, a: 1}
+    glow: {r: 1, g: 0.9490196, b: 0.72156864, a: 1}
+    glowStrength: 0.55
+    midday: 0.8
+    stars: 0
+    night: 0
+  - hour: 10
+    top: {r: 0.18431373, g: 0.5411765, b: 0.8784314, a: 1}
+    middle: {r: 0.41568628, g: 0.7372549, b: 0.95686275, a: 1}
+    horizon: {r: 0.7764706, g: 0.92156863, b: 0.9647059, a: 1}
+    light: {r: 1, g: 0.95686275, b: 0.8392157, a: 1}
+    lightStrength: 0.5
+    shade: {r: 0.57254905, g: 0.68235296, b: 0.8235294, a: 1}
+    haze: {r: 0.6901961, g: 0.84705883, b: 0.9411765, a: 1}
+    hazeAmount: 0.36
+    cloudLight: {r: 1, g: 1, b: 1, a: 1}
+    cloudShade: {r: 0.68235296, g: 0.79607844, b: 0.93333334, a: 1}
+    glow: {r: 1, g: 0.9843137, b: 0.8784314, a: 1}
+    glowStrength: 0.26
+    midday: 1
+    stars: 0
+    night: 0
+  - hour: 14.5
+    top: {r: 0.16470589, g: 0.5176471, b: 0.8627451, a: 1}
+    middle: {r: 0.38431373, g: 0.7137255, b: 0.9490196, a: 1}
+    horizon: {r: 0.7607843, g: 0.9098039, b: 0.95686275, a: 1}
+    light: {r: 1, g: 0.9490196, b: 0.8156863, a: 1}
+    lightStrength: 0.5
+    shade: {r: 0.57254905, g: 0.68235296, b: 0.8235294, a: 1}
+    haze: {r: 0.6745098, g: 0.83137256, b: 0.93333334, a: 1}
+    hazeAmount: 0.36
+    cloudLight: {r: 1, g: 1, b: 1, a: 1}
+    cloudShade: {r: 0.68235296, g: 0.79607844, b: 0.93333334, a: 1}
+    glow: {r: 1, g: 0.9843137, b: 0.8784314, a: 1}
+    glowStrength: 0.26
+    midday: 1
+    stars: 0
+    night: 0
+  - hour: 16.6
+    top: {r: 0.3529412, g: 0.627451, b: 0.84705883, a: 1}
+    middle: {r: 0.6627451, g: 0.8117647, b: 0.8784314, a: 1}
+    horizon: {r: 1, g: 0.91764706, b: 0.7058824, a: 1}
+    light: {r: 1, g: 0.87058824, b: 0.59607846, a: 1}
+    lightStrength: 0.54
+    shade: {r: 0.6117647, g: 0.6509804, b: 0.76862746, a: 1}
+    haze: {r: 0.8862745, g: 0.84705883, b: 0.7529412, a: 1}
+    hazeAmount: 0.42
+    cloudLight: {r: 1, g: 0.9647059, b: 0.87058824, a: 1}
+    cloudShade: {r: 0.7607843, g: 0.7372549, b: 0.8156863, a: 1}
+    glow: {r: 1, g: 0.90588236, b: 0.6039216, a: 1}
+    glowStrength: 0.7
+    midday: 0.62
+    stars: 0
+    night: 0
+  - hour: 17.9
+    top: {r: 0.627451, g: 0.5803922, b: 0.7058824, a: 1}
+    middle: {r: 0.9098039, g: 0.7019608, b: 0.5803922, a: 1}
+    horizon: {r: 1, g: 0.8117647, b: 0.50980395, a: 1}
+    light: {r: 1, g: 0.74509805, b: 0.38431373, a: 1}
+    lightStrength: 0.62
+    shade: {r: 0.654902, g: 0.57254905, b: 0.68235296, a: 1}
+    haze: {r: 0.9647059, g: 0.74509805, b: 0.50980395, a: 1}
+    hazeAmount: 0.5
+    cloudLight: {r: 1, g: 0.89411765, b: 0.72156864, a: 1}
+    cloudShade: {r: 0.83137256, g: 0.6117647, b: 0.6431373, a: 1}
+    glow: {r: 1, g: 0.8156863, b: 0.4392157, a: 1}
+    glowStrength: 1.15
+    midday: 0.1
+    stars: 0
+    night: 0.05
+  - hour: 18.8
+    top: {r: 0.49019608, g: 0.41568628, b: 0.63529414, a: 1}
+    middle: {r: 0.87058824, g: 0.53333336, b: 0.5254902, a: 1}
+    horizon: {r: 1, g: 0.67058825, b: 0.38431373, a: 1}
+    light: {r: 1, g: 0.6039216, b: 0.32941177, a: 1}
+    lightStrength: 0.6
+    shade: {r: 0.5529412, g: 0.4627451, b: 0.63529414, a: 1}
+    haze: {r: 0.8784314, g: 0.5568628, b: 0.47058824, a: 1}
+    hazeAmount: 0.54
+    cloudLight: {r: 1, g: 0.78431374, b: 0.59607846, a: 1}
+    cloudShade: {r: 0.65882355, g: 0.41568628, b: 0.5647059, a: 1}
+    glow: {r: 1, g: 0.61960787, b: 0.3137255, a: 1}
+    glowStrength: 1.25
+    midday: 0
+    stars: 0.05
+    night: 0.18
+  - hour: 19.5
+    top: {r: 0.26666668, g: 0.24705882, b: 0.5176471, a: 1}
+    middle: {r: 0.654902, g: 0.37254903, b: 0.57254905, a: 1}
+    horizon: {r: 0.93333334, g: 0.50980395, b: 0.45490196, a: 1}
+    light: {r: 0.9098039, g: 0.4627451, b: 0.5411765, a: 1}
+    lightStrength: 0.26
+    shade: {r: 0.40784314, g: 0.37254903, b: 0.59607846, a: 1}
+    haze: {r: 0.65882355, g: 0.41568628, b: 0.54901963, a: 1}
+    hazeAmount: 0.58
+    cloudLight: {r: 0.8784314, g: 0.5568628, b: 0.6117647, a: 1}
+    cloudShade: {r: 0.3764706, g: 0.28627452, b: 0.49411765, a: 1}
+    glow: {r: 1, g: 0.47843137, b: 0.36078432, a: 1}
+    glowStrength: 0.75
+    midday: 0.15
+    stars: 0.35
+    night: 0.48
+  - hour: 20.5
+    top: {r: 0.09019608, g: 0.1254902, b: 0.32156864, a: 1}
+    middle: {r: 0.22745098, g: 0.22745098, b: 0.47058824, a: 1}
+    horizon: {r: 0.4627451, g: 0.3529412, b: 0.5568628, a: 1}
+    light: {r: 0.62352943, g: 0.6901961, b: 0.93333334, a: 1}
+    lightStrength: 0.24
+    shade: {r: 0.27450982, g: 0.3137255, b: 0.5568628, a: 1}
+    haze: {r: 0.3137255, g: 0.3137255, b: 0.5411765, a: 1}
+    hazeAmount: 0.6
+    cloudLight: {r: 0.4862745, g: 0.4862745, b: 0.7058824, a: 1}
+    cloudShade: {r: 0.2, g: 0.22352941, b: 0.43137255, a: 1}
+    glow: {r: 0.78431374, g: 0.5411765, b: 0.72156864, a: 1}
+    glowStrength: 0.12
+    midday: 0.55
+    stars: 0.8
+    night: 0.85
+  - hour: 22
+    top: {r: 0.047058824, g: 0.07058824, b: 0.21176471, a: 1}
+    middle: {r: 0.101960786, g: 0.14901961, b: 0.3372549, a: 1}
+    horizon: {r: 0.2, g: 0.27058825, b: 0.4862745, a: 1}
+    light: {r: 0.62352943, g: 0.7372549, b: 1, a: 1}
+    lightStrength: 0.34
+    shade: {r: 0.22745098, g: 0.2901961, b: 0.5254902, a: 1}
+    haze: {r: 0.16470589, g: 0.22745098, b: 0.4392157, a: 1}
+    hazeAmount: 0.62
+    cloudLight: {r: 0.43529412, g: 0.50980395, b: 0.72156864, a: 1}
+    cloudShade: {r: 0.16862746, g: 0.20784314, b: 0.4, a: 1}
+    glow: {r: 0.6627451, g: 0.76862746, b: 1, a: 1}
+    glowStrength: 0
+    midday: 0.75
+    stars: 1
+    night: 1
+  sunRays: 1
+  sunBelowTop: 22
+  windowGlow: 1
+  windowGlass:
+  - picture: {fileID: 2800000, guid: 8da4ae6aed9fbc64a9169cfb3629a95b, type: 3}
+    glass: {r: 0.76862746, g: 0.9098039, b: 0.972549, a: 1}
+  cloudShadows: 0.85
+  castShadows: 1
+  greenAtNoon: 1
+  lamp: {x: 5, y: 0.54}
+  moreClouds: 1
+  weatherMinutes: 9
+  changeSeconds: 70
+  weathers:
+  - kind: 0
+    mix:
+      rain: 0
+      snow: 0
+      wind: 0.1
+      fog: 0
+      cover: 0
+      leaves: 0
+    lightning: 0
+    temperate: 34
+    cold: 26
+    hot: 60
+    mountain: 26
+    coastal: 32
+  - kind: 1
+    mix:
+      rain: 0
+      snow: 0
+      wind: 0.18
+      fog: 0
+      cover: 0.22
+      leaves: 0
+    lightning: 0
+    temperate: 22
+    cold: 16
+    hot: 16
+    mountain: 20
+    coastal: 22
+  - kind: 2
+    mix:
+      rain: 0
+      snow: 0
+      wind: 0.22
+      fog: 0
+      cover: 0.72
+      leaves: 0
+    lightning: 0
+    temperate: 10
+    cold: 14
+    hot: 4
+    mountain: 14
+    coastal: 10
+  - kind: 3
+    mix:
+      rain: 0
+      snow: 0
+      wind: 0.9
+      fog: 0
+      cover: 0.24
+      leaves: 0.85
+    lightning: 0
+    temperate: 10
+    cold: 8
+    hot: 8
+    mountain: 12
+    coastal: 14
+  - kind: 4
+    mix:
+      rain: 0.43
+      snow: 0
+      wind: 0.32
+      fog: 0.14
+      cover: 0.8
+      leaves: 0
+    lightning: 0
+    temperate: 12
+    cold: 5
+    hot: 3
+    mountain: 9
+    coastal: 14
+  - kind: 5
+    mix:
+      rain: 0.9
+      snow: 0
+      wind: 0.8
+      fog: 0.18
+      cover: 1
+      leaves: 0.3
+    lightning: 1
+    temperate: 4
+    cold: 1
+    hot: 3
+    mountain: 5
+    coastal: 5
+  - kind: 6
+    mix:
+      rain: 0
+      snow: 0.75
+      wind: 0.18
+      fog: 0
+      cover: 0.55
+      leaves: 0
+    lightning: 0
+    temperate: 6
+    cold: 30
+    hot: 0
+    mountain: 12
+    coastal: 2
+  - kind: 7
+    mix:
+      rain: 0
+      snow: 0
+      wind: 0.06
+      fog: 0.85
+      cover: 0.35
+      leaves: 0
+    lightning: 0
+    temperate: 5
+    cold: 5
+    hot: 1
+    mountain: 9
+    coastal: 8
+  snowByMonth:
+  - 2.5
+  - 2.2
+  - 1
+  - 0.4
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0.4
+  - 1
+  - 2.5
+  wetSeconds: 40
+  drySeconds: 240
+  whiteSeconds: 170
+  meltSeconds: 330
+  rainbowSeconds: 150
+  lightningEvery: {x: 7, y: 20}
+  litShader: {fileID: 4800000, guid: a7bf34f0565b15740a98edbd3e1c50ee, type: 3}
+  skyShader: {fileID: 4800000, guid: 6e91ea695e4d4a643b661764c096c4bf, type: 3}
+  shadowShader: {fileID: 4800000, guid: 6eb3432aaf270e8419bd74ace5646087, type: 3}
+  lightMapShader: {fileID: 4800000, guid: ec993042d2e8e244c9695686a58f14b6, type: 3}
+  glowShader: {fileID: 4800000, guid: 81eb0ce5455b5e249a34ba1acfbe39ac, type: 3}
+  glowMapShader: {fileID: 4800000, guid: c1e2bdeeadbc5874ba128f35e803460b, type: 3}

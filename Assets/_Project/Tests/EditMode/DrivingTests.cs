@@ -388,6 +388,26 @@ namespace TrainIdle.Tests
                 Assert.AreEqual(1d, Money(24d, lever) / Money(0.1d, lever), 0.03d, $"lever {lever}");
         }
 
+        // ------------------------------------------------------------------ The speed on the console
+
+        [Test]
+        public void Console_HasTheSpeed_ClearOfTheResetButtons()
+        {
+            GameObject console = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/UI/Widget/PF_ControlPanel.prefab");
+            RectTransform screen = console.transform.Find("SpeedDisplay") as RectTransform;
+            Assert.IsNotNull(screen);
+            Assert.IsNotNull(screen.GetComponent<UnityEngine.UI.Image>().sprite);
+            UnityEditor.SerializedObject view = new UnityEditor.SerializedObject(console.GetComponent<ControlPanelView>());
+            Assert.IsNotNull(view.FindProperty("speedText").objectReferenceValue);
+            Assert.IsNotNull(view.FindProperty("speedTip").objectReferenceValue);
+            foreach (string name in new[] { "BrakeReset", "SpeedReset" })
+            {
+                RectTransform reset = (RectTransform)console.transform.Find(name);
+                Assert.GreaterOrEqual(reset.anchoredPosition.y - reset.sizeDelta.y, screen.anchoredPosition.y, name);
+            }
+            Assert.LessOrEqual(screen.sizeDelta.y - screen.anchoredPosition.y, ((RectTransform)console.transform).sizeDelta.y, "inside the console");
+        }
+
         // ------------------------------------------------------------------ The handle
 
         [Test]

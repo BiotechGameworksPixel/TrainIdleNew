@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950a2945f35fd4c4b9ba16d8e2d52e20, type: 3}
+  m_Name: Tour_Fleet
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
+  steps:
+  - title: All lines
+    text: How many lines you have and can have, how many need you, and what they
+      earn together.
+    target: Body/LeftColumn/Header + Body/LeftColumn/Info
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: One line
+    text: What the train is doing, what it earns per minute and how much of its time
+      it rests. Busy towns pay less because many of your trains stop there.
+    target: '@line | @other | @needs'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: Upgrades
+    text: Opens this train's window with its levels, wagons and condition.
+    target: '@line/ButtonA | @other/ButtonA | @needs/ButtonA'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: Needs
+    text: Something about this line could be better. The text says what, and this
+      button helps with it.
+    target: '@needs/ButtonB'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: When a line has a problem, it says Needs and gets a button that
+      helps, for example with its route or its hold.
+  - title: Show
+    text: Puts that train on the strip.
+    target: '@other/ButtonB'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: Other lines without a problem have a Show button. It puts that
+      train on the strip.
+  - title: New line
+    text: Goes to the locomotives in the Shop. Every new one starts a line of its
+      own, as long as you may have more.
+    target: Body/LeftColumn/Footer
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: Your Manager
+    text: Your title and level, your train lines and your research slots.
+    target: Body/RightColumn/Header + Body/RightColumn/Info
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: XP
+    text: Trips, deliveries, contracts, research, new trains and growing towns all
+      give XP.
+    target: Body/RightColumn/Bar
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: Next levels
+    text: What the next level brings, and the XP it takes.
+    target: '@level'
+    tab: 
+    elsewhere: Body/RightColumn/List
+    textElsewhere: 
+  - title: Where XP came from
+    text: All your XP so far, by what gave it.
+    target: '@xp'
+    tab: 
+    elsewhere: Body/RightColumn/List
+    textElsewhere: Once you have some XP, the last line here says where it came from.

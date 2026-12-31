@@ -307,5 +307,45 @@ namespace TrainIdle.Tests.EditMode
             loco.SetCustomVibration(true);
             Assert.AreSame(loco.Vibration, loco.VibrationOrDefault(shared));
         }
+
+        [Test]
+        public void SmokeStartsOnTopOfTheDrawnChimney()
+        {
+            foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:LocomotiveDef"))
+            {
+                LocomotiveDef loco = UnityEditor.AssetDatabase.LoadAssetAtPath<LocomotiveDef>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
+                Assert.IsTrue(loco.HasSmokePoint, loco.name + " has no Smoke Point (Tech Tree Designer > Look > Pick)");
+                Sprite s = loco.SideViewSprite;
+                Texture2D file = new Texture2D(2, 2);
+                made.Add(file);
+                file.LoadImage(System.IO.File.ReadAllBytes(UnityEditor.AssetDatabase.GetAssetPath(s)));
+                int x = Mathf.FloorToInt(s.rect.x + loco.SmokePointPx.x), y = Mathf.FloorToInt(s.rect.y + loco.SmokePointPx.y);
+                Assert.Greater(file.GetPixel(x, y - 1).a, 0.5f, loco.name + ": nothing is drawn under its smoke point");
+                for (int up = y + 1; up < s.rect.yMax; up++)
+                    Assert.Less(file.GetPixel(x, up).a, 0.5f, loco.name + ": its smoke starts inside the picture, not on top");
+            }
+        }
+
+        [Test]
+        public void OnlyTheWindowsOfALocomotiveLightUpAtNight()
+        {
+            // The night light takes clear blue for window glass (TI_IsGlass in TrainIdleSky.cginc): paint must not be that blue.
+            foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:LocomotiveDef"))
+            {
+                LocomotiveDef loco = UnityEditor.AssetDatabase.LoadAssetAtPath<LocomotiveDef>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
+                Sprite s = loco.SideViewSprite;
+                Texture2D file = new Texture2D(2, 2);
+                made.Add(file);
+                file.LoadImage(System.IO.File.ReadAllBytes(UnityEditor.AssetDatabase.GetAssetPath(s)));
+                int solid = 0, glass = 0;
+                foreach (Color c in file.GetPixels((int)s.rect.x, (int)s.rect.y, (int)s.rect.width, (int)s.rect.height))
+                {
+                    if (c.a < 0.5f) continue;
+                    solid++;
+                    if (c.b - c.r > 0.225f) glass++;
+                }
+                Assert.Less(glass, solid * 0.2f, loco.name + ": its paint is so blue that it glows like a window at night");
+            }
+        }
     }
 }

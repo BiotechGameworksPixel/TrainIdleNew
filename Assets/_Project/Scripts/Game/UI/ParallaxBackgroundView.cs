@@ -472,6 +472,9 @@ namespace TrainIdle.Game.UI
                 if (rt.localScale != scale) rt.localScale = scale;
                 Color c = p.ColorFor(lv.Layer.tint);
                 if (img.color != c) img.color = c;
+                // The number belongs to the house, not to the pooled image, so its light stays when houses before it leave.
+                if (lit && lv.Kind == ParallaxLightKind.Thing && img.TryGetComponent(out PixelEdges edges))
+                    edges.SetLife(BuildingGenerator.Mix(p.CopyId), PixelEdges.Life.Building);
             }
         }
 

@@ -13,7 +13,7 @@ namespace TrainIdle.Data
     {
         /// <summary>Units per art pixel of the UI kit. Everything on the page is a whole number of art pixels.</summary>
         public float ArtPixel { get; private set; }
-        /// <summary>The kit's TechPlate, widened in its plain middle (126 × 46 art pixels) so the longest model names fit.</summary>
+        /// <summary>104 × 36 art pixels: the picture and beside it two lines for the name (the longest word fits) and one for the status.</summary>
         public float CellWidth { get; private set; }
         public float CellHeight { get; private set; }
         public float GapX { get; private set; }
@@ -33,20 +33,20 @@ namespace TrainIdle.Data
         public void SetArtPixel(float units)
         {
             ArtPixel = Mathf.Max(0.5f, units);
-            CellWidth = 126f * ArtPixel;
-            CellHeight = 46f * ArtPixel;
+            CellWidth = 104f * ArtPixel;
+            CellHeight = 36f * ArtPixel;
             GapX = 8f * ArtPixel;
             GapY = 18f * ArtPixel; // room for three lines under each other, see TechTreeLinks
             LabelWidth = LabelPixels(ArtPixel) * ArtPixel;
             HeaderHeight = 24f * ArtPixel;
-            EraHeaderHeight = 55f * ArtPixel;
+            EraHeaderHeight = CellHeight + 9f * ArtPixel;
             EraNameHeight = 22f * ArtPixel;
             Padding = 8f * ArtPixel;
             PlateHeight = 14f * ArtPixel;
         }
 
-        /// <summary>Room for the tier names left of the grid: about 90 units whatever the pixel size, it's text.</summary>
-        public static int LabelPixels(float units) => Mathf.CeilToInt(90f / Mathf.Max(0.5f, units));
+        /// <summary>Room for the tier names left of the grid: about 116 units ("Electric" fits) whatever the pixel size, it's text.</summary>
+        public static int LabelPixels(float units) => Mathf.CeilToInt(116f / Mathf.Max(0.5f, units));
 
         public float Width { get; private set; }
         public float Height { get; private set; }

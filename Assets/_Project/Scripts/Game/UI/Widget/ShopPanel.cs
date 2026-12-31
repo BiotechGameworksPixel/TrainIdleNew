@@ -32,6 +32,8 @@ namespace TrainIdle.Game.UI
         private readonly List<ShopCard> pool = new List<ShopCard>();
         private ShopTab tab = ShopTab.Locomotives;
         private int usedCards;
+        private GridLayoutGroup grid;
+        private float fullCard, artStep, cardHeight;
 
         public ShopTab Tab => tab;
         public bool HasTabs => cardPrefab != null && cardsContent != null && tabButtons.Length >= TabNames.Length;
@@ -55,8 +57,9 @@ namespace TrainIdle.Game.UI
                 cardScroll.StopMovement();
                 cardScroll.verticalNormalizedPosition = 1f;
             }
+            if (tab != which) cardHeight = 0f;
             tab = which;
-            if (IsOpen) RefreshNow();
+            if (IsOpen) { RefreshNow(); FitNow(); }
         }
 
         public static ShopTab TabFor(GameDefinition item) =>
@@ -90,9 +93,28 @@ namespace TrainIdle.Game.UI
             for (int i = usedCards; i < pool.Count; i++)
                 if (pool[i].gameObject.activeSelf) pool[i].gameObject.SetActive(false);
 
+            FitCards();
+
             left.BeginRows(); // no rows here: only the column's hint
             left.EndRows(usedCards > 0 ? null : "Nothing here yet. Research new models in the tech tree.");
             left.HideFootersFrom(0);
+        }
+
+        protected override void OnOpened() => cardHeight = 0f;
+
+        /// <summary>All cards of a tab are as high as the one with the longest note needs. They only grow while the tab is open.</summary>
+        private void FitCards()
+        {
+            if (usedCards == 0 || (grid == null && !cardsContent.TryGetComponent(out grid))) return;
+            if (fullCard <= 0f)
+            {
+                fullCard = grid.cellSize.y; // the prefab's
+                artStep = WidgetLayoutController.Current != null ? WidgetLayoutController.Current.ArtPixel : 2.5f;
+            }
+            float spare = fullCard;
+            for (int i = 0; i < usedCards; i++) spare = Mathf.Min(spare, pool[i].SpareHeight);
+            cardHeight = Mathf.Max(cardHeight, fullCard - Mathf.Floor(spare / artStep) * artStep);
+            if (!Mathf.Approximately(grid.cellSize.y, cardHeight)) grid.cellSize = new Vector2(grid.cellSize.x, cardHeight);
         }
 
         private ShopCard NextCard()
@@ -161,7 +183,7 @@ namespace TrainIdle.Game.UI
                         if (unresearched) { Hud?.OpenResearchFor(wagon); return; }
                         Toast(ctx.Fleet.TryBuyWagon(train.id, wagon, out string r) ? $"Attached {wagon.DisplayName} to {train.name}." : r);
                         RefreshNow();
-                    }, canBuy || unresearched, unresearched ? UiButtonStyle.Accent : UiButtonStyle.Main)
+                    }, canBuy || unresearched, unresearched ? UiButtonStyle.Accent : UiButtonStyle.Buy)
                     .SetOther(null)
                     .SetDimmed(unresearched || block != null);
             }
@@ -225,7 +247,7 @@ namespace TrainIdle.Game.UI
                         Toast(r);
                         if (ok) Hud?.OpenRoutePlanner(); // give the new line a route next
                         else RefreshNow();
-                    }, (block == null && affordable) || unresearched, unresearched ? UiButtonStyle.Accent : UiButtonStyle.Main)
+                    }, (block == null && affordable) || unresearched, unresearched ? UiButtonStyle.Accent : UiButtonStyle.Buy)
                     .SetOther(unresearched || pullsThis ? null : IsAsking(swapKey) ? "Sure?" : "Swap", () =>
                     {
                         if (!Sure(swapKey)) return;

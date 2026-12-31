@@ -43,12 +43,12 @@ namespace TrainIdle.Data
         public UiStates closeButton;
         [Tooltip("The i beside the close button: starts the window's tour. 14 x 14 art pixels.")]
         public UiStates infoButton;
-        [Tooltip("Copper plate with screws: money on the map, lane titles, messages, tooltips.")]
+        [Tooltip("Copper plate with screws: money on the map, lane titles, messages.")]
         public Sprite namePlate;
+        [Tooltip("Behind the tooltips and the steps of a tour. Stretched by its borders.")]
+        public Sprite tooltipPlate;
 
-        [Header("Tour (the plate the i opens)")]
-        [Tooltip("Stretched by its borders.")]
-        public Sprite tourPlate;
+        [Header("Tour (what the i opens, on the tooltip plate)")]
         [Tooltip("Goes around what a step is about. See-through inside, stretched by its borders.")]
         public Sprite tourFrame;
         [Tooltip("From the plate to the frame, drawn pointing up.")]
@@ -56,7 +56,9 @@ namespace TrainIdle.Data
         public UiStates tourClose;
 
         [Header("Buttons")]
-        [Tooltip("Buy, upgrade, claim, apply.")]
+        [Tooltip("The yellow one: everything that costs money, such as wagons, locomotives, upgrades and research.")]
+        public UiStates buttonBuy;
+        [Tooltip("Claim, switched on, next.")]
         public UiStates buttonGo;
         [Tooltip("Everyday buttons.")]
         public UiStates buttonNeutral;
@@ -87,6 +89,8 @@ namespace TrainIdle.Data
         public UiStates hornButton;
         [Tooltip("The same while blowing it does something: the train is loading or about to arrive.")]
         public UiStates hornReady;
+        [Tooltip("Small dark screen at the bottom of the console with the train's speed, 36 x 8 art pixels: the dial on the left, room for the number on the right.")]
+        public Sprite speedDisplay;
 
         [Header("Bars")]
         public Sprite barEmpty;
@@ -129,6 +133,10 @@ namespace TrainIdle.Data
         public Sprite signCorner;
         [Tooltip("On the same button in corner mode: back to the whole widget.")]
         public Sprite signFull;
+        [Tooltip("On the button that turns a list's order around: smallest, or A, first.")]
+        public Sprite signUp;
+        [Tooltip("On the same button: biggest, or Z, first.")]
+        public Sprite signDown;
 
         [Header("Console (bottom right) and left post")]
         [Tooltip("Column behind the rail buttons. The left rail uses it mirrored.")]
@@ -199,6 +207,8 @@ namespace TrainIdle.Data
         public Color textEdge = new Color32(0x24, 0x18, 0x26, 0xFF);
         [Tooltip("On a button that can't be pressed.")]
         public Color textOff = new Color32(0x5F, 0x4A, 0x48, 0xFF);
+        [Tooltip("On the yellow buy buttons.")]
+        public Color textOnBuy = new Color32(0x2E, 0x1E, 0x29, 0xFF);
         [Tooltip("On the copper name plate.")]
         public Color textOnPlate = new Color32(0x2A, 0x12, 0x18, 0xFF);
     }

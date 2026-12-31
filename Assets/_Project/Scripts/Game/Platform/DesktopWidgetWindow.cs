@@ -44,6 +44,8 @@ namespace TrainIdle.Game
         [SerializeField] private float activeGraceSeconds = 3f;
 
         private const int MenuToggleVisible = 1, MenuLock = 2, MenuTopmost = 3, MenuWidgetMode = 4, MenuSettings = 5, MenuCorner = 6, MenuQuit = 9;
+        /// <summary>The window appears after this many frames drawn in its right place and size, or at the latest after the second number.</summary>
+        private const int SettledFrames = 3, LongestRevealFrames = 120;
         private const int VK_CONTROL = 0x11, VK_MENU = 0x12, VK_SHIFT = 0x10, VK_LBUTTON = 0x01;
 
         private IWidgetWindowAdapter adapter;
@@ -61,7 +63,8 @@ namespace TrainIdle.Game
         private Vector2 lastPointer = new Vector2(-1f, -1f);
         private float lastActivityTime;
         private float monitorPollTimer;
-        private RectInt placedWorkArea;
+        private float boundsCheckTimer;
+        private RectInt placedArea;
         private List<WidgetMonitor> monitors = new List<WidgetMonitor>();
         private int lastUrgent;
         private float lastNotificationTime = -999f;
@@ -73,6 +76,9 @@ namespace TrainIdle.Game
         private bool leftWasDown;
         private Action<Hotkey> hotkeyCapture;
         private bool captureWaitRelease;
+        private bool windowRevealed;
+        private int settledFrames;
+        private int framesUntilReveal = LongestRevealFrames;
 
         /// <summary>Raised when hidden / locked / mode / topmost change (HUD buttons and Settings refresh).</summary>
         public event Action StateChanged;
@@ -218,7 +224,10 @@ namespace TrainIdle.Game
                     monitorPollTimer = 2f;
                     PlaceOnMonitor(s, false);
                 }
+                KeepPlacedBounds();
             }
+
+            RevealWhenDrawn();
 
             // Restored from the taskbar (minimize without tray): count as shown again.
             if (nativeReady && hidden && adapter.IsVisible && !adapter.IsMinimized && Time.frameCount % 15 == 0 && !(trayReady && s.minimizeToTray))
@@ -238,6 +247,29 @@ namespace TrainIdle.Game
 
             bool autostart = Array.IndexOf(Environment.GetCommandLineArgs(), "--autostart") >= 0;
             if (autostart && s.startHiddenOnLogin) SetHidden(true);
+        }
+
+        /// <summary>
+        /// The window stays invisible while the game loads (<see cref="Win32StartupCloak"/>). It appears here, once it stands
+        /// where it belongs and the game has drawn a few frames at that size.
+        /// </summary>
+        private void RevealWhenDrawn()
+        {
+            if (windowRevealed) return;
+            settledFrames = IsPlacedAndSized() ? settledFrames + 1 : 0;
+            if (settledFrames <= SettledFrames && --framesUntilReveal > 0) return;
+            windowRevealed = true;
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            Win32StartupCloak.Reveal();
+#endif
+        }
+
+        private bool IsPlacedAndSized()
+        {
+            if (!nativeReady) return false;
+            if (!isOverlayActive || hidden) return true;
+            return adapter.TryGetBounds(out RectInt now) && now.Equals(placedArea) &&
+                   Screen.width == placedArea.width && Screen.height == placedArea.height;
         }
 
         private bool WantsOverlay(WidgetSettings s) => startAsDesktopOverlayInBuild && s.displayMode == WidgetDisplayMode.DesktopWidget;
@@ -265,16 +297,30 @@ namespace TrainIdle.Game
             RefreshCameraAndBackdrop();
         }
 
-        /// <summary>Puts the widget on the chosen monitor's work area (above the taskbar); follows resolution / taskbar changes.</summary>
+        /// <summary>Puts the widget on the chosen monitor's work area (above the taskbar, or just off the edge where it hides); follows resolution / taskbar changes.</summary>
         private void PlaceOnMonitor(WidgetSettings s, bool force)
         {
             if (!nativeReady || !isOverlayActive) return;
             monitors = adapter.GetMonitors();
             if (monitors.Count == 0) return;
             WidgetMonitor m = SelectedMonitor(s);
-            if (!force && m.WorkArea.Equals(placedWorkArea)) return;
-            placedWorkArea = m.WorkArea;
-            adapter.SetBounds(m.WorkArea);
+            RectInt area = WidgetLayoutMath.LeaveAutoHideLine(m.WorkArea, m.Bounds, adapter.GetAutoHideEdges(m));
+            if (!force && area.Equals(placedArea)) return;
+            placedArea = area;
+            adapter.SetBounds(area);
+        }
+
+        /// <summary>
+        /// Unity sometimes resizes the window by itself shortly after it was placed (it adds the frame a normal window has),
+        /// so it hangs over the edges of the screen and covers an auto-hiding taskbar's line. Puts it back.
+        /// </summary>
+        private void KeepPlacedBounds()
+        {
+            boundsCheckTimer -= Time.unscaledDeltaTime;
+            if (boundsCheckTimer > 0f) return;
+            boundsCheckTimer = 0.5f;
+            if (hidden || placedArea.width <= 0 || !adapter.TryGetBounds(out RectInt now) || now.Equals(placedArea)) return;
+            adapter.SetBounds(placedArea);
         }
 
         /// <summary>The monitor named in the settings, or the main one.</summary>

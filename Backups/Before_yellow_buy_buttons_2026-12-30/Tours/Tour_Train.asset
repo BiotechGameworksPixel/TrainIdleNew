@@ -1,0 +1,110 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950a2945f35fd4c4b9ba16d8e2d52e20, type: 3}
+  m_Name: Tour_Train
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
+  steps:
+  - title: Locomotive
+    text: Its level and the highest one this model can reach. A level makes the train
+      faster. The text says what the next one brings.
+    target: '@loco'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: Up
+    text: Buys the next level. Higher levels also take materials from your storage.
+    target: '@loco/ButtonA'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: Tech
+    text: Shows this model in the tech tree. Upgrades from there count for every
+      copy you own.
+    target: '@loco/ButtonB'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: Wagons
+    text: Wagons have levels too. Most get more seats or room for cargo, special
+      ones a stronger effect.
+    target: '@wagon'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: Wagons you buy show up here. They have levels too.
+  - title: Open Tech Tree
+    text: New models and upgrades are researched there.
+    target: Body/LeftColumn/Footer
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: The train's numbers
+    text: What it is doing, its speed, seats, comfort and cargo, the slots in use,
+      what it earns per minute, and how long one round takes.
+    target: Body/RightColumn/Header + Body/RightColumn/Info
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: Condition
+    text: Driving wears the train, and a worn train is slower. It never gets worse
+      than the mark on the bar.
+    target: Body/RightColumn/Bar
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: Stops at stations
+    text: At each stop people get on and off and freight is moved. Blow the horn
+      on the console to make everybody hurry.
+    target: '@stops'
+    tab: 
+    elsewhere: Body/RightColumn/List
+    textElsewhere: At each stop people get on and off and freight is moved. The horn
+      on the console makes that faster.
+  - title: Rest
+    text: At the end of its line a worn train rests until it is fresh. That is free.
+      The horn cuts a rest short once, and Finish ends it for money.
+    target: '@rest'
+    tab: 
+    elsewhere: Body/RightColumn/List
+    textElsewhere: 
+  - title: Check-Up
+    text: For a while the train drives faster and wears less.
+    target: '@checkup'
+    tab: 
+    elsewhere: Body/RightColumn/List
+    textElsewhere: 
+  - title: Auto-Repair
+    text: Makes every rest shorter for a small fee. Your Manager unlocks it.
+    target: '@autorepair'
+    tab: 
+    elsewhere: Body/RightColumn/List
+    textElsewhere: 
+  - title: Sell a wagon
+    text: Takes the wagon off and gives part of its price back. It asks once more
+      before it sells.
+    target: '@sell/ButtonA'
+    tab: 
+    elsewhere: Body/RightColumn/List
+    textElsewhere: Each wagon of the train gets a Sell button here. It gives part
+      of the price back.
+  - title: Retire line
+    text: Sells the whole train and frees its line for another one. You can't undo
+      it.
+    target: '@retire'
+    tab: 
+    elsewhere: Body/RightColumn/List
+    textElsewhere: 
+  - title: Open Shop
+    text: To buy wagons for this train. It is orange while a slot is free.
+    target: Body/RightColumn/Footer
+    tab: 
+    elsewhere: 
+    textElsewhere: 

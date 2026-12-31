@@ -34,6 +34,13 @@ MonoBehaviour:
     tab: Locomotives
     elsewhere: 
     textElsewhere: 
+  - title: Zoom
+    text: Closer and further away. The mouse wheel does the same. Far away the boxes
+      show only a picture. Hold the mouse on one to read its name.
+    target: Body/TreeGrid/ZoomInButton + Body/TreeGrid/ZoomOutButton
+    tab: Locomotives
+    elsewhere: 
+    textElsewhere: 
   - title: A box
     text: One model, with what it costs and how long it takes. Green is researched.
       Click a box to see more.

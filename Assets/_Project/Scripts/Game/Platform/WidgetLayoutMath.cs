@@ -99,6 +99,24 @@ namespace TrainIdle.Game
             return (left ? 0f : canvasWidth - w, w);
         }
 
+        /// <summary>How much of an automatically hidden taskbar Windows leaves on screen (pixels): the line the mouse has to touch.</summary>
+        public const int AutoHideLine = 2;
+
+        /// <summary>
+        /// The widget's window (<paramref name="area"/>, desktop pixels with y going down) without the line where a taskbar
+        /// hides. A window over that line takes the mouse before the taskbar does, and one that covers the whole monitor
+        /// counts as a fullscreen app, for which Windows keeps the taskbar away. Edges the area doesn't reach stay as they are.
+        /// </summary>
+        public static RectInt LeaveAutoHideLine(RectInt area, RectInt monitor, ScreenEdges hiding)
+        {
+            int left = area.xMin, top = area.yMin, right = area.xMax, bottom = area.yMax;
+            if ((hiding & ScreenEdges.Left) != 0) left = Mathf.Max(left, monitor.xMin + AutoHideLine);
+            if ((hiding & ScreenEdges.Top) != 0) top = Mathf.Max(top, monitor.yMin + AutoHideLine);
+            if ((hiding & ScreenEdges.Right) != 0) right = Mathf.Min(right, monitor.xMax - AutoHideLine);
+            if ((hiding & ScreenEdges.Bottom) != 0) bottom = Mathf.Min(bottom, monitor.yMax - AutoHideLine);
+            return new RectInt(left, top, right - left, bottom - top);
+        }
+
         /// <summary>Lift in canvas units, limited so the strip and the tallest pop-up still fit above it.</summary>
         public static float ClampLift(float canvasHeight, int liftPixels, float requiredHeight = RequiredHeight) =>
             Mathf.Clamp(liftPixels, 0f, Mathf.Max(0f, canvasHeight - requiredHeight));

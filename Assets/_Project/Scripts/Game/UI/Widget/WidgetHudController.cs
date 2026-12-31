@@ -412,14 +412,15 @@ namespace TrainIdle.Game.UI
 
             if (!next.IsOpen)
             {
+                next.Open(); // first: it takes the height its content needs
                 PlaceOnOpen(next, s);
-                next.Open();
                 if (cornerMode) KeepOnScreen(next, false); // the frame is far smaller than a window
                 KeepOffControls(next.Rect);
             }
             else if (tour != null && tour.Panel == next) tour.End(true); // someone sent the player here to see something
             BringToFront(next);
             KeepOnScreen(next, false);
+            next.RestHere();
             RefreshRailStates();
             PlaceToast();
         }
@@ -510,6 +511,16 @@ namespace TrainIdle.Game.UI
             }
         }
 
+        /// <summary>An open window got higher or lower (its lists changed).</summary>
+        public void PanelResized(WidgetPanel panel)
+        {
+            if (!panel.IsOpen || !openPanels.Contains(panel)) return;
+            KeepOnScreen(panel, false);
+            if (panel == TopPanel) PlaceToast();
+        }
+
+        public bool IsDraggingPanel(WidgetPanel panel) => dragging == panel;
+
         // ---- Dragging (PanelDragHandle on each panel's header)
 
         public void BeginPanelDrag(WidgetPanel panel, PointerEventData e)
@@ -543,6 +554,7 @@ namespace TrainIdle.Game.UI
             dragging = null;
             DesktopWidgetWindow w = DesktopWidgetWindow.Instance;
             if (w != null) w.PointerCaptured = false;
+            if (panel != null) panel.RestHere();
             if (panel == null || cornerMode || !WidgetSettingsStore.Current.rememberPanelPositions) return;
             Vector2 a = panel.Rect.anchoredPosition;
             string key = panel.LayoutKey;
@@ -558,6 +570,7 @@ namespace TrainIdle.Game.UI
                 if (p == null) continue;
                 p.Rect.anchoredPosition = DefaultPosition(p);
                 if (p.IsOpen) KeepOnScreen(p, false);
+                p.RestHere();
             }
             PlaceToast();
         }

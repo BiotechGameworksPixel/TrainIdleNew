@@ -65,31 +65,35 @@ namespace TrainIdle.EditorTools
             public bool RightSide;
             public ColumnSpec Left;
             public ColumnSpec Right;
-            /// <summary>Window size in art pixels; zero = <see cref="PanelSize"/>. Even widths keep the columns on whole pixels.</summary>
+            /// <summary>Window size in art pixels; zero = <see cref="PanelSize"/>. Even widths keep the columns on whole pixels. The height follows the content in the game.</summary>
             public Vector2 Size;
             /// <summary>Only the left column, over the whole width.</summary>
             public bool OneColumn;
             /// <summary>Width of the left column in art pixels (0 = equal columns).</summary>
             public float LeftWidth;
+            /// <summary>The right column stands under the left one: a narrow, high window.</summary>
+            public bool Stacked;
+            /// <summary>Most height the right column's list asks for in art pixels (0 = all of it): the left one sets the window's height.</summary>
+            public float RightListMost;
         }
 
         private static readonly PanelSpec[] Panels =
         {
             new PanelSpec { Name = "Profile", Component = typeof(ProfilePanel), Icon = t => t.iconProfile, RightSide = false,
-                Left = new ColumnSpec(BarKind.None, 0), Right = new ColumnSpec(BarKind.Progress, 0), Size = new Vector2(400f, 208f), LeftWidth = 212f },
+                Left = new ColumnSpec(BarKind.None, 0), Right = new ColumnSpec(BarKind.Progress, 0), Size = new Vector2(238f, 208f), Stacked = true, RightListMost = 56f },
             new PanelSpec { Name = "Shop", Component = typeof(ShopPanel), Icon = t => t.iconShop, RightSide = false,
                 Left = new ColumnSpec(BarKind.None, 0), OneColumn = true, Size = ShopPanelSize },
             new PanelSpec { Name = "Quests", Component = typeof(QuestsPanel), Icon = t => t.iconQuests, RightSide = false,
-                Left = new ColumnSpec(BarKind.None, 1), Right = new ColumnSpec(BarKind.Progress, 2), Size = new Vector2(430f, 208f), LeftWidth = 256f },
+                Left = new ColumnSpec(BarKind.None, 1), Right = new ColumnSpec(BarKind.Progress, 2), Size = new Vector2(282f, 208f), Stacked = true },
             new PanelSpec { Name = "Settings", Component = typeof(SettingsPanel), Icon = t => t.iconSettings, RightSide = false,
                 Left = new ColumnSpec(BarKind.None, 0), Right = new ColumnSpec(BarKind.None, 0),
-                Size = new Vector2(430f, 224f), LeftWidth = 127f },
+                Size = new Vector2(384f, 244f), LeftWidth = 109f, RightListMost = 198f },
             new PanelSpec { Name = "Inventory", Component = typeof(InventoryPanel), Icon = t => t.iconInventory, RightSide = true,
                 Left = new ColumnSpec(BarKind.Cargo, 2), Right = new ColumnSpec(BarKind.None, 1), Size = InventoryPanelSize },
             new PanelSpec { Name = "Train", Component = typeof(TrainPanel), Icon = t => t.iconLines, RightSide = true,
-                Left = new ColumnSpec(BarKind.None, 1), Right = new ColumnSpec(BarKind.Condition, 1), Size = new Vector2(400f, 224f) },
+                Left = new ColumnSpec(BarKind.None, 1), Right = new ColumnSpec(BarKind.Condition, 1), Size = new Vector2(400f, 224f), RightListMost = 88f },
             new PanelSpec { Name = "Route", Component = typeof(RoutePanel), Icon = t => t.iconMap, RightSide = true,
-                Left = new ColumnSpec(BarKind.None, 3), Right = new ColumnSpec(BarKind.None, 0), Size = new Vector2(370f, 208f) },
+                Left = new ColumnSpec(BarKind.None, 3), Right = new ColumnSpec(BarKind.None, 0), Size = new Vector2(370f, 208f), RightListMost = 160f },
             new PanelSpec { Name = "Fleet", Component = typeof(FleetPanel), Icon = t => t.iconLines, RightSide = true,
                 Left = new ColumnSpec(BarKind.None, 1), Right = new ColumnSpec(BarKind.Progress, 0),
                 Size = new Vector2(480f, 208f), LeftWidth = 276f },
@@ -605,6 +609,7 @@ namespace TrainIdle.EditorTools
             DressWear(view, rt);
             AddResets(view, rt);
             AddHornButton(rt);
+            AddSpeedDisplay(view, rt);
             SavePrefab<RectTransform>(go, ControlPanelPrefabPath);
         }
 
@@ -864,6 +869,7 @@ namespace TrainIdle.EditorTools
             if (panel is InventoryPanel inventory) AddInventoryTabs(rt, inventory, rowPrefab);
             if (panel is ShopPanel shop) AddShopTabs(rt, shop, left, BuildShopCardPrefab());
             FinishPanel(rt, panel, title, close, left, right, handle);
+            SizeWindow(rt, spec);
             SavePrefab<RectTransform>(rt.gameObject, PanelPrefabPath(spec.Name));
         }
 
@@ -1025,14 +1031,13 @@ namespace TrainIdle.EditorTools
 
         // ------------------------------------------------------------------ Research (tech tree)
 
-        /// <summary>One box of the tree: the kit's TechPlate, wide enough for the longest names, icon, title, status, progress.</summary>
+        /// <summary>One box of the tree: the kit's TechPlate, icon, title, status, progress, and a big picture for when it is zoomed far out.</summary>
         private static TechSlotCard BuildTechCardPrefab()
         {
             GameObject go = new GameObject("PF_TechSlotCard", typeof(RectTransform));
             RectTransform rt = (RectTransform)go.transform;
-            rt.sizeDelta = P(126f, 46f); // TechTreeLayout uses the same size
             Image frame = go.AddComponent<Image>();
-            Dress(frame, theme.techPlate, true); // only its plain middle gets wider
+            Dress(frame, theme.techPlate, true); // only its plain middle changes size
             frame.raycastTarget = true;
             Button btn = go.AddComponent<Button>();
             PlainButton(btn, frame);
@@ -1043,18 +1048,13 @@ namespace TrainIdle.EditorTools
             group.blocksRaycasts = false;
 
             Text title = MakeText("Title", inner, "Model", Normal, theme.textLight, TextAnchor.MiddleLeft, Ink.Edge, face: Face.Head);
-            Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), P(6f, -5f), P(-10f, 8f));
-            title.OneLine(cut: true);
 
             Image icon = MakeImage("Icon", inner, theme.iconLines, false);
-            Place(icon.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), P(7f, -15f), P(24f, 24f));
             icon.preserveAspect = true;
 
             Text status = MakeText("Status", inner, "", Normal, theme.textLight, TextAnchor.UpperLeft, Ink.Edge);
-            Place(status.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), P(34f, -16f), P(-41f, 16f));
 
             UiBar bar = MakeBar("Progress", inner, new[] { theme.barFill }, markers: 0);
-            Place((RectTransform)bar.transform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 0f), P(34f, 8f), P(-41f, 3f));
             bar.gameObject.SetActive(false);
 
             Image picked = MakeImage("Selected", rt, theme.outline, true);
@@ -1065,7 +1065,70 @@ namespace TrainIdle.EditorTools
             TechSlotCard card = go.AddComponent<TechSlotCard>();
             card.Configure(btn, frame, icon, picked, title, status, bar, group);
             AddLock(card, inner);
+            LayOutTechCard(card);
             return SavePrefab<TechSlotCard>(go, TechCardPrefabPath);
+        }
+
+        /// <summary>
+        /// Puts the parts of a box in their places: the picture on the left, beside it two lines for the name and one for the
+        /// status, the lock on the picture's corner. Adds the big picture of the far zoom if it isn't there.
+        /// </summary>
+        private static void LayOutTechCard(TechSlotCard card)
+        {
+            RectTransform rt = card.Rect, inner = (RectTransform)rt.Find("Content");
+            TechTreeLayout sizes = new TechTreeLayout();
+            sizes.SetArtPixel(U);
+            rt.sizeDelta = new Vector2(sizes.CellWidth, sizes.CellHeight);
+            Vector2 topLeft = new Vector2(0f, 1f), topRight = new Vector2(1f, 1f);
+            Text title = inner.Find("Title").GetComponent<Text>(), status = inner.Find("Status").GetComponent<Text>();
+            Place(title.rectTransform, topLeft, topRight, topLeft, P(29f, -4f), P(-31f, 17f));
+            title.alignment = UiText.Align(TextAnchor.MiddleLeft);
+            title.Wrapped(cut: true);
+            Place(status.rectTransform, topLeft, topRight, topLeft, P(29f, -21f), P(-31f, 9f));
+            status.OneLine(cut: true);
+            Place((RectTransform)inner.Find("Icon"), topLeft, topLeft, topLeft, P(4f, -6f), P(24f, 24f));
+            Place((RectTransform)inner.Find("Progress"), Vector2.zero, new Vector2(1f, 0f), Vector2.zero, P(29f, 3f), P(-35f, 3f));
+            if (inner.Find("Lock") is RectTransform sign) Place(sign, Vector2.zero, Vector2.zero, Vector2.zero, P(3f, 3f), P(11f, 13f));
+            if (card.HasBrief) return;
+            Image big = MakeImage("BriefIcon", inner, null, false);
+            Vector2 middle = new Vector2(0.5f, 0.5f);
+            Place(big.rectTransform, middle, middle, middle, Vector2.zero, P(72f, 30f));
+            big.preserveAspect = true;
+            big.transform.SetSiblingIndex(inner.Find("Icon").GetSiblingIndex() + 1); // the lock goes over it
+            big.gameObject.SetActive(false);
+            card.ConfigureBrief(big, card.gameObject.AddComponent<UiTooltipTarget>());
+        }
+
+        /// <summary>The + and − of the map in the upper right corner of the tree's board; the wheel zooms instead of scrolling.</summary>
+        private static void AddTreeZoom(RectTransform grid, TechTreeGridView view)
+        {
+            grid.GetComponent<UnityEngine.UI.ScrollRect>().scrollSensitivity = 0f;
+            Button Corner(string name, Sprite sign, float y)
+            {
+                if (grid.Find(name) is Transform there) return there.GetComponent<Button>();
+                Button b = MakeSquareButton(name, grid, sign, P(17f, 18f), P(9f, 9f));
+                Place((RectTransform)b.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), P(-6f, y), P(17f, 18f));
+                return b;
+            }
+            Button plus = Corner("ZoomInButton", theme.signPlus, -6f), minus = Corner("ZoomOutButton", theme.signMinus, -25f);
+            view.ConfigureZoom(plus, minus, P(25f));
+        }
+
+        /// <summary>Smaller boxes and the zoom for the research window as it is, without rebuilding it.</summary>
+        public static void AddResearchZoom()
+        {
+            theme = EnsureTheme();
+            EditPrefab(TechCardPrefabPath, root =>
+            {
+                LayOutTechCard(root.GetComponent<TechSlotCard>());
+                return true;
+            });
+            EditPrefab(PanelPrefabPath(ResearchPanelName), root =>
+            {
+                TechTreeGridView view = root.GetComponentInChildren<TechTreeGridView>(true);
+                AddTreeZoom((RectTransform)view.transform, view);
+                return true;
+            });
         }
 
         private static bool AddLock(TechSlotCard card, RectTransform inner)
@@ -1185,6 +1248,7 @@ namespace TrainIdle.EditorTools
             TechTreeGridView view = grid.gameObject.AddComponent<TechTreeGridView>();
             view.Configure(scroll, content, cardPrefab, template, theme.eraFrame, theme.namePlate, U);
             DressTreeBoard(grid, view);
+            AddTreeZoom(grid, view);
 
             // Detail column on the right (progress bar + one footer for Research / Cancel / Craft).
             PanelColumn detail = MakeColumn("DetailColumn", body, new ColumnSpec(BarKind.Progress, 1), rowPrefab);
@@ -1387,7 +1451,8 @@ namespace TrainIdle.EditorTools
 
             UiButton ub = bg.gameObject.AddComponent<UiButton>();
             ub.Configure(btn, bg, lbl, nudge, InkMaterial(Ink.Edge, Face.Head), InkMaterial(Ink.Plain, Face.Head), theme.buttonGo, theme.buttonNeutral, theme.buttonDanger, theme.buttonOpen,
-                big ? theme.buttonMain : default, theme.buttonOff, theme.textLight, theme.textOff);
+                big ? theme.buttonMain : default, theme.buttonOff, theme.textLight, theme.textOff,
+                theme.buttonBuy, theme.textOnBuy, InkMaterial(Ink.Plain, Face.Head));
             return ub;
         }
 

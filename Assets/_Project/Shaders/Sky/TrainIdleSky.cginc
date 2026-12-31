@@ -64,8 +64,15 @@ float TI_Steps(float v, float n, float dither) { return floor(saturate(v) * n + 
 float TI_Lum(float3 c) { return dot(c, float3(0.299, 0.587, 0.114)); }
 
 // Window glass by its painted colour: clear blue, and the paler or darker blues that count only next to clear blue.
-bool TI_IsGlass(float3 c) { return c.b - c.r > 0.225; }
-bool TI_MayBeGlass(float3 c) { return c.g - c.r > 0.03 && c.b - c.r > 0.10 && TI_Lum(c) > 0.24; }
+// A picture can name its glass instead (Sky And Weather > Window glass): then only that colour is glass, whatever else is blue.
+float4 _GlassPaint; // rgb the colour as painted, a = 1: named
+bool TI_IsGlass(float3 c) { return _GlassPaint.a > 0.5 ? all(abs(c - _GlassPaint.rgb) < 0.02) : c.b - c.r > 0.225; }
+bool TI_MayBeGlass(float3 c) { return _GlassPaint.a > 0.5 ? TI_IsGlass(c) : c.g - c.r > 0.03 && c.b - c.r > 0.10 && TI_Lum(c) > 0.24; }
+// Windows painted yellow (houses, stations), 0 or 1. Lamplight has red minus blue above 0.42; cream walls stay below it, tinted
+// ones too (0.40 at most in the example kit; its palest lamplight has 0.44). Red above 0.81: the parlor cars' gold roofs have 0.80.
+float TI_IsYellowWindow(float3 c) { return step(0.81, c.r) * step(0.60, c.g) * step(c.b, 0.66) * step(0.42, c.r - c.b); }
+// Balloons, birds and animals (kind 0.75) have no windows: their blue and yellow is only paint.
+bool TI_HasWindows(float kind) { return kind > 0.9 && kind < 1.5; }
 float TI_WindowsOn() { return smoothstep(0.18, 0.5, _TIAmbient.w + _TIWeather.x * 0.12); }
 
 float3 TI_ToHsv(float3 c)
@@ -80,6 +87,59 @@ float3 TI_ToRgb(float3 c)
 {
     float3 p = abs(frac(float3(c.x, c.x, c.x) + float3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
     return c.z * lerp(float3(1.0, 1.0, 1.0), saturate(p - 1.0), c.y);
+}
+
+// ---------------------------------------------------------------- Life behind the windows
+
+uniform float4 _TILife;       // x s between two changes of a window's light, y share of them that dim it 0-1, z how dark 0-1, w s a change takes
+uniform float4 _TILifePeople; // x s between two people at a window, y share of the times someone comes 0-1, z how fast they walk (px / s), w how dark they are 0-1
+uniform float4 _TILifeHouse;  // x share of the dimmed windows of a building where the light goes out
+
+// window: left, bottom, right, top in its sprite (px). who: x number of the car or house, y 0 nothing, 1 only light (engine, freight), 2 building, 3 carriage.
+// Lamps, bands of gold and whole roofs are lit like glass but are no windows.
+bool TI_IsWindow(float4 window)
+{
+    float2 s = window.zw - window.xy;
+    return s.x > 3.5 && s.x < 40.5 && s.y > 3.5 && s.y < 40.5;
+}
+
+// How bright a window is now. Each has its own beat.
+float TI_WindowLevel(float4 window, float2 who)
+{
+    if (who.y < 0.5 || _TILife.y <= 0.0 || !TI_IsWindow(window)) return 1.0;
+    float id = TI_Hash(window.xy + float2(who.x * 3.0, who.x * 7.0));
+    float every = max(_TILife.x * (0.6 + 0.8 * id), _TILife.w * 3.0);
+    float u = _TITime.x / every + id * 31.0, turn = floor(u), t = (u - turn) * every;
+    if (TI_Hash(float2(turn + id * 97.0, who.x + window.x)) >= _TILife.y) return 1.0;
+    float how = TI_Hash(float2(who.x + window.y, turn + id * 53.0));
+    float deep = who.y > 1.5 && who.y < 2.5 && how < _TILifeHouse.x ? 0.94 : _TILife.z * (0.45 + 0.55 * how);
+    float end = lerp(_TILife.w * 2.0, every, 0.25 + 0.75 * TI_Hash(float2(turn + 5.0, id * 71.0)));
+    return 1.0 - deep * smoothstep(0.0, _TILife.w, t) * (1.0 - smoothstep(end - _TILife.w, end, t));
+}
+
+// 1 where someone stands in front of the light. at = the pixel in its sprite, width = of the sprite (px).
+// In a building they cross one window, and some stop for a moment. In a carriage they walk through all of it, from window to window.
+float TI_WindowPerson(float4 window, float2 who, float2 at, float width)
+{
+    if (who.y < 1.5 || _TILifePeople.y <= 0.0 || !TI_IsWindow(window)) return 0.0;
+    bool car = who.y > 2.5;
+    float2 place = car ? float2(5.0, window.y) : window.xy;
+    float id = TI_Hash(place + float2(who.x * 11.0, who.x * 5.0) + 3.0);
+    float from = (car ? 0.0 : window.x) - 4.0, way = (car ? width : window.z) + 4.0 - from;
+    float speed = max(1.0, _TILifePeople.z * (0.8 + 0.4 * id));
+    float every = max(_TILifePeople.x * (0.6 + 0.8 * id), way / speed + 8.0);
+    float u = _TITime.x / every + id * 17.0, turn = floor(u), t = (u - turn) * every;
+    if (TI_Hash(float2(turn + id * 89.0, who.x + place.x)) >= _TILifePeople.y) return 0.0;
+    float how = TI_Hash(float2(id * 61.0, turn + 7.0));
+    float stop = way * (0.3 + 0.4 * how), rest = !car && how > 0.5 ? 1.5 + 10.0 * (how - 0.5) : 0.0;
+    float gone = min(t * speed, stop) + max(0.0, t - stop / speed - rest) * speed;
+    if (gone >= way) return 0.0;
+    float x = floor(from + (TI_Hash(float2(turn, id * 43.0)) > 0.5 ? gone : way - gone)) + 0.5;
+    float step_ = frac(gone / 6.0) > 0.5 ? 1.0 : 0.0;
+    float top = window.y + min(window.w - window.y - 1.0, 13.0) - step_;
+    float2 d = float2(abs(at.x - x), top - at.y);
+    if (d.y < 0.0) return 0.0;
+    return d.x < (d.y < 3.0 ? 1.6 : 2.6) ? 1.0 : 0.0; // head, shoulders
 }
 
 // ---------------------------------------------------------------- Daylight
@@ -329,7 +389,7 @@ float3 TI_Sky(float2 px)
 
 // open = how open the pixel is towards the left / up / right (1 = at the edge, 0 = deep behind the ridge),
 //        and how high it is in its sprite (x 128 px). Made once per sprite by the light map.
-// kind: 0 land painted in evening light, 1 things in neutral colours (train, station), 2 clouds.
+// kind: 0 land painted in evening light, 0.75 things without windows (balloons, birds), 1 things in neutral colours (train, station), 2 clouds.
 // far: 0 at the rails .. 1 the farthest mountains. land = the pixel's place in the layer (px), texel = in its sprite.
 float4 TI_LightCloud(float4 art, float4 open, float flip, float far, float2 world)
 {
@@ -353,7 +413,7 @@ float4 TI_LightCloud(float4 art, float4 open, float flip, float far, float2 worl
     
 }
 
-float4 TI_LightThing(float4 art, float4 open, float flip, float kind, float far, float2 land, float2 texel, float2 world, float ground, float pane)
+float4 TI_LightThing(float4 art, float3 paint, float4 open, float flip, float kind, float far, float2 land, float2 texel, float2 world, float ground, float pane, float2 life)
 {
     float3 c = art.rgb;
     float a = art.a;
@@ -364,7 +424,7 @@ float4 TI_LightThing(float4 art, float4 open, float flip, float kind, float far,
     // Lamps: their painted glow only shows in the dark.
     float lamp = 0.0;
     if (kind < 0.5 && a < 0.97 && a > 0.001 && TI_Lum(c) > 0.78) { lamp = 1.0; a = saturate(a * 1.7) * smoothstep(0.12, 0.5, night); }
-    float glass = kind > 0.5 ? max(smoothstep(0.20, 0.25, c.b - c.r), pane) : 0.0; // pane: a reflection painted on glass, found by the shader
+    float glass = TI_HasWindows(kind) ? max(_GlassPaint.a > 0.5 ? 0.0 : smoothstep(0.20, 0.25, paint.b - paint.r), pane) : 0.0; // paint: before the tint, so a blue tint makes no windows. pane: a reflection painted on glass, found by the shader
 
     if (kind < 0.5 && _TISkyTop.w > 0.002) c = lerp(c, TI_Midday(c), _TISkyTop.w);
 
@@ -434,13 +494,18 @@ float4 TI_LightThing(float4 art, float4 open, float flip, float kind, float far,
     }
 
     // Windows light up at dusk. Windows painted yellow (houses, stations) keep their light at night.
-    float yellow = kind > 0.5 ? step(0.80, art.r) * step(0.60, art.g) * step(art.b, 0.66) * step(0.22, art.r - art.b) : 0.0;
-    lite = lerp(lite, art.rgb * float3(1.0, 0.94, 0.86), yellow * smoothstep(0.10, 0.45, night));
+    float yellow = TI_HasWindows(kind) ? TI_IsYellowWindow(paint) : 0.0;
+    yellow *= smoothstep(0.10, 0.45, night);
+    float3 room = float3(0.15, 0.12, 0.17); // a dark room behind the glass: what a window dims towards
+    lite = lerp(lite, lerp(room, art.rgb * float3(1.0, 0.94, 0.86), life.x), yellow);
+    float shine = yellow;
     if (glass > 0.0)
     {
         float on = TI_WindowsOn() * glass;
-        lite = lerp(lite, float3(1.0, 0.74, 0.36), on); // one colour: the reflections of the day are gone when it shines from inside
+        lite = lerp(lite, lerp(room, float3(1.0, 0.74, 0.36), life.x), on); // one colour: the reflections of the day are gone when it shines from inside
+        shine = max(shine, on);
     }
+    lite = lerp(lite, float3(0.17, 0.10, 0.09), shine * life.y * _TILifePeople.w); // someone in front of the light
     if (lamp > 0.5) lite = float3(1.0, 0.86, 0.56);
 
     // Air: far things take the colour of the horizon, more in haze and rain.
@@ -456,11 +521,12 @@ float4 TI_LightThing(float4 art, float4 open, float flip, float kind, float far,
     return float4(max(lite, 0.012), a);
 }
 
-float4 TI_Light(float4 art, float4 open, float flip, float kind, float far, float2 land, float2 texel, float2 world, float ground, float pane)
+// paint: the colour in the picture itself, art: the same with the Image's tint. life: x how bright its window is now, y someone in front of the light.
+float4 TI_Light(float4 art, float3 paint, float4 open, float flip, float kind, float far, float2 land, float2 texel, float2 world, float ground, float pane, float2 life)
 {
     float4 r;
     if (kind > 1.5) r = TI_LightCloud(art, open, flip, far, world);
-    else r = TI_LightThing(art, open, flip, kind, far, land, texel, world, ground, pane);
+    else r = TI_LightThing(art, paint, open, flip, kind, far, land, texel, world, ground, pane, life);
     return r;
 }
 

@@ -24,11 +24,26 @@ namespace TrainIdle.Game.UI
         [SerializeField, Min(0.1f)] private float drawnAt = 1f;
 
         private static float canvasScale;
+        private float zoom = 1f;
         private static event Action ScaleChanged;
 
         private TMP_Text text;
 
         public float Size => size;
+
+        /// <summary>UI units one font pixel takes before it is rounded to the screen.</summary>
+        public float FontPixelUnits => size * artPixel;
+
+        /// <summary>Screen pixels per UI unit; 0 = not known yet.</summary>
+        public static float CanvasScale => canvasScale;
+
+        /// <summary>For a text inside something the player zooms by scaling it: the letters keep whole screen pixels.</summary>
+        public void SetZoom(float value)
+        {
+            if (Mathf.Approximately(zoom, value) || value <= 0f) return;
+            zoom = value;
+            Apply();
+        }
 
         /// <summary>Screen pixels per UI unit (WidgetLayoutController). Texts that show follow at once, the others when they show.</summary>
         public static void SetCanvasScale(float scale)
@@ -76,7 +91,7 @@ namespace TrainIdle.Game.UI
             TMP_FontAsset font = text.font;
             // Only for a pixel font: its letters are stored at their own size, so the point size is the font's height in pixels.
             if (font == null || font.material == null || font.material.HasProperty(ShaderUtilities.ID_GradientScale)) return;
-            float s = UnitsPerFontPixel(size, artPixel, canvasScale) * font.faceInfo.pointSize / drawnAt;
+            float s = UnitsPerFontPixel(size * zoom, artPixel, canvasScale) * font.faceInfo.pointSize / (drawnAt * zoom);
             if (!Mathf.Approximately(text.fontSize, s)) text.fontSize = s;
         }
     }

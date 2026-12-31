@@ -83,5 +83,31 @@ namespace TrainIdle.Tests
             Assert.IsNotNull(prefab);
             Assert.IsTrue(prefab.GetComponent<InventoryPanel>().HasTabs);
         }
+
+        [Test]
+        public void OneSortButton_GoesThroughAll_AndTheArrowStandsLeftOfIt()
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/UI/Widget/PF_Panel_Inventory.prefab");
+            GameObject window = Object.Instantiate(prefab);
+            try
+            {
+                InventoryPanel panel = window.GetComponent<InventoryPanel>();
+                Assert.IsTrue(panel.HasSortButton);
+                Transform row = panel.SortButton.transform.parent;
+                Assert.AreEqual(1, row.GetComponentsInChildren<UiButton>(true).Length);
+                Assert.AreEqual(panel.SortButton.transform.GetSiblingIndex() - 1, panel.OrderButton.transform.GetSiblingIndex());
+
+                panel.TurnOrder();
+                foreach (StockSort next in new[] { StockSort.Tier, StockSort.Level, StockSort.Name, StockSort.Train })
+                {
+                    panel.NextSort();
+                    Assert.AreEqual(next, panel.Sort);
+                    Assert.IsTrue(panel.Descending, "the arrow stays as it is");
+                }
+                panel.TurnOrder();
+                Assert.IsFalse(panel.Descending);
+            }
+            finally { Object.DestroyImmediate(window); }
+        }
     }
 }

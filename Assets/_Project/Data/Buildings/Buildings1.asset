@@ -22,6 +22,10 @@ MonoBehaviour:
     styles: []
     never:
     - 22207ac6
+    - 9bc5bf17
+    - 0485a870
+    - f906befe
+    - 579338f5
     always: []
     width: 0
     edgeLeft: -1
@@ -34,14 +38,27 @@ MonoBehaviour:
     takesWindows: 1
     takesDoor: 1
     sideMargin: 2
-    windowHeight: -1
+    windowHeight: 8
+    faces:
+    - face: 1
+      x: 0
+      y: 4
+      width: 65
+      height: 43
+    - face: 2
+      x: 65
+      y: 4
+      width: 36
+      height: 43
+    needsRoofFloor: 0
+    face: 0
     share: 0.4
     most: 1
     spot: 0
     behindRoof: 1
     raise: 0
     onePerTown: 0
-    canFlip: 0
+    canFlip: 1
     colour: 0
     anim:
       frames: []
@@ -56,7 +73,11 @@ MonoBehaviour:
     often: 1
     styles: []
     never:
-    - b5df9a72
+    - c3ee2f24
+    - 9bc5bf17
+    - 0485a870
+    - f906befe
+    - 579338f5
     always: []
     width: 0
     edgeLeft: -1
@@ -70,6 +91,19 @@ MonoBehaviour:
     takesDoor: 1
     sideMargin: 0
     windowHeight: -1
+    faces:
+    - face: 1
+      x: 0
+      y: 5
+      width: 65
+      height: 42
+    - face: 2
+      x: 65
+      y: 6
+      width: 36
+      height: 41
+    needsRoofFloor: 0
+    face: 0
     share: 0.4
     most: 1
     spot: 0
@@ -86,12 +120,11 @@ MonoBehaviour:
   - id: 22207ac6
     name: Base1
     enabled: 1
-    kind: 2
+    kind: 10
     sprite: {fileID: 21300000, guid: 69de11d34f445eb458688cf7647bcff8, type: 3}
     often: 1
     styles: []
-    never:
-    - 614f83b6
+    never: []
     always: []
     width: 0
     edgeLeft: -1
@@ -100,12 +133,25 @@ MonoBehaviour:
     overlap: 0
     overhang: 2
     minFloors: 1
-    maxFloors: 2
+    maxFloors: 20
     takesWindows: 1
     takesDoor: 1
     sideMargin: 4
     windowHeight: -1
-    share: 0.4
+    faces:
+    - face: 1
+      x: 0
+      y: 0
+      width: 65
+      height: 47
+    - face: 2
+      x: 65
+      y: 0
+      width: 36
+      height: 47
+    needsRoofFloor: 0
+    face: 0
+    share: 1
     most: 1
     spot: 0
     behindRoof: 1
@@ -125,8 +171,7 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 07c5ae75ccabab043898397187ae24a3, type: 3}
     often: 1
     styles: []
-    never:
-    - 614f83b6
+    never: []
     always: []
     width: 0
     edgeLeft: -1
@@ -140,6 +185,9 @@ MonoBehaviour:
     takesDoor: 1
     sideMargin: 4
     windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 0
     share: 0.4
     most: 1
     spot: 0
@@ -174,6 +222,9 @@ MonoBehaviour:
     takesDoor: 1
     sideMargin: 4
     windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 0
     share: 0.4
     most: 1
     spot: 0
@@ -208,6 +259,9 @@ MonoBehaviour:
     takesDoor: 1
     sideMargin: 4
     windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 0
     share: 0.4
     most: 1
     spot: 0
@@ -242,6 +296,9 @@ MonoBehaviour:
     takesDoor: 1
     sideMargin: 4
     windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 1
     share: 0.4
     most: 1
     spot: 0
@@ -276,6 +333,9 @@ MonoBehaviour:
     takesDoor: 1
     sideMargin: 4
     windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 1
     share: 0.4
     most: 1
     spot: 0
@@ -310,6 +370,880 @@ MonoBehaviour:
     takesDoor: 1
     sideMargin: 4
     windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 2
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: dfecca9f
+    name: Base2
+    enabled: 1
+    kind: 1
+    sprite: {fileID: 21300000, guid: d2878749c6f92994b86af3a7e59fd67f, type: 3}
+    often: 1
+    styles: []
+    never:
+    - b5df9a72
+    - bd5b16d5
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces:
+    - face: 1
+      x: 0
+      y: 0
+      width: 83
+      height: 46
+    - face: 2
+      x: 83
+      y: 0
+      width: 47
+      height: 47
+    needsRoofFloor: 0
+    face: 0
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: e4f3b8eb
+    name: Base3
+    enabled: 1
+    kind: 1
+    sprite: {fileID: 21300000, guid: 63070bf60ef62574fbf77728a5805bed, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 1
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces:
+    - face: 1
+      x: 0
+      y: 2
+      width: 83
+      height: 43
+    - face: 2
+      x: 83
+      y: 2
+      width: 47
+      height: 43
+    needsRoofFloor: 0
+    face: 0
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: c3ee2f24
+    name: Base3
+    enabled: 1
+    kind: 10
+    sprite: {fileID: 21300000, guid: 63070bf60ef62574fbf77728a5805bed, type: 3}
+    often: 1
+    styles: []
+    never:
+    - e4f3b8eb
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces:
+    - face: 1
+      x: 0
+      y: 0
+      width: 83
+      height: 44
+    - face: 2
+      x: 83
+      y: 0
+      width: 47
+      height: 43
+    needsRoofFloor: 0
+    face: 0
+    share: 1
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: a87dc6e7
+    name: Base2
+    enabled: 1
+    kind: 2
+    sprite: {fileID: 21300000, guid: d2878749c6f92994b86af3a7e59fd67f, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces:
+    - face: 1
+      x: 0
+      y: 0
+      width: 83
+      height: 46
+    - face: 2
+      x: 83
+      y: 0
+      width: 47
+      height: 47
+    needsRoofFloor: 0
+    face: 0
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: d4590459
+    name: Floors1
+    enabled: 1
+    kind: 2
+    sprite: {fileID: 21300000, guid: ce65d5bb784edcf41bb1937857ecafa2, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces:
+    - face: 1
+      x: 0
+      y: 0
+      width: 65
+      height: 47
+    - face: 2
+      x: 65
+      y: 0
+      width: 36
+      height: 47
+    needsRoofFloor: 0
+    face: 0
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 9bc5bf17
+    name: Deco2_0
+    enabled: 1
+    kind: 4
+    sprite: {fileID: 1967146945, guid: 2a16061750560ac429eb618d05511558, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 0485a870
+    name: Deco2_1
+    enabled: 1
+    kind: 4
+    sprite: {fileID: -2042209736, guid: 2a16061750560ac429eb618d05511558, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: f906befe
+    name: Deco2_4
+    enabled: 1
+    kind: 4
+    sprite: {fileID: -833797982, guid: 2a16061750560ac429eb618d05511558, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 2
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 579338f5
+    name: Deco2_5
+    enabled: 1
+    kind: 4
+    sprite: {fileID: -91720255, guid: 2a16061750560ac429eb618d05511558, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 2
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 0552bc8f
+    name: Deco2_6
+    enabled: 1
+    kind: 5
+    sprite: {fileID: 526410540, guid: 2a16061750560ac429eb618d05511558, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: e7a45886
+    name: Deco2_7
+    enabled: 1
+    kind: 5
+    sprite: {fileID: -1033703465, guid: 2a16061750560ac429eb618d05511558, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 787bbdbe
+    name: Deco2_8
+    enabled: 1
+    kind: 5
+    sprite: {fileID: 1178452105, guid: 2a16061750560ac429eb618d05511558, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 92d683f0
+    name: Deco2_9
+    enabled: 1
+    kind: 5
+    sprite: {fileID: -1181857469, guid: 2a16061750560ac429eb618d05511558, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 8d415f62
+    name: Deco2_10
+    enabled: 1
+    kind: 5
+    sprite: {fileID: -659232862, guid: 2a16061750560ac429eb618d05511558, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 5332e232
+    name: Deco2_11
+    enabled: 1
+    kind: 5
+    sprite: {fileID: -46730093, guid: 2a16061750560ac429eb618d05511558, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 1
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: ea9a69e8
+    name: Deco2_12
+    enabled: 1
+    kind: 5
+    sprite: {fileID: 705338361, guid: 2a16061750560ac429eb618d05511558, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 2
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: a310c9b0
+    name: Deco2_13
+    enabled: 1
+    kind: 5
+    sprite: {fileID: 183223241, guid: 2a16061750560ac429eb618d05511558, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 2
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: db0b13ac
+    name: Deco2_14
+    enabled: 1
+    kind: 5
+    sprite: {fileID: 1229050744, guid: 2a16061750560ac429eb618d05511558, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 2
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: fc0abe86
+    name: Deco2_15
+    enabled: 1
+    kind: 5
+    sprite: {fileID: 1991759259, guid: 2a16061750560ac429eb618d05511558, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 2
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 02d33d6f
+    name: Deco2_16
+    enabled: 1
+    kind: 5
+    sprite: {fileID: 190385516, guid: 2a16061750560ac429eb618d05511558, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 2
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: 95e9db0d
+    name: Deco2_17
+    enabled: 1
+    kind: 5
+    sprite: {fileID: -470665715, guid: 2a16061750560ac429eb618d05511558, type: 3}
+    often: 1
+    styles: []
+    never: []
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 0
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 2
+    share: 0.4
+    most: 1
+    spot: 0
+    behindRoof: 1
+    raise: 0
+    onePerTown: 0
+    canFlip: 1
+    colour: 0
+    anim:
+      frames: []
+      fps: 8
+      pingPong: 0
+      randomStart: 1
+  - id: f8e8306b
+    name: Roof3
+    enabled: 1
+    kind: 3
+    sprite: {fileID: 21300000, guid: c012a67bbfc7df3498e014b760420d82, type: 3}
+    often: 1
+    styles: []
+    never:
+    - 614f83b6
+    - 219ec91a
+    - d4590459
+    - 22207ac6
+    always: []
+    width: 0
+    edgeLeft: -1
+    edgeRight: -1
+    rowPlace: 0
+    overlap: 24
+    overhang: 2
+    minFloors: 1
+    maxFloors: 20
+    takesWindows: 1
+    takesDoor: 1
+    sideMargin: 4
+    windowHeight: -1
+    faces: []
+    needsRoofFloor: 0
+    face: 0
     share: 0.4
     most: 1
     spot: 0
@@ -325,7 +1259,7 @@ MonoBehaviour:
       randomStart: 1
   styles: []
   minFloors: 1
-  maxFloors: 3
+  maxFloors: 1
   height: 0.5
   minWidth: 34
   maxWidth: 72
@@ -333,8 +1267,8 @@ MonoBehaviour:
   maxOverhang: 8
   sameFloors: 1
   sameWindows: 1
-  windowDensity: 0.7
-  windowGap: 4
+  windowDensity: 0.6096386
+  windowGap: 16
   wholeHouses: 0.1
   tallInTheMiddle: 1
   wallColours: []

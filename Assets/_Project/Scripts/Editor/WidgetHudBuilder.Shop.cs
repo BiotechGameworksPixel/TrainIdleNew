@@ -15,8 +15,8 @@ namespace TrainIdle.EditorTools
     {
         public const string ShopCardPrefabPath = WidgetPrefabDir + "/PF_ShopCard.prefab";
 
-        /// <summary>Four cards side by side.</summary>
-        private static Vector2 ShopPanelSize => new Vector2(596f, 250f);
+        /// <summary>Three cards side by side, about two rows of them.</summary>
+        private static Vector2 ShopPanelSize => new Vector2(458f, 250f);
         private const float ShopCardWidth = 135f, ShopCardHeight = 115f, ShopCardGap = 4f;
 
         /// <summary>One card: name, picture on a plate with the stats beside it, note, buy button (and Swap on its left).</summary>
@@ -58,6 +58,8 @@ namespace TrainIdle.EditorTools
             UiButton other = MakeButton("OtherButton", rt, "Swap", big: true);
             Place((RectTransform)other.transform, Vector2.zero, Vector2.zero, Vector2.zero, P(3f, 3f), P(otherWidth, buttonHeight));
             UiButton buy = MakeButton("BuyButton", rt, "$1.2K", big: true);
+            SetSprite((RectTransform)buy.transform, theme.buttonBuy.normal, true);
+            SwapSprites(buy.Button, buy.GetComponent<Image>(), theme.buttonBuy);
             RectTransform b = (RectTransform)buy.transform;
             b.anchorMin = Vector2.zero;
             b.anchorMax = new Vector2(1f, 0f);

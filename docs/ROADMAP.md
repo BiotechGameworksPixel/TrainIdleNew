@@ -136,7 +136,7 @@ Scope: **Pine Valley only.** The world map and new regions are deferred (see "La
 - ✅ The horn shortens rests (2026-12-30): a click halves the rest that is left, once per rest. Tried in Play mode, at a stop and at a rest; the horn, line, driving and route tests pass. Not yet tried in a Windows build; tier times with a player who always blows it are not measured.
 - ✅ Corner map (2026-12-29): only the map device with the wear slider, in the right or left corner of the screen; button, tray menu, Settings and Ctrl+Alt+C. Not yet tried in a Windows build.
 - ✅ Shop tabs and cards (2026-12-29): Locomotives, Passenger, Cargo and Special, a card per model with short stats, yellow buy buttons.
-- ✅ Inventory tabs (2026-12-29): Trains and Wagons with filter and sort buttons, and Materials (cargo hold and Universal Storage).
+- ✅ Inventory tabs (2026-12-29): Trains and Wagons with filter and sort buttons, and Materials (cargo hold and Universal Storage). Since 2026-12-30 one sort button with an arrow button for the direction.
 - ✅ Console levers (2026-12-28): brake and speed for the selected line, breakdowns from full speed, bored passengers and spoiled freight when too slow (GDD, section 5).
 - Later: Shop ▸ Locomotives shows "Soon" until Phase 5; the free train-rail slot became Research in Phase 5b.
 
@@ -269,6 +269,7 @@ Left to do:
 - Look at the new parts on screen, on a spare save slot: Builds tab, rank details, reset, "Show path" button, Builds help topic, town cards with standing orders, map tooltips, new wagon cards in Research and Shop.
 - Every run still waits for Electrification overnight, and most lines in Tier 3 still use the Diesel Workhorse, whatever the build.
 - Tier 0 takes 0.9 h against a target of 10 minutes (Tier 0 as a short tutorial is still open).
+- **Later (Sarp, 2026-12-30):** put the new Tiers 0 to 2 into the game: short tutorial track, builds from Tier 2, sectors opened one by one, dearer research. Values are ready in `docs/BUILDS.md`, "Calculated values"; Tiers 3 and 4 keep their numbers. All changes are prepared in `docs/plans/tiers_0_to_2/`. Wait for Sarp to start it.
 
 ## Random Decisions ✅ (2026-12-30, 493 tests pass)
 36 events in a pop-up with two answers, see `docs/GDD.md` section 7. Add more in `OccurrenceEvents.Table.cs`.
@@ -278,10 +279,20 @@ Left to do:
 - Own pictures for the events; they use icons of the UI kit.
 
 ## Scenery fixes ✅ (2026-12-30, 502 tests pass)
-Sun and moon stay put while zooming; clouds, balloons and birds shift when looking around; houses come and go only at the edges, always solid; higher sky with Settings ▸ Look ▸ Sky height; Town tag in the Parallax Simulator.
+Sun and moon stay put while zooming; clouds, balloons and birds shift when looking around; houses come and go only at the edges, always solid; sky up to the top of the button columns, or higher with Settings ▸ Look ▸ Sky height; blue balloons no longer glow like windows at night; Town tag in the Parallax Simulator.
 
 Left to do:
 - Try the click-through of the high sky in a Windows build (it only matters there).
+
+## Research zoom ✅ (2026-12-30)
+- Boxes in the tech tree are a third smaller in area (104 × 36 instead of 126 × 46 art pixels) with the same text size: names take up to two lines, the lock sits on the picture.
+- Zoom on every page of the Research window: mouse wheel towards the pointer, + and − buttons, drag to move. Letters stay sharp at every step; far out the boxes show pictures only, with the name and price in a tooltip. New step "Zoom" in the window's tour.
+
+## Window sizes ✅ (2026-12-30, 518 tests pass)
+- Every window has its own width, and its height follows what is inside; empty space cut. Profile and Contracts show everything in one column, the Shop has three cards per row that are only as high as their text, Settings shows all pages without scrolling.
+
+Left to do:
+- Train and Train lines keep their old size until they are redesigned as one window.
 
 ## Phase 8 – UI, Audio & Polish (3–4 wks)
 - Final art pass: trains, wagons, stations, parallax layers.
@@ -298,7 +309,7 @@ The widget is the game's hook, so verify it early instead of at the end.
 
 **Desktop widget** ✅ code complete (2026-12-04; player scripts compile, 142/142 EditMode tests; needs a real Windows build test)
 - Done: widget / window modes, monitor choice + work-area tracking, DPI-aware scale with UI size and crisp snapping, width / alignment / lift, opacity + fade when idle, always on top, hide / show, lock (click-through), window buttons, tray icon + menu, taskbar button toggle, Start with Windows (+ start hidden), global hotkeys, idle frame rate, mute while hidden, Windows notifications while hidden, taskbar flash on attention, number format, autosave interval, backups, settings reset. Fullscreen apps: no auto-hide (player choice: always-on-top toggle + hide button).
-- To test on Windows builds: transparency on several GPUs, taskbar on left/right/top and auto-hide, mixed-DPI monitors, tray after Explorer restart, Start with Windows from a Steam install path.
+- To test on Windows builds: transparency on several GPUs, taskbar on left/right/top (auto-hide at the bottom edge works, tried by Sarp on 2026-12-30), mixed-DPI monitors, tray after Explorer restart, Start with Windows from a Steam install path.
 - Later: per-channel audio once audio exists, rebindable hotkeys, macOS.
 
 **Steam integration**

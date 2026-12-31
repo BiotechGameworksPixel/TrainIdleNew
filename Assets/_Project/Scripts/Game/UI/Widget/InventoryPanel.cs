@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TrainIdle.Data;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace TrainIdle.Game.UI
 {
@@ -21,8 +22,13 @@ namespace TrainIdle.Game.UI
         [SerializeField] private PanelColumn trainsColumn;
         [Tooltip("All, Locomotives, Passenger, Cargo, Special.")]
         [SerializeField] private UiButton[] filterButtons = new UiButton[0];
-        [Tooltip("Train, Tier, Level, Name.")]
-        [SerializeField] private UiButton[] sortButtons = new UiButton[0];
+        [Tooltip("Says what the list is sorted by; a click goes to the next one.")]
+        [SerializeField] private UiButton sortButton;
+        [Tooltip("Left of it: turns the order around.")]
+        [SerializeField] private Button orderButton;
+        [SerializeField] private Image orderSign;
+        [SerializeField] private Sprite upSign;
+        [SerializeField] private Sprite downSign;
 
         private static readonly string[] TabNames = { "Trains and Wagons", "Materials" };
 
@@ -30,13 +36,38 @@ namespace TrainIdle.Game.UI
         private StockFilter filter = StockFilter.All;
         private StockSort sort = StockSort.Train;
         private bool descending;
+        private bool orderWired;
 
         public bool HasTabs => trainsColumn != null;
         public InventoryTab Tab => tab;
 
-        public void ConfigureTabs(UiButton[] tabs, PanelColumn trains, UiButton[] filters, UiButton[] sorts)
+        public bool HasSortButton => sortButton != null && orderButton != null;
+        public UiButton SortButton => sortButton;
+        public Button OrderButton => orderButton;
+        public StockSort Sort => sort;
+        public bool Descending => descending;
+
+        public void ConfigureTabs(UiButton[] tabs, PanelColumn trains, UiButton[] filters)
         {
-            tabButtons = tabs; trainsColumn = trains; filterButtons = filters; sortButtons = sorts;
+            tabButtons = tabs; trainsColumn = trains; filterButtons = filters;
+        }
+
+        public void ConfigureSort(UiButton sorting, Button order, Image sign, Sprite up, Sprite down)
+        {
+            sortButton = sorting; orderButton = order; orderSign = sign; upSign = up; downSign = down;
+        }
+
+        /// <summary>Train, Tier, Level, Name, and Train again. The arrow stays as it is.</summary>
+        public void NextSort()
+        {
+            sort = (StockSort)(((int)sort + 1) % System.Enum.GetValues(typeof(StockSort)).Length);
+            if (IsOpen) RefreshNow();
+        }
+
+        public void TurnOrder()
+        {
+            descending = !descending;
+            if (IsOpen) RefreshNow();
         }
 
         public override string TourTab
@@ -49,7 +80,7 @@ namespace TrainIdle.Game.UI
         public void ShowTab(InventoryTab which)
         {
             tab = which;
-            if (IsOpen) RefreshNow();
+            if (IsOpen) { RefreshNow(); FitNow(); }
         }
 
         protected override void Refresh(GameContext ctx, TrainState train)
@@ -96,17 +127,14 @@ namespace TrainIdle.Game.UI
                 StockFilter f = (StockFilter)i;
                 Choice(filterButtons[i], $"{f} {OwnedStock.Count(all, f)}", f == filter, () => { filter = f; RefreshNow(); });
             }
-            for (int i = 0; i < sortButtons.Length; i++)
+            if (sortButton != null) sortButton.Set(sort.ToString(), NextSort, true, UiButtonStyle.Secondary);
+            if (orderButton != null && !orderWired)
             {
-                StockSort s = (StockSort)i;
-                Choice(sortButtons[i], s == sort ? $"{s} {(descending ? "▼" : "▲")}" : s.ToString(), s == sort, () =>
-                {
-                    // Another click turns the order around. Tier and level start with the best.
-                    descending = s == sort ? !descending : s == StockSort.Tier || s == StockSort.Level;
-                    sort = s;
-                    RefreshNow();
-                });
+                orderWired = true;
+                orderButton.onClick.AddListener(TurnOrder);
             }
+            Sprite sign = descending ? downSign : upSign;
+            if (orderSign != null && sign != null && orderSign.sprite != sign) orderSign.sprite = sign;
 
             trainsColumn.BeginRows();
             foreach (StockItem item in OwnedStock.Pick(all, filter, sort, descending)) StockRow(ctx, item);

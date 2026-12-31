@@ -676,6 +676,36 @@ namespace TrainIdle.Tests
         }
 
         [Test]
+        public void TreeZoom_StepsKeepLettersOnWholeScreenPixels()
+        {
+            foreach (float scale in new[] { 0.5f, 0.8f, 1f, 1.2f, 1.5f, 2f, 2.5f })
+            {
+                List<float> steps = TrainIdle.Game.UI.TechTreeGridView.ZoomSteps(2f, scale, 0.3f, 2f);
+                CollectionAssert.IsOrdered(steps);
+                CollectionAssert.AllItemsAreUnique(steps);
+                Assert.Contains(1f, steps, $"{scale}: the normal size");
+                Assert.Less(steps[0], 1f, $"{scale}: further away");
+                Assert.Greater(steps[steps.Count - 1], 1f, $"{scale}: closer");
+                foreach (float z in steps)
+                {
+                    float pixels = TrainIdle.Game.UI.PixelText.UnitsPerFontPixel(0.8f * z, 2.5f, scale) * scale;
+                    Assert.AreEqual(Mathf.Round(pixels), pixels, 1e-3f, $"{scale} at {z}");
+                }
+            }
+            CollectionAssert.AreEqual(new[] { 0.333f, 0.667f, 1f, 1.333f, 1.667f, 2f },
+                TrainIdle.Game.UI.TechTreeGridView.ZoomSteps(2f, 1.5f, 0.3f, 2f).ConvertAll(z => Mathf.Round(z * 1000f) / 1000f));
+        }
+
+        [Test]
+        public void TreeBoxes_HaveTheSizeOfTheLayout()
+        {
+            GameObject card = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(TrainIdle.EditorTools.WidgetHudBuilder.TechCardPrefabPath);
+            TechTreeLayout layout = new TechTreeLayout();
+            layout.SetArtPixel(2.5f);
+            Assert.AreEqual(new Vector2(layout.CellWidth, layout.CellHeight), ((RectTransform)card.transform).sizeDelta);
+        }
+
+        [Test]
         public void Layout_PutsEraHeaderAboveItsTier_AndCellLookupRoundTrips()
         {
             Rig rig = new Rig(customize: r =>

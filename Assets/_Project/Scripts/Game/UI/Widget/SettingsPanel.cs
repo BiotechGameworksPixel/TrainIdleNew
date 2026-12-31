@@ -42,7 +42,7 @@ namespace TrainIdle.Game.UI
                 int i = Array.FindIndex(Categories, c => c.title == value);
                 if (i < 0) return;
                 category = Categories[i].id;
-                if (IsOpen) RefreshNow();
+                if (IsOpen) { RefreshNow(); FitNow(); }
             }
         }
 
@@ -77,7 +77,7 @@ namespace TrainIdle.Game.UI
                 bool on = c == category;
                 left.AddRow()
                     .SetText(title)
-                    .SetClick(() => { category = c; RefreshNow(); })
+                    .SetClick(() => { category = c; RefreshNow(); FitNow(); })
                     .SetState(on);
             }
             left.EndRows();

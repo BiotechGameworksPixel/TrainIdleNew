@@ -106,7 +106,7 @@ namespace TrainIdle.EditorTools
             WritePngIfNeeded(LocoRedTankPath, overwriteExisting, () => DrawLocomotive(
                 new Color32(196, 48, 40, 255), new Color32(158, 36, 30, 255), new Color32(226, 74, 54, 255)));
             WritePngIfNeeded(LocoEndurancePath, overwriteExisting, () => DrawLocomotive(
-                new Color32(46, 134, 130, 255), new Color32(34, 102, 100, 255), new Color32(84, 182, 168, 255)));
+                new Color32(46, 134, 70, 255), new Color32(34, 102, 54, 255), new Color32(84, 182, 106, 255)));
 
             WritePngIfNeeded(WagonCoachPath, overwriteExisting, () => DrawWagon(
                 new Color32(72, 114, 152, 255), new Color32(142, 150, 164, 255), hasWindows: true, goldTrim: false));

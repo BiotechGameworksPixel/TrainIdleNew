@@ -28,6 +28,12 @@ namespace TrainIdle.Data
             return ParallaxLightKind.Land;
         }
 
+        /// <summary>
+        /// Do blue and yellow parts light up like windows at night? Not on balloons, birds and animals (Occasional layers): there
+        /// it is only paint. Something with real windows, like an airship: set the layer's Light to Thing.
+        /// </summary>
+        public static bool HasWindows(ParallaxLayerDef l) => l != null && (l.mode != ParallaxLayerMode.Occasional || l.light == ParallaxLightKind.Thing);
+
         /// <summary>0 at the rails .. 1 the farthest mountains (from how slowly the layer moves).</summary>
         public static float FarOf(ParallaxLayerDef l) =>
             l == null || l.isGround || l.inFrontOfTrain ? 0f : Mathf.Clamp01(-Mathf.Log(Mathf.Clamp(l.parallax, 0.001f, 1f), 2f) / 8.2f);

@@ -22,6 +22,9 @@ namespace TrainIdle.Game.UI
         [Tooltip("How far one notch of the mouse wheel moves it.")]
         [SerializeField, Range(0.01f, 0.5f)] private float wheelStep = 0.05f;
 
+        [Tooltip("Art pixels at each end of the track's picture that the middle of the handle stays off, so that a big handle does not slide over what is above and below the track.")]
+        [SerializeField, Min(0f)] private float endPixels;
+
         private Image face;
         private float grabOffset;
         private bool capturing;
@@ -45,19 +48,23 @@ namespace TrainIdle.Game.UI
         {
             Value = Mathf.Clamp01(value);
             if (handle == null) return;
-            float y = Mathf.Round((Value - 0.5f) * Track.rect.height / artPixel) * artPixel;
+            float y = Mathf.Round((Value - 0.5f) * Travel / artPixel) * artPixel;
             if (handle.anchoredPosition.y != y) handle.anchoredPosition = new Vector2(handle.anchoredPosition.x, y);
         }
 
         private RectTransform Track => (RectTransform)transform;
+
+        /// <summary>How far the handle moves from bottom to top, in UI units.</summary>
+        private float Travel => Mathf.Max(0f, Track.rect.height - 2f * endPixels * artPixel);
 
         private bool TryRead(PointerEventData e, out float value)
         {
             value = Value;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(Track, e.position, e.pressEventCamera, out Vector2 local)) return false;
             Rect r = Track.rect;
-            if (r.height <= 0f) return false;
-            value = (local.y - r.yMin) / r.height;
+            float travel = Travel;
+            if (travel <= 0f) return false;
+            value = 0.5f + (local.y - r.center.y) / travel;
             return true;
         }
 
@@ -68,7 +75,7 @@ namespace TrainIdle.Game.UI
             if (e.button != PointerEventData.InputButton.Left || !TryRead(e, out float at)) return;
             Held = true;
             // Grabbed by the handle: it stays under the mouse where it was taken. Beside it: it jumps there.
-            float reach = handle != null ? handle.rect.height * 0.5f / Track.rect.height : 0f;
+            float reach = handle != null ? handle.rect.height * 0.5f / Mathf.Max(1f, Travel) : 0f;
             grabOffset = Mathf.Abs(at - Value) <= reach ? Value - at : 0f;
             DesktopWidgetWindow w = DesktopWidgetWindow.Instance;
             if (w != null && !w.PointerCaptured) { w.PointerCaptured = true; w.NoteActivity(); capturing = true; }

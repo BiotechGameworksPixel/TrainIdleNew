@@ -45,6 +45,14 @@ namespace TrainIdle.Game.UI
         [Tooltip("The steps the i goes through (Data/Tours). Their texts can be edited there.")]
         [SerializeField] private UiTourDef tour;
 
+        [Header("Height (follows what is in the window)")]
+        [Tooltip("The part under the title band. Empty: the window keeps the height it has in the prefab.")]
+        [SerializeField] private RectTransform body;
+        [Tooltip("Least and most height in UI units. More content than that scrolls.")]
+        [SerializeField] private Vector2 heightRange;
+        [Tooltip("UI units per art pixel: the height is a whole, even number of them.")]
+        [SerializeField, Min(0.1f)] private float artPixel = 2.5f;
+
         private float refreshTimer;
 
         public abstract WidgetPanelId Id { get; }
@@ -166,6 +174,7 @@ namespace TrainIdle.Game.UI
             if (!gameObject.activeSelf) gameObject.SetActive(true);
             OnOpened();
             RefreshNow();
+            FitNow(false);
         }
 
         public void Close()
@@ -173,6 +182,80 @@ namespace TrainIdle.Game.UI
             OnClosed();
             if (Hud != null && Hud.Tour != null && Hud.Tour.Panel == this) Hud.Tour.End();
             if (gameObject.activeSelf) gameObject.SetActive(false);
+        }
+
+        // ---- Height: as high as its lists need, within heightRange
+
+        public bool FitsContent => body != null && heightRange.y > 0f;
+        public Vector2 HeightRange => heightRange;
+
+        public void ConfigureHeight(RectTransform content, Vector2 range, float unitsPerArtPixel)
+        {
+            body = content; heightRange = range; artPixel = unitsPerArtPixel;
+        }
+
+        /// <summary>A list has to get this much shorter (art pixels) before an open window follows: a text that loses a line doesn't move it.</summary>
+        private const float ShrinkAfter = 20f;
+
+        private PanelColumn[] columns;
+        private UiScrollbar[] scrollbars;
+        private float restY;
+
+        /// <summary>The spot the window was put on: it doesn't reach further down than this by itself.</summary>
+        public void RestHere() => restY = Rect.anchoredPosition.y;
+
+        /// <summary>
+        /// Takes the exact height at once: for a window that opens or goes to another tab. <paramref name="keepTop"/>: the
+        /// title and the tabs stay where they are, the lower edge moves.
+        /// </summary>
+        protected void FitNow(bool keepTop = true)
+        {
+            if (!FitsContent || !gameObject.activeInHierarchy) return;
+            if (scrollbars == null) scrollbars = GetComponentsInChildren<UiScrollbar>(true);
+            // A scrollbar that comes or goes changes the width of the rows and so their height: a few rounds settle it.
+            for (int i = 0; i < 4; i++)
+            {
+                UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(body);
+                foreach (PanelColumn c in Columns) c.LayOutRows();
+                float want = WantedHeight();
+                UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(body);
+                want = WantedHeight();
+                bool same = Mathf.Abs(want - Rect.rect.height) < 0.5f;
+                if (!same) SetHeight(want, keepTop);
+                UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(body);
+                foreach (UiScrollbar s in scrollbars)
+                    if (s != null && s.isActiveAndEnabled) s.Refresh();
+                if (same && i > 0) break;
+            }
+        }
+
+        private PanelColumn[] Columns => columns ?? (columns = GetComponentsInChildren<PanelColumn>(true));
+
+        private float WantedHeight()
+        {
+            foreach (PanelColumn c in Columns) c.AskForRoom();
+            float around = Rect.rect.height - body.rect.height, step = 2f * artPixel;
+            float h = Mathf.Ceil((UnityEngine.UI.LayoutUtility.GetPreferredHeight(body) + around) / step - 0.01f) * step;
+            return Mathf.Clamp(h, heightRange.x, heightRange.y);
+        }
+
+        private void SetHeight(float height, bool keepTop)
+        {
+            RectTransform rt = Rect;
+            float grow = height - rt.rect.height;
+            Vector2 pos = rt.anchoredPosition;
+            rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            if (!keepTop) return;
+            float y = pos.y - grow * (1f - rt.pivot.y);
+            rt.anchoredPosition = new Vector2(pos.x, Mathf.Max(y, Mathf.Min(pos.y, restY)));
+            Hud?.PanelResized(this);
+        }
+
+        private void FollowContent()
+        {
+            if (!FitsContent || (Hud != null && Hud.IsDraggingPanel(this))) return;
+            float want = WantedHeight(), have = Rect.rect.height;
+            if (want > have + 0.5f || want < have - ShrinkAfter * artPixel) SetHeight(want, true);
         }
 
         public void RefreshNow()
@@ -218,6 +301,7 @@ namespace TrainIdle.Game.UI
         {
             refreshTimer -= Time.unscaledDeltaTime;
             if (refreshTimer <= 0f) RefreshNow();
+            FollowContent();
         }
     }
 }

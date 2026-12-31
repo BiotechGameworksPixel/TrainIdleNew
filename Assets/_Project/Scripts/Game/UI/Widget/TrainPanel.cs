@@ -49,7 +49,7 @@ namespace TrainIdle.Game.UI
                     {
                         Toast(ctx.Fleet.TryUpgradeLocomotive(train.id, out string r) ? "Locomotive upgraded!" : r);
                         RefreshNow();
-                    }, !atCap && ctx.Wallet.CanAfford(cost))
+                    }, !atCap && ctx.Wallet.CanAfford(cost), UiButtonStyle.Buy)
                     .SetButtonB("Tech", () => Hud?.OpenResearchFor(loco), true, UiButtonStyle.Accent);
             }
 
@@ -79,7 +79,7 @@ namespace TrainIdle.Game.UI
                     {
                         if (!ctx.Fleet.TryUpgradeWagon(train.id, index, out string r)) Toast(r);
                         RefreshNow();
-                    }, canUp && ctx.Wallet.CanAfford(cost))
+                    }, canUp && ctx.Wallet.CanAfford(cost), UiButtonStyle.Buy)
                     .SetButtonB("Tech", () => Hud?.OpenResearchFor(def), true, UiButtonStyle.Accent);
             }
             left.EndRows("No locomotive.");
@@ -202,7 +202,7 @@ namespace TrainIdle.Game.UI
                 {
                     Toast(ctx.Fleet.TryFinishRest(train.id, out string r) ? $"{train.name} is fresh and on its way!" : r);
                     RefreshNow();
-                }, ctx.Wallet.CanAfford(cost))
+                }, ctx.Wallet.CanAfford(cost), UiButtonStyle.Buy)
                 .SetState(train.IsResting);
         }
 
@@ -219,7 +219,7 @@ namespace TrainIdle.Game.UI
                 {
                     Toast(ctx.Fleet.TryOverhaulTrain(train.id, out string r) ? "Check-up done! The train runs better for a while." : r);
                     RefreshNow();
-                }, hasLine && !running && ctx.Wallet.CanAfford(cost));
+                }, hasLine && !running && ctx.Wallet.CanAfford(cost), UiButtonStyle.Buy);
         }
 
         private void AutoRepairRow(GameContext ctx, TrainState train, LineEstimate line)

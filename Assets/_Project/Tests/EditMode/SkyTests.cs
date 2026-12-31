@@ -224,6 +224,107 @@ namespace TrainIdle.Tests
         }
 
         [Test]
+        public void WindowGlow_FollowsTheGlassNamedForAPicture()
+        {
+            SkyDef sky = AssetDatabase.LoadAssetAtPath<SkyDef>(SkyContent.SkyPath);
+            Assert.Greater(sky.windowGlass.Count, 0);
+            foreach (WindowGlass named in sky.windowGlass)
+            {
+                Assert.IsNotNull(named.picture);
+                Sprite s = AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GetAssetPath(named.picture));
+                Texture2D file = new Texture2D(2, 2);
+                try
+                {
+                    file.LoadImage(System.IO.File.ReadAllBytes(AssetDatabase.GetAssetPath(named.picture)));
+                    Assert.IsNotNull(SkyGlowMaps.For(s, sky.glowShader, sky.glowMapShader, sky.GlassOf(s.texture)));
+                    RenderTexture map = SkyGlowMaps.MapOf(s);
+                    Color[] px = Read(map);
+                    int panes = 0;
+                    for (int y = 0; y < (int)s.rect.height; y++)
+                        for (int x = 0; x < (int)s.rect.width; x++)
+                        {
+                            Color c = file.GetPixel((int)s.rect.x + x, (int)s.rect.y + y);
+                            bool glass = c.a > 0.5f && Mathf.Abs(c.r - named.glass.r) < 0.02f && Mathf.Abs(c.g - named.glass.g) < 0.02f && Mathf.Abs(c.b - named.glass.b) < 0.02f;
+                            if (glass) panes++;
+                            Assert.AreEqual(glass, px[(y + SkyGlowMaps.Margin) * map.width + x + SkyGlowMaps.Margin].b > 0.5f, $"{s.name} at {x}, {y}");
+                        }
+                    Assert.Greater(panes, 0, s.name + " has nothing in the named colour");
+                }
+                finally
+                {
+                    SkyGlowMaps.Clear();
+                    UnityEngine.Object.DestroyImmediate(file);
+                }
+            }
+        }
+
+        [Test]
+        public void Windows_AreFoundWithTheirPanes_AndKeptApart()
+        {
+            SkyDef sky = AssetDatabase.LoadAssetAtPath<SkyDef>(SkyContent.SkyPath);
+            Assert.IsNotNull(sky.windowMapShader, "Sky.asset needs the window map shader");
+            Color32 wall = new Color32(120, 40, 40, 255), glass = new Color32(108, 156, 192, 255);
+            Texture2D t = new Texture2D(64, 32, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+            // The sprite starts at 4, 2 on its sheet. One window of two panes with 2 px of frame, then 3 px of wall, then another.
+            for (int y = 0; y < 32; y++)
+                for (int x = 0; x < 64; x++)
+                {
+                    bool high = y >= 10 && y < 20, pane = (x >= 14 && x < 19) || (x >= 21 && x < 26) || (x >= 29 && x < 37);
+                    t.SetPixel(x, y, high && pane ? glass : wall);
+                }
+            t.Apply();
+            Sprite s = Sprite.Create(t, new Rect(4, 2, 50, 28), new Vector2(0.5f, 0.5f), 1f);
+            try
+            {
+                Color[] px = Read((RenderTexture)SkyWindowMaps.For(s, sky.glowMapShader, sky.windowMapShader));
+                Vector4 At(int x, int y) { Color c = px[y * 64 + x]; return new Vector4(Mathf.Round(c.r * 255f), Mathf.Round(c.g * 255f), Mathf.Round(c.b * 255f), Mathf.Round(c.a * 255f)); }
+                Assert.AreEqual(new Vector4(1, 1, 12, 10), At(14, 10), "both panes are one window");
+                Assert.AreEqual(new Vector4(12, 10, 1, 1), At(25, 19), "seen from its other corner");
+                Assert.AreEqual(new Vector4(1, 1, 8, 10), At(29, 10), "the next window is its own");
+                Assert.AreEqual(Vector4.zero, At(19, 12), "the frame is not glass");
+                Assert.AreEqual(Vector4.zero, At(5, 5), "the wall is not glass");
+            }
+            finally
+            {
+                SkyWindowMaps.Clear();
+                UnityEngine.Object.DestroyImmediate(s);
+                UnityEngine.Object.DestroyImmediate(t);
+            }
+        }
+
+        [Test]
+        public void YellowWindows_AreLamplight_NotCreamWallsOrGoldRoofs()
+        {
+            SkyDef sky = AssetDatabase.LoadAssetAtPath<SkyDef>(SkyContent.SkyPath);
+            // Plaster of the example kit as painted and in its warmest tints, the parlor cars' gold roof, then lamplight, the darkest and palest tints last.
+            Color32[] paint =
+            {
+                new Color32(223, 197, 155, 255), new Color32(223, 177, 121, 255), new Color32(223, 165, 124, 255), new Color32(204, 170, 82, 255),
+                new Color32(255, 217, 140, 255), new Color32(243, 183, 95, 255), new Color32(209, 168, 90, 255), new Color32(224, 204, 112, 255),
+            };
+            for (int i = 0; i < paint.Length; i++)
+            {
+                Texture2D t = new Texture2D(24, 24, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+                for (int y = 0; y < 24; y++)
+                    for (int x = 0; x < 24; x++)
+                        t.SetPixel(x, y, x >= 7 && x < 17 && y >= 7 && y < 17 ? paint[i] : new Color32(120, 40, 40, 255));
+                t.Apply();
+                Sprite s = Sprite.Create(t, new Rect(0, 0, 24, 24), new Vector2(0.5f, 0.5f), 1f);
+                try
+                {
+                    Color[] px = Read((RenderTexture)SkyWindowMaps.For(s, sky.glowMapShader, sky.windowMapShader));
+                    Assert.AreEqual(i >= 4, px[12 * 24 + 12].r > 0f, $"{paint[i]}");
+                }
+                finally
+                {
+                    SkyWindowMaps.Clear();
+                    UnityEngine.Object.DestroyImmediate(s);
+                    UnityEngine.Object.DestroyImmediate(t);
+                }
+            }
+        }
+
+        [Test]
         public void WindowGlow_ComesFromBlueGlassOnly()
         {
             SkyDef sky = AssetDatabase.LoadAssetAtPath<SkyDef>(SkyContent.SkyPath);
@@ -351,6 +452,17 @@ namespace TrainIdle.Tests
             }
             SkyState s = SkyState.Evaluate(def, new SkyInput { Hour = 12f, Weather = def.MixOf(WeatherKind.Clear), View = new Rect(0f, 0f, 780f, 153f), Horizon = 84f, Density = 1f });
             Assert.AreEqual(0f, s.SkyTop.w, "no green without asking for it");
+        }
+
+        [Test]
+        public void BlueBalloonsAreNotWindows()
+        {
+            ParallaxLayerDef balloons = new ParallaxLayerDef { mode = ParallaxLayerMode.Occasional };
+            Assert.AreEqual(ParallaxLightKind.Thing, SkyLayers.KindOf(balloons));
+            Assert.IsFalse(SkyLayers.HasWindows(balloons), "their paint doesn't light up at night");
+            balloons.light = ParallaxLightKind.Thing;
+            Assert.IsTrue(SkyLayers.HasWindows(balloons), "chosen by hand: an airship");
+            Assert.IsTrue(SkyLayers.HasWindows(new ParallaxLayerDef { mode = ParallaxLayerMode.Scatter }), "houses keep their windows");
         }
 
         [Test]

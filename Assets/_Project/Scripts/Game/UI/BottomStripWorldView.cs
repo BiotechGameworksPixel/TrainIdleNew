@@ -88,10 +88,10 @@ namespace TrainIdle.Game.UI
         [SerializeField] private RectTransform worldRoot;
 
         [Header("Sky height")]
-        [Tooltip("How high the sky reaches by default, in percent. Players can change it in Settings ▸ Look ▸ Sky height. 0 = only the strip, 100 = up to Highest Sky.")]
-        [SerializeField, Range(0, 100)] private int defaultSkyHeight = 90;
+        [Tooltip("How high the sky reaches by default, in percent. Players can change it in Settings ▸ Look ▸ Sky height. 0 = only the strip, 100 = up to Highest Sky. 10 = just under the top of the button columns.")]
+        [SerializeField, Range(0, 100)] private int defaultSkyHeight = 10;
         [Tooltip("Top of the sky at 100% (UI units above the bottom of the widget): the top of most windows.")]
-        [SerializeField, Min(200f)] private float highestSky = 728f;
+        [SerializeField, Min(200f)] private float highestSky = 750f;
 
         [Header("Smoke & Toast Colors")]
         [SerializeField] private Color healthySmokeColor = new Color(0.95f, 0.96f, 0.98f, 1f);
@@ -182,8 +182,8 @@ namespace TrainIdle.Game.UI
             Mathf.Round(Mathf.Clamp(Mathf.Lerp(strip, Mathf.Max(strip, highest), percent / 100f), strip, Mathf.Max(strip, most)));
 
         /// <summary>
-        /// On the desktop the high sky is only a picture: the mouse goes through it to what lies behind, down to the height of the
-        /// train strip or the train, whichever is higher.
+        /// On the desktop the high sky is only a picture: the mouse goes through it to what lies behind, down to the normal
+        /// height of the sky or the top of the train, whichever is higher.
         /// </summary>
         public bool TakesMouse(Vector2 screen, Camera camera)
         {
@@ -192,7 +192,7 @@ namespace TrainIdle.Game.UI
             RectTransform rt = (RectTransform)transform;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, screen, camera, out Vector2 at)) return false;
             float train = trainRoot != null && carRects.Count > 0 ? view.Y(trainRoot.anchoredPosition.y + carRects[0].yMax) : 0f;
-            return at.y - rt.rect.yMin <= Mathf.Max(StripHeight, train);
+            return at.y - rt.rect.yMin <= Mathf.Max(SkyTop(StripHeight, highestSky, defaultSkyHeight, float.MaxValue), train);
         }
 
         /// <summary>World x (inside the zoomed container) → strip x, for UI that isn't zoomed (banner, toasts).</summary>

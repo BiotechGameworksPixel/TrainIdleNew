@@ -9,7 +9,7 @@ namespace TrainIdle.Game.UI
     /// <summary>What a button is for; each one has its own colour in the kit.</summary>
     public enum UiButtonStyle
     {
-        /// <summary>Green: buy, upgrade, claim, apply.</summary>
+        /// <summary>Green: claim, switched on, next.</summary>
         Primary,
         /// <summary>Mauve: everyday buttons.</summary>
         Secondary,
@@ -18,7 +18,9 @@ namespace TrainIdle.Game.UI
         /// <summary>Blue: opens another place (research, a panel, a tab).</summary>
         Accent,
         /// <summary>The big orange button: a panel's main action (falls back to green where it doesn't fit).</summary>
-        Main
+        Main,
+        /// <summary>Yellow: costs money (buy, upgrade, research, finish a rest).</summary>
+        Buy
     }
 
     /// <summary>
@@ -43,16 +45,22 @@ namespace TrainIdle.Game.UI
         [SerializeField] private UiStates accent;
         [Tooltip("Leave empty on small buttons: they use the green one instead.")]
         [SerializeField] private UiStates main;
+        [SerializeField] private UiStates buy;
         [SerializeField] private Sprite offSprite;
 
         [Header("Label colours")]
         [SerializeField] private Color labelColor = Color.white;
         [SerializeField] private Color offLabelColor = new Color(0.37f, 0.29f, 0.28f, 1f);
+        [Tooltip("On the yellow buy look.")]
+        [SerializeField] private Color buyLabelColor = new Color(0.18f, 0.12f, 0.16f, 1f);
+        [Tooltip("Font of the label on the yellow buy look.")]
+        [SerializeField] private Material buyLabelLook;
 
         private Action onClick;
         private bool wired;
         private UiStates look;
         private bool chosen;
+        private bool buying;
 
         public Button Button => button;
         public TMP_Text Label => label;
@@ -64,11 +72,13 @@ namespace TrainIdle.Game.UI
         public float LabelWidth => label == null || string.IsNullOrEmpty(label.text) ? 0f : label.preferredWidth;
 
         public void Configure(Button btn, Image bg, TMP_Text text, UiPressNudge pressNudge, Material labelFont, Material offLabelFont,
-            UiStates go, UiStates everyday, UiStates remove, UiStates open, UiStates big, Sprite off, Color text1, Color textOff)
+            UiStates go, UiStates everyday, UiStates remove, UiStates open, UiStates big, Sprite off, Color text1, Color textOff,
+            UiStates yellow, Color textBuy, Material buyLabelFont)
         {
             button = btn; background = bg; label = text; nudge = pressNudge; labelLook = labelFont; offLabelLook = offLabelFont;
             primary = go; secondary = everyday; danger = remove; accent = open; main = big; offSprite = off;
             labelColor = text1; offLabelColor = textOff;
+            buy = yellow; buyLabelColor = textBuy; buyLabelLook = buyLabelFont;
         }
 
         /// <summary>Shows the button with a label, style and click action. An empty label hides it.</summary>
@@ -82,6 +92,7 @@ namespace TrainIdle.Game.UI
             onClick = click;
             WireOnce();
             look = LookFor(style);
+            buying = style == UiButtonStyle.Buy && buy.IsSet;
             chosen = false;
             Paint(interactable);
             return this;
@@ -118,9 +129,9 @@ namespace TrainIdle.Game.UI
             }
             if (label != null)
             {
-                Color c = off ? offLabelColor : labelColor;
+                Color c = off ? offLabelColor : buying ? buyLabelColor : labelColor;
                 if (label.color != c) label.color = c;
-                Material m = off ? offLabelLook : labelLook;
+                Material m = off ? offLabelLook : buying && buyLabelLook != null ? buyLabelLook : labelLook;
                 if (m != null && label.fontSharedMaterial != m) label.fontSharedMaterial = m;
             }
             if (nudge != null) nudge.SetStuck(chosen || off);
@@ -142,6 +153,7 @@ namespace TrainIdle.Game.UI
                 case UiButtonStyle.Danger: s = danger; break;
                 case UiButtonStyle.Accent: s = accent; break;
                 case UiButtonStyle.Main: s = main; break;
+                case UiButtonStyle.Buy: s = buy; break;
                 default: s = primary; break;
             }
             return s.IsSet ? s : primary;

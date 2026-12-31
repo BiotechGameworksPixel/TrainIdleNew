@@ -3,15 +3,17 @@ using System.Collections.Generic;
 using TMPro;
 using TrainIdle.Data;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace TrainIdle.Game.UI
 {
     /// <summary>
     /// The HOI4-style grid of one tech tree tab on its board: lane headers along the top, tier labels on the left, era
     /// frames, lines (<see cref="TechTreeLinks"/>: solid = required, dashed = one is enough) and a <see cref="TechSlotCard"/>
-    /// per slot. Moved by dragging with the left or the middle mouse button. Layout comes from <see cref="TechTreeLayout"/>.
+    /// per slot. Moved by dragging with the left or the middle mouse button, zoomed with the wheel at the mouse or the + and −
+    /// buttons, in steps that keep the letters sharp (<see cref="ZoomSteps"/>). Layout comes from <see cref="TechTreeLayout"/>.
     /// </summary>
-    public sealed class TechTreeGridView : MonoBehaviour
+    public sealed class TechTreeGridView : MonoBehaviour, IScrollHandler, IInitializePotentialDragHandler, IBeginDragHandler, IEndDragHandler
     {
         [SerializeField] private UnityEngine.UI.ScrollRect scroll;
         [SerializeField] private RectTransform content;
@@ -38,6 +40,26 @@ namespace TrainIdle.Game.UI
         [Tooltip("Size of one repeat of the pattern in UI units.")]
         [SerializeField, Min(1f)] private float patternSize = 80f;
 
+        [Header("Zoom")]
+        [SerializeField] private UnityEngine.UI.Button zoomInButton;
+        [SerializeField] private UnityEngine.UI.Button zoomOutButton;
+        [Tooltip("Furthest and closest zoom, 1 = the boxes at their own size.")]
+        [SerializeField, Range(0.1f, 1f)] private float minZoom = 0.3f;
+        [SerializeField, Range(1f, 4f)] private float maxZoom = 2f;
+        [Tooltip("Zoomed out further than this, the boxes show only their picture.")]
+        [SerializeField, Range(0f, 1f)] private float textFromZoom = 0.45f;
+        [Tooltip("How quickly the view eases to the new zoom (higher = snappier).")]
+        [SerializeField, Min(1f)] private float zoomSmoothing = 18f;
+        [Tooltip("Free space right of the tree in UI units, so that you can move it out from under the zoom buttons.")]
+        [SerializeField, Min(0f)] private float roomForButtons = 62.5f;
+
+        private const float WheelPause = 0.06f; // a touchpad sends many small turns
+
+        private float zoom = 1f, targetZoom = 1f, stepsFor = -1f, lastWheel = -1f;
+        private Vector2 zoomAt, zoomPoint; // this point of the tree stays at this place of the board
+        private List<float> steps;
+        private bool dragging, buttonsWired;
+
         private readonly TechTreeLayout layout = new TechTreeLayout();
         private readonly Dictionary<string, TechSlotCard> cards = new Dictionary<string, TechSlotCard>();
         private TechTreeDef shownTree;
@@ -49,6 +71,10 @@ namespace TrainIdle.Game.UI
 
         public TechTreeDef ShownTree => shownTree;
         public event Action<TechSlot> SlotClicked;
+
+        /// <summary>The zoom the view has or is on its way to; 1 = the boxes at their own size.</summary>
+        public float Zoom => targetZoom;
+        public bool IsBrief => targetZoom < textFromZoom;
 
         public void Configure(UnityEngine.UI.ScrollRect scrollRect, RectTransform contentRect, TechSlotCard card,
             TMP_Text template, Sprite eraFrame, Sprite laneHeader, float unitsPerArtPixel)
@@ -65,13 +91,157 @@ namespace TrainIdle.Game.UI
             patternSize = repeat;
         }
 
+        public void ConfigureZoom(UnityEngine.UI.Button plus, UnityEngine.UI.Button minus, float buttonRoom)
+        {
+            zoomInButton = plus; zoomOutButton = minus;
+            roomForButtons = buttonRoom;
+        }
+
+        private void Awake()
+        {
+            if (buttonsWired) return;
+            buttonsWired = true;
+            if (zoomInButton != null) zoomInButton.onClick.AddListener(ZoomIn);
+            if (zoomOutButton != null) zoomOutButton.onClick.AddListener(ZoomOut);
+        }
+
+        private void OnDisable()
+        {
+            dragging = false;
+            FinishZoom();
+        }
+
         private void LateUpdate()
         {
-            if (pattern == null || content == null) return;
+            if (content == null) return;
+            if (!Mathf.Approximately(stepsFor, PixelText.CanvasScale)) FitZoomToScreen();
+            if (zoom != targetZoom)
+            {
+                float k = 1f - Mathf.Exp(-Time.unscaledDeltaTime * zoomSmoothing);
+                ShowZoom(Mathf.Abs(zoom - targetZoom) < 0.004f ? targetZoom : Mathf.Lerp(zoom, targetZoom, k));
+            }
+            if (pattern == null) return;
+            float repeat = patternSize * zoom;
             Vector2 at = content.anchoredPosition;
-            at = new Vector2(Mathf.Repeat(at.x, patternSize) - patternSize, Mathf.Repeat(at.y, patternSize));
+            at = new Vector2(Mathf.Repeat(at.x, repeat) - repeat, Mathf.Repeat(at.y, repeat));
             if ((pattern.anchoredPosition - at).sqrMagnitude > 1e-4f) pattern.anchoredPosition = at;
         }
+
+        // ------------------------------------------------------------------ Zoom
+
+        /// <summary>
+        /// The zooms at which a font pixel is a whole number of screen pixels and as big as the boxes ask for, and 1.
+        /// <paramref name="fontPixel"/> = UI units of a font pixel at zoom 1, <paramref name="scale"/> = screen pixels per
+        /// unit (0 = not known). On a small screen, where the letters can't get any smaller, there is still one step to
+        /// see more of the tree.
+        /// </summary>
+        public static List<float> ZoomSteps(float fontPixel, float scale, float min, float max)
+        {
+            List<float> all = new List<float>();
+            float one = fontPixel * scale;
+            for (int n = 1; one > 0f && n <= one * max + 0.01f; n++)
+            {
+                float z = n / one;
+                if (z >= min && Mathf.Abs(z - 1f) > 0.12f) all.Add(z);
+            }
+            all.Add(1f);
+            all.Sort();
+            if (all[0] > 0.6f) all.Insert(0, Mathf.Max(min, 0.5f));
+            if (all[all.Count - 1] < 1.2f) all.Add(Mathf.Min(max, 1.5f));
+            return all;
+        }
+
+        public void ZoomIn() => ZoomStep(1, ViewSize * new Vector2(0.5f, -0.5f));
+        public void ZoomOut() => ZoomStep(-1, ViewSize * new Vector2(0.5f, -0.5f));
+
+        /// <summary>One step closer (1) or further away (-1); <paramref name="at"/>, from the board's upper left corner, stays in place.</summary>
+        public void ZoomStep(int direction, Vector2 at)
+        {
+            if (content == null) return;
+            FitZoomToScreen();
+            int to = Nearest(targetZoom) + direction;
+            if (to < 0 || to >= steps.Count) return;
+            if (scroll != null) scroll.StopMovement();
+            zoomAt = at;
+            zoomPoint = (at - content.anchoredPosition) / zoom;
+            targetZoom = steps[to];
+            DressForZoom();
+            DesktopWidgetWindow.Instance?.NoteActivity();
+        }
+
+        private Vector2 ViewSize => ((RectTransform)content.parent).rect.size;
+
+        private int Nearest(float z)
+        {
+            int best = 0;
+            for (int i = 1; i < steps.Count; i++)
+                if (Mathf.Abs(steps[i] - z) < Mathf.Abs(steps[best] - z)) best = i;
+            return best;
+        }
+
+        /// <summary>Another UI size has other steps: goes to the nearest one.</summary>
+        private void FitZoomToScreen()
+        {
+            if (steps != null && Mathf.Approximately(stepsFor, PixelText.CanvasScale)) return;
+            stepsFor = PixelText.CanvasScale;
+            float fontPixel = labelTemplate != null && labelTemplate.TryGetComponent(out PixelText p) ? p.FontPixelUnits : 0.8f * artPixel;
+            steps = ZoomSteps(fontPixel, stepsFor, minZoom, maxZoom);
+            FinishZoom();
+            float to = steps[Nearest(targetZoom)];
+            zoomAt = Vector2.zero;
+            zoomPoint = -content.anchoredPosition / zoom;
+            targetZoom = to;
+            ShowZoom(to);
+            DressForZoom();
+        }
+
+        private void FinishZoom()
+        {
+            if (content != null && zoom != targetZoom) ShowZoom(targetZoom);
+        }
+
+        private void ShowZoom(float z)
+        {
+            zoom = z;
+            content.localScale = new Vector3(z, z, 1f);
+            content.sizeDelta = new Vector2(layout.Width + roomForButtons / z, layout.Height);
+            MoveTo(zoomAt - zoomPoint * z);
+            if (pattern == null) return;
+            // As big as the board and one repeat more, whatever its scale.
+            pattern.localScale = content.localScale;
+            pattern.sizeDelta = ViewSize * (1f / z - 1f) + Vector2.one * patternSize;
+        }
+
+        /// <summary>Moves the tree, as far as the board allows.</summary>
+        private void MoveTo(Vector2 position)
+        {
+            Vector2 over = Vector2.Max(Vector2.zero, content.sizeDelta * zoom - ViewSize);
+            content.anchoredPosition = new Vector2(Mathf.Clamp(position.x, -over.x, 0f), Mathf.Clamp(position.y, 0f, over.y));
+        }
+
+        /// <summary>Texts, boxes and buttons for the zoom the view goes to.</summary>
+        private void DressForZoom()
+        {
+            foreach (PixelText t in content.GetComponentsInChildren<PixelText>(true)) t.SetZoom(targetZoom);
+            foreach (TechSlotCard card in cards.Values) if (card != null) card.SetBrief(IsBrief);
+            if (steps == null) return;
+            int at = Nearest(targetZoom);
+            if (zoomInButton != null) zoomInButton.interactable = at < steps.Count - 1;
+            if (zoomOutButton != null) zoomOutButton.interactable = at > 0;
+        }
+
+        public void OnScroll(PointerEventData e)
+        {
+            if (content == null || dragging || Mathf.Approximately(e.scrollDelta.y, 0f) || Time.unscaledTime - lastWheel < WheelPause) return;
+            lastWheel = Time.unscaledTime;
+            RectTransform view = (RectTransform)content.parent;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(view, e.position, e.enterEventCamera, out Vector2 at)) return;
+            ZoomStep(e.scrollDelta.y > 0f ? 1 : -1, at - new Vector2(view.rect.xMin, view.rect.yMax));
+        }
+
+        public void OnInitializePotentialDrag(PointerEventData e) => FinishZoom();
+        public void OnBeginDrag(PointerEventData e) { FinishZoom(); dragging = e.button != PointerEventData.InputButton.Right; }
+        public void OnEndDrag(PointerEventData e) => dragging = false;
 
         private void OnDestroy()
         {
@@ -101,8 +271,8 @@ namespace TrainIdle.Game.UI
             content.anchorMin = new Vector2(0f, 1f);
             content.anchorMax = new Vector2(0f, 1f);
             content.pivot = new Vector2(0f, 1f);
-            content.sizeDelta = new Vector2(layout.Width, layout.Height);
-            content.anchoredPosition = Vector2.zero;
+            zoomAt = zoomPoint = Vector2.zero;
+            ShowZoom(targetZoom);
 
             // 1. Era frames (behind everything).
             foreach (KeyValuePair<TechEra, Rect> kv in layout.EraRects)
@@ -148,7 +318,9 @@ namespace TrainIdle.Game.UI
                 TMP_Text t = MakeLabel($"EraTitle_{era.id}", r, era.title, TextAnchor.MiddleCenter);
                 t.color = laneTitleColor;
                 t.OneLine(false);
-                r.width = Mathf.Max(layout.CellWidth, Mathf.Ceil((t.preferredWidth + 20f * artPixel) / artPixel) * artPixel);
+                // The room the name takes before its letters are rounded down to the screen, so it fits at every zoom.
+                float full = t.TryGetComponent(out PixelText p) ? p.FontPixelUnits * t.font.faceInfo.pointSize / t.fontSize : 1f;
+                r.width = Mathf.Max(layout.CellWidth, Mathf.Ceil((t.preferredWidth * Mathf.Max(1f, full) + 20f * artPixel) / artPixel) * artPixel);
                 Place(plate.rectTransform, r);
                 Place(t.rectTransform, r);
             }
@@ -165,6 +337,7 @@ namespace TrainIdle.Game.UI
                 card.SetClick(() => SlotClicked?.Invoke(captured));
                 cards[s.id] = card;
             }
+            DressForZoom();
         }
 
         /// <summary>Updates card states, progress and connector highlights without rebuilding.</summary>
@@ -187,7 +360,7 @@ namespace TrainIdle.Game.UI
                         if (s.kind == TechSlotKind.BuildRank) { status = "Chosen"; break; }
                         int ups = 0, upsDone = 0;
                         foreach (TechUpgrade u in s.upgrades) { if (u == null) continue; ups++; if (tech.GetUpgradeRank(u.id) > 0) upsDone++; }
-                        status = ups > 0 ? $"Researched · upgrades {upsDone}/{ups}" : "Researched";
+                        status = ups > 0 ? $"Upgrades {upsDone}/{ups}" : "Researched"; // the green plate says that it is researched
                         break;
                     case TechSlotState.Researching:
                         status = a != null ? $"{TechTreeManager.FormatSeconds(a.remaining)} left" : "Researching";
@@ -239,11 +412,10 @@ namespace TrainIdle.Game.UI
         {
             if (scroll == null || content == null || slot == null || shownTree == null) return;
             Rect r = layout.SlotRect(slot);
-            RectTransform viewport = scroll.viewport != null ? scroll.viewport : (RectTransform)scroll.transform;
-            float maxX = Mathf.Max(1f, layout.Width - viewport.rect.width);
-            float maxY = Mathf.Max(1f, layout.Height - viewport.rect.height);
-            scroll.horizontalNormalizedPosition = Mathf.Clamp01((r.center.x - viewport.rect.width * 0.5f) / maxX);
-            scroll.verticalNormalizedPosition = 1f - Mathf.Clamp01((r.center.y - viewport.rect.height * 0.5f) / maxY);
+            FinishZoom();
+            scroll.StopMovement();
+            Vector2 view = ViewSize;
+            MoveTo(new Vector2(view.x * 0.5f - r.center.x * zoom, r.center.y * zoom - view.y * 0.5f));
         }
 
         // ------------------------------------------------------------------ Helpers

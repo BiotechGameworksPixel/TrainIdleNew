@@ -687,9 +687,15 @@ MonoBehaviour:
     normal: {fileID: -456087424, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
     hover: {fileID: 865984621, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
     pressed: {fileID: 1639910590, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+  buy:
+    normal: {fileID: 1819682933, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    hover: {fileID: -1472659768, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    pressed: {fileID: 2073670802, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
   offSprite: {fileID: 21300000, guid: e0a133b165e79ce419b8d0100e7e96fc, type: 3}
   labelColor: {r: 1, g: 0.98039216, b: 0.9411765, a: 1}
   offLabelColor: {r: 0.37254903, g: 0.2901961, b: 0.28235295, a: 1}
+  buyLabelColor: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
+  buyLabelLook: {fileID: -8668323019308001604, guid: e86ee8200f9ed054dba7532925679ae0, type: 2}
 --- !u!114 &8627274000687855885
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1054,9 +1060,15 @@ MonoBehaviour:
     normal: {fileID: -456087424, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
     hover: {fileID: 865984621, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
     pressed: {fileID: 1639910590, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+  buy:
+    normal: {fileID: 1819682933, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    hover: {fileID: -1472659768, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    pressed: {fileID: 2073670802, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
   offSprite: {fileID: 21300000, guid: e0a133b165e79ce419b8d0100e7e96fc, type: 3}
   labelColor: {r: 1, g: 0.98039216, b: 0.9411765, a: 1}
   offLabelColor: {r: 0.37254903, g: 0.2901961, b: 0.28235295, a: 1}
+  buyLabelColor: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
+  buyLabelLook: {fileID: -8668323019308001604, guid: e86ee8200f9ed054dba7532925679ae0, type: 2}
 --- !u!114 &6240512697710068193
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1811,6 +1823,7 @@ MonoBehaviour:
   footerButtons:
   - {fileID: 5453562035354379569}
   - {fileID: 7421243538746776751}
+  mostListHeight: 0
 --- !u!1 &3713847238211181114
 GameObject:
   m_ObjectHideFlags: 0
@@ -2320,11 +2333,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
-  m_MinWidth: 640
+  m_MinWidth: 100
   m_MinHeight: -1
-  m_PreferredWidth: 640
+  m_PreferredWidth: 100
   m_PreferredHeight: -1
-  m_FlexibleWidth: 0
+  m_FlexibleWidth: 1
   m_FlexibleHeight: -1
   m_LayoutPriority: 2
 --- !u!114 &195469577101439452
@@ -2375,6 +2388,7 @@ MonoBehaviour:
   footerRoot: {fileID: 4792777663644227465}
   footerButtons:
   - {fileID: 5568072346870923531}
+  mostListHeight: 0
 --- !u!1 &4792777663644227465
 GameObject:
   m_ObjectHideFlags: 0
@@ -2654,7 +2668,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 77.5, y: 238}
-  m_SizeDelta: {x: 1075, y: 520}
+  m_SizeDelta: {x: 705, y: 520}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &650384484127930865
 CanvasRenderer:
@@ -2714,6 +2728,9 @@ MonoBehaviour:
   dragHandle: {fileID: 7800507408407312347}
   helpButton: {fileID: 7403965667540222032}
   tour: {fileID: 11400000, guid: 371845e7b06cef04fa21cb247f158a45, type: 2}
+  body: {fileID: 6974890614284716960}
+  heightRange: {x: 225, y: 625}
+  artPixel: 2.5
 --- !u!1 &4979837955239944255
 GameObject:
   m_ObjectHideFlags: 0
@@ -3839,9 +3856,15 @@ MonoBehaviour:
     normal: {fileID: -456087424, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
     hover: {fileID: 865984621, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
     pressed: {fileID: 1639910590, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+  buy:
+    normal: {fileID: 1819682933, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    hover: {fileID: -1472659768, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    pressed: {fileID: 2073670802, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
   offSprite: {fileID: 21300000, guid: e0a133b165e79ce419b8d0100e7e96fc, type: 3}
   labelColor: {r: 1, g: 0.98039216, b: 0.9411765, a: 1}
   offLabelColor: {r: 0.37254903, g: 0.2901961, b: 0.28235295, a: 1}
+  buyLabelColor: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
+  buyLabelLook: {fileID: -8668323019308001604, guid: e86ee8200f9ed054dba7532925679ae0, type: 2}
 --- !u!114 &7640809193583463960
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4729,7 +4752,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6974890614284716960}
-  - component: {fileID: 9184161036260186001}
+  - component: {fileID: 7543859485632950824}
   m_Layer: 0
   m_Name: Body
   m_TagString: Untagged
@@ -4755,10 +4778,10 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 12.5, y: -23.75}
-  m_SizeDelta: {x: -65, y: -92.5}
+  m_AnchoredPosition: {x: 12.5, y: -20}
+  m_SizeDelta: {x: -65, y: -85}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &9184161036260186001
+--- !u!114 &7543859485632950824
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4767,9 +4790,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 9157052975652884795}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
+  m_Script: {fileID: 11500000, guid: 59f8146938fff824cb5fd77236b75775, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.HorizontalLayoutGroup
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.VerticalLayoutGroup
   m_Padding:
     m_Left: 0
     m_Right: 0
@@ -4777,8 +4800,8 @@ MonoBehaviour:
     m_Bottom: 0
   m_ChildAlignment: 0
   m_Spacing: 20
-  m_ChildForceExpandWidth: 0
-  m_ChildForceExpandHeight: 1
+  m_ChildForceExpandWidth: 1
+  m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 1
   m_ChildControlHeight: 1
   m_ChildScaleWidth: 0

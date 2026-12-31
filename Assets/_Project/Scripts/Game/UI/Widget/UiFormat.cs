@@ -129,6 +129,9 @@ namespace TrainIdle.Game.UI
             return $"{At(train.stopIndex)} → {At(train.nextStopIndex)} • {Duration(ctx.Fleet.GetSecondsToNextStop(train))}";
         }
 
+        /// <summary>A train's speed as the console and the map show it: "17.6".</summary>
+        public static string Speed(double speed) => $"{speed:F1}";
+
         /// <summary>What the speed lever's place means: "Train 1 drives at 150%: ...".</summary>
         public static string SpeedAdvice(FleetManager fleet, TrainState train)
         {

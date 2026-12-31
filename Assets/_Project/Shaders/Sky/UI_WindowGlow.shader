@@ -7,6 +7,7 @@ Shader "TrainIdle/UI/Window Glow"
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
         _Glow ("Glow map", 2D) = "black" {}
+        _Near ("Nearest window", 2D) = "black" {}
         _SpriteRect ("Sprite on its sheet (px)", Vector) = (0,0,1,1)
         _Size ("Size of the glow map (px), margin", Vector) = (1,1,0,0)
 
@@ -62,7 +63,7 @@ Shader "TrainIdle/UI/Window Glow"
             {
                 float4 vertex   : POSITION;
                 float4 color    : COLOR;
-                float2 texcoord : TEXCOORD0;
+                float4 texcoord : TEXCOORD0; // zw which car or house and what lives in it
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -72,11 +73,13 @@ Shader "TrainIdle/UI/Window Glow"
                 float4 color    : COLOR;
                 float2 texcoord : TEXCOORD0;
                 float4 worldPosition : TEXCOORD1;
+                nointerpolation float2 who : TEXCOORD2;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
             Texture2D _MainTex;
             Texture2D _Glow;
+            Texture2D _Near;
             SamplerState sampler_point_clamp;
             float4 _MainTex_TexelSize;
             float4 _Color;
@@ -92,10 +95,13 @@ Shader "TrainIdle/UI/Window Glow"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(OUT);
                 OUT.worldPosition = v.vertex;
                 OUT.vertex = UnityObjectToClipPos(v.vertex);
-                OUT.texcoord = v.texcoord;
+                OUT.texcoord = v.texcoord.xy;
+                OUT.who = v.texcoord.zw;
                 OUT.color = v.color * _Color;
                 return OUT;
             }
+
+            float4 Window(float2 t) { return _Near.SampleLevel(sampler_point_clamp, t / _Size.xy, 0); }
 
             float4 frag(v2f IN) : SV_Target
             {
@@ -104,6 +110,18 @@ Shader "TrainIdle/UI/Window Glow"
                 float3 g = _Glow.SampleLevel(sampler_point_clamp, t / _Size.xy, 0).xyz;
                 float on = TI_WindowsOn() * _TIWindowGlow * IN.color.a;
                 clip(on * (g.x + g.y) - 0.002);
+                [branch] if (IN.who.y > 0.5)
+                {
+                    // The light around a window goes with it. Halfway to the next one the two are mixed.
+                    float apart = g.z > 0.5 ? 0.0 : 4.0, level = 0.0;
+                    [loop] for (int i = 0; i < 4; i++)
+                    {
+                        float2 way = i < 2 ? float2(i * 2 - 1, 0) : float2(0, i * 2 - 5);
+                        level += TI_WindowLevel(Window(t + way * apart), IN.who);
+                    }
+                    float person = TI_WindowPerson(Window(t), IN.who, t - _Size.z, _SpriteRect.z) * step(0.5, g.z);
+                    on *= level * 0.25 * (1.0 - _TILifePeople.w * person);
+                }
 
                 float close = 1.0 - exp(-g.x * 2.0), wide = 1.0 - exp(-g.y * 3.0);
                 float3 add = 0.0;

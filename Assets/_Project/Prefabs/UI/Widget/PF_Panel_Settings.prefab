@@ -55,7 +55,7 @@ MonoBehaviour:
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 0
-  m_Spacing: 5
+  m_Spacing: -2.5
   m_ChildForceExpandWidth: 1
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 1
@@ -796,7 +796,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 77.5, y: 238}
-  m_SizeDelta: {x: 1075, y: 560}
+  m_SizeDelta: {x: 960, y: 610}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &5103405453230625796
 CanvasRenderer:
@@ -856,6 +856,9 @@ MonoBehaviour:
   dragHandle: {fileID: 7459604786508737272}
   helpButton: {fileID: 1898047485521269479}
   tour: {fileID: 11400000, guid: 14da442b0bfbb3a4fa275432704c456f, type: 2}
+  body: {fileID: 8125925024771925767}
+  heightRange: {x: 225, y: 625}
+  artPixel: 2.5
 --- !u!1 &3044048983984229935
 GameObject:
   m_ObjectHideFlags: 0
@@ -1356,9 +1359,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
-  m_MinWidth: 317.5
+  m_MinWidth: 272.5
   m_MinHeight: -1
-  m_PreferredWidth: 317.5
+  m_PreferredWidth: 272.5
   m_PreferredHeight: -1
   m_FlexibleWidth: 0
   m_FlexibleHeight: -1
@@ -1410,6 +1413,7 @@ MonoBehaviour:
   emptyHint: {fileID: 3659987810209190965}
   footerRoot: {fileID: 0}
   footerButtons: []
+  mostListHeight: 0
 --- !u!1 &4725543932111733425
 GameObject:
   m_ObjectHideFlags: 0
@@ -2163,8 +2167,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 12.5, y: -23.75}
-  m_SizeDelta: {x: -65, y: -92.5}
+  m_AnchoredPosition: {x: 12.5, y: -20}
+  m_SizeDelta: {x: -65, y: -85}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &9063490263830733078
 MonoBehaviour:
@@ -2300,6 +2304,7 @@ MonoBehaviour:
   emptyHint: {fileID: 942161756235783707}
   footerRoot: {fileID: 0}
   footerButtons: []
+  mostListHeight: 495
 --- !u!1 &7584581100092174922
 GameObject:
   m_ObjectHideFlags: 0
@@ -2936,7 +2941,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1260075335108478346
 RectTransform:
   m_ObjectHideFlags: 0

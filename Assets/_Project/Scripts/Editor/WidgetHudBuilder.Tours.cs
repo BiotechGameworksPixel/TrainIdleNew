@@ -24,7 +24,7 @@ namespace TrainIdle.EditorTools
         public static string AddTours(Canvas canvas)
         {
             StringBuilder log = new StringBuilder();
-            foreach ((string name, float border) in new[] { ("TourPlate", 4f), ("TourFrame", 5f), ("TourPointer", 0f), ("TourClose_Normal", 0f), ("TourClose_Hover", 0f), ("TourClose_Pressed", 0f) })
+            foreach ((string name, float border) in new[] { ("Tooltip", 3f), ("TourFrame", 5f), ("TourPointer", 0f), ("TourClose_Normal", 0f), ("TourClose_Hover", 0f), ("TourClose_Pressed", 0f) })
                 if (AssetImporter.GetAtPath($"{ExtrasDir}/{name}.png") is TextureImporter ti && !Mathf.Approximately(ti.spritePixelsPerUnit, 50f))
                 {
                     PixelArtSpritePostprocessor.ConfigureAsPixelArtSprite(ti, Vector4.one * border, 50f);
@@ -101,15 +101,15 @@ namespace TrainIdle.EditorTools
 
             Image frame = MakeImage("Frame", rt, theme.tourFrame, true);
             Place(frame.rectTransform, middle, middle, Vector2.zero, P(-95f, 30f), P(100f, 30f));
-            Image plate = MakeImage("Plate", rt, theme.tourPlate, true, raycast: true);
+            Image plate = MakeImage("Plate", rt, theme.tooltipPlate, true, raycast: true);
             Place(plate.rectTransform, middle, middle, Vector2.zero, P(-95f, -50f), P(TourWidth, 74f));
             Image pointer = MakeImage("Pointer", rt, theme.tourPointer, false);
             Place(pointer.rectTransform, middle, middle, new Vector2(0.5f, 0f), P(0f, 23f), P(11f, 6f));
 
-            Text title = MakeText("Title", plate.rectTransform, "What it is", Normal, theme.textAccent, TextAnchor.UpperLeft, face: Face.Head);
+            Text title = MakeText("Title", plate.rectTransform, "What it is", Normal, theme.textLight, TextAnchor.UpperLeft, Ink.Edge, face: Face.Head);
             Place(title.rectTransform, topLeft, topRight, topLeft, P(TourSide, -6f), P(-(2f * TourSide + 14f), Line));
             title.OneLine(cut: true);
-            Text text = MakeText("Text", plate.rectTransform, "What it does, in a sentence or two.", Normal, theme.textMain, TextAnchor.UpperLeft);
+            Text text = MakeText("Text", plate.rectTransform, "What it does, in a sentence or two.", Normal, theme.textLight, TextAnchor.UpperLeft);
             Stretch(text.rectTransform, P(TourSide, TourLow), P(-TourSide, -TourTop));
             text.Wrapped();
 
@@ -117,7 +117,7 @@ namespace TrainIdle.EditorTools
             Place((RectTransform)prev.transform, Vector2.zero, Vector2.zero, Vector2.zero, P(TourSide - 1f, 6f), P(41f, 14f));
             UiButton next = MakeButton("NextButton", plate.rectTransform, "Next", big: false);
             Place((RectTransform)next.transform, lowRight, lowRight, lowRight, P(1f - TourSide, 6f), P(41f, 14f));
-            Text count = MakeText("Count", plate.rectTransform, "1/9", Normal, theme.textMuted, TextAnchor.MiddleCenter);
+            Text count = MakeText("Count", plate.rectTransform, "1/9", Normal, theme.textLightMuted, TextAnchor.MiddleCenter);
             Place(count.rectTransform, low, low, low, P(0f, 6f), P(60f, 14f));
             count.OneLine(cut: false);
 
