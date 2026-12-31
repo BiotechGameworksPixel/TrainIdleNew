@@ -126,6 +126,12 @@ namespace TrainIdle.Data
         ReachWelfareLevel,
         ReachManagerLevel,
         CraftLocomotive,
-        GatherResource
+        GatherResource,
+        /// <summary>amount = tier of the best locomotive researched.</summary>
+        ResearchLocomotiveTier,
+        /// <summary>amount = build ranks taken.</summary>
+        TakeBuildRanks,
+        /// <summary>amount = sectors opened besides the first.</summary>
+        OpenSectors
     }
 }

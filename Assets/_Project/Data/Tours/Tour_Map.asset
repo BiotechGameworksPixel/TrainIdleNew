@@ -13,88 +13,51 @@ MonoBehaviour:
   m_Name: Tour_Map
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
   steps:
-  - title: Which line
-    text: The train whose route you see and change. The arrows go to your other lines.
-    target: Body/MapView/LineArrows
-    tab: 
-    elsewhere: 
-    textElsewhere: 
   - title: The map
-    text: Scroll to zoom and drag to move. The route of the line is marked, and your
-      trains drive along it.
+    text: Scroll to zoom, drag to move.
     target: Body/MapView/Viewport
     tab: 
     elsewhere: 
     textElsewhere: 
-  - title: Zoom
-    text: Closer, further away, and the whole world.
-    target: Body/MapView/ZoomInButton + Body/MapView/ZoomOutButton + Body/MapView/FitButton
-    tab: 
-    elsewhere: 
-    textElsewhere: 
-  - title: Regions
-    text: The region you are looking at. The arrows go to the others. Those marked
-      later can't be played yet.
-    target: Body/MapView/RegionArrows
+  - title: Which line
+    text: The train whose route you see and change.
+    target: Body/MapView/LineArrows
     tab: 
     elsewhere: 
     textElsewhere: 
   - title: A town
     text: Hold the mouse on a town to see what it wants and how well this train fits.
-      It pays extra for the things it asks for.
     target: '@town'
     tab: 
     elsewhere: Body/MapView/Viewport
     textElsewhere: 
   - title: Opening towns
-    text: Click a town with a price to pay and open it. Others open with Welfare
-      or a contract.
+    text: Click a town with a price to open it. Sectors open for money too.
     target: '@locked'
     tab: 
     elsewhere: Body/MapView/Viewport
-    textElsewhere: Towns next to yours show what they need to open. Click one with
-      a price to pay for it.
-  - title: Sectors
-    text: The region has sectors with borders and names. Each has towns that want
-      different things, so a good line often crosses more than one.
-    target: Body/MapView/Viewport
-    tab: 
-    elsewhere: 
-    textElsewhere: 
+    textElsewhere: Towns next to yours show what they need to open.
   - title: Making a route
-    text: Click towns in the order the train should visit them. The towns on the
-      way are filled in by themselves.
+    text: Press New route or click a town. Then click towns in the order the train should visit them.
     target: Body/MapView/Viewport
     tab: 
     elsewhere: 
     textElsewhere: 
-  - title: The route
-    text: What the line earns per minute, how long a round takes and how much it
-      rests. For a new route you also see what changes.
-    target: Body/PlanColumn/Header + Body/PlanColumn/Info
+  - title: One run
+    text: How long it takes, what it earns and how much that is per minute. The best route has the highest efficiency.
+    target: Body/Side/Estimate
     tab: 
     elsewhere: 
     textElsewhere: 
-  - title: Stops
-    text: The train stops at numbered towns and drives through grey ones. Click a
-      grey one to stop there, or a stop to drive through. The ends always stop.
-    target: Body/PlanColumn/List
+  - title: New route
+    text: Opens a window for the new route. Its numbers show up here.
+    target: Body/Side/NewRouteButton
     tab: 
     elsewhere: 
     textElsewhere: 
-  - title: Ping-Pong and Loop
-    text: There and back, or round and round. You can change only this and keep the
-      stops.
-    target: Body/PlanColumn/RouteMode
+  - title: Edit route
+    text: The same with the route the train has now.
+    target: Body/Side/EditRouteButton
     tab: 
-    elsewhere: Body/PlanColumn
-    textElsewhere: 'Once there is a route you choose here: there and back, or round
-      and round.'
-  - title: Cancel, Clear, Apply
-    text: Cancel keeps the old route. Clear starts the new one again. Apply gives
-      it to the train.
-    target: Body/PlanColumn/Footer
-    tab: 
-    elsewhere: Body/PlanColumn
-    textElsewhere: While you make a new route there are three buttons down here.
-      Cancel keeps the old route, Clear starts again, Apply gives it to the train.
+    elsewhere: 
+    textElsewhere: 

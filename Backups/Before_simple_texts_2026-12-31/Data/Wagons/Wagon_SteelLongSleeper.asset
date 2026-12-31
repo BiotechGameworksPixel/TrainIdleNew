@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4edd77f85a06be547be174b975652057, type: 3}
+  m_Name: Wagon_SteelLongSleeper
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.WagonDef
+  id: steel_long_sleeper
+  displayName: Steel Grand Sleeper
+  description: 'A long sleeper: many berths, and longer rides pay more. Only a Fullride
+    can pull it.'
+  icon: {fileID: 21300000, guid: 90bc803f8d778bc478ce85abb71e067e, type: 3}
+  set: {fileID: 11400000, guid: a282d82e424390b4c80b002a98e30da0, type: 2}
+  category: 0
+  kind: 3
+  length: 2
+  sideViewSprite: {fileID: 21300000, guid: 90bc803f8d778bc478ce85abb71e067e, type: 3}
+  look:
+    frames: []
+    mode: 0
+    fps: 10
+    wheelDiameterPx: 12
+    framesPerTurn: 0
+    speedMultiplier: 1
+    raisePx: 0
+    joinOffsetPx: 0
+  visualPrefabOverride: {fileID: 0}
+  visualSize: {x: 184, y: 64}
+  visualTint: {r: 0.95, g: 0.84, b: 0.58, a: 1}
+  couplerGap: 10
+  capacity: 30
+  fixedCapacity: 0
+  comfort: 2.1
+  passiveIncome: 0
+  requiredRailLevel: 0
+  craftMoney: 52800
+  craftMaterials:
+  - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+    amount: 5
+  - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+    amount: 11
+  levelCapOverride: 0
+  upgradeCost:
+    baseMoney: 5950
+    growth: 1.25
+    materials:
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 1
+    materialGrowth: 1.12
+    materialsFromLevel: 3
+  modifiers: []
+  effects:
+  - type: 1
+    value: 0.4
+    valuePerLevel: 0.02
+    threshold: 7000
+    input: {fileID: 0}
+    inputAmount: 2
+    output: {fileID: 0}
+    outputAmount: 1
+    distance: 3000

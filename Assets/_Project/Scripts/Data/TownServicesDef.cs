@@ -37,6 +37,13 @@ namespace TrainIdle.Data
         [Min(0f)] public float minLegLength;
         [Tooltip("1 = the usual bonus. More for services that are harder to provide.")]
         [Min(0f)] public float bonusFactor = 1f;
+        [Tooltip("The bonus grows with the trip from one stop to the next: x1 up to the first length, the full factor from the second.")]
+        public Vector2 longTrip = new Vector2(5000f, 12000f);
+        [Tooltip("What the bonus is multiplied by on a long trip (1 = the length doesn't matter).")]
+        [Min(1f)] public float longTripFactor = 1f;
+
+        /// <summary>1 on short trips, up to the long trip factor.</summary>
+        public float TripFactor(float length) => Mathf.Lerp(1f, Mathf.Max(1f, longTripFactor), Mathf.InverseLerp(longTrip.x, longTrip.y, length));
     }
 
     /// <summary>
@@ -52,6 +59,8 @@ namespace TrainIdle.Data
         [Min(0f)] public float bonusPerTownLevel = 0.015f;
         [Tooltip("Town level from which a town's second service counts.")]
         [Min(0)] public int secondServiceLevel = 3;
+        [Tooltip("Services with a long trip factor: freight traffic a town gives the full bonus for (one line brings up to 1 to each end). More of it shares the bonus.")]
+        [Min(0.1f)] public float specialOrders = 0.5f;
         public List<TownServiceInfo> services = new List<TownServiceInfo>();
 
         public TownServiceInfo Find(TownService service)

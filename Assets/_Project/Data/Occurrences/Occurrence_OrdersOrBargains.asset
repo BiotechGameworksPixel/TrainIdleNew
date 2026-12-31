@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: orders_or_bargains
   displayName: Orders or bargains
-  description: The town clerks want their standing orders checked twice. The market
-    shouts for anything you can bring. Who comes first?
+  description: The town clerks and the market both want to come first.
   icon: {fileID: -340637059, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 0
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Serve the clerks
+  - label: Clerks first
     result: Every order is perfect, stamped and a bit late.
     minutes: 40
     effects:
@@ -40,7 +39,7 @@ MonoBehaviour:
     moneyMinutes: 0
     materialMinutes: 0
     condition: 0
-  - label: Sell to the market
+  - label: Market first
     result: Quick sales. The clerks write stern letters.
     minutes: 40
     effects:

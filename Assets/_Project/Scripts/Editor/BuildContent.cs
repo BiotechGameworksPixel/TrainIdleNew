@@ -79,7 +79,7 @@ namespace TrainIdle.EditorTools
                 Lane(Freight, "Freight Baron", 0, new Color(0.85f, 0.65f, 0.4f), "Few heavy trains, one kind of goods. Mines, factories and trade hubs pay for it. Fares pay less."),
                 Lane(City, "City Lines", 1, new Color(0.5f, 0.75f, 1f), "Many quick trips with full trains between busy towns. Freight and long rides pay less."),
                 Lane(Tour, "Grand Tour", 2, new Color(0.9f, 0.6f, 0.75f), "Long, comfortable rides for guests who pay a lot. Resorts and fine towns ask for it. Freight pays less."),
-                Lane(Valley, "Valley Builder", 3, new Color(0.6f, 0.85f, 0.55f), "Makes towns grow, then earns from rich towns. Trains are slower."),
+                Lane(Valley, "Special Carrier", 3, new Color(0.6f, 0.85f, 0.55f), "Liquids, valuables and fragile goods. Few towns want them, but they pay well. Other trains are slower."),
             };
             List<TechTierRow> rows = new List<TechTierRow>();
             for (int i = 0; i < 5; i++) rows.Add(new TechTierRow { tier = i, label = $"Rank {i + 1}" });

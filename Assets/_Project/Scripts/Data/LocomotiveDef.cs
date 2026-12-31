@@ -169,21 +169,6 @@ namespace TrainIdle.Data
         public float RestMinutes => restMinutes;
         public IReadOnlyList<StatModifier> Modifiers => modifiers;
 
-        /// <summary>What this model is good at, for the player: "+40% speed on legs of 8000+ · stops 70% shorter". "" for an all-rounder.</summary>
-        public string DescribeStrengths()
-        {
-            System.Text.StringBuilder sb = new System.Text.StringBuilder();
-            void Add(string s) { if (sb.Length > 0) sb.Append(" · "); sb.Append(s); }
-            string Pct(float x) => $"{(x >= 1f ? "+" : "-")}{Mathf.Abs(x - 1f) * 100f:0}%";
-            if (Mathf.Abs(shortLegSpeed - 1f) > 0.005f) Add($"{Pct(shortLegSpeed)} speed on legs up to {shortAndLongLeg.x:0}");
-            if (Mathf.Abs(longLegSpeed - 1f) > 0.005f) Add($"{Pct(longLegSpeed)} speed on legs of {shortAndLongLeg.y:0}+");
-            if (Mathf.Abs(shortWagonCapacity - 1f) > 0.005f) Add($"{Pct(shortWagonCapacity)} room in short wagons (tankers, vaults, careful vans)");
-            if (role == LocomotiveRole.Fullride) Add("pulls long wagons");
-            foreach (StatModifier m in modifiers)
-                if (m.stat == StatType.CargoWeightCapacity && m.op == ModifierOp.Multiply) Add($"{Pct(m.value)} cargo");
-            return sb.ToString();
-        }
-
         /// <summary>True if this locomotive can run in a region of the given biome.</summary>
         public bool CanOperateIn(Biome biome) => (supportedBiomes & biome) != 0;
     }

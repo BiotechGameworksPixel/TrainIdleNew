@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: creaky_bridge
   displayName: The creaky bridge
-  description: An old bridge slows every train. Pay for repairs, or let the rail
-    board pay you to send only light freight over it?
+  description: An old bridge slows your trains down.
   icon: {fileID: 103725138, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 0
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Pay for the repairs
+  - label: Repair it
     result: The bridge stops creaking. The trains stop crawling.
     minutes: 60
     effects:
@@ -35,7 +34,7 @@ MonoBehaviour:
     moneyMinutes: -4
     materialMinutes: 0
     condition: 0
-  - label: Run light freight
+  - label: Light freight
     result: The board pays up. The bridge creaks on.
     minutes: 30
     effects:

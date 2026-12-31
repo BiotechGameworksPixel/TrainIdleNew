@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: mossy_shortcut
   displayName: The mossy shortcut
-  description: A driver knows a secret shortcut through the woods. The signalman
-    offers you green lights on the main line instead.
+  description: A secret shortcut in the woods, or green lights on the main line?
   icon: {fileID: -1378122274, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 1
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Take the shortcut
+  - label: Shortcut
     result: Quicker, yes. There are branches in the wheels.
     minutes: 30
     effects:
@@ -35,7 +34,7 @@ MonoBehaviour:
     moneyMinutes: 0
     materialMinutes: 0
     condition: -0.15
-  - label: Stay on the main line
+  - label: Main line
     result: Green lights all the way.
     minutes: 30
     effects:

@@ -126,7 +126,7 @@ namespace TrainIdle.Tests
             // A version-1 file has none of the new fields.
             WidgetSettings s = JsonUtility.FromJson<WidgetSettings>("{\"version\":1,\"uiSizePercent\":125}");
             s.Sanitize();
-            Assert.AreEqual(125, s.uiSizePercent);
+            Assert.AreEqual(160, s.uiSizePercent, "as big on screen as 125% was");
             Assert.IsTrue(s.allowMultiplePanels);
             Assert.IsTrue(s.rememberPanelPositions);
             Assert.IsTrue(s.quietWhenFullscreen);

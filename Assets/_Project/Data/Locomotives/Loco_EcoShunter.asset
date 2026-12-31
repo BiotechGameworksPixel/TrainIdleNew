@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.LocomotiveDef
   id: eco_shunter
   displayName: Eco Shunter
-  description: 'Tier 3 self-sustaining: barely wears, so it hardly rests even on
-    long lines. Carries less cargo.'
+  description: Barely wears, so it hardly rests. Carries less cargo.
   icon: {fileID: 21300000, guid: 288b629e598c25b4ab8b938216a34ac3, type: 3}
   set: {fileID: 11400000, guid: 892e3b2dc82d5264e8c3d579c4d3c8d6, type: 2}
   role: 5
@@ -82,9 +81,9 @@ MonoBehaviour:
   craftMoney: 1350000
   craftMaterials:
   - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-    amount: 30
+    amount: 31
   - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-    amount: 18
+    amount: 17
   craftMinWelfare: 3
   levelCapOverride: 0
   upgradeCost:
@@ -99,6 +98,11 @@ MonoBehaviour:
   conditionFloor: 0.55
   restMinutes: 9
   modifiers:
+  - stat: 6
+    op: 1
+    value: 1.65
+    roles: 
+    kinds: 
   - stat: 5
     op: 1
     value: 0.8

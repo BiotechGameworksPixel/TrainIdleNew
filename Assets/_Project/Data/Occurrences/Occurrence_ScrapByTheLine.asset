@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: scrap_by_the_line
   displayName: Scrap by the line
-  description: Old rails lie along your lines. Your crews can gather them at each
-    stop, or a noisy scrap dealer can buy them.
+  description: Old rails lie along your lines. Who picks them up?
   icon: {fileID: 1372944373, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 0
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Gather it ourselves
+  - label: Gather it
     result: The sheds fill up. So do the crews' lunch breaks.
     minutes: 30
     effects:
@@ -35,7 +34,7 @@ MonoBehaviour:
     moneyMinutes: 0
     materialMinutes: 20
     condition: 0
-  - label: Sell it to the dealer
+  - label: Sell it
     result: Paid in cash. The clanging goes on all day.
     minutes: 30
     effects:

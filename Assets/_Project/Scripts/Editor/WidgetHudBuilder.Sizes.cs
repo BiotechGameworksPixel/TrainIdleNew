@@ -59,6 +59,10 @@ namespace TrainIdle.EditorTools
             Transform header = column.Find("Header"), content = column.Find("List/Viewport/Content");
             if (header != null) header.gameObject.SetActive(false);
             if (content != null && content.TryGetComponent(out HorizontalOrVerticalLayoutGroup rows)) rows.spacing = P(-1f); // neighbours share an edge
+            if (!column.TryGetComponent(out PanelColumn list)) return;
+            SerializedObject so = new SerializedObject(list);
+            so.FindProperty("rowPrefab").objectReferenceValue = SettingsTabPrefab();
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>The filter buttons are as wide as their words with a count of two digits.</summary>
@@ -90,7 +94,6 @@ namespace TrainIdle.EditorTools
             }
             foreach (PanelSpec spec in Panels)
             {
-                if (spec.Name == "Fleet" || spec.Name == "Train") continue; // redesigned together, with their own page and size
                 EditPrefab(PanelPrefabPath(spec.Name), root =>
                 {
                     RectTransform window = (RectTransform)root.transform;

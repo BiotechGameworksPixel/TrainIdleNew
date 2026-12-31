@@ -247,7 +247,7 @@ namespace TrainIdle.Game.UI
                 if (speedText.text != now) speedText.text = now;
             }
             if (speedTip == null) return;
-            string tip = $"How fast this train is going now. With its levers and wear as they are, it can reach {UiFormat.Speed(fleet.GetEffectiveMaxSpeed(train, fleet.GetStats(train)))}.";
+            string tip = $"Speed now. Top speed: {UiFormat.Speed(fleet.GetEffectiveMaxSpeed(train, fleet.GetStats(train)))}";
             if (speedTip.Text != tip) speedTip.Text = tip;
         }
 

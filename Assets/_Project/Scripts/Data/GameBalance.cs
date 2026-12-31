@@ -95,6 +95,23 @@ namespace TrainIdle.Data
         [Min(0.01f)] public float researchSpeed = 1f;
         [Tooltip("Ahead-of-time penalty: extra research time per tier the slot is above the highest region Railroad Level + 1 (0.5 = +50% per tier).")]
         [Min(0f)] public float aheadOfTimePenaltyPerTier = 0.5f;
+        [Tooltip("Research of the next tier takes this many times as long without any know-how (5 = five times). It falls to 1 while the player researches models and upgrades of the current tier. 1 = off.")]
+        [Min(1f)] public float nextTierResearchFactor = 1f;
+        [Tooltip("Models of a tier below the best researched locomotive take this share of their time (0.4 = 40%), so a player who changes the build catches up quickly. 1 = off.")]
+        [Range(0.05f, 1f)] public float olderTierResearchFactor = 1f;
+        [Tooltip("Know-how for the normal time, per current tier (0 first): every researched model and every upgrade rank of that tier counts 1.")]
+        public System.Collections.Generic.List<int> knowHowNeeded = new System.Collections.Generic.List<int>();
+        [Tooltip("Projects that may wait in line while all research slots are busy. They are paid at once and start by themselves, offline too.")]
+        [Min(0)] public int researchQueue;
+        [Header("Short trips")]
+        [Tooltip("Trips shorter than this bring less XP, Welfare and town growth, in proportion (the short first track). 0 = off. Money follows the distance anyway.")]
+        [Min(0f)] public float fullTripLength;
+        [Header("Sectors")]
+        [Tooltip("What the first, second, third … sector costs to open, in whatever order. Empty = every sector is open.")]
+        public System.Collections.Generic.List<double> sectorPrices = new System.Collections.Generic.List<double>();
+        [Tooltip("Sectors can be opened once this slot is researched (empty = from the start).")]
+        public string sectorsNeedSlot;
+        [Header("Research (Tech Tree), continued")]
         [Tooltip("Taking back all build points costs this many minutes of the whole railway's income.")]
         [Min(0f)] public float buildResetMinutes = 30f;
         [Tooltip("Share of the research money refunded when a project is cancelled.")]

@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.LocomotiveDef
   id: steel_terrier
   displayName: Steel Terrier
-  description: 'Tier 2 shortstack: carries far more in tankers, vaults and careful
-    vans.'
+  description: Carries far more in tankers, vaults and careful vans.
   icon: {fileID: 21300000, guid: d695d190d6323d842a474e74f7d711de, type: 3}
   set: {fileID: 11400000, guid: a282d82e424390b4c80b002a98e30da0, type: 2}
   role: 6
@@ -82,9 +81,9 @@ MonoBehaviour:
   craftMoney: 240000
   craftMaterials:
   - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-    amount: 27
+    amount: 29
   - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-    amount: 18
+    amount: 16
   craftMinWelfare: 2
   levelCapOverride: 0
   upgradeCost:

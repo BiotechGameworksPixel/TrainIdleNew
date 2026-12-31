@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.WagonDef
   id: steel_fullback
   displayName: Steel Fullback
-  description: Carries half as much again while the train holds one kind of goods.
-    Rough handling.
+  description: 
   icon: {fileID: 21300000, guid: ee2ccfe5eb0e57549be93bab9a938e63, type: 3}
   set: {fileID: 11400000, guid: a282d82e424390b4c80b002a98e30da0, type: 2}
   category: 1
@@ -43,7 +42,9 @@ MonoBehaviour:
   craftMoney: 31000
   craftMaterials:
   - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-    amount: 11
+    amount: 8
+  - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+    amount: 3
   levelCapOverride: 0
   upgradeCost:
     baseMoney: 3510

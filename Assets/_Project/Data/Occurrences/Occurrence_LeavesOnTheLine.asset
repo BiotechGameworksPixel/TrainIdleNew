@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: leaves_on_the_line
   displayName: Leaves on the line
-  description: Autumn has dropped all its leaves on your tracks at once. Drive carefully,
-    or sweep them up at every stop?
+  description: Autumn dropped all its leaves on your tracks.
   icon: {fileID: -1378122274, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 3
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Drive carefully
+  - label: Drive slowly
     result: Slow and steady, with a crunch.
     minutes: 20
     effects:
@@ -35,7 +34,7 @@ MonoBehaviour:
     moneyMinutes: 0
     materialMinutes: 0
     condition: 0
-  - label: Sweep at every stop
+  - label: Sweep up
     result: The drivers sweep. The leaves come back.
     minutes: 20
     effects:

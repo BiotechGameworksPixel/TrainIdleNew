@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: parcels_or_pianos
   displayName: Parcels or pianos
-  description: The post office pays now for a corner of every freight wagon. A piano
-    maker wants you to clear out the wagons for him.
+  description: The post office rents wagon space. A piano maker needs it too.
   icon: {fileID: -775622054, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 0
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Reserve the corner
+  - label: Rent it out
     result: Paid up front. The mail sits in the best spot.
     minutes: 30
     effects:
@@ -35,7 +34,7 @@ MonoBehaviour:
     moneyMinutes: 3
     materialMinutes: 0
     condition: 0
-  - label: Make room for pianos
+  - label: Load pianos
     result: Lots of space, but pianos take time to unload.
     minutes: 30
     effects:

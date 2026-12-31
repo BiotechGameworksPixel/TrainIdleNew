@@ -67,8 +67,8 @@ namespace TrainIdle.Game.UI
         public ShopCard SetText(string name, string shortStats, string noteText, string details)
         {
             if (title != null) title.text = name ?? "";
-            if (stats != null) stats.text = shortStats ?? "";
-            if (note != null) note.text = noteText ?? "";
+            if (stats != null) stats.SetStats(shortStats);
+            if (note != null) note.SetStats(noteText, roomOnTop: false); // the picture above keeps its distance
             if (tooltip != null) tooltip.Text = details;
             return this;
         }

@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950a2945f35fd4c4b9ba16d8e2d52e20, type: 3}
+  m_Name: Tour_Map
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
+  steps:
+  - title: The map
+    text: Scroll to zoom, drag to move.
+    target: Body/MapView/Viewport
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: Which line
+    text: The train whose route you see and change.
+    target: Body/MapView/LineArrows
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: A town
+    text: Hold the mouse on a town to see what it wants and how well this train fits.
+    target: '@town'
+    tab: 
+    elsewhere: Body/MapView/Viewport
+    textElsewhere: 
+  - title: Opening towns
+    text: Click a town with a price to open it. Sectors open for money too.
+    target: '@locked'
+    tab: 
+    elsewhere: Body/MapView/Viewport
+    textElsewhere: Towns next to yours show what they need to open.
+  - title: Making a route
+    text: Press New route or click a town. Then click towns in the order the train should visit them.
+    target: Body/MapView/Viewport
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: One run
+    text: How long it takes, what it earns and how much that is per minute. The best route has the highest efficiency.
+    target: Body/PlanColumn/Estimate
+    tab: 
+    elsewhere: Body/PlanColumn
+    textElsewhere: 
+  - title: Stops
+    text: Click a stop to drive through it, or a grey one to stop there.
+    target: Body/PlanColumn/List
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: Ping-Pong and Loop
+    text: There and back, or round and round.
+    target: Body/PlanColumn/RouteMode
+    tab: 
+    elsewhere: Body/PlanColumn
+    textElsewhere: 'Once there is a route you choose here: there and back, or round
+      and round.'
+  - title: New route
+    text: Starts a new route. Apply then gives it to the train.
+    target: Body/PlanColumn/Footer
+    tab: 
+    elsewhere: 
+    textElsewhere: 

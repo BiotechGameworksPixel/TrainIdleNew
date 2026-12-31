@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73db935c0a083644a9e84779074730e8, type: 3}
+  m_Name: Occurrence_OrdersOrBargains
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
+  id: orders_or_bargains
+  displayName: Orders or bargains
+  description: The town clerks want their standing orders checked twice. The market
+    shouts for anything you can bring. Who comes first?
+  icon: {fileID: -340637059, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
+  kind: 0
+  weight: 1
+  fromManagerLevel: 4
+  fromLines: 0
+  needsWagons: 
+  choices:
+  - label: Serve the clerks
+    result: Every order is perfect, stamped and a bit late.
+    minutes: 40
+    effects:
+    - stat: 18
+      op: 1
+      value: 2
+      roles: 
+      kinds: 
+    - stat: 0
+      op: 1
+      value: 0.96
+      roles: 
+      kinds: 
+    moneyMinutes: 0
+    materialMinutes: 0
+    condition: 0
+  - label: Sell to the market
+    result: Quick sales. The clerks write stern letters.
+    minutes: 40
+    effects:
+    - stat: 6
+      op: 1
+      value: 1.08
+      roles: 
+      kinds: 
+    - stat: 18
+      op: 1
+      value: 0.5
+      roles: 
+      kinds: 
+    moneyMinutes: 0
+    materialMinutes: 0
+    condition: 0

@@ -32,13 +32,14 @@ namespace TrainIdle.EditorTools
         private const float StatusH = 22f;
         private const float ToolbarH = 22f;
 
-        private static readonly string[] ModeNames = { "Tile", "Stretch", "Scatter", "Occasional" };
+        private static readonly string[] ModeNames = { "Tile", "Stretch", "Scatter", "Occasional", "Row" };
         private static readonly string[] ModeHelp =
         {
             "Repeats edge to edge (plus Gap) forever: mountains, forests, plains.",
             "Fills the strip above Y and never scrolls: sky gradients.",
             "Single sprites at seeded random distances between Gap and Gap Max: poles, rocks, clouds.",
             "Shows up now and then at random times: wildlife, bird flocks, planes, balloons, shooting stars.",
+            "Start, repeating middle, end: groups out in the country, one unbroken line through towns. Electric poles, fences, walls.",
         };
         private static readonly string[] BackdropNames = { "Checker", "Dark", "Desktop" };
 
@@ -113,7 +114,7 @@ namespace TrainIdle.EditorTools
         [SerializeField] private int solo = -1;
         [SerializeField] private float leftWidth = 340f;
         [SerializeField] private bool foldSprite = true, foldMotion = true, foldPlacement = true, foldLook = true;
-        [SerializeField] private bool foldBackground = true, foldShortcuts, foldVariation = true, foldEvents = true, foldTowns = true;
+        [SerializeField] private bool foldBackground = true, foldShortcuts, foldVariation = true, foldEvents = true, foldTowns = true, foldRow = true;
         [SerializeField] private float zoom;                   // 0 = fit the whole strip
         [SerializeField] private Vector2 pan;                  // strip pixels at the preview's top-left when zoomed (y down)
         [SerializeField] private bool pixelGrid = true;
@@ -1458,7 +1459,15 @@ namespace TrainIdle.EditorTools
             GUILayout.Space(4f);
 
             int nm = GUILayout.Toolbar(mode.enumValueIndex, ModeNames, GUILayout.Height(22f));
-            if (nm != mode.enumValueIndex) { mode.enumValueIndex = nm; m = (ParallaxLayerMode)nm; }
+            if (nm != mode.enumValueIndex) {
+                mode.enumValueIndex = nm;
+                m = (ParallaxLayerMode)nm;
+                if (m == ParallaxLayerMode.Row && layer.gap <= 0f) // from Tile: open land between the groups
+                {
+                    el.FindPropertyRelative("gap").floatValue = 700f;
+                    el.FindPropertyRelative("gapMax").floatValue = 3000f;
+                }
+            }
             GUILayout.Label(ModeHelp[(int)m], Styles.Hint);
             GUILayout.Space(6f);
 
@@ -1467,6 +1476,7 @@ namespace TrainIdle.EditorTools
 
             DrawSpritesSection(el, layer, m);
             if (m == ParallaxLayerMode.Occasional) DrawOccasionalSection(el, layer);
+            if (m == ParallaxLayerMode.Row) DrawRowSection(el, layer);
 
             // ---- Depth & motion
             if (m != ParallaxLayerMode.Stretch)
@@ -1484,9 +1494,9 @@ namespace TrainIdle.EditorTools
                         if (look.floatValue <= 0f) GUILayout.Label($"By itself: ×{def.LookDepth(layer):0.###}", Styles.Hint);
                     }
                     SerializedProperty drift = el.FindPropertyRelative("drift");
-                    SetFloat(drift, RangeRow(new GUIContent("Drift", "Extra px/s even when the train is stopped (wind on clouds). Negative = drifts right."), drift.floatValue, -60f, 60f, 0.5f));
-                    ChipRow(new[] { ("None", 0f), ("Breeze", 3f), ("Wind", 8f), ("Gale", 20f), ("Backwards", -4f) }, drift.floatValue, v => SetFloat(drift, v), "{0} px/s");
-                    float total = groundSpeed * layer.parallax + layer.drift;
+                    if (m != ParallaxLayerMode.Row) SetFloat(drift, RangeRow(new GUIContent("Drift", "Extra px/s even when the train is stopped (wind on clouds). Negative = drifts right."), drift.floatValue, -60f, 60f, 0.5f));
+                    if (m != ParallaxLayerMode.Row) ChipRow(new[] { ("None", 0f), ("Breeze", 3f), ("Wind", 8f), ("Gale", 20f), ("Backwards", -4f) }, drift.floatValue, v => SetFloat(drift, v), "{0} px/s");
+                    float total = groundSpeed * layer.parallax + (m == ParallaxLayerMode.Row ? 0f : layer.drift);
                     float step = def.SpriteSize(layer).x + layer.gap;
                     string loop = m == ParallaxLayerMode.Tile && Mathf.Abs(total) > 0.01f ? $"  ·  one tile passes every {Mathf.Abs(step / total):0.#} s" : "";
                     GUILayout.Label($"On screen at {groundSpeed:0} px/s: moves {total:0.##} px/s{loop}", Styles.Hint);
@@ -1514,6 +1524,11 @@ namespace TrainIdle.EditorTools
                     {
                         SerializedProperty gapMax = el.FindPropertyRelative("gapMax");
                         MinMaxRow(new GUIContent("Gap range", "Distance between copies is random between these two (pixels)."), gap, gapMax, 0f, 1500f, 1f);
+                        if (layer.buildings != null)
+                        {
+                            MinMaxRow(new GUIContent("Houses together", "This many houses stand close together (Gap range), then comes an open space."), el.FindPropertyRelative("blockMin"), el.FindPropertyRelative("blockMax"), 1f, 12f, 1f);
+                            MinMaxRow(new GUIContent("Open space", "Yards and open lots between those blocks (pixels). Small ones are the most common. 0 – 0 = none: Gap range everywhere."), el.FindPropertyRelative("lotMin"), el.FindPropertyRelative("lotMax"), 0f, 1000f, 5f);
+                        }
                     }
                     else
                         SetFloat(gap, RangeRow(new GUIContent("Gap", "Empty space between repeats (pixels)."), gap.floatValue, 0f, 800f, 1f));
@@ -1530,7 +1545,7 @@ namespace TrainIdle.EditorTools
             }
 
             // ---- Variation
-            if (m != ParallaxLayerMode.Stretch) DrawVariationSection(el, layer, m);
+            if (m != ParallaxLayerMode.Stretch && m != ParallaxLayerMode.Row) DrawVariationSection(el, layer, m);
             if (m == ParallaxLayerMode.Tile || m == ParallaxLayerMode.Scatter || (m == ParallaxLayerMode.Occasional && layer.town)) DrawTownSection(el, layer);
 
             // ---- Look
@@ -1608,7 +1623,7 @@ namespace TrainIdle.EditorTools
             for (int i = 0; i < sprites.Count; i++) weights.Add(layer.weights != null && i < layer.weights.Count ? layer.weights[i] : 1f);
             List<AnimCopy> anims = ReadAnims(layer, sprites.Count);
             bool layerAnimates = layer.pick == ParallaxPickMode.Animate && sprites.Count > 1;
-            bool weighted = sprites.Count > 1 && (layer.pick == ParallaxPickMode.Random || layer.pick == ParallaxPickMode.NoRepeat);
+            bool weighted = m == ParallaxLayerMode.Row ? sprites.Count > 3 : sprites.Count > 1 && (layer.pick == ParallaxPickMode.Random || layer.pick == ParallaxPickMode.NoRepeat);
             float totalW = 0f;
             for (int i = 0; i < sprites.Count; i++) if (sprites[i] != null) totalW += Mathf.Max(0f, weights[i]);
 
@@ -1632,6 +1647,7 @@ namespace TrainIdle.EditorTools
                 EditorGUILayout.BeginVertical();
                 GUILayout.Space(5f);
                 EditorGUILayout.BeginHorizontal();
+                if (m == ParallaxLayerMode.Row) GUILayout.Label(i == 0 ? "start" : i == sprites.Count - 1 ? "end" : "middle", Styles.Hint, GUILayout.Width(40f));
                 Sprite ns = (Sprite)EditorGUILayout.ObjectField(sprites[i], typeof(Sprite), false, GUILayout.MinWidth(110f), GUILayout.Height(18f));
                 if (ns != sprites[i]) { sprites[i] = ns; changed = true; }
                 if (weighted)
@@ -1687,7 +1703,7 @@ namespace TrainIdle.EditorTools
             EditorGUILayout.EndHorizontal();
 
             // How sprites are picked
-            if (sprites.Count > 1)
+            if (sprites.Count > 1 && m != ParallaxLayerMode.Row)
             {
                 SerializedProperty pick = el.FindPropertyRelative("pick");
                 EditorGUILayout.BeginHorizontal();
@@ -2148,6 +2164,39 @@ namespace TrainIdle.EditorTools
             return true;
         }
 
+        /// <summary>Row mode: how long the groups are, how far apart, and the unbroken line through towns.</summary>
+        private void DrawRowSection(SerializedProperty el, ParallaxLayerDef layer)
+        {
+            int lo = Mathf.Max(2, Mathf.Min(layer.rowMin, layer.rowMax)), hi = Mathf.Max(lo, Mathf.Max(layer.rowMin, layer.rowMax));
+            foldRow = Section("Row", foldRow, layer.town ? "only near stations" : $"groups of {lo}–{hi}" + (layer.rowThroughTowns ? "  ·  unbroken through towns" : ""));
+            if (!foldRow) return;
+            GUILayout.Label("Sprites in this order: start, middle, end. More sprites between the first and the last are other middles.", Styles.Hint);
+            using (new EditorGUI.DisabledScope(layer.town))
+            {
+                MinMaxRow(new GUIContent("Group size", "Pieces in one group out in the country, start and end included."), el.FindPropertyRelative("rowMin"), el.FindPropertyRelative("rowMax"), 2f, 30f, 1f);
+                MinMaxRow(new GUIContent("Open land", "Distance between two groups (pixels), rounded to whole pieces. Larger = groups turn up less often."), el.FindPropertyRelative("gap"), el.FindPropertyRelative("gapMax"), 0f, 6000f, 50f);
+            }
+            SerializedProperty through = el.FindPropertyRelative("rowThroughTowns");
+            using (new EditorGUI.DisabledScope(layer.town))
+            {
+                bool nt = EditorGUILayout.ToggleLeft(new GUIContent("Unbroken line through towns", "Around a station the pieces run on without a gap, from before the town until after it."), layer.town || through.boolValue);
+                if (!layer.town && nt != through.boolValue) through.boolValue = nt;
+            }
+            if (layer.town || through.boolValue)
+            {
+                SerializedProperty size = el.FindPropertyRelative("townRange");
+                SetFloat(size, Mathf.Max(50f, RangeRow(new GUIContent("Town size", "How far the unbroken line reaches to each side of the station (pixels of this layer)."), size.floatValue, 100f, 5000f, 50f)));
+                PreviewTownsRow();
+            }
+            EditorGUILayout.BeginHorizontal();
+            SerializedProperty seed = el.FindPropertyRelative("seed");
+            int ns = EditorGUILayout.IntField(new GUIContent("Seed", "Changes where the groups stand and how long they are."), seed.intValue);
+            if (GUILayout.Button(new GUIContent("Shuffle", "New random seed"), EditorStyles.miniButton, GUILayout.Width(60f))) ns = Random.Range(1, 99999);
+            if (ns != seed.intValue) seed.intValue = ns;
+            EditorGUILayout.EndHorizontal();
+            GUILayout.Space(6f);
+        }
+
         private void DrawVariationSection(SerializedProperty el, ParallaxLayerDef layer, ParallaxLayerMode m)
         {
             string summary = layer.HasVariation || layer.flipAlternate
@@ -2238,10 +2287,41 @@ namespace TrainIdle.EditorTools
                     SerializedProperty grow = el.FindPropertyRelative("growWithTown");
                     bool ng = EditorGUILayout.ToggleLeft(new GUIContent("Towns grow with their level", "A new town is a few houses around its station. Every town level adds houses and spreads them further out, up to Town size at the highest level."), grow.boolValue);
                     if (ng != grow.boolValue) grow.boolValue = ng;
+                    SerializedProperty share = el.FindPropertyRelative("edgeShare"), last = el.FindPropertyRelative("edgeGap");
+                    SetFloat(share, Mathf.Clamp(RangeRow(new GUIContent("Edge of town", "Outer share of the town where houses get fewer, with a larger gap after each one. 0 = the street ends all at once."), share.floatValue, 0f, 0.95f, 0.05f), 0f, 0.95f));
+                    SetFloat(last, Mathf.Max(0f, RangeRow(new GUIContent("Last gap", "Gap between the last houses of a full-grown town (pixels). A smaller town has a shorter edge and smaller gaps."), last.floatValue, 0f, 1500f, 10f)));
                 }
+                else DrawHouseGroups(layer);
                 PreviewTownsRow();
             }
             GUILayout.Space(6f);
+        }
+
+        /// <summary>Painted land with houses: the sheet of the same land without them.</summary>
+        private void DrawHouseGroups(ParallaxLayerDef layer)
+        {
+            if (layer.mode != ParallaxLayerMode.Tile && layer.mode != ParallaxLayerMode.Scatter) return;
+            int groups = 0;
+            Texture2D now = null;
+            if (layer.houseSprites != null)
+                foreach (ParallaxHouseSprite s in layer.houseSprites)
+                {
+                    if (s == null) continue;
+                    groups += s.groups.Count;
+                    if (now == null && s.plain != null) now = s.plain.texture;
+                }
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.LabelField(new GUIContent("Without houses", "For painted land with houses on it: the sheet with the same land without houses, cut the same way. " +
+                "The land then stays everywhere, and only the groups of houses get more near towns."), GUILayout.Width(LabelW));
+            Texture2D chosen = (Texture2D)EditorGUILayout.ObjectField(now, typeof(Texture2D), false, GUILayout.Height(18f));
+            bool again = now != null && GUILayout.Button(new GUIContent("Find again", "After you changed the art"), EditorStyles.miniButton, GUILayout.Width(76f));
+            EditorGUILayout.EndHorizontal();
+            if (now != null) GUILayout.Label($"{groups} groups of houses in {layer.houseSprites.Count} sprites.", Styles.Hint);
+            if (chosen == now && !again) return;
+            List<ParallaxHouseSprite> found = chosen != null ? ParallaxHouseFinder.Find(layer, chosen) : new List<ParallaxHouseSprite>();
+            if (found == null) { ShowNotification(new GUIContent("That sheet has no sprites at the same places.")); return; }
+            int index = selected; // after this window has written its own fields
+            EditorApplication.delayCall += () => { EditLayer(index, "Houses on the land", l => l.houseSprites = found); Repaint(); };
         }
 
         private void PreviewTownsRow()
@@ -2934,6 +3014,7 @@ namespace TrainIdle.EditorTools
             m.AddItem(new GUIContent("Empty/Mountains (far tile)"), false, () => AddLayer(new ParallaxLayerDef { name = "Mountains", parallax = 0.008f, y = 60f }));
             m.AddItem(new GUIContent("Empty/Forest (mid tile)"), false, () => AddLayer(new ParallaxLayerDef { name = "Forest", parallax = 0.1f, y = 50f }));
             m.AddItem(new GUIContent("Empty/Poles (scatter on the rails)"), false, () => AddLayer(new ParallaxLayerDef { name = "Poles", mode = ParallaxLayerMode.Scatter, parallax = 0.9f, y = 58f, gap = 180f, gapMax = 220f }));
+            m.AddItem(new GUIContent("Empty/Row (start, middle, end: electric poles, fences)"), false, () => AddLayer(new ParallaxLayerDef { name = "Row", mode = ParallaxLayerMode.Row, parallax = 0.25f, y = GroundY, gap = 700f, gapMax = 3000f, townRange = 2300f }));
             m.AddItem(new GUIContent("Empty/Foreground (in front of train)"), false, () => AddLayer(new ParallaxLayerDef { name = "Foreground", parallax = 1.4f, y = 0f, gap = 400f, inFrontOfTrain = true }));
             m.AddItem(new GUIContent("Ground/Make editable ground (grass, ballast, sleepers, rails)"), false, MakeEditableGround);
             m.AddItem(new GUIContent("Ground/Ground tile (grass, dirt, snow)"), false, () => AddLayer(new ParallaxLayerDef { name = "Ground", isGround = true, parallax = 1f, y = GroundY }));

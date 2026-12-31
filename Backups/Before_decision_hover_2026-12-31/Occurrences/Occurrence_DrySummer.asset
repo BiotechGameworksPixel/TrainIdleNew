@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73db935c0a083644a9e84779074730e8, type: 3}
+  m_Name: Occurrence_DrySummer
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
+  id: dry_summer
+  displayName: A dry summer
+  description: The wells are low and the towns need water. The shops would still
+    like their crates first. What goes to the front?
+  icon: {fileID: -775622054, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
+  kind: 0
+  weight: 1
+  fromManagerLevel: 0
+  fromLines: 0
+  needsWagons: 07000000
+  choices:
+  - label: Tankers first
+    result: The gardens turn green. The shops can wait.
+    minutes: 40
+    effects:
+    - stat: 17
+      op: 1
+      value: 1.3
+      roles: 
+      kinds: 07000000
+    - stat: 17
+      op: 1
+      value: 0.85
+      roles: 
+      kinds: 000000000c000000
+    moneyMinutes: 0
+    materialMinutes: 0
+    condition: 0
+  - label: Crates first
+    result: Full shelves, thirsty flower beds.
+    minutes: 40
+    effects:
+    - stat: 17
+      op: 1
+      value: 1.25
+      roles: 
+      kinds: 000000000c000000
+    - stat: 10
+      op: 1
+      value: 0.75
+      roles: 
+      kinds: 
+    moneyMinutes: 0
+    materialMinutes: 0
+    condition: 0

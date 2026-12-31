@@ -5,8 +5,8 @@ using UnityEngine;
 namespace TrainIdle.Game.UI
 {
     /// <summary>
-    /// Keeps a TextMeshPro text with the pixel font sharp: every pixel of the font is a whole number of screen pixels at any
-    /// UI size. It sets the text's font size; change <see cref="size"/> here to make a text bigger or smaller, or
+    /// Keeps a TextMeshPro text with the pixel font in proportion to the UI at any UI size, and sharp where that is possible:
+    /// close to a whole number of screen pixels per font pixel it takes that, in between the shader softens the edges. It sets the text's font size; change <see cref="size"/> here to make a text bigger or smaller, or
     /// remove this component to set the font size by hand.
     /// </summary>
     [ExecuteAlways]
@@ -16,7 +16,7 @@ namespace TrainIdle.Game.UI
     public sealed class PixelText : MonoBehaviour
     {
         [Tooltip("Size of one font pixel in art pixels of the UI kit: 1.07 = as big as the kit's own pixels (window titles), " +
-                 "0.8 = normal text. On screen it is rounded down to whole pixels, so it always fits.")]
+                 "0.8 = normal text. On screen it is rounded down to whole pixels when they are close, so it always fits.")]
         [SerializeField, Range(0.25f, 4f)] private float size = 0.8f;
         [Tooltip("UI units per art pixel of the kit (the HUD builder fills it in).")]
         [SerializeField, Min(0.1f)] private float artPixel = 2.5f;
@@ -54,14 +54,20 @@ namespace TrainIdle.Game.UI
         }
 
         /// <summary>
-        /// UI units one font pixel takes: <paramref name="size"/> art pixels, rounded down to whole screen pixels (at least
-        /// one). An unknown scale (0) leaves it as it is.
+        /// UI units one font pixel takes: <paramref name="size"/> art pixels, rounded down to whole screen pixels when that makes
+        /// it at most <see cref="Rounding"/> smaller, and never less than one screen pixel. Further away it stays as it is, so
+        /// text never jumps in size. An unknown scale (0) leaves it as it is too.
         /// </summary>
         public static float UnitsPerFontPixel(float size, float artPixel, float scale)
         {
             float units = size * artPixel;
-            return scale > 0f ? Mathf.Max(1f, Mathf.Floor(units * scale + 0.05f)) / scale : units;
+            if (scale <= 0f) return units;
+            float pixels = units * scale, whole = Mathf.Floor(pixels + 0.05f);
+            return Mathf.Max(1f, whole >= pixels * (1f - Rounding) ? whole : pixels) / scale;
         }
+
+        /// <summary>The most a text may shrink to land on whole screen pixels.</summary>
+        public const float Rounding = 0.07f;
 
         public void Configure(float fontPixel, float unitsPerArtPixel, float zoom = 1f)
         {

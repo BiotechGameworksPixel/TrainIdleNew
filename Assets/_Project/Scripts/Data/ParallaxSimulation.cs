@@ -30,10 +30,16 @@ namespace TrainIdle.Data
             started = false;
             townMemory.Clear();
             streets.Clear();
+            rows.Clear();
+            houseGroups.Clear();
         }
 
         /// <summary>Frees the textures of the houses it made.</summary>
-        public void Dispose() => streets.Clear();
+        public void Dispose()
+        {
+            streets.Clear();
+            houseGroups.Clear();
+        }
 
         /// <summary>Moves events on to a new scroll distance and time. Call once per frame before drawing.</summary>
         public void Advance(ParallaxBackgroundDef def, float groundScroll, float time, float viewWidth, float viewHeight) =>
@@ -65,6 +71,8 @@ namespace TrainIdle.Data
                 if (kv.Key.mode != ParallaxLayerMode.Occasional || !def.layers.Contains(kv.Key)) stale.Add(kv.Key);
             foreach (ParallaxLayerDef l in stale) runners.Remove(l);
             streets.Keep(def);
+            rows.Keep(def);
+            houseGroups.Keep(def);
         }
 
         /// <summary>
@@ -85,13 +93,19 @@ namespace TrainIdle.Data
                 if (layer.enabled && layer.sprite != null && runners.TryGetValue(layer, out ParallaxEventRunner r)) r.GetPlacements(layer, results);
                 return;
             }
+            if (layer != null && layer.mode == ParallaxLayerMode.Row)
+            {
+                rows.GetPlacements(def, layer, groundScroll, time, xMin, xMax, previousTown, nextTown, dockX, motion, results);
+                return;
+            }
             if (layer != null && (layer.buildings != null || layer.town && layer.mode != ParallaxLayerMode.Stretch))
             {
                 streets.GetPlacements(def, layer, groundScroll, time, xMin, xMax, previousTown, nextTown, dockX, motion, results);
                 return;
             }
             def.GetPlacements(layer, groundScroll, time, xMin, xMax, viewHeight, results);
-            ApplyTowns(layer, results);
+            if (layer != null && layer.HasHouseGroups) houseGroups.Apply(layer, xMin, xMax, previousTown, nextTown, dockX, motion, results);
+            else ApplyTowns(layer, results);
         }
 
         // ------------------------------------------------------------------ Towns
@@ -108,6 +122,8 @@ namespace TrainIdle.Data
 
         private readonly Dictionary<ParallaxLayerDef, TownMemory> townMemory = new Dictionary<ParallaxLayerDef, TownMemory>();
         private readonly TownStreets streets = new TownStreets();
+        private readonly ParallaxRows rows = new ParallaxRows();
+        private readonly ParallaxHouseGroups houseGroups = new ParallaxHouseGroups();
         private ParallaxTown previousTown = ParallaxTown.None, nextTown = ParallaxTown.None;
         private float prevTownX = float.NaN, nextTownX = float.NaN;
         private float dockX = 632f, motion = 1f;

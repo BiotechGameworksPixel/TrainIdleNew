@@ -50,6 +50,15 @@ namespace TrainIdle.EditorTools
                 return true;
             });
 
+            EditPrefab(PartCardPrefabPath, root =>
+            {
+                TrainPartCard card = root.GetComponent<TrainPartCard>();
+                if (card == null || card.HasTooltip) return false;
+                card.ConfigureTooltip(root.AddComponent<UiTooltipTarget>());
+                log.Append("train part tooltip; ");
+                return true;
+            });
+
             WidgetHudController hud = canvas != null ? canvas.GetComponentInChildren<WidgetHudController>(true) : null;
             if (hud != null && hud.GetComponentInChildren<UiTooltip>(true) == null)
             {

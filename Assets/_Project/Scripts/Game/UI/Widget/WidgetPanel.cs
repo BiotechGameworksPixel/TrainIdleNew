@@ -13,7 +13,7 @@ namespace TrainIdle.Game.UI
         Quests,
         Settings,
         Inventory,
-        Train,
+        Train, // was a window of its own; opens the Fleet manager now (kept for saved numbers and the T key)
         Route,
         Research,
         Fleet,

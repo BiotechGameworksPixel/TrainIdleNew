@@ -48,8 +48,11 @@ namespace TrainIdle.Game
         {
             if (build == null) return;
             foreach (BuildEffect e in build)
-                if (e.AppliesTo(role) && e.stat != StatType.PassengerPay && e.stat != StatType.CargoPay) mods.Add(e.Modifier);
+                if (e.AppliesTo(role) && !ForSomeWagons(e)) mods.Add(e.Modifier);
         }
+
+        private static bool ForSomeWagons(BuildEffect e) => e.stat == StatType.PassengerPay || e.stat == StatType.CargoPay ||
+            (e.stat == StatType.ServicePay && e.kinds != null && e.kinds.Count > 0);
 
         private void SetBuildPay(ModifierTotals mods, IReadOnlyList<BuildEffect> build, LocomotiveRole role,
             float[] seats, float[] cargo, int[] wagons, float allSeats, float allCargo)
@@ -67,6 +70,11 @@ namespace TrainIdle.Game
             if (build == null) return;
             foreach (BuildEffect e in build)
             {
+                if (e.stat == StatType.ServicePay && ForSomeWagons(e) && e.AppliesTo(role))
+                {
+                    ServicePay *= 1f + (e.value - 1f) * Mathf.Clamp01(Share(seats, e.kinds) + Share(cargo, e.kinds));
+                    continue;
+                }
                 bool fares = e.stat == StatType.PassengerPay;
                 if ((!fares && e.stat != StatType.CargoPay) || !e.AppliesTo(role)) continue;
                 float share = e.kinds == null || e.kinds.Count == 0 ? 1f : Mathf.Clamp01(Share(fares ? seats : cargo, e.kinds));

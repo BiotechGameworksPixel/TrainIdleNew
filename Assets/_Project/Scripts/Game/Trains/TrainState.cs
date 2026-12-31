@@ -143,8 +143,12 @@ namespace TrainIdle.Game
         public readonly string StationId;
         public readonly BigNumber Income;
 
-        public TrainArrived(int trainId, string stationId, BigNumber income)
+        /// <summary>1 = a full trip, less for very short ones (GameBalance ▸ Full Trip Length).</summary>
+        public readonly float Share;
+
+        public TrainArrived(int trainId, string stationId, BigNumber income, float share = 1f)
         {
+            Share = share;
             TrainId = trainId;
             StationId = stationId;
             Income = income;
@@ -209,8 +213,12 @@ namespace TrainIdle.Game
         public readonly long Amount;
         public readonly double Weight;
 
-        public ResourceDelivered(int trainId, string stationId, string resourceId, long amount, double weight)
+        /// <summary>1 = a full trip, less for very short ones.</summary>
+        public readonly float Share;
+
+        public ResourceDelivered(int trainId, string stationId, string resourceId, long amount, double weight, float share = 1f)
         {
+            Share = share;
             TrainId = trainId;
             StationId = stationId;
             ResourceId = resourceId;

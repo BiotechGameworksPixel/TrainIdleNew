@@ -1,0 +1,223 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.pt{display:grid;gap:var(--cds-gap-xl);max-width:1180px;margin:0 auto;color:var(--color-fg);font-family:var(--font-anthropic-sans)}
+.pt h1{font:400 clamp(28px,4.4vw,42px)/1.1 var(--font-anthropic-serif);margin:0;text-wrap:balance}
+.pt h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
+.pt p{margin:0;max-width:72ch;line-height:1.55}
+.pt .pt-sub{color:var(--color-fg-muted)}
+.pt .pt-lead{font-size:18px}
+.pt-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:grid;gap:var(--cds-gap-md);min-width:0;align-content:start}
+.pt-two{display:grid;gap:var(--cds-gap-xl);grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:820px){.pt-two{grid-template-columns:minmax(0,1fr)}}
+.pt-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;z-index:5;background:var(--color-bg);padding-block:10px;border-bottom:1px solid var(--color-border-line)}
+.pt-btn{font:inherit;min-height:44px;padding:0 16px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-panel);color:var(--color-fg);cursor:pointer}
+.pt-btn[aria-pressed=true]{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.pt button:focus-visible,.pt select:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.pt-key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}
+.pt-key span{display:inline-flex;align-items:center;gap:6px}
+.pt-key i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.pt-key button{font:inherit;display:inline-flex;align-items:center;gap:6px;min-height:36px;background:none;border:0;color:inherit;cursor:pointer;padding:0 4px;border-radius:4px}
+.pt-key button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px;font-weight:var(--cds-font-weight-medium)}
+.pt-plot{position:relative;min-height:320px}
+.pt-row{display:grid;grid-template-columns:132px minmax(0,1fr);gap:2px 12px;align-items:center;padding-block:7px}
+.pt-row b{font-weight:var(--cds-font-weight-medium);font-size:15px}
+.pt-row small{grid-column:2;color:var(--color-fg-muted);font-size:13px}
+.pt-goal{border-bottom:1px solid var(--color-border-line);margin-bottom:6px}
+.pt-track{position:relative;display:flex;gap:2px;height:26px}
+.pt-seg{display:flex;align-items:center;justify-content:center;font-size:13px;font-variant-numeric:tabular-nums;overflow:hidden;border-radius:2px;min-width:2px;flex:none}
+.pt-seg:last-of-type{border-radius:2px 4px 4px 2px}
+.pt-pair{position:relative;display:grid;gap:3px}
+.pt-pair div{height:14px;border-radius:0 4px 4px 0;position:relative}
+.pt-pair em{position:absolute;left:calc(100% + 6px);top:-3px;font-style:normal;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pt-tip{position:absolute;pointer-events:none;z-index:4;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:13px;line-height:1.45;max-width:270px;display:none}
+.pt-tip b,.pt-tip span{display:block}
+.pt-plot svg{display:block;max-width:100%}
+.pt-plot svg text{font-size:13px;font-family:var(--font-anthropic-sans);fill:var(--cds-text-secondary)}
+.pt-plot svg .domain{display:none}.pt-plot svg .tick line{stroke:var(--cds-chart-grid)}
+.pt-scroll{overflow-x:auto}
+.pt table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.pt th{text-align:right;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);padding:8px;border-bottom:1px solid var(--color-border-line);vertical-align:bottom}
+.pt td{text-align:right;padding:8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.pt th:nth-child(-n+2),.pt td:nth-child(-n+2),.pt th:last-child,.pt td:last-child{text-align:left}
+.pt ul{margin:0;padding-left:20px;display:grid;gap:8px;max-width:76ch;line-height:1.5}
+@media(max-width:560px){.pt-row{grid-template-columns:minmax(0,1fr)}.pt-row small{grid-column:1}.pt-card{padding:var(--cds-pad-md)}}
+</style>
+
+<div class="pt">
+  <header style="display:grid;gap:12px">
+    <h1 id="top">How the seven builds play out</h1>
+    <p class="pt-lead pt-gap">For the <span data-draw="who">—</span>, the quickest build is <span data-draw="fast">—</span> with a first Tier 4 train after <span data-draw="fastH">—</span> hours of having the game open. The slowest is <span data-draw="slow">—</span> with <span data-draw="slowH">—</span> hours. The targets add up to <span data-draw="goalH">—</span> hours.</p>
+    <p class="pt-lead pt-tie" hidden>For the <span data-draw="who">—</span>, every build gets its first Tier 4 train after the same <span data-draw="fastH">—</span> hours of having the game open. The targets add up to <span data-draw="goalH">—</span> hours.</p>
+    <span data-draw="tie"></span>
+    <p class="pt-sub">A test player ran the real game rules once for each build, as a widget worker and as a casual player. That is one run per case, so a small difference between two builds can be luck. The seven runs for the engaged player are missing: they were stopped early.</p>
+  </header>
+
+  <div class="pt-bar" role="group" aria-label="Kind of player">
+    <button class="pt-btn" id="p-widget" data-player="Widget worker" aria-pressed="true">Widget worker</button>
+    <button class="pt-btn" id="p-casual" data-player="Casual" aria-pressed="false">Casual</button>
+    <button class="pt-btn" id="p-engaged" data-player="Engaged" aria-pressed="false" disabled style="opacity:.55;cursor:default">Engaged: not run yet</button>
+    <span class="pt-sub" data-draw="habit">—</span>
+  </div>
+
+  <section class="pt-card" id="tiers" data-embeddable>
+    <h2>Time spent in each tier</h2>
+    <p class="pt-sub">Hours with the game open, from the first train of a tier to the first train of the next. Tier 4 ends with the last contract, The Golden Spike.</p>
+    <div class="pt-key" data-draw="tierKey"></div>
+    <div class="pt-plot dash-skeleton" data-draw="tierBars" data-source="runs"></div>
+  </section>
+
+  <section class="pt-card" id="income" data-embeddable>
+    <h2>The whole run, hour by hour</h2>
+    <p class="pt-sub">Hours the game was running, including hours it earned while closed. Point at the chart to compare all builds, or press a build to keep it lit.</p>
+    <label>Show <select class="dash-select" id="metric" aria-label="What the chart shows">
+      <option value="income_per_min">Income per minute</option><option value="lifetime">Total money earned</option><option value="money">Money in the bank</option><option value="steel">Scrap Steel in stock</option><option value="gears">Brass Gears in stock</option><option value="town_level">Town level of Pine Valley</option>
+    </select></label>
+    <div class="pt-key" data-draw="lineKey"></div>
+    <div class="pt-plot dash-skeleton" data-draw="lines" data-source="income" style="min-height:400px"></div>
+  </section>
+
+  <div class="pt-two">
+    <section class="pt-card" id="stall" data-embeddable>
+      <h2>Where Tier 3 goes</h2>
+      <p class="pt-sub">The longest wait in every run, split into its three steps. Hours the game was running, closed hours included.</p>
+      <div class="pt-key" data-draw="stallKey"></div>
+      <div class="pt-plot dash-skeleton" data-draw="stallBars" data-source="tier3_steps"></div>
+    </section>
+    <section class="pt-card" id="spend" data-embeddable>
+      <h2>What the money was spent on</h2>
+      <p class="pt-sub">Share of everything spent in the run. New town stations cost too little to show.</p>
+      <div class="pt-key" data-draw="spendKey"></div>
+      <div class="pt-plot dash-skeleton" data-draw="spendBars" data-source="spend_share"></div>
+    </section>
+  </div>
+
+  <div class="pt-two">
+    <section class="pt-card" id="final" data-embeddable>
+      <h2>Income at the end, and the trains behind it</h2>
+      <p class="pt-sub">Income per minute in the last hourly note of the run, with the locomotives in service then.</p>
+      <div class="pt-plot dash-skeleton" data-draw="finalBars" data-source="runs"></div>
+    </section>
+    <section class="pt-card" id="before" data-embeddable>
+      <h2>Tier 3 before and after today's changes</h2>
+      <p class="pt-sub">Widget worker only. The changes: crafting wagons keep your steel, new models cost gears as well as steel, extra Dining Salons add less, and the test player now researches the models its build needs first.</p>
+      <div class="pt-key" data-draw="beforeKey"></div>
+      <div class="pt-plot dash-skeleton" data-draw="beforeBars" data-source="before_after"></div>
+    </section>
+  </div>
+
+  <section class="pt-card" id="causes">
+    <h2>Why the builds differ</h2>
+    <ul>
+      <li><strong>Seen in every run:</strong> Tier 3 ends at almost the same moment whatever the build. Electrification needs town level 4, a lot of money and nearly two hours of research, and the first day is over before a player has all three. So builds only start to feel different in Tier 4.</li>
+      <li><strong>Seen in both kinds of player:</strong> Grand Tour ends with the highest income and Freight + Valley with the lowest.</li>
+      <li><strong>Likely cause:</strong> Grand Tour's Electric Grandees pull roomy sleepers with high comfort and several Dining Salons, and those bonuses multiply each other. Cargo has nothing that multiplies in the same way.</li>
+      <li><strong>Likely cause:</strong> City Lines takes longest to finish Tier 4 as a widget worker because the last contract also asks for town level 5, which that run reached late.</li>
+      <li><strong>How much luck there is:</strong> changing only the order in which the test player researched things moved City Lines' final income by about a third. Read income gaps smaller than that as a tie.</li>
+      <li><strong>Not recorded:</strong> what each single train earned. The page shows which trains each build ended with, not their share of the income.</li>
+    </ul>
+  </section>
+
+  <section class="pt-card" id="all" data-embeddable>
+    <h2>All finished runs</h2>
+    <p class="pt-sub">Hours with the game open in each tier. "Not reached" means the run ended first. "Early" means the last contract was done before the first Tier 4 train.</p>
+    <div class="pt-scroll"><table data-source="runs" data-row-key="player,build">
+      <thead><tr><th data-field="player">Player</th><th data-field="build">Build</th><th data-field="tier0_hours">Tier 0</th><th data-field="tier1_hours">Tier 1</th><th data-field="tier2_hours">Tier 2</th><th data-field="tier3_hours">Tier 3</th><th data-field="tier4_hours">Tier 4</th><th data-field="final_income_per_min">Income per minute at the end</th><th data-field="manager_level">Manager level</th><th data-field="trains">Trains at the end</th></tr></thead>
+      <tbody data-draw="allRows"></tbody></table></div>
+  </section>
+</div>
+
+<script>
+const BUILDS=['Freight Baron','City Lines','Grand Tour','Valley Builder','Freight + Valley','City + Tour','Tour + Valley'];
+const GOAL=[0.17,1,3,6,8]; // the game's own tier targets, in open hours
+const n=(v)=>v===''||v==null?null:+v;
+const PT=window.PT={BUILDS,GOAL,n,player:'Widget worker',pick:new Set(),hover:null,
+  h:(v)=>v==null?'—':d3.format('.1f')(v),
+  cash:(v)=>v==null?'—':'$'+(v>=1e9?d3.format('.2f')(v/1e9)+'B':v>=1e6?d3.format('.1f')(v/1e6)+'M':v>=1e3?d3.format('.0f')(v/1e3)+'K':d3.format('.0f')(v)),
+  rows(id,el){const d=dash.data(id);if(d.status!=='loading')el.classList.remove('dash-skeleton');
+    if(d.status==='error'){el.textContent='This part could not load its numbers.';return null}
+    return d.status==='ok'?d.data:null},
+  mine:(rows)=>PT.BUILDS.map(b=>rows.find(r=>r.build===b&&r.player===PT.player)).filter(Boolean),
+  shade:(i)=>`color-mix(in oklab, ${dash.colors[0]} ${[28,45,62,82,100][i]}%, var(--color-panel))`,
+  ink:(i)=>i<3?'var(--color-fg)':'var(--color-bg)',
+  key(el,items){el.replaceChildren(...items.map(([t,c])=>{const s=document.createElement('span'),i=document.createElement('i');i.style.background=c;s.append(i,t);return s}))},
+  tip(box){let t=box.querySelector(':scope>.pt-tip');if(!t){t=document.createElement('div');t.className='pt-tip';box.append(t)}
+    return{show(ev,head,lines){t.replaceChildren();const b=document.createElement('b');b.textContent=head;t.append(b,...lines.map(x=>{const s=document.createElement('span');if(x.c){const i=document.createElement('i');i.style.cssText='display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:'+x.c;s.append(i)}s.append(x.t);return s}));
+      t.style.display='block';const r=box.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;t.style.left=Math.max(0,Math.min(x+14,r.width-t.offsetWidth-2))+'px';t.style.top=Math.max(0,y-t.offsetHeight-12)+'px'},hide(){t.style.display='none'}}},
+  // One labelled row of stacked segments per build.
+  stack(el,list,max,unit){el.replaceChildren();const tip=PT.tip(el);
+    for(const r of list){const row=document.createElement('div');row.className='pt-row'+(r.goal?' pt-goal':'');const b=document.createElement('b');b.textContent=r.name;const tr=document.createElement('div');tr.className='pt-track';
+      for(const s of r.segs){if(!(s.v>0))continue;const g=document.createElement('div');g.className='pt-seg';const w=s.v/max*100;g.style.cssText=`width:calc(${w}% - 2px);background:${s.c};color:${s.ink||'var(--color-bg)'}`;if(w>9)g.textContent=unit(s.v);
+        g.onpointermove=(e)=>tip.show(e,r.name,[{c:s.c,t:s.name+': '+unit(s.v)}]);g.onpointerleave=()=>tip.hide();tr.append(g)}
+      row.append(b,tr);if(r.note){const m=document.createElement('small');m.textContent=r.note;row.append(m)}el.append(row)}
+    const t=el.querySelector('.pt-tip');if(t)el.append(t)}
+};
+
+dash.calc('reach',{title:'Hours to the first Tier 4 train',description:'Open hours in Tiers 0 to 3 added up, for each run that got a Tier 4 train.',inputs:['runs'],fn:(runs)=>runs.filter(r=>r.tier3_hours!==''&&r.tier3_hours!=null).map(r=>({player:r.player,build:r.build,hours:Math.round((+r.tier0_hours + +r.tier1_hours + +r.tier2_hours + +r.tier3_hours)*10)/10}))});
+dash.calc('tier3_steps',{title:'Steps of Tier 3',description:'Running hours from the first Tier 3 train to town level 4, then to Electrification, then to the first Tier 4 train.',inputs:['milestones'],fn:(milestones)=>{const by={};for(const m of milestones){const k=m.player+'|'+m.build;(by[k]??={player:m.player,build:m.build})[m.milestone]=+m.game_hours}
+  return Object.values(by).filter(r=>r['Tier 3 train']!=null&&r['Tier 4 train']!=null&&r['Electrification']!=null).map(r=>{const a=r['Tier 3 train'],w=Math.max(a,r['Town level 4']??a),e=Math.max(w,r['Electrification']),z=Math.max(e,r['Tier 4 train']);return{player:r.player,build:r.build,town:w-a,electrification:e-w,own_train:z-e}})}});
+dash.calc('spend_share',{title:'Share of spending',description:'Each kind of spending divided by everything spent in the run.',inputs:['spending'],fn:(spending)=>{const sum={};for(const s of spending)sum[s.player+'|'+s.build]=(sum[s.player+'|'+s.build]||0)+ +s.amount;return spending.map(s=>({player:s.player,build:s.build,category:s.category,share:+s.amount/sum[s.player+'|'+s.build]}))}});
+
+const REDRAW=['tie','who','fast','fastH','slow','slowH','habit','tierBars','lines','stallBars','spendBars','finalBars'];
+document.querySelectorAll('.pt-btn').forEach(b=>b.addEventListener('click',()=>{PT.player=b.dataset.player;document.querySelectorAll('.pt-btn').forEach(x=>x.setAttribute('aria-pressed',x===b));REDRAW.forEach(x=>dash.draw(x))}));
+document.querySelectorAll('#metric').forEach(s=>s.addEventListener('change',()=>dash.draw('lines')));
+
+const word=(name,fn)=>dash.draw(name,(el)=>{const d=dash.data('reach');const list=d.status==='ok'?d.data.filter(r=>r.player===PT.player).sort((a,b)=>a.hours-b.hours):[];if(!list.length){el.textContent='—';return}const [t,r,f]=fn(list);const s=document.createElement('strong');s.textContent=t;if(f){s.dataset.source='reach';s.dataset.field=f;s.dataset.where='player='+encodeURIComponent(r.player)+'&build='+encodeURIComponent(r.build)}el.replaceChildren(s)});
+word('who',()=>[PT.player==='Widget worker'?'widget worker':PT.player.toLowerCase()+' player']);
+word('fast',(l)=>[l[0].build,l[0],'build']);word('fastH',(l)=>[PT.h(l[0].hours),l[0],'hours']);
+word('slow',(l)=>[l.at(-1).build,l.at(-1),'build']);word('slowH',(l)=>[PT.h(l.at(-1).hours),l.at(-1),'hours']);
+dash.draw('goalH',(el)=>{el.textContent=PT.h(d3.sum(GOAL.slice(0,4)))});
+dash.draw('habit',(el)=>{const d=dash.data('runs');const r=d.status==='ok'?d.data.find(x=>x.player===PT.player):null;el.textContent=r?`Game open ${+r.open_per_day} hours a day, looks at it every ${+r.minutes_between} minutes, for ${r.days} days`:'—'});
+
+dash.draw('tierKey',(el)=>PT.key(el,GOAL.map((_,i)=>['Tier '+i,PT.shade(i)])));
+dash.draw('tierBars',(el)=>{const all=PT.rows('runs',el);if(!all)return;
+  const seg=(vals)=>vals.map((v,i)=>({name:'Tier '+i,v,c:PT.shade(i),ink:PT.ink(i)}));
+  const list=PT.mine(all).map(r=>{const v=[0,1,2,3,4].map(i=>n(r[`tier${i}_hours`])),t4=d3.sum(v.slice(0,4));
+    const note=v[3]==null?'No Tier 4 train before the run ended':`First Tier 4 train after ${PT.h(t4)} h. `+(v[4]==null?'Last contract not reached':v[4]<0?'Last contract was done before that':`Last contract after ${PT.h(t4+v[4])} h`);
+    return{name:r.build,segs:seg(v),note}});
+  list.unshift({name:'Target',goal:true,segs:seg(GOAL),note:''});
+  const max=d3.max(list,l=>d3.sum(l.segs,s=>Math.max(0,s.v||0)));PT.stack(el,list,max,(v)=>PT.h(v)+' h')});
+
+const STEP=[['town','Waiting for town level 4'],['electrification','Saving for and researching Electrification'],['own_train','Getting the first Tier 4 train']];
+dash.draw('stallKey',(el)=>PT.key(el,STEP.map(([,t],i)=>[t,dash.colors[i]])));
+dash.draw('stallBars',(el)=>{const all=PT.rows('tier3_steps',el);if(!all)return;const m=PT.mine(all);
+  const list=m.map(r=>({name:r.build,segs:STEP.map(([k,t],i)=>({name:t,v:r[k],c:dash.colors[i]})),note:PT.h(d3.sum(STEP,([k])=>r[k]))+' h in all'}));PT.stack(el,list,d3.max(m,r=>d3.sum(STEP,([k])=>r[k])),(v)=>PT.h(v)+' h')});
+
+const CAT=[['wagons','Wagons'],['upgrades','Train upgrades'],['lines','New trains and lines'],['research','Research']];
+dash.draw('spendKey',(el)=>PT.key(el,CAT.map(([,t],i)=>[t,dash.colors[i]])));
+dash.draw('spendBars',(el)=>{const all=PT.rows('spend_share',el);if(!all)return;
+  PT.stack(el,BUILDS.map(b=>({name:b,segs:CAT.map(([k,t],i)=>({name:t,v:all.find(r=>r.player===PT.player&&r.build===b&&r.category===k)?.share||0,c:dash.colors[i]}))})),1.001,d3.format('.0%'))});
+
+const bars=(el,list,max)=>{el.replaceChildren();for(const r of list){const row=document.createElement('div');row.className='pt-row';const b=document.createElement('b');b.textContent=r.name;const p=document.createElement('div');p.className='pt-pair';
+  for(const x of r.bars){const d=document.createElement('div');d.style.cssText=`width:${Math.max(.5,x.v/max*78)}%;background:${x.c}`;const e=document.createElement('em');e.textContent=x.t;d.append(e);p.append(d)}
+  if(r.goal!=null){const l=document.createElement('i');l.style.cssText=`position:absolute;top:-4px;bottom:-4px;left:${r.goal/max*78}%;border-left:2px dashed var(--cds-chart-reference)`;p.append(l)}
+  row.append(b,p);if(r.note){const s=document.createElement('small');s.textContent=r.note;row.append(s)}el.append(row)}};
+dash.draw('finalBars',(el)=>{const all=PT.rows('runs',el);if(!all)return;const m=PT.mine(all);bars(el,m.map(r=>({name:r.build,note:r.trains,bars:[{v:+r.final_income_per_min,t:PT.cash(+r.final_income_per_min),c:dash.colors[0]}]})),d3.max(m,r=>+r.final_income_per_min))});
+dash.draw('beforeKey',(el)=>PT.key(el,[['Before','var(--cds-chart-muted)'],['After',dash.colors[0]],[`Target, ${GOAL[3]} h (dashed line)`,'var(--cds-chart-reference)']]));
+dash.draw('beforeBars',(el)=>{const all=PT.rows('before_after',el);if(!all)return;const max=d3.max(all,r=>Math.max(n(r.tier3_before)||0,n(r.tier3_after)||0));
+  bars(el,BUILDS.map(b=>all.find(r=>r.build===b)).filter(Boolean).map(r=>({name:r.build,goal:GOAL[3],bars:[['tier3_before','var(--cds-chart-muted)'],['tier3_after',dash.colors[0]]].map(([k,c])=>({v:n(r[k])||0,t:n(r[k])==null?'not finished':PT.h(n(r[k]))+' h',c}))})),max)});
+
+const light=()=>{const on=new Set(PT.pick);if(PT.hover)on.add(PT.hover);document.querySelectorAll('[data-draw=lines] path[data-b]').forEach(p=>{const lit=on.has(p.dataset.b);p.style.opacity=!on.size||lit?1:.18;p.style.strokeWidth=lit?3.5:2})};
+dash.draw('lineKey',{mount(el){BUILDS.forEach((b,i)=>{const k=document.createElement('button');k.type='button';k.id='line-'+i;k.setAttribute('aria-pressed','false');const c=document.createElement('i');c.style.background=dash.colors[i];k.append(c,b);
+  k.onclick=()=>{PT.pick.has(b)?PT.pick.delete(b):PT.pick.add(b);k.setAttribute('aria-pressed',PT.pick.has(b));light()};
+  k.onpointerenter=(e)=>{if(e.pointerType==='mouse'){PT.hover=b;light()}};k.onpointerleave=()=>{PT.hover=null;light()};k.onfocus=()=>{if(k.matches(':focus-visible')){PT.hover=b;light()}};k.onblur=()=>{PT.hover=null;light()};el.append(k)})},update(){}});
+dash.draw('lines',(el)=>{const all=PT.rows('income',el);if(!all)return;const sel=document.querySelector('#metric'),k=sel?sel.value:'income_per_min',name=sel?sel.selectedOptions[0].text:'Income per minute';
+  const rows=all.filter(r=>r.player===PT.player).map(r=>({b:r.build,x:+r.game_hours,y:+r[k]})),cash=['income_per_min','lifetime','money'].includes(k),fmt=cash?PT.cash:d3.format(',.0f');
+  const W=el.clientWidth,H=400,m={t:28,r:14,b:44,l:62};el.replaceChildren();const svg=d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label',name+' over the run for each of the seven builds');
+  const x=d3.scaleLinear([0,d3.max(rows,r=>r.x)],[m.l,W-m.r]),pos=rows.filter(r=>r.y>0);
+  const y=cash?d3.scaleLog([d3.min(pos,r=>r.y),d3.max(rows,r=>r.y)],[H-m.b,m.t]).nice():d3.scaleLinear([0,d3.max(rows,r=>r.y)],[H-m.b,m.t]).nice();
+  const ticks=cash?d3.range(Math.ceil(Math.log10(y.domain()[0])),Math.log10(y.domain()[1])+.01).map(e=>10**e):y.ticks(k==='town_level'?5:6);
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(ticks).tickFormat(fmt).tickSize(-(W-m.l-m.r)));
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(Math.max(3,Math.floor(W/90))).tickSize(0).tickPadding(10));
+  svg.append('text').attr('x',4).attr('y',14).text(name+(cash?', each step is ten times more':''));svg.append('text').attr('x',W-m.r).attr('y',H-4).attr('text-anchor','end').text('Hours the game was running');
+  const by=d3.group(rows,r=>r.b),line=d3.line().defined(r=>!cash||r.y>0).x(r=>x(r.x)).y(r=>y(r.y));
+  BUILDS.forEach((b,i)=>{if(by.has(b))svg.append('path').attr('data-b',b).attr('d',line(by.get(b))).style('fill','none').style('stroke',dash.colors[i]).style('stroke-width',2).style('stroke-linejoin','round')});
+  const cur=svg.append('line').attr('y1',m.t).attr('y2',H-m.b).style('stroke','var(--cds-chart-axis)').style('display','none'),tip=PT.tip(el),xs=[...new Set(rows.map(r=>r.x))].sort((a,b)=>a-b);
+  svg.append('rect').attr('x',m.l).attr('y',m.t).attr('width',W-m.l-m.r).attr('height',H-m.t-m.b).style('fill','transparent').on('pointermove',(e)=>{const h=d3.least(xs,v=>Math.abs(x(v)-d3.pointer(e)[0]));cur.style('display',null).attr('x1',x(h)).attr('x2',x(h));
+    tip.show(e,'After '+h+' hours',rows.filter(r=>r.x===h).sort((a,b)=>b.y-a.y).map(r=>({c:dash.colors[BUILDS.indexOf(r.b)],t:r.b+': '+fmt(r.y)})))}).on('pointerleave',()=>{cur.style('display','none');tip.hide()});
+  light()});
+
+dash.draw('allRows',(el)=>{const all=PT.rows('runs',el);el.replaceChildren();if(!all)return;for(const r of all){const tr=document.createElement('tr');tr.dataset.key=encodeURIComponent(r.player)+','+encodeURIComponent(r.build);
+  const t=(i)=>{const v=n(r[`tier${i}_hours`]);return v==null?'not reached':v<0?'early':PT.h(v)};for(const c of [r.player,r.build,t(0),t(1),t(2),t(3),t(4),PT.cash(+r.final_income_per_min),r.manager_level,r.trains]){const td=document.createElement('td');td.textContent=c;tr.append(td)}el.append(tr)}});
+dash.draw('tie',()=>{const d=dash.data('reach'),l=d.status==='ok'?d.data.filter(r=>r.player===PT.player):[],same=l.length>1&&l.every(r=>r.hours===l[0].hours);document.querySelectorAll('.pt-gap').forEach(x=>x.hidden=same);document.querySelectorAll('.pt-tie').forEach(x=>x.hidden=!same);['who','fastH','goalH'].forEach(x=>dash.draw(x))});
+</script>

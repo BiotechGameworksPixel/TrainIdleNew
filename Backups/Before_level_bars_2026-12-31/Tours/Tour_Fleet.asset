@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950a2945f35fd4c4b9ba16d8e2d52e20, type: 3}
+  m_Name: Tour_Fleet
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
+  steps:
+  - title: This line
+    text: Everything here is about the train on the strip.
+    target: Body/LeftColumn/Header + Body/LeftColumn/Info
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: Condition
+    text: A worn train is slower. It rests at the end of its line until it is fresh.
+    target: Body/LeftColumn/Bar
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: Needs you
+    text: This line has a problem. The button helps with it.
+    target: '@needs'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: A problem of this line comes first in this list, with a button
+      that helps.
+  - title: Bonuses
+    text: Green helps, red hurts. Hold the mouse on it to see where it comes from.
+    target: '@bonuses'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: What helps or hurts this line shows up here.
+  - title: Rest
+    text: The horn makes a rest shorter. Finish ends it for money.
+    target: '@rest'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: While the train rests you can end the rest here for money.
+  - title: Retire line
+    text: Sells the whole train. You can't undo it.
+    target: '@retire'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: Parts
+    text: Every part of the train has its own level. Hold the mouse on it to see
+      its upgrades.
+    target: '@loco'
+    tab: 
+    elsewhere: Body/RightColumn/List
+    textElsewhere: 
+  - title: Up and Tech
+    text: Up buys the next level. Tech has upgrades for every copy you own.
+    target: '@loco/UpButton + @loco/TechButton'
+    tab: 
+    elsewhere: Body/RightColumn/List
+    textElsewhere: 
+  - title: Shop
+    text: More wagons for this train.
+    target: Body/RightColumn/Footer/FooterButton_0
+    tab: 
+    elsewhere: 
+    textElsewhere: 

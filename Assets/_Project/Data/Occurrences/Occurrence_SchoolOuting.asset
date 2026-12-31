@@ -13,9 +13,8 @@ MonoBehaviour:
   m_Name: Occurrence_SchoolOuting
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: school_outing
-  displayName: The big school outing
-  description: Every child in town wants to ride along, but counting them all takes
-    ages. Or you invite just one quiet class.
+  displayName: The school outing
+  description: A whole school wants to ride along. Boarding will take ages.
   icon: {fileID: -1378122274, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 0
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Take the whole school
+  - label: Take them all
     result: Every seat is full. One child is counted twice.
     minutes: 30
     effects:
@@ -40,7 +39,7 @@ MonoBehaviour:
     moneyMinutes: 0
     materialMinutes: 0
     condition: 0
-  - label: Invite one quiet class
+  - label: One class
     result: A peaceful ride. The other classes tell the mayor.
     minutes: 30
     effects:

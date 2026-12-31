@@ -29,7 +29,7 @@ namespace TrainIdle.EditorTools
         private static readonly (string station, string sector, TownTrait[] traits, TownService[] asks, string text)[] Towns =
         {
             ("westport", "quarryside", Is(TownTrait.TradeHub, TownTrait.IndustrialTown), Asks(TownService.MixedGoods, TownService.BulkFreight), null),
-            ("ironvale_quarry", "quarryside", Is(TownTrait.MiningCamp), Asks(TownService.BulkFreight, TownService.Liquids), null),
+            ("ironvale_quarry", "quarryside", Is(TownTrait.MiningCamp), Asks(TownService.BulkFreight, TownService.MixedGoods), null),
             ("maple_junction", "quarryside", Is(TownTrait.TradeHub), Asks(TownService.BulkFreight, TownService.MixedGoods), null),
             ("goldenfield", "quarryside", Is(TownTrait.FarmingVillage), Asks(TownService.Liquids, TownService.BulkFreight), null),
             ("foxhollow", "quarryside", Is(TownTrait.Resort), Asks(TownService.Sightseeing, TownService.FirstClass), "Cabins in the woods. Guests come from all over the valley to see the foxes."),
@@ -37,7 +37,7 @@ namespace TrainIdle.EditorTools
             ("lakeside", "lakeshore", Is(TownTrait.CommuterTown), Asks(TownService.CommuterRuns, TownService.MixedGoods), null),
             ("northgate", "lakeshore", Is(TownTrait.CommuterTown), Asks(TownService.CommuterRuns, TownService.MixedGoods), null),
             ("thornbury", "lakeshore", Is(TownTrait.IndustrialTown), Asks(TownService.CommuterRuns, TownService.BulkFreight), null),
-            ("fernhill", "lakeshore", Is(TownTrait.Boomtown), Asks(TownService.CommuterRuns, TownService.Valuables), "Orchards until last spring, new streets today. Everyone is moving to the hill with the lake view."),
+            ("fernhill", "lakeshore", Is(TownTrait.Boomtown), Asks(TownService.CommuterRuns, TownService.MixedGoods), "Orchards until last spring, new streets today. Everyone is moving to the hill with the lake view."),
             ("stillwater", "lakeshore", Is(TownTrait.Resort), Asks(TownService.NightTrains, TownService.Sightseeing), null),
             ("oakridge", "lakeshore", Is(TownTrait.TradeHub), Asks(TownService.MixedGoods, TownService.BulkFreight), null),
 
@@ -50,8 +50,8 @@ namespace TrainIdle.EditorTools
             ("millbrook", "southfields", Is(TownTrait.FarmingVillage), Asks(TownService.Liquids, TownService.BulkFreight), null),
             ("willow_bend", "southfields", Is(TownTrait.ArtisanTown), Asks(TownService.FragileGoods, TownService.Liquids), null),
             ("eastbrook", "southfields", Is(TownTrait.ArtisanTown), Asks(TownService.Valuables, TownService.FragileGoods), "Market town at the edge of the red rock country. Its jewellers buy and sell what fits in a vault."),
-            ("amberley", "southfields", Is(TownTrait.UpscaleCity), Asks(TownService.FirstClass, TownService.Valuables), null),
-            ("copperton", "southfields", Is(TownTrait.MiningCamp), Asks(TownService.BulkFreight, TownService.Liquids), null),
+            ("amberley", "southfields", Is(TownTrait.UpscaleCity), Asks(TownService.FirstClass, TownService.NightTrains), null),
+            ("copperton", "southfields", Is(TownTrait.MiningCamp), Asks(TownService.BulkFreight, TownService.MixedGoods), null),
             ("sunnyside", "southfields", Is(TownTrait.CommuterTown), Asks(TownService.CommuterRuns, TownService.MixedGoods), null),
         };
 

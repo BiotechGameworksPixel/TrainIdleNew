@@ -80,7 +80,7 @@ namespace TrainIdle.EditorTools
         private static readonly PanelSpec[] Panels =
         {
             new PanelSpec { Name = "Profile", Component = typeof(ProfilePanel), Icon = t => t.iconProfile, RightSide = false,
-                Left = new ColumnSpec(BarKind.None, 0), Right = new ColumnSpec(BarKind.Progress, 0), Size = new Vector2(238f, 208f), Stacked = true, RightListMost = 56f },
+                Left = new ColumnSpec(BarKind.None, 1), Right = new ColumnSpec(BarKind.None, 0), Size = new Vector2(238f, 208f), Stacked = true },
             new PanelSpec { Name = "Shop", Component = typeof(ShopPanel), Icon = t => t.iconShop, RightSide = false,
                 Left = new ColumnSpec(BarKind.None, 0), OneColumn = true, Size = ShopPanelSize },
             new PanelSpec { Name = "Quests", Component = typeof(QuestsPanel), Icon = t => t.iconQuests, RightSide = false,
@@ -90,13 +90,11 @@ namespace TrainIdle.EditorTools
                 Size = new Vector2(384f, 244f), LeftWidth = 109f, RightListMost = 198f },
             new PanelSpec { Name = "Inventory", Component = typeof(InventoryPanel), Icon = t => t.iconInventory, RightSide = true,
                 Left = new ColumnSpec(BarKind.Cargo, 2), Right = new ColumnSpec(BarKind.None, 1), Size = InventoryPanelSize },
-            new PanelSpec { Name = "Train", Component = typeof(TrainPanel), Icon = t => t.iconLines, RightSide = true,
-                Left = new ColumnSpec(BarKind.None, 1), Right = new ColumnSpec(BarKind.Condition, 1), Size = new Vector2(400f, 224f), RightListMost = 88f },
             new PanelSpec { Name = "Route", Component = typeof(RoutePanel), Icon = t => t.iconMap, RightSide = true,
-                Left = new ColumnSpec(BarKind.None, 3), Right = new ColumnSpec(BarKind.None, 0), Size = new Vector2(370f, 208f), RightListMost = 160f },
+                Left = new ColumnSpec(BarKind.None, 3), OneColumn = true, Size = new Vector2(186f, 208f) },
             new PanelSpec { Name = "Fleet", Component = typeof(FleetPanel), Icon = t => t.iconLines, RightSide = true,
-                Left = new ColumnSpec(BarKind.None, 1), Right = new ColumnSpec(BarKind.Progress, 0),
-                Size = new Vector2(480f, 208f), LeftWidth = 276f },
+                Left = new ColumnSpec(BarKind.Condition, 1), Right = new ColumnSpec(BarKind.None, 2),
+                Size = new Vector2(430f, 230f), LeftWidth = 160f },
             new PanelSpec { Name = "Welcome", Component = typeof(WelcomePanel), Icon = t => t.iconProfile, RightSide = false,
                 Left = new ColumnSpec(BarKind.None, 1), OneColumn = true, Size = new Vector2(250f, 190f) },
         };
@@ -521,7 +519,7 @@ namespace TrainIdle.EditorTools
             SavePrefab<RectTransform>(rt.gameObject, LeftRailPrefabPath);
         }
 
-        /// <summary>Top to bottom: Map, Train lines, Inventory, Tech tree (Train &amp; upgrades opens from Train lines or the train itself).</summary>
+        /// <summary>Top to bottom: Map, Fleet manager, Inventory, Tech tree.</summary>
         private static void BuildTrainRailPrefab()
         {
             RectTransform rt = MakeRailRoot("PF_TrainRail", mirrored: false);
@@ -651,7 +649,7 @@ namespace TrainIdle.EditorTools
 
             UiTooltipTarget tip = bar.GetComponent<UiTooltipTarget>();
             if (tip == null) tip = bar.gameObject.AddComponent<UiTooltipTarget>();
-            tip.Text = "How worn out this train is. At 100% it drives at its slowest and rests longest at the end of the line.";
+            tip.Text = "How worn out this train is";
             view.ConfigureWear(knob.rectTransform, fill, text);
         }
 
@@ -821,7 +819,7 @@ namespace TrainIdle.EditorTools
             else
                 Place(rt, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(P(RailWidth + 2f), PanelBottom), P(size.x, size.y));
             Image frame = go.AddComponent<Image>();
-            Dress(frame, theme.panelFrame, true);
+            DressBoard(frame, name.Replace("PF_Panel_", ""));
             frame.raycastTarget = true;
 
             Image drag = MakeImage("DragArea", rt, null, false, raycast: true);
@@ -868,6 +866,9 @@ namespace TrainIdle.EditorTools
             WidgetPanel panel = (WidgetPanel)rt.gameObject.AddComponent(spec.Component);
             if (panel is InventoryPanel inventory) AddInventoryTabs(rt, inventory, rowPrefab);
             if (panel is ShopPanel shop) AddShopTabs(rt, shop, left, BuildShopCardPrefab());
+            if (panel is ProfilePanel profile) AddProfileTabs(rt, profile, rowPrefab);
+            if (panel is RoutePanel route) AddRouteMode(left.transform, route);
+            if (panel is FleetPanel fleet) AddParts(fleet, right, BuildPartCardPrefab());
             FinishPanel(rt, panel, title, close, left, right, handle);
             SizeWindow(rt, spec);
             SavePrefab<RectTransform>(rt.gameObject, PanelPrefabPath(spec.Name));
@@ -1264,7 +1265,7 @@ namespace TrainIdle.EditorTools
 
         /// <summary>
         /// PF_Panel_Map: the masked map viewport (MapZoomPan + Content that the map is copied into at runtime) inside the
-        /// kit's screen rim, with zoom buttons, line arrows, region arrows and the town card; the route column on the right.
+        /// kit's screen rim, with zoom buttons, line arrows, region arrows and the town card; on the right what the route brings.
         /// </summary>
         private static void BuildMapPanelPrefab(UiListRow rowPrefab)
         {
@@ -1301,74 +1302,24 @@ namespace TrainIdle.EditorTools
 
             TownCardView card = MakeTownCard(mapView);
 
-            // Route column on the right (stops; footers while planning: cancel, clear, apply).
-            PanelColumn plan = MakeColumn("PlanColumn", body, new ColumnSpec(BarKind.None, 3), rowPrefab);
-            DockRight((RectTransform)plan.transform, MapSideWidth);
-
             MapPanel panel = rt.gameObject.AddComponent<MapPanel>();
-            FinishPanel(rt, panel, title, close, null, plan, handle);
+            FinishPanel(rt, panel, title, close, null, null, handle);
             panel.ConfigureMap(viewImg.rectTransform, content, zoomPan, plus, minus, fit, lines, card);
-            AddRegionAndModeButtons(rt, panel);
+            AddRegionArrows(rt, panel);
+            MakeMapSide(body, panel);
             SavePrefab<RectTransform>(rt.gameObject, PanelPrefabPath(MapPanelName));
         }
 
-        /// <summary>
-        /// The region's name with its arrows at the bottom of the map, and Ping-Pong / Loop above the stops. Used by the
-        /// rebuild and by <see cref="UpdateMapPanel"/>.
-        /// </summary>
-        private static void AddRegionAndModeButtons(RectTransform window, MapPanel panel)
+        /// <summary>The region's name with its arrows at the bottom of the map.</summary>
+        private static void AddRegionArrows(RectTransform window, MapPanel panel)
         {
-            Transform mapView = window.Find("Body/MapView"), column = window.Find("Body/PlanColumn");
+            Transform mapView = window.Find("Body/MapView");
             Vector2 bottom = new Vector2(0.5f, 0f);
             UiStepper region = MakeStepper("RegionArrows", mapView, 150f, plate: true);
             Place((RectTransform)region.transform, bottom, bottom, bottom, P(0f, 7f), P(150f, 17f));
             Transform card = mapView.Find("TownCard");
             if (card != null) region.transform.SetSiblingIndex(card.GetSiblingIndex()); // the card goes over it
-
-            RectTransform row = MakeRect("RouteMode", column);
-            row.SetSiblingIndex(1); // under the header
-            LayoutHeight(row.gameObject, P(14f));
-            UnityEngine.UI.HorizontalLayoutGroup hl = row.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
-            hl.spacing = P(3f);
-            hl.childControlWidth = true;
-            hl.childControlHeight = true;
-            hl.childForceExpandWidth = true;
-            hl.childForceExpandHeight = true;
-            UiButton Mode(string name, string label, string tip)
-            {
-                UiButton b = MakeButton(name, row, label, big: false);
-                UnityEngine.UI.LayoutElement le = b.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
-                le.minWidth = le.preferredWidth = P(41f);
-                le.flexibleWidth = 1f;
-                b.gameObject.AddComponent<UiTooltipTarget>().Text = tip;
-                return b;
-            }
-            UiButton pingPong = Mode("PingPongButton", "Ping-Pong", "There and back. The train rests at both ends.");
-            UiButton loop = Mode("LoopButton", "Loop", "Round and round. The train rests at the first stop.");
-            panel.ConfigurePlanning(region, row.gameObject, pingPong, loop);
-        }
-
-        /// <summary>
-        /// Brings PF_Panel_Map up to date without rebuilding it: takes the hint plate off, adds the region arrows and the
-        /// Ping-Pong / Loop buttons. Everything else stays as it is.
-        /// </summary>
-        public static string UpdateMapPanel()
-        {
-            theme = EnsureTheme();
-            string log = "";
-            EditPrefab(PanelPrefabPath(MapPanelName), root =>
-            {
-                MapPanel panel = root.GetComponent<MapPanel>();
-                Transform view = root.transform.Find("Body/MapView");
-                if (panel == null || view == null || view.Find("RegionArrows") != null) { log = "nothing to do"; return false; }
-                Transform hint = view.Find("Hint");
-                if (hint != null) Object.DestroyImmediate(hint.gameObject);
-                AddRegionAndModeButtons((RectTransform)root.transform, panel);
-                ApplyFont(root);
-                log = "updated";
-                return true;
-            });
-            return log;
+            panel.ConfigureRegions(region);
         }
 
         /// <summary>Small UIBase window next to a station: its icon on the plate, name in the band, two sliders.</summary>

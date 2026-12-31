@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.LocomotiveDef
   id: endurance_switcher
   displayName: Endurance Switcher
-  description: Self-sustaining locomotive with 60% lower wear rate, slightly fewer
-    slots.
+  description: Barely wears, so it hardly rests. Carries less cargo.
   icon: {fileID: 21300000, guid: 288b629e598c25b4ab8b938216a34ac3, type: 3}
   set: {fileID: 11400000, guid: be7f0f21c0c8e734d8588b342dd662e5, type: 2}
   role: 5

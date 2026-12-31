@@ -154,8 +154,7 @@ sub(p, '\n  researchSlots: 2\n', '\n  researchSlots: 1\n')
 sub(p, '\n  aheadOfTimePenaltyPerTier: 0.5\n', '\n  aheadOfTimePenaltyPerTier: 0\n  nextTierResearchFactor: 5\n  knowHowNeeded:\n  - 0\n  - 5\n  - 10\n  - 10\n'
     '  sectorPrices:\n  - 250000\n  - 900000\n  - 4000000\n  sectorsNeedSlot: steel_duke\n')
 sub(DATA + 'Sectors/Sector_Lakeshore.asset', '\n  leansTo: city', '\n  leansTo: city\n  openAtStart: 1')
-sub(DATA + 'Quests/Quest_SurveyQuarryLine.asset', '    Lv.1. Opens Ironvale Quarry.\n', '    Lv.1. Ironvale Quarry then opens for free once Quarryside is yours.\n')
-sub(DATA + 'Quests/Quest_QuarryOreRun.asset', 'Ironvale Quarry is open and its yard is full.', 'The quarry line is surveyed and the yards are full.')
+sub(DATA + 'Quests/Quest_SurveyQuarryLine.asset', '  description: Opens Ironvale Quarry.\n', '  description: Ironvale Quarry is free once Quarryside is yours.\n')
 
 # ---------------------------------------------------------------- code: data classes
 p = S + 'Data/GameBalance.cs'
@@ -235,12 +234,12 @@ namespace TrainIdle.Game
 }
 '''
 p = S + 'Game/UI/Widget/TechTreePanel.cs'
-sub(p, '''            right.SetInfo(info.ToString());
+sub(p, '''            right.SetInfo(info.ToString().TrimStart('\\n'));
 
             ActiveResearch a''', '''            float factor = tech.NextTierFactor(slot);
             if (!silhouette && state != TechSlotState.Researched && factor > 1.005f)
-                info.Append($"\\nNew ground: takes {factor:0.0}x as long. Tier {slot.tier - 1} know-how {tech.KnowHow(slot.tier - 1)}/{tech.KnowHowNeeded(slot.tier - 1)}: every Tier {slot.tier - 1} model or upgrade you research makes it quicker.");
-            right.SetInfo(info.ToString());
+                info.Append($"\\nTakes {factor:0.0}x as long. Tier {slot.tier - 1} research makes it quicker ({tech.KnowHow(slot.tier - 1)}/{tech.KnowHowNeeded(slot.tier - 1)}).");
+            right.SetInfo(info.ToString().TrimStart('\\n'));
 
             ActiveResearch a''')
 sub(p, '''() => { tab = tTab; selected = null; RefreshNow(); }, true,''', '''() =>
@@ -554,15 +553,10 @@ sub(DATA + 'Locomotives/Loco_SteelDuke.asset', 'craftMinWelfare: 2', 'craftMinWe
 TL = TREES['Locomotives']
 p, b = slot('steel_duke')
 put(p, b, b.replace('\n    description: \n', '\n    description: The start of Tier 2. It brings a build point, another train line and more\n      sectors on the map.\n', 1))
-sub(TL, "    description: 'Dispatchers wire ahead: +1 research slot (two things researched\n      at once becomes three).'\n", "    description: 'Dispatchers wire ahead: +1 research slot.'\n")
-sub(TL, 'Opens the Electric era. +1 train\n      line.\n', 'Opens the Electric era.\n')
 QD = DATA + 'Quests/'
-sub(QD + 'Quest_SecondLine.asset', 'description: Build a second locomotive in the Shop. Each locomotive runs its own\n    line.\n',
-    'description: Research the Iron Mare. It brings a second train line. Then build a second\n    locomotive in the Shop.\n')
-sub(QD + 'Quest_SummitGrandOpening.asset', 'raise Pine Valley to Welfare Lv.2 so Summit\n    Lodge can open its doors.\n', 'raise Pine Valley to Welfare Lv.2. Summit\n    Lodge then opens for free once High Moors is yours.\n')
-sub(DATA + 'Tours/Tour_Map.asset', 'so a good line often crosses more than one.\n', 'so a good line often crosses more than one.\n      From Tier 2 on you open more of them for money, in the order you like.\n')
-sub(DATA + 'Tours/Tour_Research.asset', "Higher ranks open that path's later models and make its trains\n      better.\n", "Higher ranks open that path's later models and make its trains\n      better. The first point comes with the Tier 1 standard locomotive.\n")
-sub(DATA + 'Tours/Tour_Research.asset', 'They take a research\n      slot too.\n', 'They take a research\n      slot too, and they make the next tier quicker to research.\n')
+sub(QD + 'Quest_SecondLine.asset', 'description: Buy a locomotive in the Shop.\n', 'description: The Iron Mare brings a second train line.\n')
+sub(QD + 'Quest_SummitGrandOpening.asset', 'description: Opens Summit Lodge.\n', 'description: Summit Lodge is free once High Moors is yours.\n')
+sub(DATA + 'Tours/Tour_Map.asset', 'text: Click a town with a price to open it. Others need Welfare or a contract.\n', 'text: Click a town with a price to open it. Sectors open for money too.\n')
 
 # Contracts that lead through the new steps. New objective types go to the end of the list (saved by number).
 sub(S + 'Data/DataEnums.cs', '''        CraftLocomotive,
@@ -819,16 +813,15 @@ namespace TrainIdle.Game
 }
 '''
 p = S + 'Game/UI/Widget/TechTreePanel.cs'
-sub(p, '''                    .SetText(title, $"{a.Progress01 * 100f:0}% · {TechTreeManager.FormatSeconds(a.remaining)} left")
-''', '''                    .SetText(title, a.waiting ? "Next in line" : $"{a.Progress01 * 100f:0}% · {TechTreeManager.FormatSeconds(a.remaining)} left")
+sub(p, '''                    .SetText(title, $"{TechTreeManager.FormatSeconds(a.remaining)} left")
+''', '''                    .SetText(title, a.waiting ? "Next in line" : $"{TechTreeManager.FormatSeconds(a.remaining)} left")
 ''')
-sub(p, 'right.Bar.SetText($"{a.Progress01', 'right.Bar.SetText(a.waiting ? "Next in line" : $"{a.Progress01')
+sub(p, 'right.Bar.SetText($"{TechTree', 'right.Bar.SetText(a.waiting ? "Next in line" : $"{TechTree')
 sub(p, 'bool slotFree = tech.FreeResearchSlots > 0 ||', 'bool slotFree = tech.FreeResearchSlots > 0 || tech.CanQueueResearch ||')
 sub(p, '"All research slots busy" : $"Research  $', '"All research slots busy" : $"{(tech.CanQueueResearch ? "Next in line" : "Research")}  $')
 sub(p, '(tech.FreeResearchSlots > 0 || tech.GetUpgradeResearchSeconds(u) <= 0f)', '(tech.FreeResearchSlots > 0 || tech.CanQueueResearch || tech.GetUpgradeResearchSeconds(u) <= 0f)')
-sub(p, 'if (active != null) sub.Append($" — {TechTreeManager', 'if (active != null && active.waiting) sub.Append(" — next in line");\n                else if (active != null) sub.Append($" — {TechTreeManager')
+sub(p, 'if (active != null) sub.Append($"\\n{TechTree', 'if (active != null && active.waiting) sub.Append("\\nNext in line");\n                else if (active != null) sub.Append($"\\n{TechTree')
 sub(p, '$"Research {tech.Active.Count}/{tech.ResearchSlotCount}"', '$"Research {tech.RunningResearch}/{tech.ResearchSlotCount}"')
-sub(p, 'sb.Append($"  ·  {title} {a.Progress01', 'sb.Append(a.waiting ? $"  ·  next: {title}" : $"  ·  {title} {a.Progress01')
 sub(S + 'Editor/PlaytestBot.cs', 'a => $"{a.id} {a.remaining / 60f:0}m"', 'a => a.waiting ? $"{a.id} next" : $"{a.id} {a.remaining / 60f:0}m"')
 
 # The choice needs to be an informed one: the page says where a path pays, the map says what a sector is like.
@@ -886,6 +879,7 @@ files[f] = files[f].replace('''        [Test]
 
 
 exec(compile(open('docs/plans/tiers_0_to_2/varied.py', encoding='utf-8').read(), 'varied.py', 'exec'))
+exec(compile(open('docs/plans/tiers_0_to_2/special.py', encoding='utf-8').read(), 'special.py', 'exec'))
 
 # ---------------------------------------------------------------- check, compile, write
 def compile_copy(work):

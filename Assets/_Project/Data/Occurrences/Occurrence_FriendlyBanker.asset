@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: friendly_banker
   displayName: The friendly banker
-  description: A banker puts a big bag of money on your desk. He only wants a share
-    of the income for the next hour. Deal?
+  description: A banker offers cash now for a share of your next hour.
   icon: {fileID: -340637059, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 1
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Take the bag
+  - label: Take the cash
     result: The bag is empty soon. His share is not.
     minutes: 60
     effects:
@@ -35,7 +34,7 @@ MonoBehaviour:
     moneyMinutes: 10
     materialMinutes: 0
     condition: 0
-  - label: Show him the door
+  - label: No, thanks
     result: Your relieved crews hurry back to work, whistling.
     minutes: 60
     effects:

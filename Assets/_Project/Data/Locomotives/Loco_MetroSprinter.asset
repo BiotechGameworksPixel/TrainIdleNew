@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.LocomotiveDef
   id: metro_sprinter
   displayName: Metro Sprinter
-  description: 'Tier 4 rapid transit: seven passenger wagons and no cargo. Quick
-    on short legs with short stops. Pulls coaches and Max Capacity wagons.'
+  description: Quick on short trips, with short stops. Pulls only coaches and double-deckers.
   icon: {fileID: 21300000, guid: 288b629e598c25b4ab8b938216a34ac3, type: 3}
   set: {fileID: 11400000, guid: 34852ff0a671cc44d99ec1a5047ac8c8, type: 2}
   role: 4
@@ -82,20 +81,25 @@ MonoBehaviour:
   craftMoney: 14000000
   craftMaterials:
   - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-    amount: 70
+    amount: 47
   - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-    amount: 88
+    amount: 111
   craftMinWelfare: 4
   levelCapOverride: 0
   upgradeCost:
     baseMoney: 1120000
     growth: 1.28
     materials:
-    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
       amount: 4
     materialGrowth: 1.12
     materialsFromLevel: 3
   maintenanceRate: 1
   conditionFloor: 0.45
   restMinutes: 8
-  modifiers: []
+  modifiers:
+  - stat: 6
+    op: 1
+    value: 1.3
+    roles: 
+    kinds: 

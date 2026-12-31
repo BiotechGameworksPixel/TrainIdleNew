@@ -34,6 +34,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0
+    lookParallax: 0
     drift: 0
     y: 0
     scale: 1
@@ -70,12 +71,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
+    blockMin: 1
+    blockMax: 4
+    lotMin: 0
+    lotMax: 0
+    edgeShare: 0.6
+    edgeGap: 600
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -101,6 +111,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.0121
+    lookParallax: 0
     drift: 4
     y: 100
     scale: 1
@@ -137,12 +148,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
+    blockMin: 1
+    blockMax: 4
+    lotMin: 0
+    lotMax: 0
+    edgeShare: 0.6
+    edgeGap: 600
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -168,6 +188,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.00545
+    lookParallax: 0
     drift: 0
     y: 68
     scale: 1
@@ -204,12 +225,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
+    blockMin: 1
+    blockMax: 4
+    lotMin: 0
+    lotMax: 0
+    edgeShare: 0.6
+    edgeGap: 600
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -235,6 +265,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.00423
+    lookParallax: 0
     drift: 9.5
     y: 88
     scale: 1
@@ -271,12 +302,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
+    blockMin: 1
+    blockMax: 4
+    lotMin: 0
+    lotMax: 0
+    edgeShare: 0.6
+    edgeGap: 600
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -303,6 +343,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.011
+    lookParallax: 0
     drift: 0
     y: 69
     scale: 1
@@ -339,12 +380,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
+    blockMin: 1
+    blockMax: 4
+    lotMin: 0
+    lotMax: 0
+    edgeShare: 0.6
+    edgeGap: 600
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -369,6 +419,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.02
+    lookParallax: 0
     drift: 0
     y: 165
     scale: 1
@@ -405,12 +456,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 1
     bobFrequency: 0.6
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
+    blockMin: 1
+    blockMax: 4
+    lotMin: 0
+    lotMax: 0
+    edgeShare: 0.6
+    edgeGap: 600
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -434,6 +494,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.0429
+    lookParallax: 0
     drift: 0
     y: 69
     scale: 1
@@ -470,12 +531,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
+    blockMin: 1
+    blockMax: 4
+    lotMin: 0
+    lotMax: 0
+    edgeShare: 0.6
+    edgeGap: 600
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -500,6 +570,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.0438
+    lookParallax: 0
     drift: 0
     y: 63
     scale: 1
@@ -536,12 +607,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
+    blockMin: 1
+    blockMax: 4
+    lotMin: 0
+    lotMax: 0
+    edgeShare: 0.6
+    edgeGap: 600
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -567,6 +647,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.0291
+    lookParallax: 0
     drift: 4
     y: 90
     scale: 1
@@ -603,12 +684,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
+    blockMin: 1
+    blockMax: 4
+    lotMin: 0
+    lotMax: 0
+    edgeShare: 0.6
+    edgeGap: 600
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -633,6 +723,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.1
+    lookParallax: 0
     drift: 0
     y: 55
     scale: 1
@@ -669,12 +760,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
+    blockMin: 1
+    blockMax: 4
+    lotMin: 0
+    lotMax: 0
+    edgeShare: 0.6
+    edgeGap: 600
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -699,6 +799,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.12
+    lookParallax: 0
     drift: 0
     y: 125
     scale: 1
@@ -735,12 +836,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 2
     bobFrequency: 0.9
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
+    blockMin: 1
+    blockMax: 4
+    lotMin: 0
+    lotMax: 0
+    edgeShare: 0.6
+    edgeGap: 600
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -777,6 +887,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.201
+    lookParallax: 0
     drift: 0
     y: 57
     scale: 1
@@ -813,12 +924,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
+    blockMin: 1
+    blockMax: 4
+    lotMin: 0
+    lotMax: 0
+    edgeShare: 0.6
+    edgeGap: 600
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -843,6 +963,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.376
+    lookParallax: 0
     drift: 0
     y: 62
     scale: 1
@@ -879,12 +1000,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
+    blockMin: 1
+    blockMax: 4
+    lotMin: 0
+    lotMax: 0
+    edgeShare: 0.6
+    edgeGap: 600
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -909,6 +1039,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.376
+    lookParallax: 0
     drift: 0
     y: 60
     scale: 1
@@ -945,12 +1076,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
+    blockMin: 1
+    blockMax: 4
+    lotMin: 0
+    lotMax: 0
+    edgeShare: 0.6
+    edgeGap: 600
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -972,6 +1112,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.68
+    lookParallax: 0
     drift: 0
     y: 63
     scale: 1
@@ -1008,12 +1149,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 1
     townInside: 1
     townOutside: 0
-    townRange: 1200
+    townRange: 1800
     growWithTown: 1
-    townFadeIn: 5000
+    blockMin: 1
+    blockMax: 6
+    lotMin: 20
+    lotMax: 150
+    edgeShare: 0.6
+    edgeGap: 400
     tint: {r: 0.82, g: 0.76, b: 0.82, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -1039,6 +1189,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.799
+    lookParallax: 0
     drift: 0
     y: 52
     scale: 1
@@ -1075,12 +1226,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
+    blockMin: 1
+    blockMax: 4
+    lotMin: 0
+    lotMax: 0
+    edgeShare: 0.6
+    edgeGap: 600
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -1102,6 +1262,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 0.86
+    lookParallax: 0
     drift: 0
     y: 60
     scale: 1
@@ -1138,12 +1299,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 1
     townInside: 1
     townOutside: 0
-    townRange: 1500
+    townRange: 2200
     growWithTown: 1
-    townFadeIn: 4000
+    blockMin: 1
+    blockMax: 5
+    lotMin: 40
+    lotMax: 260
+    edgeShare: 0.6
+    edgeGap: 600
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: -1
@@ -1165,6 +1335,7 @@ MonoBehaviour:
     isGround: 1
     groundRole: 0
     parallax: 1
+    lookParallax: 0
     drift: 0
     y: -7
     scale: 1.0500001
@@ -1201,12 +1372,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
+    blockMin: 1
+    blockMax: 4
+    lotMin: 0
+    lotMax: 0
+    edgeShare: 0.6
+    edgeGap: 600
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: 31
@@ -1230,6 +1410,7 @@ MonoBehaviour:
     isGround: 1
     groundRole: 0
     parallax: 1
+    lookParallax: 0
     drift: 0
     y: 25
     scale: 1.0500001
@@ -1266,12 +1447,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
+    blockMin: 1
+    blockMax: 4
+    lotMin: 0
+    lotMax: 0
+    edgeShare: 0.6
+    edgeGap: 600
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 0
     solidTop: 31
@@ -1313,6 +1503,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 1
+    lookParallax: 0
     drift: 0
     y: 45
     scale: 1.9
@@ -1349,12 +1540,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 5
     bobFrequency: 1.8
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
+    blockMin: 1
+    blockMax: 4
+    lotMin: 0
+    lotMax: 0
+    edgeShare: 0.6
+    edgeGap: 600
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 1
     solidTop: -1
@@ -1381,6 +1581,7 @@ MonoBehaviour:
     isGround: 0
     groundRole: 0
     parallax: 1.32
+    lookParallax: 0
     drift: 0
     y: -13
     scale: 1
@@ -1417,12 +1618,21 @@ MonoBehaviour:
     spritesFaceRight: 1
     bobAmplitude: 0
     bobFrequency: 1
+    rowMin: 4
+    rowMax: 8
+    rowThroughTowns: 1
+    town: 0
     townDensity: 0
     townInside: 1
     townOutside: 0
     townRange: 900
     growWithTown: 0
-    townFadeIn: 0
+    blockMin: 1
+    blockMax: 4
+    lotMin: 0
+    lotMax: 0
+    edgeShare: 0.6
+    edgeGap: 600
     tint: {r: 1, g: 1, b: 1, a: 1}
     inFrontOfTrain: 1
     solidTop: -1

@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.QuestDef
   id: second_line
   displayName: A Second Line
-  description: Build a second locomotive in the Shop. Each locomotive runs its own
-    line.
+  description: The Iron Mare brings a second train line.
   icon: {fileID: 21300000, guid: 0f17d87608a96774090a155a94acf63b, type: 3}
   prerequisites:
   - {fileID: 11400000, guid: 0ffd677217e8d8345b34ff81447769cb, type: 2}

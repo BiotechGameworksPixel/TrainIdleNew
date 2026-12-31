@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950a2945f35fd4c4b9ba16d8e2d52e20, type: 3}
+  m_Name: Tour_Profile
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
+  steps:
+  - title: You
+    text: Your title and your Manager level. Levels bring more train lines, research
+      slots and other rewards.
+    target: Body/LeftColumn/Header
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: Money
+    text: What you have now, what all your trains earn per minute, and everything
+      you have earned so far. The net income already has the cost of Auto-Repair
+      taken off.
+    target: Body/LeftColumn/Info
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: Train lines
+    text: How many lines you run and how many you can have, all finished trips, and
+      your XP on the way to the next Manager level.
+    target: '@lines'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: One line
+    text: What this train is doing, how long that still takes, and what its line
+      earns per minute.
+    target: '@shown'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: Show
+    text: Puts that train on the strip. The console and the other windows then work
+      with it too.
+    target: '@line/ButtonA | @shown/ButtonA'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: Welfare and Rail
+    text: Welfare is how well the region is doing. Rail rises with it. Both open
+      the way for newer locomotives, and some tracks need Rail too.
+    target: Body/RightColumn/Header
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: Freight
+    text: Everything your trains deliver in the region counts here. When the bar
+      is full, Welfare goes up a level.
+    target: Body/RightColumn/Bar
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: Next unlock
+    text: Stations that open for free when Welfare is high enough. On the Map you
+      can also pay to open the ones next to yours.
+    target: Body/RightColumn/Info
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: New stations
+    text: Deliveries to a station you opened lately pay extra. The bonus gets smaller
+      until the time is up.
+    target: '@newline'
+    tab: 
+    elsewhere: Body/RightColumn/List
+    textElsewhere: Deliveries to a newly opened station pay extra for a while. The
+      bonus and its time will show up here.

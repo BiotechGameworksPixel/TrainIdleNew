@@ -19,9 +19,14 @@ namespace TrainIdle.Data
         [Tooltip("Color tint multiplied over this resource's Icon sprite in cargo & storage lists (White = pure pixel colors).")]
         [SerializeField] private Color iconTint = Color.white;
 
+        [Tooltip("Colour of this resource's name and amount in the windows, wherever it shows. Has to read well on the cream boxes and on the rows. Transparent = like any other text.")]
+        [SerializeField] private Color textColour = Color.clear;
+
         public ResourceCategory Category => category;
         public float WeightPerUnit => weightPerUnit > 0.01f ? weightPerUnit : 0.01f;
         public double BaseValue => baseValue;
         public Color IconTint => iconTint;
+        public Color TextColour => textColour;
+        public bool HasTextColour => textColour.a > 0f;
     }
 }

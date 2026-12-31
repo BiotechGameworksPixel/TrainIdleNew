@@ -24,7 +24,7 @@ namespace TrainIdle.Data
             if (l.mode == ParallaxLayerMode.Stretch) return ParallaxLightKind.Sky;
             if (l.mode == ParallaxLayerMode.Tile && l.parallax <= 0f && !l.isGround && !l.inFrontOfTrain) return ParallaxLightKind.Sky;
             if (Has(l, "cloud")) return ParallaxLightKind.Cloud;
-            if (l.mode == ParallaxLayerMode.Occasional || l.buildings != null) return ParallaxLightKind.Thing;
+            if (l.mode == ParallaxLayerMode.Occasional || l.mode == ParallaxLayerMode.Row || l.buildings != null) return ParallaxLightKind.Thing;
             return ParallaxLightKind.Land;
         }
 
@@ -54,6 +54,7 @@ namespace TrainIdle.Data
             if (l.shadow != ParallaxSwitch.Auto) return l.shadow == ParallaxSwitch.On;
             if (l.mode == ParallaxLayerMode.Occasional || l.mode == ParallaxLayerMode.Stretch || l.parallax < 0.28f) return false;
             if (l.buildings != null) return l.parallax >= 0.8f;
+            if (l.mode == ParallaxLayerMode.Row) return true;
             return KindOf(l) == ParallaxLightKind.Land && Has(l, "tree", "prop", "fence", "house", "pole", "rock") && !Has(l, "hill", "mountain", "ground");
         }
 

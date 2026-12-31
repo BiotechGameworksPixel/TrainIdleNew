@@ -139,7 +139,7 @@ namespace TrainIdle.Game
     [Serializable]
     public sealed class WidgetSettings
     {
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
         public int version = CurrentVersion;
 
         // ---- Window
@@ -176,7 +176,8 @@ namespace TrainIdle.Game
         // ---- Size & position
         public WidgetScaleBasis scaleBasis = WidgetScaleBasis.WindowsScaling;
         public int uiSizePercent = 100;
-        public bool crispPixels = true;
+        /// <summary>Only sizes at which an art pixel is a whole number of screen pixels. Off: every size is exactly its percentage.</summary>
+        public bool crispPixels;
         public int widthPercent = 100;
         public WidgetAlignment alignment = WidgetAlignment.Center;
         public int liftPixels;
@@ -270,7 +271,8 @@ namespace TrainIdle.Game
             return quietFrom < quietTo ? h >= quietFrom && h < quietTo : h >= quietFrom || h < quietTo;
         }
 
-        public static readonly int[] UiSizeSteps = { 50, 60, 70, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250 };
+        /// <summary>Below 70% the letters can no longer get smaller (one screen pixel) and would not fit their boxes.</summary>
+        public static readonly int[] UiSizeSteps = { 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 225, 250, 275, 300 };
         public static readonly int[] WidthSteps = { 50, 60, 70, 75, 80, 90, 100 };
         public static readonly int[] LiftSteps = { 0, 4, 8, 16, 24, 32, 48, 64, 96, 128, 192 };
         public static readonly int[] OpacitySteps = { 30, 40, 50, 60, 70, 80, 90, 100 };
@@ -286,10 +288,32 @@ namespace TrainIdle.Game
         public static readonly float[] ToastSecondsSteps = { 2.5f, 4.5f, 7f, 10f };
         public static readonly int[] VolumeSteps = { 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 };
 
+        /// <summary>The next scene zoom; the game's default (0) counts as the zoom it is.</summary>
+        public static int StepSceneZoom(int current, int defaultPercent, int dir)
+        {
+            int[] steps = Array.FindAll(SceneZoomSteps, z => z > 0);
+            return Step(steps, current > 0 ? current : defaultPercent, dir);
+        }
+
+        /// <summary>
+        /// Files from before version 4: 100% was 2.5 screen pixels per art pixel, or 2 with Crisp pixels, where every size was
+        /// rounded to whole pixels. Now 100% is 2, so the number changes and the size on screen stays.
+        /// </summary>
+        private void UpgradeUiSize()
+        {
+            if (version >= 4) return;
+            const float art = 2.5f;
+            float scale = uiSizePercent / 100f;
+            if (crispPixels) scale = WidgetLayoutMath.SnapCrisp(scale, art);
+            uiSizePercent = Mathf.RoundToInt(scale * art / WidgetLayoutMath.ArtPixelsAt100 * 10f) * 10;
+            crispPixels = false;
+        }
+
         /// <summary>Keeps every value in its allowed range (hand-edited or old files).</summary>
         public void Sanitize()
         {
-            uiSizePercent = Mathf.Clamp(uiSizePercent, 50, 250);
+            UpgradeUiSize();
+            uiSizePercent = Mathf.Clamp(uiSizePercent, UiSizeSteps[0], UiSizeSteps[UiSizeSteps.Length - 1]);
             widthPercent = Mathf.Clamp(widthPercent, 50, 100);
             liftPixels = Mathf.Clamp(liftPixels, 0, 400);
             opacityPercent = Mathf.Clamp(opacityPercent, 20, 100);

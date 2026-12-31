@@ -13,9 +13,8 @@ MonoBehaviour:
   m_Name: Occurrence_MerchantInAHurry
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: merchant_in_a_hurry
-  displayName: A merchant in a hurry
-  description: A merchant offers cash today if you haul his goods cheaply. Or stack
-    goods in your wagons until prices rise.
+  displayName: A busy merchant
+  description: A merchant pays cash now for cheap freight later.
   icon: {fileID: -340637059, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 0
   weight: 1
@@ -35,7 +34,7 @@ MonoBehaviour:
     moneyMinutes: 4
     materialMinutes: 0
     condition: 0
-  - label: Wait for better prices
+  - label: Wait
     result: Prices climb. The waiting crates take up space.
     minutes: 40
     effects:

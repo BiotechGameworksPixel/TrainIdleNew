@@ -13,94 +13,57 @@ MonoBehaviour:
   m_Name: Tour_Shop
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
   steps:
-  - title: Tabs
-    text: Locomotives, wagons for passengers, wagons for cargo, and special wagons.
-    target: Tabs
-    tab: Locomotives
-    elsewhere: 
-    textElsewhere: 
-  - title: Train lines
-    text: How many train lines you have and can have, and which train Swap is for.
-      That is the one on the strip.
-    target: Body/LeftColumn/Header
-    tab: Locomotives
-    elsewhere: 
-    textElsewhere: 
-  - title: A card
-    text: The short version of a model. Hold the mouse on a card for a second to
-      read the rest.
+  - title: A locomotive
+    text: It pulls wagons up to its own tier. Hold the mouse on it to read what it
+      is good at.
     target: '@card | @swap | @research'
     tab: Locomotives
     elsewhere: Body/LeftColumn/List
     textElsewhere: 
-  - title: Tier, speed, wagons
-    text: A locomotive pulls wagons of its own tier and older ones. Speed makes trips
-      shorter. Below it is how many wagons it can pull.
-    target: '@card/Content/Stats | @swap/Content/Stats | @research/Content/Stats'
-    tab: Locomotives
-    elsewhere: Body/LeftColumn/List
-    textElsewhere: 
-  - title: Materials
-    text: What it costs besides money, or what is still in the way. Materials are
-      taken from your Universal Storage.
-    target: '@card/Content/Note | @swap/Content/Note | @research/Content/Note'
-    tab: Locomotives
-    elsewhere: Body/LeftColumn/List
-    textElsewhere: 
   - title: Price
-    text: Buys the locomotive and starts a new train line with it. It needs a route
-      and wagons next. The button is grey while something is missing.
+    text: Buys it and starts a new line. The materials come from your storage.
     target: '@card/BuyButton | @swap/BuyButton'
     tab: Locomotives
     elsewhere: Body/LeftColumn/List
-    textElsewhere: The price is on a yellow button. Buying a locomotive starts a
-      new train line with it.
+    textElsewhere: The yellow button buys a locomotive and starts a new line.
   - title: Swap
-    text: Puts this locomotive in front of the train on the strip. The old one is
-      traded in. The route and the wagons that fit stay.
+    text: Puts it in front of the train on the strip instead of the old one.
     target: '@swap/OtherButton'
     tab: Locomotives
     elsewhere: Body/LeftColumn/List
-    textElsewhere: Other locomotives you can build also have a Swap button. It puts
-      that one in front of the train on the strip and trades in the old one.
+    textElsewhere: Swap puts another locomotive in front of the train on the strip.
   - title: Research
-    text: You can't build this model yet. The button shows it in the tech tree.
+    text: You have to research this one first.
     target: '@research/BuyButton'
     tab: Locomotives
     elsewhere: Body/LeftColumn/List
-    textElsewhere: Models you can research next have a blue Research button here.
-      It shows them in the tech tree.
-  - title: Slots
-    text: Wagons go to the train named here. You see how many of its slots are used
-      and the newest tier it can pull.
+    textElsewhere: A blue button means that you have to research it first.
+  - title: Wagons
+    text: They go to this train, if it has a free slot.
     target: Body/LeftColumn/Header
     tab: Passenger
     elsewhere: 
     textElsewhere: 
-  - title: Seats and comfort
-    text: Seats are how many people fit in. Comfort makes them pay more. Some towns
-      want seats, others want comfort.
-    target: '@wagon/Content/Stats | @research/Content/Stats'
-    tab: Passenger
-    elsewhere: Body/LeftColumn/List
-    textElsewhere: 
   - title: What it brings
-    text: What your line would earn more or less with this wagon, what it costs besides
-      money, and what is special about it.
+    text: How much more this train would earn, and the materials it costs.
     target: '@wagon/Content/Note | @research/Content/Note'
     tab: Passenger
     elsewhere: Body/LeftColumn/List
     textElsewhere: 
-  - title: Cargo and care
-    text: Cargo is how much fits in. Care pays in towns with delicate freight. Towns
-      that want bulk don't mind.
+  - title: Comfort or crowds
+    text: Some towns pay for comfort, others for many seats. The Map shows which.
+    target: '@wagon/Content/Stats | @research/Content/Stats'
+    tab: Passenger
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: Careful or bulk
+    text: 'The same for freight: some towns want care, others big loads.'
     target: '@wagon/Content/Stats | @research/Content/Stats'
     tab: Cargo
     elsewhere: Body/LeftColumn/List
     textElsewhere: 
   - title: Special wagons
-    text: They help in another way, like more Manager XP or making materials on the
-      trip. They fit in any free slot.
+    text: They fit in any free slot and help in their own way.
     target: '@wagon | @research'
     tab: Special
     elsewhere: Body/LeftColumn/List

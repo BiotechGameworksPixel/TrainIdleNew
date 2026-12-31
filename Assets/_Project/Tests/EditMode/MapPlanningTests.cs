@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace TrainIdle.Tests
 {
-    /// <summary>The map window: current route as a reminder, a new route with Cancel / Clear / Apply, and the regions.</summary>
+    /// <summary>The map window: the line's route, a new route with Cancel / Clear / Apply, and the regions.</summary>
     public sealed class MapPlanningTests
     {
         private string folder;
@@ -67,6 +67,33 @@ namespace TrainIdle.Tests
         }
 
         [Test]
+        public void TheNewRouteButtonStartsAnEmptyPlan()
+        {
+            panel.BeginNewRoute();
+            Assert.IsTrue(panel.IsPlanning);
+            CollectionAssert.IsEmpty(panel.Draft);
+            panel.AddStop(Town("millbrook"));
+            panel.BeginNewRoute();
+            CollectionAssert.AreEqual(new[] { "millbrook" }, panel.Draft, "a second press doesn't throw the plan away");
+        }
+
+        [Test]
+        public void TheEstimateSaysWhatOneRunBrings()
+        {
+            RouteEstimateView view = panel.transform.Find("Body/Side/Estimate").GetComponent<RouteEstimateView>();
+            LineEstimate e = ctx.Fleet.EstimateLine(train);
+            Assert.IsTrue(e.IsValid);
+            Assert.AreEqual(e.NetPerMinute.ToDouble() * e.RoundSeconds / 60d, RouteEstimateView.MoneyPerRun(e).ToDouble(), 0.01d);
+            view.Show(e, RouteMode.PingPong);
+            string Text(string part) => view.transform.Find(part + "/Value").GetComponent<TMPro.TMP_Text>().text;
+            StringAssert.Contains(UiFormat.Duration(e.RoundSeconds), Text("RunTime"));
+            StringAssert.Contains($"+${RouteEstimateView.MoneyPerRun(e)}", Text("RunMoney"));
+            StringAssert.Contains($"+${e.NetPerMinute}/min", Text("Efficiency"));
+            view.Show(default, RouteMode.PingPong);
+            StringAssert.Contains(">-</link>", Text("RunMoney"), "nothing to estimate");
+        }
+
+        [Test]
         public void ClearKeepsYouPlanning()
         {
             panel.AddStop(Town("millbrook"));
@@ -76,21 +103,20 @@ namespace TrainIdle.Tests
         }
 
         [Test]
-        public void ChangingOnlyTheModeKeepsTheStops_AndChangingItBackEndsThat()
+        public void EditRouteStartsWithTheLinesOwnStops_AndApplyWaitsForAChange()
         {
-            panel.SetMode(RouteMode.PingPong);
-            Assert.IsFalse(panel.IsPlanning, "it already is");
             panel.SetMode(RouteMode.Loop);
-            Assert.IsTrue(panel.IsPlanning);
+            Assert.IsFalse(panel.IsPlanning, "only a plan has a mode to change");
+            panel.EditRoute();
+            Assert.IsTrue(panel.IsEditing);
             CollectionAssert.AreEqual(train.route.stops, panel.Draft);
+            Assert.IsFalse(panel.CanApply(ctx), "nothing changed yet");
+            panel.SetMode(RouteMode.Loop);
+            Assert.IsTrue(panel.CanApply(ctx));
             Assert.AreEqual(RouteMode.PingPong, train.route.mode, "not before Apply");
             panel.SetMode(RouteMode.PingPong);
-            Assert.IsFalse(panel.IsPlanning);
-
-            panel.AddStop(Town("millbrook"));
-            panel.SetMode(RouteMode.Loop);
-            panel.SetMode(RouteMode.PingPong);
-            Assert.IsTrue(panel.IsPlanning, "a route you are clicking stays");
+            Assert.IsFalse(panel.CanApply(ctx));
+            Assert.IsTrue(panel.IsPlanning);
         }
 
         [Test]
@@ -109,8 +135,12 @@ namespace TrainIdle.Tests
             Transform t = panel.transform;
             Assert.IsNull(t.Find("Body/MapView/Hint"));
             Assert.IsNotNull(t.Find("Body/MapView/RegionArrows").GetComponent<UiStepper>());
-            Assert.IsNotNull(t.Find("Body/PlanColumn/RouteMode/PingPongButton").GetComponent<UiButton>());
-            Assert.IsNotNull(t.Find("Body/PlanColumn/RouteMode/LoopButton").GetComponent<UiButton>());
+            Assert.IsNull(t.Find("Body/PlanColumn"), "the stops have a window of their own");
+            Assert.IsNotNull(t.Find("Body/Side/NewRouteButton").GetComponent<UiButton>());
+            Assert.IsNotNull(t.Find("Body/Side/EditRouteButton").GetComponent<UiButton>());
+            Transform route = AssetDatabase.LoadAssetAtPath<GameObject>(WidgetHudBuilder.PanelPrefabPath("Route")).transform;
+            Assert.IsNotNull(route.Find("Body/LeftColumn/RouteMode/PingPongButton").GetComponent<UiButton>());
+            Assert.IsNotNull(route.Find("Body/LeftColumn/RouteMode/LoopButton").GetComponent<UiButton>());
         }
 
         [Test]

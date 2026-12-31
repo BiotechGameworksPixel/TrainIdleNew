@@ -227,7 +227,7 @@ namespace TrainIdle.Tests
             {
                 rig.Craft();
                 Assert.IsFalse(rig.Fleet.TryCraftLocomotive(rig.Loco, rig.StationA.Id, out string reason, out _));
-                StringAssert.Contains("limit", reason);
+                StringAssert.Contains("No free train line", reason);
                 rig.Trips(4);
                 rig.Craft();
                 Assert.AreEqual(2, rig.Fleet.Trains.Count);

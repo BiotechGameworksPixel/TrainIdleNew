@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: eager_apprentices
   displayName: Eager apprentices
-  description: The apprentices want to tighten every bolt you own. The dispatcher
-    would rather take extra jobs right now.
+  description: The apprentices want to tighten every bolt you own.
   icon: {fileID: 103725138, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 0
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Let them tighten bolts
+  - label: Let them
     result: Every bolt is tight. Some are very tight.
     minutes: 30
     effects:
@@ -40,7 +39,7 @@ MonoBehaviour:
     moneyMinutes: 0
     materialMinutes: 0
     condition: 0.3
-  - label: Take the extra jobs
+  - label: Extra jobs
     result: Good money, tired engines.
     minutes: 30
     effects:

@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.LocomotiveDef
   id: iron_comet
   displayName: Iron Comet
-  description: 'Tier 1 express: twice as fast, but few wagons and long rests. Can''t
-    pull flatbeds, fullbacks, combis or tankers.'
+  description: Twice as fast, but few wagons. Can't pull flatbeds, fullbacks, combis
+    or tankers.
   icon: {fileID: 21300000, guid: d695d190d6323d842a474e74f7d711de, type: 3}
   set: {fileID: 11400000, guid: 0325974c01a21e7429b9330fc8b7e78b, type: 2}
   role: 2
@@ -82,20 +82,25 @@ MonoBehaviour:
   craftMoney: 15400
   craftMaterials:
   - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-    amount: 12
+    amount: 6
   - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-    amount: 8
+    amount: 14
   craftMinWelfare: 1
   levelCapOverride: 0
   upgradeCost:
     baseMoney: 770
     growth: 1.28
     materials:
-    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
       amount: 2
     materialGrowth: 1.12
     materialsFromLevel: 3
   maintenanceRate: 1.15
   conditionFloor: 0.4
   restMinutes: 11
-  modifiers: []
+  modifiers:
+  - stat: 6
+    op: 1
+    value: 1.55
+    roles: 
+    kinds: 

@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4edd77f85a06be547be174b975652057, type: 3}
+  m_Name: Wagon_PassengerCoach
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.WagonDef
+  id: passenger_coach
+  displayName: Passenger Coach
+  description: 
+  icon: {fileID: 21300000, guid: 8da4ae6aed9fbc64a9169cfb3629a95b, type: 3}
+  set: {fileID: 11400000, guid: be7f0f21c0c8e734d8588b342dd662e5, type: 2}
+  category: 0
+  kind: 1
+  length: 0
+  sideViewSprite: {fileID: 343725629, guid: 9055c40e297694a49bff990247a05074, type: 3}
+  look:
+    frames: []
+    mode: 0
+    fps: 10
+    wheelDiameterPx: 12
+    framesPerTurn: 0
+    speedMultiplier: 1
+    raisePx: 0
+    joinOffsetPx: 0
+  visualPrefabOverride: {fileID: 0}
+  visualSize: {x: 120, y: 64}
+  visualTint: {r: 1, g: 1, b: 1, a: 1}
+  couplerGap: 10
+  capacity: 14
+  fixedCapacity: 0
+  comfort: 1
+  passiveIncome: 0
+  requiredRailLevel: 0
+  craftMoney: 120
+  craftMaterials:
+  - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+    amount: 1
+  levelCapOverride: 0
+  upgradeCost:
+    baseMoney: 84
+    growth: 1.22
+    materials:
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 1
+    materialGrowth: 1.12
+    materialsFromLevel: 3
+  modifiers: []
+  effects: []

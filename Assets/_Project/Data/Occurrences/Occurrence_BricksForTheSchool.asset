@@ -13,9 +13,8 @@ MonoBehaviour:
   m_Name: Occurrence_BricksForTheSchool
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: bricks_for_the_school
-  displayName: Bricks for the school
-  description: The towns are building schools and ask for cheap freight. The builders
-    can pay full price, but then they build less.
+  displayName: School bricks
+  description: The towns are building schools and ask for cheap freight.
   icon: {fileID: 1372944373, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 0
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Haul it cheaply
+  - label: Haul cheaply
     result: Walls go up everywhere. The children are less thrilled.
     minutes: 40
     effects:
@@ -40,7 +39,7 @@ MonoBehaviour:
     moneyMinutes: 0
     materialMinutes: 0
     condition: 0
-  - label: Charge full price
+  - label: Full price
     result: Good money. The schools get one classroom less.
     minutes: 40
     effects:

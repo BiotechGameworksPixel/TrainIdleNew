@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: night_shift
   displayName: The night shift
-  description: Night crews could get tired engines back on the line sooner. The hammering
-    would keep the passengers awake.
+  description: Night repairs are quick, but noisy for the passengers.
   icon: {fileID: -1545192193, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 0
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Hammer all night
+  - label: Work all night
     result: Short rests for the engines, none for the guests.
     minutes: 30
     effects:

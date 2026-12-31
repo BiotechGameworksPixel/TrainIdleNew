@@ -60,6 +60,10 @@ namespace TrainIdle.Game
             Fleet.SetTechTree(Tech);
             Quests = new QuestManager(definitions, Wallet, Inventory, Development, Fleet);
             Access.SetQuestLookup(Quests.IsCompleted);
+            Quests.SetPlanLookups(() => Tech.BestLocomotiveTier, () => Tech.SpentBuildPoints, () => Access.OpenedSectorCount);
+            if (balance != null)
+                Access.SetSectorRules(balance.sectorPrices, balance.sectorsNeedSlot, Tech.IsSlotResearched,
+                    id => Tech.TryFindSlot(id, out _, out TechSlot s) ? s.Title : id);
             Tech.SetQuestLookup(Quests.IsCompleted);
             Encounters = new EncounterManager(definitions, balance, Wallet, Inventory, Fleet);
             Occurrences = new OccurrenceManager(definitions, balance, Wallet, Inventory, Fleet);
@@ -125,6 +129,7 @@ namespace TrainIdle.Game
             Watch<RegionWelfareChanged>(on, OnWelfareChanged);
             Watch<ResearchChanged>(on, OnResearchChanged);
             Watch<StationUnlocked>(on, OnStationUnlocked);
+            Watch<SectorOpened>(on, OnSectorOpened);
             Watch<OccurrenceAnswered>(on, OnOccurrenceAnswered);
         }
 
@@ -142,6 +147,7 @@ namespace TrainIdle.Game
         private void OnWelfareChanged(RegionWelfareChanged _) => Saves.RequestSave();
         private void OnResearchChanged(ResearchChanged _) => Saves.RequestSave();
         private void OnStationUnlocked(StationUnlocked _) => Saves.RequestSave();
+        private void OnSectorOpened(SectorOpened _) => Saves.RequestSave();
         private void OnOccurrenceAnswered(OccurrenceAnswered _) => Saves.RequestSave();
 
         /// <summary>

@@ -164,16 +164,16 @@ namespace TrainIdle.Game
         private void OnTrainArrived(TrainArrived e)
         {
             if (table == null || e.Income <= BigNumber.Zero) return;
-            AddXp(table.xpPerTrip, "Trips");
+            AddXp(table.xpPerTrip * e.Share, "Trips");
             // Phase 7: a Caboose adds its bonus on top (shown as its own XP source).
             TrainState train = fleet != null ? fleet.GetTrain(e.TrainId) : null;
             float bonus = train != null ? fleet.GetStats(train).ManagerXpBonus : 0f;
-            if (bonus > 0f) AddXp(table.xpPerTrip * bonus, "Caboose crews");
+            if (bonus > 0f) AddXp(table.xpPerTrip * bonus * e.Share, "Caboose crews");
         }
 
         private void OnResourceDelivered(ResourceDelivered e)
         {
-            if (table != null && e.Amount > 0) AddXp(table.xpPerDelivery, "Deliveries");
+            if (table != null && e.Amount > 0) AddXp(table.xpPerDelivery * e.Share, "Deliveries");
         }
 
         private void OnQuestCompleted(QuestCompleted e)

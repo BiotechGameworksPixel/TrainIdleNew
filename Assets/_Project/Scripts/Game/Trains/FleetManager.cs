@@ -443,6 +443,10 @@ namespace TrainIdle.Game
             return true;
         }
 
+        /// <summary>How much of a full trip this leg counts for XP and Welfare.</summary>
+        private float TripShare(float length) =>
+            balance != null && balance.fullTripLength > 0f ? Mathf.Clamp01(length / balance.fullTripLength) : 1f;
+
         private void Arrive(TrainState train, RailLeg leg, TrainStats stats)
         {
             string originId = train.route.stops[Mathf.Clamp(train.stopIndex, 0, train.route.stops.Count - 1)];
@@ -469,7 +473,7 @@ namespace TrainIdle.Game
                 }
 
                 if (development != null && destStation != null && deliveredCargoWeight > 0d)
-                    development.RecordCargoDelivery(destStation, deliveredCargoWeight * stats.WelfareRateMultiplier * (1d + stats.DevelopmentBonus));
+                    development.RecordCargoDelivery(destStation, TripShare(leg.Length) * deliveredCargoWeight * stats.WelfareRateMultiplier * (1d + stats.DevelopmentBonus));
                 train.toStartLoaded = false;
             }
             train.freightSlowSeconds = 0d;
@@ -486,7 +490,7 @@ namespace TrainIdle.Game
             BeginStop(train, stats, unloads, !train.toStart);
             if (!train.toStart && IsEndOfLine(train.route, train.stopIndex)) StartRest(train, stats);
 
-            EventBus.Publish(new TrainArrived(train.id, stationId, payout));
+            EventBus.Publish(new TrainArrived(train.id, stationId, payout, TripShare(leg.Length)));
         }
 
         // ---- Wear ----
@@ -797,12 +801,12 @@ namespace TrainIdle.Game
                     cargoMoney += stackWeight * trackLength * cargoRate * Math.Max(0.1d, def.BaseValue) * demandMul;
                     deliveredCargoWeight += stackWeight;
 
-                    EventBus.Publish(new ResourceDelivered(train.id, stationId, def.Id, s.amount, stackWeight));
+                    EventBus.Publish(new ResourceDelivered(train.id, stationId, def.Id, s.amount, stackWeight, TripShare(trackLength)));
                     train.cargo.RemoveAt(i);
                 }
             }
 
-            cargoMoney *= CargoEffectMultiplier(stats, destination) * CargoSuitability(stats.CargoCare, destination)
+            cargoMoney *= CargoEffectMultiplier(stats, destination, trackLength, GetTownTraffic(stationId).Freight) * CargoSuitability(stats.CargoCare, destination)
                 * FreightShare(train.freightSlowSeconds, destination);
             TownTraffic busy = GetTownTraffic(stationId);
             passengerMoney *= GetBusyPay(busy.Passengers);
@@ -986,9 +990,9 @@ namespace TrainIdle.Game
         }
 
         /// <summary>Vault wagons: cargo pays more at bigger towns.</summary>
-        private double CargoEffectMultiplier(TrainStats stats, StationDef destination)
+        private double CargoEffectMultiplier(TrainStats stats, StationDef destination, float tripLength, double townFreight)
         {
-            double pay = PayFactor(stats.CargoPay) * ServiceFactor(stats, destination, 0f, passengers: false);
+            double pay = PayFactor(stats.CargoPay) * ServiceFactor(stats, destination, tripLength, passengers: false, townFreight);
             if (stats.TownValueBonus <= 0f || destination == null || development == null) return pay;
             return pay * stats.CargoValueMultiplier(development.GetStationLevel(destination));
         }
@@ -1067,7 +1071,7 @@ namespace TrainIdle.Game
                 : 1d;
 
             double passengerMoney = EvaluatePassengerMoney(stats, trackLength, destination, scenic, fullness, lineLuxury) * fareShare;
-            double cargoMoney = stats.CargoCapacity * trackLength * cargoRate * deliveryValue * CargoEffectMultiplier(stats, destination)
+            double cargoMoney = stats.CargoCapacity * trackLength * cargoRate * deliveryValue * CargoEffectMultiplier(stats, destination, trackLength, busy.Freight)
                 * CargoSuitability(stats.CargoCare, destination) * freightShare;
             return PayForLeg(stats, destination, passengerMoney, cargoMoney, busy, out fullPay);
         }
@@ -1106,7 +1110,7 @@ namespace TrainIdle.Game
 
             double passengerMoney = EvaluatePassengerMoney(stats, trackLength, destination, scenic, fullness, lineLuxury) * fareShare;
             double cargoMoney = value * trackLength * cargoRate
-                * CargoEffectMultiplier(stats, destination) * CargoSuitability(stats.CargoCare, destination) * freightShare;
+                * CargoEffectMultiplier(stats, destination, trackLength, busy.Freight) * CargoSuitability(stats.CargoCare, destination) * freightShare;
             return PayForLeg(stats, destination, passengerMoney, cargoMoney, busy, out fullPay);
         }
 
@@ -1196,7 +1200,7 @@ namespace TrainIdle.Game
             int maxLevel = GetUpgradeLimit(loco);
             if (train.locomotiveLevel >= maxLevel)
             {
-                reason = $"Upgrade Wall: {loco.DisplayName} caps at Lv.{maxLevel}. Research the next locomotive in the Tech Tree!";
+                reason = $"{loco.DisplayName} is at its highest level. Research a newer one.";
                 return false;
             }
 
@@ -1252,7 +1256,7 @@ namespace TrainIdle.Game
             int maxLevel = GetUpgradeLimit(def);
             if (ws.level >= maxLevel)
             {
-                reason = $"Upgrade Wall: {def.DisplayName} caps at Lv.{maxLevel}. Research a newer wagon in the Tech Tree!";
+                reason = $"{def.DisplayName} is at its highest level. Research a newer one.";
                 return false;
             }
 
@@ -1429,7 +1433,7 @@ namespace TrainIdle.Game
                 return $"Research {loco.DisplayName} in the Tech Tree first.";
             if (techTree != null && techTree.IsItemObsolete(loco, out string newer))
                 return $"Replaced by {newer} — no longer built.";
-            if (trains.Count >= MaxTrains) return $"Train-line limit reached ({trains.Count}/{MaxTrains}). Level up as Manager (Fleet panel) for more lines.";
+            if (trains.Count >= MaxTrains) return $"No free train line ({trains.Count}/{MaxTrains}).";
             if (loco.CraftMinWelfare > 0 && GetHighestWelfare() < loco.CraftMinWelfare)
                 return $"Needs Welfare {loco.CraftMinWelfare} to build.";
             return null;
@@ -1480,7 +1484,7 @@ namespace TrainIdle.Game
             trains.Add(created);
             selectedTrainId = created.id;
 
-            reason = $"{loco.DisplayName} built at {station.DisplayName}! {created.name} is a new line: add wagons and give it a route.";
+            reason = $"{loco.DisplayName} built at {station.DisplayName}! {created.name} needs wagons and a route.";
             EventBus.Publish(new TrainCreated(created.id));
             EventBus.Publish(new SelectedTrainChanged(created.id));
             EventBus.Publish(new FleetChanged(created.id));
@@ -1636,7 +1640,7 @@ namespace TrainIdle.Game
             if (!refund.IsZero) wallet.Add(refund);
             if (selectedTrainId == train.id && trains.Count > 0) selectedTrainId = trains[0].id;
 
-            reason = $"{train.name} retired: +${refund}. A line slot is free for a new locomotive.";
+            reason = $"{train.name} retired: +${refund}";
             EventBus.Publish(new TrainRetired(train.id));
             EventBus.Publish(new SelectedTrainChanged(selectedTrainId));
             EventBus.Publish(new FleetChanged(0));

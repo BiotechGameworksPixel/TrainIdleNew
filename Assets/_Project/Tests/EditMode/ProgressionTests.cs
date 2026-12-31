@@ -292,7 +292,7 @@ namespace TrainIdle.Tests
             // Open hours per tier (targets in docs/ROADMAP.md: 10 min, 1 h, 3 h, 6 h, 8 h). The bot's purchases fall on
             // different check-ins after small changes, so the ranges are wide.
             double Tier(int t) => r.TierOpenSeconds(t) / 3600d;
-            Assert.That(Tier(0), Is.InRange(0.3d, 1.1d), "Tier 0\n" + log);
+            Assert.That(Tier(0), Is.InRange(0.1d, 0.6d), "Tier 0\n" + log);
             Assert.That(Tier(1), Is.InRange(0.7d, 2.5d), "Tier 1\n" + log);
             Assert.That(Tier(2), Is.InRange(2d, 5d), "Tier 2\n" + log);
             Assert.That(Tier(3), Is.InRange(4d, 9d), "Tier 3\n" + log);

@@ -1,0 +1,134 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
+using TMPro;
+using TrainIdle.Core;
+using TrainIdle.Data;
+using UnityEngine;
+
+namespace TrainIdle.Game.UI
+{
+    /// <summary>What a marked number is about: each has its own text colour (UiTheme ▸ Stats).</summary>
+    public enum StatKind
+    {
+        /// <summary>Money coming in, and everything else that helps.</summary>
+        Good,
+        Speed,
+        /// <summary>Seats, cargo room, wagons.</summary>
+        Room,
+        /// <summary>Materials and fees something takes.</summary>
+        Cost,
+        Bad,
+        /// <summary>Time left, XP, counts.</summary>
+        Plain,
+    }
+
+    /// <summary>
+    /// Marks the stats in a text for <see cref="StatPlates"/>, which colours them and puts one plate behind lines with stats
+    /// that follow each other. One stat per line. Only for stats that help the player decide: when everything stands on a
+    /// plate, nothing stands out. Not for tooltips and messages.
+    /// </summary>
+    public static class Stat
+    {
+        /// <summary>Room left and right of the stats inside their plate, in font sizes (4 pixels of the font).</summary>
+        public const float Side = 0.5f;
+        /// <summary>More room between the lines of a text with plates, in hundredths of a font size (1 pixel of the font).</summary>
+        public const float LineRoom = 12.5f;
+
+        /// <summary>Room over a text that starts with a plate, so it doesn't touch what is above (UI units).</summary>
+        public const float TopRoom = 4f;
+
+        private static readonly string Indent = $"<indent={Side.ToString(CultureInfo.InvariantCulture)}em>";
+        private static readonly Regex Signed = new Regex(@"[+-]\$?\d[\d.,]*[A-Za-z]{0,2}(%|/min)?", RegexOptions.CultureInvariant);
+
+        public static string Mark(StatKind kind, string what) =>
+            string.IsNullOrEmpty(what) ? "" : $"<nobr><link={(int)kind}>{what}</link></nobr>";
+
+        public static string Good(string what) => Mark(StatKind.Good, what);
+        public static string Bad(string what) => Mark(StatKind.Bad, what);
+        public static string Speed(string what) => Mark(StatKind.Speed, what);
+        public static string Room(string what) => Mark(StatKind.Room, what);
+        public static string Cost(string what) => Mark(StatKind.Cost, what);
+        public static string Plain(string what) => Mark(StatKind.Plain, what);
+
+        /// <summary>"+$120/min": what a line earns.</summary>
+        public static string Income(BigNumber perMinute) =>
+            Mark(perMinute.IsZero || perMinute.IsNegative ? StatKind.Plain : StatKind.Good, $"+${perMinute}/min");
+
+        /// <summary>A whole short text by its sign: "+$35/min" is good, "-$35/min" bad, "same money" stays as it is.</summary>
+        public static string Change(string text) =>
+            string.IsNullOrEmpty(text) ? text : text[0] == '+' ? Good(text) : text[0] == '-' ? Bad(text) : text;
+
+        /// <summary>Only the numbers with a sign inside a sentence: "+50%" in "+50% fares on long trips".</summary>
+        public static string Amounts(string text) =>
+            string.IsNullOrEmpty(text) ? text : Signed.Replace(text, m => Mark(m.Value[0] == '+' ? StatKind.Good : StatKind.Bad, m.Value));
+
+        /// <summary>The same when more isn't better, or less is: "+10% Wear".</summary>
+        public static string Amounts(string text, bool good) =>
+            string.IsNullOrEmpty(text) ? text : Signed.Replace(text, m => Mark(good ? StatKind.Good : StatKind.Bad, m.Value));
+
+        /// <summary>Of a longer stat only the number is marked, so the words can go on the next line.</summary>
+        private const int LongestMark = 16;
+
+        /// <summary>One line for each stat change: "+16% Seats", "-5% Speed".</summary>
+        public static string Effects(IReadOnlyList<StatModifier> effects)
+        {
+            if (effects == null) return "";
+            StringBuilder sb = new StringBuilder();
+            foreach (StatModifier m in effects)
+            {
+                if (sb.Length > 0) sb.Append('\n');
+                bool good = OccurrenceDef.IsGood(new BuildEffect { stat = m.stat, op = m.op, value = m.value });
+                string what = TechTreeManager.DescribeEffects(new[] { m });
+                sb.Append(what.Length > LongestMark ? Amounts(what, good) : Mark(good ? StatKind.Good : StatKind.Bad, what));
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>What a wagon does besides carrying: <see cref="UiFormat.WagonEffects"/> with marks.</summary>
+        public static string Effects(WagonDef wagon, int level) => wagon == null ? "" :
+            UiFormat.Lines(Amounts(wagon.DescribeEffects(level)), Effects(wagon.Modifiers));
+
+        /// <summary>One line for each part of "$500, 3 Brass Gears, 20 XP".</summary>
+        public static string Gains(string list) => string.IsNullOrEmpty(list) ? "" : string.Join("\n", System.Array.ConvertAll(list.Split(new[] { ", " }, System.StringSplitOptions.None),
+            part => part.Length > 0 && (part[0] == '+' || part[0] == '$' || char.IsDigit(part[0])) ? Good(part) : part));
+
+        /// <summary>"2 Scrap Steel" "9 Brass Gears" (have 4): what is short is red.</summary>
+        public static string Materials(GameContext ctx, IReadOnlyList<ResourceAmount> list)
+        {
+            if (list == null) return "";
+            StringBuilder sb = new StringBuilder();
+            foreach (ResourceAmount m in list)
+            {
+                if (m.resource == null || m.amount <= 0) continue;
+                if (sb.Length > 0) sb.Append('\n');
+                long have = ctx?.Inventory != null ? ctx.Inventory.GetAmount(m.resource) : m.amount;
+                string what = $"{UiFormat.Count(m.amount)} {m.resource.DisplayName}";
+                sb.Append(have < m.amount ? $"{Bad(what)} (have {UiFormat.Count(have)})" : Cost(what));
+            }
+            return sb.ToString();
+        }
+
+        public static bool HasMarks(string text) => text != null && text.Contains("<link=");
+
+        /// <summary>Lines with stats start a little to the right, so the edge of their plate is where the other lines start.</summary>
+        private static string Indented(string text)
+        {
+            string[] lines = text.Split('\n');
+            for (int i = 0; i < lines.Length; i++) if (HasMarks(lines[i])) lines[i] = $"{Indent}{lines[i]}</indent>";
+            return string.Join("\n", lines);
+        }
+
+        /// <summary>Sets a text that may have marks: with a plate its lines stand a little further apart.</summary>
+        public static void SetStats(this TMP_Text t, string text, bool roomOnTop = true)
+        {
+            float room = HasMarks(text) ? LineRoom : 0f;
+            if (!Mathf.Approximately(t.lineSpacing, room)) t.lineSpacing = room;
+            int first = room > 0f && roomOnTop ? text.IndexOf("<link=", System.StringComparison.Ordinal) : -1, line = first >= 0 ? text.IndexOf('\n') : -1;
+            float top = first >= 0 && (line < 0 || first < line) ? TopRoom : 0f;
+            if (!Mathf.Approximately(t.margin.y, top)) t.margin = new Vector4(t.margin.x, top, t.margin.z, t.margin.w);
+            t.text = room > 0f && t.horizontalAlignment == HorizontalAlignmentOptions.Left ? Indented(text) : text ?? "";
+        }
+    }
+}

@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: miracle_tonic
   displayName: Miracle boiler tonic
-  description: A man with a big moustache sells boiler tonic. One sip, he says, and
-    your engines will fly. Do you buy it?
+  description: Someone sells boiler tonic that makes engines fly. They say.
   icon: {fileID: -340637059, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 1
   weight: 1
@@ -35,7 +34,7 @@ MonoBehaviour:
     moneyMinutes: -6
     materialMinutes: 0
     condition: 0
-  - label: Politely decline
+  - label: No, thanks
     result: He leaves in a hurry and forgets his toolbox.
     minutes: 0
     effects: []

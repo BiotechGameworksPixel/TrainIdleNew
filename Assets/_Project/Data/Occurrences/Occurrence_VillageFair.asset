@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: village_fair
   displayName: The village fair
-  description: Village fairs want to cross the tracks with their stalls all day.
-    Your trains would have to slow down for them.
+  description: Village fairs want to cross your tracks all day.
   icon: {fileID: 1746611013, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 0
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Let the fairs cross
+  - label: Let them in
     result: The towns bloom. Your drivers win a goldfish.
     minutes: 40
     effects:
@@ -40,7 +39,7 @@ MonoBehaviour:
     moneyMinutes: 0
     materialMinutes: 0
     condition: 0
-  - label: Keep the tracks clear
+  - label: Keep going
     result: Full steam ahead. The fairs stay small.
     minutes: 40
     effects:

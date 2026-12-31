@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: the_duchess
   displayName: The duchess travels
-  description: A duchess and her friends want your parlors, and lots of free space
-    around them. The coach passengers are not amused.
+  description: A duchess wants your parlors, and lots of space around them.
   icon: {fileID: 1746611013, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 0
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 02000000
   choices:
-  - label: Roll out the carpet
+  - label: Welcome her
     result: Her Grace tips well. Her hats need their own seats.
     minutes: 30
     effects:
@@ -40,7 +39,7 @@ MonoBehaviour:
     moneyMinutes: 0
     materialMinutes: 0
     condition: 0
-  - label: Side with the coaches
+  - label: Say no
     result: Cheers from the coaches, a cold stare from the parlor.
     minutes: 30
     effects:

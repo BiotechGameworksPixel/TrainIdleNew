@@ -35,9 +35,7 @@ namespace TrainIdle.Game.UI
                 return;
             }
 
-            left.SetInfo(ctx.Manager != null && ctx.Manager.HasLevelTable
-                ? $"Manager Lv.{ctx.Manager.Level} • contracts give Manager XP • {ctx.Quests.CompletedQuestIds.Count} completed"
-                : $"Conductor XP {ctx.Quests.ClaimedConductorXp} • {ctx.Quests.CompletedQuestIds.Count} completed");
+            left.SetInfo(null);
 
             left.BeginRows();
             List<QuestDef> quests = ctx.Quests.GetActiveAndClaimableQuests();
@@ -48,13 +46,14 @@ namespace TrainIdle.Game.UI
                 float prog = ctx.Quests.GetQuestProgress01(q);
 
                 StringBuilder sb = new StringBuilder();
-                if (!string.IsNullOrEmpty(q.Description)) sb.Append(q.Description).Append('\n');
                 for (int o = 0; o < q.Objectives.Count; o++)
                 {
                     if (o > 0) sb.Append('\n');
-                    sb.Append(ctx.Quests.FormatObjectiveLine(q, o));
+                    string line = ctx.Quests.FormatObjectiveLine(q, o);
+                    ResourceDef what = q.Objectives[o].resource;
+                    sb.Append(what != null ? line.Replace(what.DisplayName, Stat.Tint(what, what.DisplayName)) : line);
                 }
-                sb.Append("\nPays ").Append(QuestManager.FormatRewardShort(q));
+                sb.Append('\n').Append(Stat.After("Pays", Stat.Rewards(q)));
 
                 Sprite icon = q.Icon;
                 if (icon == null && q.Objectives.Count > 0 && q.Objectives[0].resource != null)
@@ -64,8 +63,9 @@ namespace TrainIdle.Game.UI
                 left.AddRow().SetKey("contract")
                     .SetIcon(icon)
                     .SetText(q.DisplayName, sb.ToString())
+                    .SetTooltip(q.Description)
                     .SetBar(prog)
-                    .SetButtonA(claimable ? "Claim!" : $"{Mathf.FloorToInt(prog * 100f)}%", () =>
+                    .SetButtonA(claimable ? "Claim!" : null, () =>
                     {
                         ctx.Quests.TryClaim(quest, out string msg);
                         Toast(msg);
@@ -73,7 +73,7 @@ namespace TrainIdle.Game.UI
                     }, claimable)
                     .SetState(claimable);
             }
-            left.EndRows("No open contracts right now.");
+            left.EndRows("No contracts right now.");
             int ready = ctx.Quests.CountClaimableQuests();
             if (ready > 1)
                 left.SetFooter(0, $"Claim all {ready}", () =>
@@ -97,7 +97,7 @@ namespace TrainIdle.Game.UI
             if (!ev.IsActive)
             {
                 right.ShowBar(false);
-                right.SetInfo("The line is clear.");
+                right.SetInfo("Nothing right now.");
                 right.HideFootersFrom(0);
                 return;
             }

@@ -1,0 +1,125 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950a2945f35fd4c4b9ba16d8e2d52e20, type: 3}
+  m_Name: Tour_Fleet
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
+  steps:
+  - title: The line you look at
+    text: 'Everything here is about the train on the strip: what it is doing, what
+      it earns, its stations and its room. The arrows on the console go to your other
+      lines, and this window follows.'
+    target: Body/LeftColumn/Header + Body/LeftColumn/Info
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: Condition
+    text: Driving wears the train, and a worn train is slower. It never gets worse
+      than the mark on the bar.
+    target: Body/LeftColumn/Bar
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: Needs you
+    text: Something about this line could be better. The text says what, and the
+      button helps with it.
+    target: '@needs'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: When this line has a problem, it comes first in this list, with
+      a button that helps. Another line with a problem gets a button at the bottom.
+  - title: Bonuses
+    text: 'What makes this line better, in green, and what holds it back, in red:
+      stations, builds, events, wear and busy towns.'
+    target: '@bonuses'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: Stops at stations
+    text: At each stop people get on and off and freight is moved. Blow the horn
+      on the console to make everybody hurry.
+    target: '@stops'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: At each stop people get on and off and freight is moved. The horn
+      on the console makes that faster.
+  - title: Rest
+    text: At the end of its line a worn train rests until it is fresh. That is free.
+      The horn cuts a rest short once, and Finish ends it for money.
+    target: '@rest'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: Check-Up
+    text: For a while the train drives faster and wears less.
+    target: '@checkup'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: Auto-Repair
+    text: Makes every rest shorter for a small fee. Your Manager unlocks it.
+    target: '@autorepair'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: Retire line
+    text: Sells the whole train and frees its line for another one. You can't undo
+      it.
+    target: '@retire'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: Locomotive
+    text: 'Each part of the train has a box: its level, its upgrades and what they
+      do, and what the next level brings.'
+    target: '@loco'
+    tab: 
+    elsewhere: Body/RightColumn/List
+    textElsewhere: 
+  - title: Up
+    text: Buys the next level. Higher levels also take materials from your storage.
+    target: '@loco/UpButton'
+    tab: 
+    elsewhere: Body/RightColumn/List
+    textElsewhere: 
+  - title: Tech
+    text: Shows this model in the tech tree. Upgrades from there count for every
+      copy you own.
+    target: '@loco/TechButton'
+    tab: 
+    elsewhere: Body/RightColumn/List
+    textElsewhere: 
+  - title: Wagons
+    text: Wagons have levels too. Most get more seats or room for cargo, special
+      ones a stronger effect. Bonuses for this kind of wagon are listed here as well.
+    target: '@wagon'
+    tab: 
+    elsewhere: Body/RightColumn/List
+    textElsewhere: Wagons you buy show up here, each in a box of its own.
+  - title: Sell a wagon
+    text: Takes the wagon off and gives part of its price back. It asks once more
+      before it sells.
+    target: '@wagon/SellButton'
+    tab: 
+    elsewhere: Body/RightColumn/List
+    textElsewhere: Each wagon has a Sell button. It gives part of the price back.
+  - title: Shop
+    text: To buy wagons for this train. It is orange while a slot is free.
+    target: Body/RightColumn/Footer/FooterButton_0
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: Tech Tree
+    text: New models and upgrades are researched there.
+    target: Body/RightColumn/Footer/FooterButton_1
+    tab: 
+    elsewhere: 
+    textElsewhere: 

@@ -142,7 +142,7 @@ MonoBehaviour:
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
         amount: 1
-      researchSeconds: 180
+      researchSeconds: 60
       researchGrowth: 1.3
       effects:
       - stat: 0
@@ -300,8 +300,7 @@ MonoBehaviour:
     kind: 0
     item: {fileID: 11400000, guid: e05b319d446d3894c949a672fa6bc8ff, type: 2}
     displayName: 
-    description: The first Iron Works locomotive. Its research also opens the Iron
-      Works wagons on the other tabs.
+    description: Opens the Iron Works wagons too.
     icon: {fileID: 0}
     laneId: standard
     tier: 1
@@ -313,20 +312,18 @@ MonoBehaviour:
     exclusiveGroup: 
     requirements:
     - type: 5
-      intValue: 6
+      intValue: 3
       moneyValue: 0
       text: 
       model: {fileID: 11400000, guid: 2c0ff49e6f8046e4f9701cd5d751017f, type: 2}
       quest: {fileID: 0}
-      customLabel: Red Tank Engine at its Lv.6 cap
+      customLabel: Red Tank Engine at Lv.3
     reveal: 0
-    moneyCost: 10500
+    moneyCost: 1200
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 6
-    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 4
-    researchSeconds: 600
+      amount: 1
+    researchSeconds: 120
     upgrades:
     - id: t1_superheater
       displayName: Superheater
@@ -341,6 +338,8 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 2
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
       researchSeconds: 450
       researchGrowth: 1.3
@@ -364,9 +363,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
+        amount: 3
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 2
+        amount: 3
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -393,7 +392,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 6
+        amount: 3
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 3
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -432,7 +433,7 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
-    grantsTrainLines: 0
+    grantsTrainLines: 1
     grantsBuildPoints: 1
     fleetEffects: []
     unlocksAutoRepair: 0
@@ -454,15 +455,22 @@ MonoBehaviour:
     - iron_mare
     anyOfPrerequisites: []
     exclusiveGroup: 
-    requirements: []
+    requirements:
+    - type: 10
+      intValue: 1
+      moneyValue: 0
+      text: city
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
     moneyCost: 15400
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 8
+      amount: 5
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 6
-    researchSeconds: 750
+      amount: 13
+    researchSeconds: 600
     upgrades:
     - id: iron_comet_tune
       displayName: Streamlined Valves
@@ -476,8 +484,10 @@ MonoBehaviour:
       moneyCost: 5390
       moneyGrowth: 1.6
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 1
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 2
+        amount: 3
       researchSeconds: 187
       researchGrowth: 1.3
       effects:
@@ -499,8 +509,10 @@ MonoBehaviour:
       moneyCost: 13900
       moneyGrowth: 1
       materials:
-      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
         amount: 2
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 5
       researchSeconds: 375
       researchGrowth: 1.3
       effects:
@@ -522,8 +534,10 @@ MonoBehaviour:
       moneyCost: 13900
       moneyGrowth: 1
       materials:
-      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
         amount: 2
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 5
       researchSeconds: 375
       researchGrowth: 1.3
       effects:
@@ -545,8 +559,10 @@ MonoBehaviour:
       moneyCost: 21600
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 3
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 2
+        amount: 8
       researchSeconds: 450
       researchGrowth: 1.3
       effects:
@@ -581,13 +597,22 @@ MonoBehaviour:
     - iron_mare
     anyOfPrerequisites: []
     exclusiveGroup: 
-    requirements: []
+    requirements:
+    - type: 10
+      intValue: 1
+      moneyValue: 0
+      text: freight
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
     moneyCost: 15400
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
       amount: 12
-    researchSeconds: 750
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 4
+    researchSeconds: 600
     upgrades:
     - id: iron_ox_tune
       displayName: Reinforced Frame
@@ -601,8 +626,10 @@ MonoBehaviour:
       moneyCost: 5390
       moneyGrowth: 1.6
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 3
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 2
+        amount: 1
       researchSeconds: 187
       researchGrowth: 1.3
       effects:
@@ -624,6 +651,8 @@ MonoBehaviour:
       moneyCost: 13900
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 5
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
       researchSeconds: 375
@@ -647,6 +676,8 @@ MonoBehaviour:
       moneyCost: 13900
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 5
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
       researchSeconds: 375
@@ -670,6 +701,8 @@ MonoBehaviour:
       moneyCost: 21600
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 7
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
       researchSeconds: 450
@@ -696,8 +729,7 @@ MonoBehaviour:
     kind: 1
     item: {fileID: 0}
     displayName: Rail Telegraph
-    description: 'Dispatchers wire ahead: +1 research slot (two things researched
-      at once becomes three).'
+    description: 
     icon: {fileID: 21300000, guid: ae7fda68bca4d104d9feed3cea70fdfc, type: 3}
     laneId: long_runner
     tier: 1
@@ -707,13 +739,22 @@ MonoBehaviour:
     - iron_mare
     anyOfPrerequisites: []
     exclusiveGroup: 
-    requirements: []
+    requirements:
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: steel_duke
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
     moneyCost: 21000
     materials:
+    - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+      amount: 6
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 8
-    researchSeconds: 1200
+      amount: 5
+    researchSeconds: 600
     upgrades: []
     grantsResearchSlots: 1
     grantsTrainLines: 0
@@ -727,7 +768,8 @@ MonoBehaviour:
     kind: 0
     item: {fileID: 11400000, guid: 72fec4f19dd8ff9478b1b9350bd98af1, type: 2}
     displayName: 
-    description: 
+    description: The start of Tier 2. It brings a build point, another train line and more
+      sectors on the map.
     icon: {fileID: 0}
     laneId: standard
     tier: 2
@@ -737,15 +779,22 @@ MonoBehaviour:
     - iron_mare
     anyOfPrerequisites: []
     exclusiveGroup: 
-    requirements: []
+    requirements:
+    - type: 6
+      intValue: 3
+      moneyValue: 0
+      text: 
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 180000
+    moneyCost: 270000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
       amount: 22
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
       amount: 12
-    researchSeconds: 1440
+    researchSeconds: 900
     upgrades:
     - id: steel_duke_tune
       displayName: Tuned Cylinders
@@ -760,7 +809,9 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
+        amount: 6
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 5
       researchSeconds: 360
       researchGrowth: 1.3
       effects:
@@ -783,7 +834,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
+        amount: 10
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 8
       researchSeconds: 720
       researchGrowth: 1.3
       effects:
@@ -806,7 +859,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
+        amount: 10
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 8
       researchSeconds: 720
       researchGrowth: 1.3
       effects:
@@ -829,7 +884,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
+        amount: 15
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 12
       researchSeconds: 864
       researchGrowth: 1.3
       effects:
@@ -853,7 +910,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 45000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 6
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 5
       researchSeconds: 360
       researchGrowth: 1.3
       effects:
@@ -873,7 +934,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 45000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 6
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 5
       researchSeconds: 360
       researchGrowth: 1.3
       effects:
@@ -883,7 +948,7 @@ MonoBehaviour:
         appliesToResource: {fileID: 0}
       unlocksAutoRepair: 0
     grantsResearchSlots: 0
-    grantsTrainLines: 0
+    grantsTrainLines: 1
     grantsBuildPoints: 1
     fleetEffects: []
     unlocksAutoRepair: 0
@@ -914,13 +979,13 @@ MonoBehaviour:
       quest: {fileID: 0}
       customLabel: 
     reveal: 0
-    moneyCost: 240000
+    moneyCost: 480000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 20
+      amount: 14
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 17
-    researchSeconds: 1680
+      amount: 34
+    researchSeconds: 2700
     upgrades:
     - id: sa_streamlining
       displayName: Streamlined Shell
@@ -935,8 +1000,10 @@ MonoBehaviour:
       moneyGrowth: 1.5
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 5
-      researchSeconds: 960
+        amount: 6
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 13
+      researchSeconds: 1543
       researchGrowth: 1.3
       effects:
       - stat: 0
@@ -955,8 +1022,12 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 60000
       moneyGrowth: 1
-      materials: []
-      researchSeconds: 420
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 8
+      researchSeconds: 675
       researchGrowth: 1.3
       effects:
       - stat: 19
@@ -975,8 +1046,12 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 60000
       moneyGrowth: 1
-      materials: []
-      researchSeconds: 420
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 8
+      researchSeconds: 675
       researchGrowth: 1.3
       effects:
       - stat: 20
@@ -1014,14 +1089,21 @@ MonoBehaviour:
       model: {fileID: 0}
       quest: {fileID: 0}
       customLabel: 
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: steel_flatbed
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 240000
+    moneyCost: 480000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 19
+      amount: 31
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 13
-    researchSeconds: 1680
+      amount: 10
+    researchSeconds: 1500
     upgrades:
     - id: steel_titan_tune
       displayName: Reinforced Frame
@@ -1036,8 +1118,10 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 8
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 3
-      researchSeconds: 420
+      researchSeconds: 675
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -1059,8 +1143,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 840
+        amount: 12
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 4
+      researchSeconds: 1350
       researchGrowth: 1.3
       effects:
       - stat: 13
@@ -1082,8 +1168,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 840
+        amount: 12
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 4
+      researchSeconds: 1350
       researchGrowth: 1.3
       effects:
       - stat: 6
@@ -1105,8 +1193,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 1008
+        amount: 19
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 6
+      researchSeconds: 1620
       researchGrowth: 1.3
       effects:
       - stat: 14
@@ -1129,8 +1219,12 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 60000
       moneyGrowth: 1
-      materials: []
-      researchSeconds: 420
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 8
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 3
+      researchSeconds: 675
       researchGrowth: 1.3
       effects:
       - stat: 19
@@ -1149,8 +1243,12 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 60000
       moneyGrowth: 1
-      materials: []
-      researchSeconds: 420
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 8
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 3
+      researchSeconds: 675
       researchGrowth: 1.3
       effects:
       - stat: 20
@@ -1170,8 +1268,7 @@ MonoBehaviour:
     kind: 0
     item: {fileID: 11400000, guid: 26de24137202a4949b6b997bd9530bd7, type: 2}
     displayName: 
-    description: 'Doctrine choice: Pacer (long hauls) OR Sprinter (short hops). Researching
-      one locks the other.'
+    description: 
     icon: {fileID: 0}
     laneId: long_runner
     tier: 2
@@ -1191,13 +1288,13 @@ MonoBehaviour:
       quest: {fileID: 0}
       customLabel: 
     reveal: 0
-    moneyCost: 225000
+    moneyCost: 450000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 22
+      amount: 17
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 15
-    researchSeconds: 1680
+      amount: 31
+    researchSeconds: 2700
     upgrades:
     - id: sp_long_tender
       displayName: Long-Haul Tender
@@ -1211,9 +1308,11 @@ MonoBehaviour:
       moneyCost: 105000
       moneyGrowth: 1.6
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 7
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 5
-      researchSeconds: 960
+        amount: 13
+      researchSeconds: 1543
       researchGrowth: 1.3
       effects:
       - stat: 0
@@ -1236,8 +1335,12 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 56250
       moneyGrowth: 1
-      materials: []
-      researchSeconds: 420
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 8
+      researchSeconds: 675
       researchGrowth: 1.3
       effects:
       - stat: 19
@@ -1256,8 +1359,12 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 56250
       moneyGrowth: 1
-      materials: []
-      researchSeconds: 420
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 8
+      researchSeconds: 675
       researchGrowth: 1.3
       effects:
       - stat: 20
@@ -1277,8 +1384,7 @@ MonoBehaviour:
     kind: 0
     item: {fileID: 11400000, guid: f268f2125821e5e4a946d22d1fabc4c9, type: 2}
     displayName: 
-    description: 'Doctrine choice: Pacer (long hauls) OR Sprinter (short hops). Researching
-      one locks the other.'
+    description: 
     icon: {fileID: 0}
     laneId: rapid
     tier: 2
@@ -1298,13 +1404,13 @@ MonoBehaviour:
       quest: {fileID: 0}
       customLabel: 
     reveal: 1
-    moneyCost: 225000
+    moneyCost: 450000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 17
+      amount: 14
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 20
-    researchSeconds: 1680
+      amount: 34
+    researchSeconds: 2700
     upgrades:
     - id: steel_sprinter_tune
       displayName: Quick-Start Gearing
@@ -1319,8 +1425,10 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 420
+        amount: 4
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 8
+      researchSeconds: 675
       researchGrowth: 1.3
       effects:
       - stat: 1
@@ -1342,8 +1450,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 840
+        amount: 6
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 13
+      researchSeconds: 1350
       researchGrowth: 1.3
       effects:
       - stat: 12
@@ -1365,8 +1475,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 840
+        amount: 6
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 13
+      researchSeconds: 1350
       researchGrowth: 1.3
       effects:
       - stat: 6
@@ -1388,8 +1500,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 1008
+        amount: 9
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 20
+      researchSeconds: 1620
       researchGrowth: 1.3
       effects:
       - stat: 14
@@ -1412,8 +1526,12 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 56250
       moneyGrowth: 1
-      materials: []
-      researchSeconds: 420
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 8
+      researchSeconds: 675
       researchGrowth: 1.3
       effects:
       - stat: 19
@@ -1432,8 +1550,12 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 56250
       moneyGrowth: 1
-      materials: []
-      researchSeconds: 420
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 8
+      researchSeconds: 675
       researchGrowth: 1.3
       effects:
       - stat: 20
@@ -1453,7 +1575,7 @@ MonoBehaviour:
     kind: 1
     item: {fileID: 0}
     displayName: Diesel Engines
-    description: Opens the Diesel era on every tab. +1 research slot.
+    description: Opens the Diesel era.
     icon: {fileID: 21300000, guid: ae7fda68bca4d104d9feed3cea70fdfc, type: 3}
     laneId: standard
     tier: 3
@@ -1475,10 +1597,10 @@ MonoBehaviour:
     moneyCost: 1880000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 45
+      amount: 80
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 36
-    researchSeconds: 2880
+      amount: 66
+    researchSeconds: 1500
     upgrades: []
     grantsResearchSlots: 1
     grantsTrainLines: 0
@@ -1507,10 +1629,10 @@ MonoBehaviour:
     moneyCost: 1500000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 45
+      amount: 74
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 30
-    researchSeconds: 2880
+      amount: 61
+    researchSeconds: 1500
     upgrades:
     - id: dw_turbo
       displayName: Turbocharger
@@ -1524,8 +1646,10 @@ MonoBehaviour:
       moneyCost: 675000
       moneyGrowth: 1.5
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 30
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 9
+        amount: 24
       researchSeconds: 1440
       researchGrowth: 1.3
       effects:
@@ -1548,9 +1672,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 12
+        amount: 30
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 12
+        amount: 24
       researchSeconds: 2160
       researchGrowth: 1.3
       effects:
@@ -1573,7 +1697,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 21
+        amount: 30
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 24
       researchSeconds: 2160
       researchGrowth: 1.3
       effects:
@@ -1597,7 +1723,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 375000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 19
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 15
       researchSeconds: 720
       researchGrowth: 1.3
       effects:
@@ -1617,7 +1747,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 375000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 19
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 15
       researchSeconds: 720
       researchGrowth: 1.3
       effects:
@@ -1660,9 +1794,9 @@ MonoBehaviour:
     moneyCost: 1950000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 39
-    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
       amount: 45
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 106
     researchSeconds: 3600
     upgrades:
     - id: diesel_bullet_tune
@@ -1677,8 +1811,10 @@ MonoBehaviour:
       moneyCost: 680000
       moneyGrowth: 1.6
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 11
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 26
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -1700,8 +1836,10 @@ MonoBehaviour:
       moneyCost: 1760000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 18
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 42
       researchSeconds: 1800
       researchGrowth: 1.3
       effects:
@@ -1723,8 +1861,10 @@ MonoBehaviour:
       moneyCost: 1760000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 18
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 42
       researchSeconds: 1800
       researchGrowth: 1.3
       effects:
@@ -1746,8 +1886,10 @@ MonoBehaviour:
       moneyCost: 2730000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 27
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 64
       researchSeconds: 2160
       researchGrowth: 1.3
       effects:
@@ -1771,7 +1913,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 487500
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 11
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 26
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -1791,7 +1937,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 487500
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 11
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 26
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -1830,14 +1980,21 @@ MonoBehaviour:
       model: {fileID: 0}
       quest: {fileID: 0}
       customLabel: 
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: diesel_fullback
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
     moneyCost: 1950000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 40
+      amount: 89
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 26
-    researchSeconds: 3600
+      amount: 30
+    researchSeconds: 1800
     upgrades:
     - id: diesel_mule_tune
       displayName: Reinforced Frame
@@ -1851,8 +2008,10 @@ MonoBehaviour:
       moneyCost: 680000
       moneyGrowth: 1.6
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 22
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 7
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -1874,8 +2033,10 @@ MonoBehaviour:
       moneyCost: 1760000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 36
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 12
       researchSeconds: 1800
       researchGrowth: 1.3
       effects:
@@ -1897,8 +2058,10 @@ MonoBehaviour:
       moneyCost: 1760000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 36
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 12
       researchSeconds: 1800
       researchGrowth: 1.3
       effects:
@@ -1920,8 +2083,10 @@ MonoBehaviour:
       moneyCost: 2730000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 53
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 18
       researchSeconds: 2160
       researchGrowth: 1.3
       effects:
@@ -1945,7 +2110,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 487500
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 22
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -1965,7 +2134,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 487500
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 22
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 7
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -2005,13 +2178,20 @@ MonoBehaviour:
       model: {fileID: 0}
       quest: {fileID: 0}
       customLabel: 
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: diesel_sleeper
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
     moneyCost: 1800000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 45
+      amount: 51
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 36
+      amount: 95
     researchSeconds: 3600
     upgrades:
     - id: diesel_ranger_tune
@@ -2026,8 +2206,10 @@ MonoBehaviour:
       moneyCost: 630000
       moneyGrowth: 1.6
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 13
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 24
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -2049,8 +2231,10 @@ MonoBehaviour:
       moneyCost: 1620000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 20
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 38
       researchSeconds: 1800
       researchGrowth: 1.3
       effects:
@@ -2072,8 +2256,10 @@ MonoBehaviour:
       moneyCost: 1620000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 20
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 38
       researchSeconds: 1800
       researchGrowth: 1.3
       effects:
@@ -2095,8 +2281,10 @@ MonoBehaviour:
       moneyCost: 2520000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 31
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 57
       researchSeconds: 2160
       researchGrowth: 1.3
       effects:
@@ -2120,7 +2308,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 450000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 13
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 24
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -2140,7 +2332,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 450000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 13
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 24
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -2179,13 +2375,20 @@ MonoBehaviour:
       model: {fileID: 0}
       quest: {fileID: 0}
       customLabel: 
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: strongbox_car
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 1
     moneyCost: 1350000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 30
+      amount: 56
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 18
+      amount: 30
     researchSeconds: 2880
     upgrades:
     - id: eco_shunter_tune
@@ -2200,8 +2403,10 @@ MonoBehaviour:
       moneyCost: 472000
       moneyGrowth: 1.6
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 14
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 8
       researchSeconds: 720
       researchGrowth: 1.3
       effects:
@@ -2223,8 +2428,10 @@ MonoBehaviour:
       moneyCost: 1210000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 22
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 12
       researchSeconds: 1440
       researchGrowth: 1.3
       effects:
@@ -2246,8 +2453,10 @@ MonoBehaviour:
       moneyCost: 1210000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 22
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 12
       researchSeconds: 1440
       researchGrowth: 1.3
       effects:
@@ -2269,8 +2478,10 @@ MonoBehaviour:
       moneyCost: 1880000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 34
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 18
       researchSeconds: 1728
       researchGrowth: 1.3
       effects:
@@ -2294,7 +2505,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 337500
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 14
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 8
       researchSeconds: 720
       researchGrowth: 1.3
       effects:
@@ -2314,7 +2529,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 337500
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 14
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 8
       researchSeconds: 720
       researchGrowth: 1.3
       effects:
@@ -2335,8 +2554,7 @@ MonoBehaviour:
     kind: 1
     item: {fileID: 0}
     displayName: Electrification
-    description: Overhead wires over the network. Opens the Electric era. +1 train
-      line.
+    description: Opens the Electric era.
     icon: {fileID: 21300000, guid: ae7fda68bca4d104d9feed3cea70fdfc, type: 3}
     laneId: standard
     tier: 4
@@ -2372,13 +2590,13 @@ MonoBehaviour:
     moneyCost: 21000000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 140
+      amount: 296
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 105
+      amount: 243
     researchSeconds: 6480
     upgrades: []
     grantsResearchSlots: 0
-    grantsTrainLines: 1
+    grantsTrainLines: 0
     grantsBuildPoints: 2
     fleetEffects: []
     unlocksAutoRepair: 0
@@ -2389,8 +2607,7 @@ MonoBehaviour:
     kind: 0
     item: {fileID: 11400000, guid: 99d532c6277d58f4b9ca1f627d35e4aa, type: 2}
     displayName: 
-    description: 'Obsoletes the Iron Comet: once researched, no new Iron Comet lines
-      (running ones keep going).'
+    description: Ends new Iron Comets. Running ones stay.
     icon: {fileID: 0}
     laneId: express
     tier: 4
@@ -2408,13 +2625,20 @@ MonoBehaviour:
       model: {fileID: 0}
       quest: {fileID: 0}
       customLabel: 
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: electric_highcap
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
     moneyCost: 15700000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 88
+      amount: 127
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 105
+      amount: 297
     researchSeconds: 6480
     upgrades:
     - id: electric_express_tune
@@ -2430,7 +2654,9 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 32
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 74
       researchSeconds: 1620
       researchGrowth: 1.3
       effects:
@@ -2453,7 +2679,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 51
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 119
       researchSeconds: 3240
       researchGrowth: 1.3
       effects:
@@ -2476,7 +2704,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 51
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 119
       researchSeconds: 3240
       researchGrowth: 1.3
       effects:
@@ -2499,7 +2729,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 76
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 178
       researchSeconds: 3888
       researchGrowth: 1.3
       effects:
@@ -2523,7 +2755,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 3925000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 32
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 74
       researchSeconds: 1620
       researchGrowth: 1.3
       effects:
@@ -2543,7 +2779,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 3925000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 32
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 74
       researchSeconds: 1620
       researchGrowth: 1.3
       effects:
@@ -2583,13 +2823,20 @@ MonoBehaviour:
       model: {fileID: 0}
       quest: {fileID: 0}
       customLabel: 
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: mega_flatbed
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
     moneyCost: 15700000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 95
+      amount: 261
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 63
+      amount: 87
     researchSeconds: 6480
     upgrades:
     - id: electric_freighter_tune
@@ -2605,7 +2852,9 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 65
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 22
       researchSeconds: 1620
       researchGrowth: 1.3
       effects:
@@ -2628,7 +2877,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 104
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 35
       researchSeconds: 3240
       researchGrowth: 1.3
       effects:
@@ -2651,7 +2902,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 104
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 35
       researchSeconds: 3240
       researchGrowth: 1.3
       effects:
@@ -2675,7 +2928,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 156
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 52
       researchSeconds: 3888
       researchGrowth: 1.3
       effects:
@@ -2699,7 +2954,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 3925000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 65
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 22
       researchSeconds: 1620
       researchGrowth: 1.3
       effects:
@@ -2719,7 +2978,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 3925000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 65
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 22
       researchSeconds: 1620
       researchGrowth: 1.3
       effects:
@@ -2763,9 +3026,9 @@ MonoBehaviour:
     moneyCost: 14000000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 70
+      amount: 104
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 88
+      amount: 243
     researchSeconds: 5400
     upgrades:
     - id: metro_sprinter_tune
@@ -2781,7 +3044,9 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 26
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 61
       researchSeconds: 1350
       researchGrowth: 1.3
       effects:
@@ -2804,7 +3069,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 42
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 97
       researchSeconds: 2700
       researchGrowth: 1.3
       effects:
@@ -2827,7 +3094,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 42
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 97
       researchSeconds: 2700
       researchGrowth: 1.3
       effects:
@@ -2850,7 +3119,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 63
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 146
       researchSeconds: 3240
       researchGrowth: 1.3
       effects:
@@ -2874,7 +3145,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 3500000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 26
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 61
       researchSeconds: 1350
       researchGrowth: 1.3
       effects:
@@ -2913,13 +3188,20 @@ MonoBehaviour:
       model: {fileID: 0}
       quest: {fileID: 0}
       customLabel: 
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: bullion_vault
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 2
     moneyCost: 12200000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 70
+      amount: 174
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 52
+      amount: 94
     researchSeconds: 5400
     upgrades:
     - id: solar_runner_tune
@@ -2935,7 +3217,9 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 44
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 23
       researchSeconds: 1350
       researchGrowth: 1.3
       effects:
@@ -2958,7 +3242,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 70
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 38
       researchSeconds: 2700
       researchGrowth: 1.3
       effects:
@@ -2981,7 +3267,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 70
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 38
       researchSeconds: 2700
       researchGrowth: 1.3
       effects:
@@ -3004,7 +3292,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 105
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 56
       researchSeconds: 3240
       researchGrowth: 1.3
       effects:
@@ -3028,7 +3318,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 3050000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 44
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 23
       researchSeconds: 1350
       researchGrowth: 1.3
       effects:
@@ -3048,7 +3342,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 3050000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 44
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 23
       researchSeconds: 1350
       researchGrowth: 1.3
       effects:
@@ -3079,13 +3377,29 @@ MonoBehaviour:
     - iron_mare
     anyOfPrerequisites: []
     exclusiveGroup: 
-    requirements: []
+    requirements:
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: steel_duke
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    - type: 10
+      intValue: 1
+      moneyValue: 0
+      text: valley
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
     moneyCost: 15400
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 12
-    researchSeconds: 750
+      amount: 10
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 5
+    researchSeconds: 600
     upgrades:
     - id: iron_terrier_tune
       displayName: Reinforced Frame
@@ -3099,8 +3413,10 @@ MonoBehaviour:
       moneyCost: 5390
       moneyGrowth: 1.6
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 3
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 2
+        amount: 1
       researchSeconds: 187
       researchGrowth: 1.3
       effects:
@@ -3122,6 +3438,8 @@ MonoBehaviour:
       moneyCost: 13900
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
       researchSeconds: 375
@@ -3145,6 +3463,8 @@ MonoBehaviour:
       moneyCost: 13900
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
       researchSeconds: 375
@@ -3168,8 +3488,10 @@ MonoBehaviour:
       moneyCost: 21600
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 6
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 2
+        amount: 3
       researchSeconds: 450
       researchGrowth: 1.3
       effects:
@@ -3213,13 +3535,13 @@ MonoBehaviour:
       quest: {fileID: 0}
       customLabel: 
     reveal: 0
-    moneyCost: 240000
+    moneyCost: 480000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 19
+      amount: 27
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 13
-    researchSeconds: 1680
+      amount: 15
+    researchSeconds: 2700
     upgrades:
     - id: steel_terrier_tune
       displayName: Reinforced Frame
@@ -3234,8 +3556,10 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 420
+        amount: 7
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 4
+      researchSeconds: 675
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -3257,8 +3581,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 840
+        amount: 11
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 6
+      researchSeconds: 1350
       researchGrowth: 1.3
       effects:
       - stat: 13
@@ -3280,8 +3606,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 840
+        amount: 11
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 6
+      researchSeconds: 1350
       researchGrowth: 1.3
       effects:
       - stat: 6
@@ -3303,8 +3631,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 1008
+        amount: 16
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 9
+      researchSeconds: 1620
       researchGrowth: 1.3
       effects:
       - stat: 14
@@ -3327,8 +3657,12 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 60000
       moneyGrowth: 1
-      materials: []
-      researchSeconds: 420
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 7
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 4
+      researchSeconds: 675
       researchGrowth: 1.3
       effects:
       - stat: 19
@@ -3347,8 +3681,12 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 60000
       moneyGrowth: 1
-      materials: []
-      researchSeconds: 420
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 7
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 4
+      researchSeconds: 675
       researchGrowth: 1.3
       effects:
       - stat: 20
@@ -3391,9 +3729,9 @@ MonoBehaviour:
     moneyCost: 15700000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 95
+      amount: 226
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 63
+      amount: 122
     researchSeconds: 6480
     upgrades:
     - id: electric_terrier_tune
@@ -3409,7 +3747,9 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 56
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 30
       researchSeconds: 1620
       researchGrowth: 1.3
       effects:
@@ -3432,7 +3772,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 90
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 49
       researchSeconds: 3240
       researchGrowth: 1.3
       effects:
@@ -3455,7 +3797,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 90
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 49
       researchSeconds: 3240
       researchGrowth: 1.3
       effects:
@@ -3478,7 +3822,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 136
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 73
       researchSeconds: 3888
       researchGrowth: 1.3
       effects:
@@ -3502,7 +3848,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 3925000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 56
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 30
       researchSeconds: 1620
       researchGrowth: 1.3
       effects:
@@ -3522,7 +3872,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 3925000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 56
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 30
       researchSeconds: 1620
       researchGrowth: 1.3
       effects:
@@ -3562,13 +3916,13 @@ MonoBehaviour:
       quest: {fileID: 0}
       customLabel: 
     reveal: 0
-    moneyCost: 225000
+    moneyCost: 450000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
       amount: 17
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 20
-    researchSeconds: 1680
+      amount: 31
+    researchSeconds: 2700
     upgrades:
     - id: steel_grandee_tune
       displayName: Longer Frames
@@ -3583,8 +3937,10 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 420
+        amount: 4
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 8
+      researchSeconds: 675
       researchGrowth: 1.3
       effects:
       - stat: 3
@@ -3606,8 +3962,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 840
+        amount: 7
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 13
+      researchSeconds: 1350
       researchGrowth: 1.3
       effects:
       - stat: 12
@@ -3629,8 +3987,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 840
+        amount: 7
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 13
+      researchSeconds: 1350
       researchGrowth: 1.3
       effects:
       - stat: 6
@@ -3652,8 +4012,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 1008
+        amount: 10
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 19
+      researchSeconds: 1620
       researchGrowth: 1.3
       effects:
       - stat: 14
@@ -3676,8 +4038,12 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 56250
       moneyGrowth: 1
-      materials: []
-      researchSeconds: 420
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 8
+      researchSeconds: 675
       researchGrowth: 1.3
       effects:
       - stat: 19
@@ -3696,8 +4062,12 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 56250
       moneyGrowth: 1
-      materials: []
-      researchSeconds: 420
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 4
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 8
+      researchSeconds: 675
       researchGrowth: 1.3
       effects:
       - stat: 20
@@ -3735,13 +4105,20 @@ MonoBehaviour:
       model: {fileID: 0}
       quest: {fileID: 0}
       customLabel: 
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: electrification
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
     moneyCost: 1800000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 45
+      amount: 51
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 36
+      amount: 95
     researchSeconds: 3600
     upgrades:
     - id: diesel_grandee_tune
@@ -3756,8 +4133,10 @@ MonoBehaviour:
       moneyCost: 630000
       moneyGrowth: 1.6
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 13
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 24
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -3779,8 +4158,10 @@ MonoBehaviour:
       moneyCost: 1620000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 20
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 38
       researchSeconds: 1800
       researchGrowth: 1.3
       effects:
@@ -3802,8 +4183,10 @@ MonoBehaviour:
       moneyCost: 1620000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 20
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 38
       researchSeconds: 1800
       researchGrowth: 1.3
       effects:
@@ -3825,8 +4208,10 @@ MonoBehaviour:
       moneyCost: 2520000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 31
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 57
       researchSeconds: 2160
       researchGrowth: 1.3
       effects:
@@ -3850,7 +4235,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 450000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 13
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 24
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -3870,7 +4259,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 450000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 13
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 24
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -3913,9 +4306,9 @@ MonoBehaviour:
     moneyCost: 15700000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 88
+      amount: 149
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 105
+      amount: 276
     researchSeconds: 6480
     upgrades:
     - id: electric_grandee_tune
@@ -3931,7 +4324,9 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 37
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 69
       researchSeconds: 1620
       researchGrowth: 1.3
       effects:
@@ -3954,7 +4349,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 59
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 110
       researchSeconds: 3240
       researchGrowth: 1.3
       effects:
@@ -3977,7 +4374,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 59
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 110
       researchSeconds: 3240
       researchGrowth: 1.3
       effects:
@@ -4000,7 +4399,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 89
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 166
       researchSeconds: 3888
       researchGrowth: 1.3
       effects:
@@ -4024,7 +4425,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 3925000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 37
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 69
       researchSeconds: 1620
       researchGrowth: 1.3
       effects:
@@ -4044,7 +4449,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 3925000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 37
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 69
       researchSeconds: 1620
       researchGrowth: 1.3
       effects:
@@ -4083,13 +4492,20 @@ MonoBehaviour:
       model: {fileID: 0}
       quest: {fileID: 0}
       customLabel: 
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: electric_long_sleeper
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
     moneyCost: 15700000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 88
+      amount: 149
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 105
+      amount: 276
     researchSeconds: 6480
     upgrades:
     - id: electric_voyager_tune
@@ -4105,7 +4521,9 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 37
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 69
       researchSeconds: 1620
       researchGrowth: 1.3
       effects:
@@ -4128,7 +4546,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 59
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 110
       researchSeconds: 3240
       researchGrowth: 1.3
       effects:
@@ -4151,7 +4571,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 59
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 110
       researchSeconds: 3240
       researchGrowth: 1.3
       effects:
@@ -4174,7 +4596,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 89
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 166
       researchSeconds: 3888
       researchGrowth: 1.3
       effects:
@@ -4198,7 +4622,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 3925000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 37
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 69
       researchSeconds: 1620
       researchGrowth: 1.3
       effects:
@@ -4218,7 +4646,11 @@ MonoBehaviour:
       maxRank: 1
       moneyCost: 3925000
       moneyGrowth: 1
-      materials: []
+      materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 37
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 69
       researchSeconds: 1620
       researchGrowth: 1.3
       effects:

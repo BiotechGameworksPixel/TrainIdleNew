@@ -217,7 +217,7 @@ namespace TrainIdle.Tests
             Assert.IsTrue(fx.Fleet.TryUpgradeLocomotive(trainId, out _));
             Assert.IsTrue(fx.Fleet.TryUpgradeLocomotive(trainId, out _));
             Assert.IsFalse(fx.Fleet.TryUpgradeLocomotive(trainId, out string capReason));
-            StringAssert.Contains("cap", capReason);
+            StringAssert.Contains("highest level", capReason);
 
             // Starter has 2 wagons and loco has 3 slots: 1 more fits, 4th is rejected
             Assert.IsTrue(fx.Fleet.TryBuyWagon(trainId, fx.Coach, out _));

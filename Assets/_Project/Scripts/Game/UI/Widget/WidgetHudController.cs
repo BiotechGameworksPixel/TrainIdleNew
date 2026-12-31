@@ -10,7 +10,7 @@ namespace TrainIdle.Game.UI
 {
     /// <summary>
     /// Drives the widget HUD laid out as: left rail (Profile, Shop, Quests, Settings) | bottom train strip |
-    /// train rail (Map, Train lines, Inventory, Tech tree) | control panel | always-open map device.
+    /// train rail (Map, Fleet manager, Inventory, Tech tree) | control panel | always-open map device.
     /// Manages the pop-up panels as movable windows (drag by the header, several open at once, click to bring to front,
     /// Esc / click-outside to close, snapping, kept on screen, positions remembered in settings.json), shows the money
     /// tab on the map, rail badges and a feedback toast, and tells <see cref="DesktopWidgetWindow"/> which rects are clickable.
@@ -90,8 +90,8 @@ namespace TrainIdle.Game.UI
         public static readonly (WidgetPanelId id, Key key, string name)[] PanelShortcuts =
         {
             (WidgetPanelId.Profile, Key.P, "Profile"),
-            (WidgetPanelId.Train, Key.T, "Train"),
-            (WidgetPanelId.Fleet, Key.F, "Train lines"),
+            (WidgetPanelId.Train, Key.T, "Fleet manager (train)"),
+            (WidgetPanelId.Fleet, Key.F, "Fleet manager"),
             (WidgetPanelId.Map, Key.M, "Map and train lines"),
             (WidgetPanelId.Inventory, Key.I, "Warehouse"),
             (WidgetPanelId.Shop, Key.B, "Shop (buy)"),
@@ -353,7 +353,7 @@ namespace TrainIdle.Game.UI
             if (t != null && ctx.Fleet.Trains.Count > 1)
             {
                 LocomotiveDef loco = ctx.Fleet.GetLocomotive(t);
-                ShowToast($"Now showing {t.name}{(loco != null ? $" ({loco.DisplayName})" : "")}.");
+                ShowToast($"Now showing {t.name}");
             }
             RefreshOpenPanel();
             RefreshStatus();
@@ -366,7 +366,7 @@ namespace TrainIdle.Game.UI
             GameContext ctx = GameContext.Current;
             TrainSetDef set = null;
             ctx?.Definitions?.TryGet(e.SetId, out set);
-            ShowToast($"{(set != null ? set.DisplayName : "A new set")} unlocked! Craft its locomotive in the Shop to start a new line.", NotifyKind.World);
+            ShowToast($"{(set != null ? set.DisplayName : "A new set")} unlocked! New trains are in the Shop.", NotifyKind.World);
         }
 
         // ---- Panels ----
@@ -378,8 +378,10 @@ namespace TrainIdle.Game.UI
             return null;
         }
 
+        /// <summary>The window with this id. Train is part of the Fleet manager.</summary>
         public WidgetPanel GetPanel(WidgetPanelId id)
         {
+            if (id == WidgetPanelId.Train) id = WidgetPanelId.Fleet;
             foreach (WidgetPanel p in panels)
                 if (p != null && p.Id == id) return p;
             return null;
@@ -399,6 +401,22 @@ namespace TrainIdle.Game.UI
 
         /// <summary>Opens a window that comes by itself: whatever the player has open stays open.</summary>
         public void OpenPanelBeside(WidgetPanelId id) => OpenPanel(id, true);
+
+        /// <summary>Opens a window right beside another one: on its right, on its left when there is no room, else as far right as it goes.</summary>
+        public void OpenPanelNextTo(WidgetPanel panel, WidgetPanel other)
+        {
+            OpenPanel(panel.Id, true);
+            RectTransform parent = panel.Rect.parent as RectTransform;
+            if (parent == null || canvasRect == null || !panel.IsOpen) return;
+            Rect mine = RectIn(parent, panel.Rect), beside = RectIn(parent, other.Rect), bounds = RectIn(parent, canvasRect);
+            float gap = 2f * artPixel;
+            float x = beside.xMax + gap + mine.width <= bounds.xMax ? beside.xMax + gap
+                : beside.xMin - gap - mine.width >= bounds.xMin ? beside.xMin - gap - mine.width : bounds.xMax - mine.width;
+            panel.Rect.anchoredPosition += new Vector2(x - mine.xMin, beside.yMin - mine.yMin);
+            KeepOnScreen(panel, false);
+            panel.RestHere();
+            PlaceToast();
+        }
 
         private void OpenPanel(WidgetPanelId id, bool keepOthers)
         {
@@ -661,20 +679,15 @@ namespace TrainIdle.Game.UI
                 map.AddStop(station);
                 return;
             }
-            RoutePanel route = GetPanel<RoutePanel>(); // older scenes without the Map panel
-            if (route == null) return;
-            if (!route.IsOpen) OpenPanel(WidgetPanelId.Route);
-            route.AddDraftStop(station);
         }
 
-        /// <summary>Opens the big map for the selected line (Shop / Train lines "Route" buttons use it).</summary>
+        /// <summary>Opens the big map for the selected line (the "Route" buttons use it).</summary>
         public void OpenRoutePlanner()
         {
-            if (GetPanel(WidgetPanelId.Map) != null) OpenPanel(WidgetPanelId.Map);
-            else OpenPanel(WidgetPanelId.Route);
+            OpenPanel(WidgetPanelId.Map);
         }
 
-        private void OnTrainClicked() => OpenPanel(WidgetPanelId.Train);
+        private void OnTrainClicked() => OpenPanel(WidgetPanelId.Fleet);
 
         // ---- Toast ----
 
@@ -897,13 +910,13 @@ namespace TrainIdle.Game.UI
             switch (e.Kind)
             {
                 case TroubleKind.RunningHot:
-                    ShowToast($"{train.name} runs hot! At this speed it breaks down in {UiFormat.Duration(fleet.GetSecondsToBreakdown(train))}.", NotifyKind.Attention);
+                    ShowToast($"{train.name} runs hot! It breaks down in {UiFormat.Duration(fleet.GetSecondsToBreakdown(train))}.", NotifyKind.Attention);
                     break;
                 case TroubleKind.BrokeDown:
-                    ShowToast($"{train.name} broke down! Its load is lost and it goes back to {GameContext.Current.Network.Name(FleetManager.LineOf(train).stops[0])}.", NotifyKind.Attention);
+                    ShowToast($"{train.name} broke down! It goes back to {GameContext.Current.Network.Name(FleetManager.LineOf(train).stops[0])}.", NotifyKind.Attention);
                     break;
                 case TroubleKind.TooSlow:
-                    ShowToast($"{train.name} is too slow: passengers get bored and freight comes late.", NotifyKind.Attention);
+                    ShowToast($"{train.name} is too slow: it earns less.", NotifyKind.Attention);
                     break;
             }
             RefreshOpenPanel();
@@ -935,7 +948,7 @@ namespace TrainIdle.Game.UI
             string name = ctx != null ? ctx.Network.Name(e.StationId) : e.StationId;
             double peak = ctx?.NewLines != null ? ctx.NewLines.Peak * 100d : 0d;
             ShowToast(peak > 0d
-                ? $"New station open: {name}! Deliveries there pay +{peak:0}% for a while."
+                ? $"New station open: {name}! It pays +{peak:0}% for a while."
                 : $"New station open: {name}! Add it to a route.", NotifyKind.World);
             RefreshOpenPanel();
         }

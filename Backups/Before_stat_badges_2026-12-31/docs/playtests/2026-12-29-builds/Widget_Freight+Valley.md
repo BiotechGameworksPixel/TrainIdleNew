@@ -1,0 +1,462 @@
+# Playtest — Widget worker, Freight + Valley
+Open 9h/day, check-in every 20 min, 4 days. Played 72,9h (real 96,0h). Check-ins 129 (8 with nothing to do). Research slots idle 79% of open time.
+
+## Tiers in open hours (widget open 36,0h)
+- Tier 0: 0,9h (target 0,17h)
+- Tier 1: 1,2h (target 1h)
+- Tier 2: 3,3h (target 3h)
+- Tier 3: 7,3h (target 6h)
+- Tier 4: 5,3h (target 8h)
+
+## Timeline (played h / real h)
+-   0,02h /    0,0h  Station open: Lakeside Crossing
+-   0,02h /    0,0h  Station open: Millbrook Mill
+-   0,02h /    0,0h  Station open: Oakridge Depot
+-   0,02h /    0,0h  Station open: Watchtower Pass
+-   0,10h /    0,1h  Contract done: trackside_salvage
+-   0,10h /    0,1h  First Passenger Coach bought
+-   0,13h /    0,1h  Upgrade Fold-down Seats r1 (Passenger Coach)
+-   0,17h /    0,2h  Researched Brake Van (T0 Model)
+-   0,18h /    0,2h  Upgrade Reinforced Racks r1 (Timber Boxcar)
+-   0,20h /    0,2h  Manager Lv.2 (lines 2, research slots 2)
+-   0,20h /    0,2h  Contract done: valley_supply_run
+-   0,20h /    0,2h  New line #2: Red Tank Engine (T0)
+-   0,20h /    0,2h  First Red Tank Engine built
+-   0,22h /    0,2h  Station open: Fernhill
+-   0,23h /    0,2h  Upgrade Hotter Firebox r1 (Red Tank Engine)
+-   0,25h /    0,3h  Contract done: second_line
+-   0,25h /    0,3h  Swapped in Parlor Car
+-   0,25h /    0,3h  First Parlor Car bought
+-   0,25h /    0,3h  Swapped in Passenger Coach
+-   0,25h /    0,3h  Upgrade Fold-down Seats r2 (Passenger Coach)
+-   0,27h /    0,3h  Red Tank Engine reached its cap Lv.6
+-   0,27h /    0,3h  Manager Lv.3 (lines 2, research slots 3)
+-   0,30h /    0,3h  Swapped Red Tank Engine → Endurance Switcher on Train 2
+-   0,30h /    0,3h  First Endurance Switcher built
+-   0,30h /    0,3h  Upgrade Reinforced Racks r2 (Timber Boxcar)
+-   0,32h /    0,3h  Station open: Goldenfield
+-   0,35h /    0,4h  Swapped Endurance Switcher → Red Tank Engine on Train 2
+-   0,37h /    0,4h  Station open: Willow Bend
+-   0,40h /    0,4h  First Timber Boxcar bought
+-   0,42h /    0,4h  Station open: Ironvale Quarry
+-   0,47h /    0,5h  Station open: Cedar Falls
+-   0,47h /    0,5h  Upgrade Oil-Bath Bearings r1 (Endurance Switcher)
+-   0,48h /    0,5h  Pine Valley Welfare 1
+-   0,48h /    0,5h  Upgrade Fold-down Seats r3 (Passenger Coach)
+-   0,50h /    0,5h  Contract done: oakridge_timber_boom
+-   0,50h /    0,5h  Contract done: survey_quarry_line
+-   0,50h /    0,5h  New line #3: Red Tank Engine (T0)
+-   0,52h /    0,5h  Manager Lv.4 (lines 3, research slots 3)
+-   0,52h /    0,5h  Station open: Northgate
+-   0,55h /    0,6h  Contract done: three_lines
+-   0,55h /    0,6h  Contract done: tune_up
+-   0,55h /    0,6h  Upgrade Commuter Benches r1 (Passenger Coach)
+-   0,57h /    0,6h  Station open: Copperton
+-   0,62h /    0,6h  Researched Picnic Coach (T1 Model)
+-   0,65h /    0,7h  Researched Iron Mare (T1 Model)
+-   0,67h /    0,7h  Station open: Highmoor
+-   0,70h /    0,7h  Researched Freight Office (T0 BuildRank)
+-   0,70h /    0,7h  Upgrade Hotter Firebox r2 (Red Tank Engine)
+-   0,72h /    0,7h  Station open: Foxhollow
+-   0,72h /    0,7h  Researched Water Tanker (T1 Model)
+-   0,75h /    0,8h  Started research Rail Telegraph
+-   0,85h /    0,9h  Swapped Red Tank Engine → Iron Mare on Train 3
+-   0,85h /    0,9h  First Iron Mare built
+-   0,87h /    0,9h  First Tier 1 train: Iron Mare
+-   0,95h /    1,0h  Swapped Red Tank Engine → Iron Mare on Train 1
+-   1,05h /    1,1h  Upgrade Oil-Bath Bearings r2 (Endurance Switcher)
+-   1,07h /    1,1h  Researched Rail Telegraph (T1 Milestone)
+-   1,08h /    1,1h  Manager Lv.5 (lines 3, research slots 4)
+-   1,33h /    1,3h  Contract done: quarry_ore_run
+-   1,33h /    1,3h  Swapped Red Tank Engine → Iron Mare on Train 2
+-   1,33h /    1,3h  First Water Tanker bought
+-   1,33h /    1,3h  Swapped in Picnic Coach
+-   1,33h /    1,3h  First Picnic Coach bought
+-   1,33h /    1,3h  Swapped in Timber Boxcar
+-   1,35h /    1,4h  Station open: Maple Junction
+-   1,43h /    1,4h  Researched Iron Hopper (T1 Model)
+-   1,43h /    1,4h  Researched Iron Double-Decker (T1 Model)
+-   1,43h /    1,4h  Researched Iron Coach (T1 Model)
+-   1,62h /    1,6h  Pine Valley Welfare 2
+-   1,62h /    1,6h  Station open: Summit Lodge
+-   1,67h /    1,7h  Contract done: cedar_falls_orders
+-   1,67h /    1,7h  Contract done: summit_grand_opening
+-   1,67h /    1,7h  Swapped in Iron Double-Decker
+-   1,67h /    1,7h  First Iron Double-Decker bought
+-   1,67h /    1,7h  Swapped in Iron Hopper
+-   1,67h /    1,7h  First Iron Hopper bought
+-   1,68h /    1,7h  Station open: Westport
+-   1,68h /    1,7h  Researched Steel Duke (T2 Model)
+-   1,72h /    1,7h  Manager Lv.6 (lines 4, research slots 4)
+-   1,77h /    1,8h  Researched Iron Parlor (T1 Model)
+-   1,78h /    1,8h  Researched Padded Van (T1 Model)
+-   1,82h /    1,8h  Researched Tinker Wagon (T1 Model)
+-   2,00h /    2,0h  Contract done: dispatchers_ledger
+-   2,00h /    2,0h  Researched Loading Cranes (T1 BuildRank)
+-   2,00h /    2,0h  New line #4: Steel Duke (T2)
+-   2,00h /    2,0h  First Steel Duke built
+-   2,00h /    2,0h  First Iron Parlor bought
+-   2,02h /    2,0h  First Tier 2 train: Steel Duke
+-   2,02h /    2,0h  Station open: Stillwater
+-   2,07h /    2,1h  Upgrade Hotter Firebox r3 (Red Tank Engine)
+-   2,07h /    2,1h  Upgrade Reinforced Racks r3 (Timber Boxcar)
+-   2,15h /    2,2h  Upgrade Bulk Loading r1 (Timber Boxcar)
+-   2,15h /    2,2h  Researched Night Sleeper (T1 Model)
+-   2,33h /    2,3h  Swapped Iron Mare → Steel Duke on Train 3
+-   2,33h /    2,3h  Swapped in Iron Parlor
+-   2,35h /    2,4h  Station open: Sunnyside
+-   2,45h /    2,5h  Upgrade Oil-Bath Bearings r3 (Endurance Switcher)
+-   2,48h /    2,5h  Researched Iron Fullback (T1 Model)
+-   2,55h /    2,6h  Upgrade Ticket Office r1 (Passenger Coach)
+-   2,63h /    2,6h  Researched Steel Commuter (T2 Model)
+-   2,67h /    2,7h  Contract done: steel_age_freight
+-   2,67h /    2,7h  Contract done: valley_commuters
+-   2,67h /    2,7h  Swapped Iron Mare → Steel Duke on Train 2
+-   2,68h /    2,7h  Station open: Eastbrook Market
+-   2,82h /    2,8h  Upgrade Express Valves r1 (Red Tank Engine)
+-   2,82h /    2,8h  Researched Iron Combi (T1 Model)
+-   2,85h /    2,9h  Researched Iron Terrier (T1 Model)
+-   2,85h /    2,9h  Researched Iron Ox (T1 Model)
+-   2,90h /    2,9h  Manager Lv.7 (lines 4, research slots 5)
+-   3,00h /    3,0h  Swapped Iron Mare → Steel Duke on Train 1
+-   3,00h /    3,0h  Swapped in Steel Commuter
+-   3,00h /    3,0h  First Steel Commuter bought
+-   3,00h /    3,0h  Swapped in Iron Fullback
+-   3,00h /    3,0h  First Iron Fullback bought
+-   3,02h /    3,0h  Station open: Amberley
+-   3,02h /    3,0h  Upgrade Seat Layout r1 (Iron Parlor)
+-   3,02h /    3,0h  Upgrade Load Racks r1 (Water Tanker)
+-   3,02h /    3,0h  Upgrade Seat Layout r1 (Picnic Coach)
+-   3,15h /    3,2h  Researched Iron Flatbed (T1 Model)
+-   3,20h /    3,2h  Pine Valley Welfare 3
+-   3,22h /    3,2h  Upgrade Town Supply Deals r1 (Timber Boxcar)
+-   3,33h /    3,3h  Contract done: valley_prosperity
+-   3,33h /    3,3h  Started research Diesel Engines
+-   3,33h /    3,3h  Swapped in Iron Flatbed
+-   3,33h /    3,3h  First Iron Flatbed bought
+-   3,35h /    3,4h  Station open: Thornbury
+-   3,37h /    3,4h  Upgrade Load Racks r1 (Iron Combi)
+-   3,37h /    3,4h  Upgrade Load Racks r1 (Iron Fullback)
+-   3,37h /    3,4h  Upgrade Load Racks r1 (Tinker Wagon)
+-   3,37h /    3,4h  Upgrade Load Racks r1 (Iron Flatbed)
+-   3,68h /    3,7h  Station open: Rosewater Spa
+-   3,70h /    3,7h  Upgrade Seat Layout r1 (Night Sleeper)
+-   3,97h /    4,0h  Researched Steel Fullback (T2 Model)
+-   3,97h /    4,0h  Researched Steel Flatbed (T2 Model)
+-   3,97h /    4,0h  Researched Steel Boxcar (T2 Model)
+-   4,00h /    4,0h  Swapped in Steel Fullback
+-   4,00h /    4,0h  First Steel Fullback bought
+-   4,03h /    4,0h  Upgrade Seat Layout r2 (Iron Parlor)
+-   4,03h /    4,0h  Upgrade Load Racks r2 (Water Tanker)
+-   4,03h /    4,0h  Upgrade Seat Layout r2 (Picnic Coach)
+-   4,05h /    4,1h  Researched Diesel Engines (T3 Milestone)
+-   4,33h /    4,3h  Contract done: diesel_pioneers
+-   4,33h /    4,3h  Researched Bulk Contracts (T2 BuildRank)
+-   4,37h /    4,4h  Manager Lv.8 (lines 5, research slots 6)
+-   4,37h /    4,4h  Upgrade Load Racks r2 (Iron Fullback)
+-   4,37h /    4,4h  Upgrade Load Racks r2 (Tinker Wagon)
+-   4,37h /    4,4h  Upgrade Load Racks r2 (Iron Flatbed)
+-   4,42h /    4,4h  Researched Steel Titan (T2 Model)
+-   4,67h /    4,7h  New line #5: Steel Duke (T2)
+-   4,67h /    4,7h  First Steel Flatbed bought
+-   4,70h /    4,7h  Upgrade Seat Layout r3 (Picnic Coach)
+-   4,70h /    4,7h  Upgrade Seat Layout r2 (Night Sleeper)
+-   4,70h /    4,7h  Upgrade Load Racks r2 (Iron Combi)
+-   4,77h /    4,8h  Upgrade Wide Aisles r1 (Iron Coach)
+-   5,00h /    5,0h  Swapped in Steel Flatbed
+-   5,05h /    5,1h  Researched Diesel-Era Coach (T3 Model)
+-   5,05h /    5,1h  Researched Diesel Workhorse (T3 Model)
+-   5,10h /    5,1h  Upgrade Steel Hoppers r1 (Padded Van)
+-   5,10h /    5,1h  Upgrade Steel Hoppers r1 (Iron Hopper)
+-   5,10h /    5,1h  Upgrade Wide Aisles r1 (Iron Double-Decker)
+-   5,33h /    5,3h  Swapped Steel Duke → Diesel Workhorse on Train 4
+-   5,33h /    5,3h  First Diesel Workhorse built
+-   5,35h /    5,4h  First Tier 3 train: Diesel Workhorse
+-   5,37h /    5,4h  Upgrade Reinforced Frame r1 (Iron Terrier)
+-   5,37h /    5,4h  Upgrade Reinforced Frame r1 (Iron Ox)
+-   5,37h /    5,4h  Upgrade Load Racks r3 (Water Tanker)
+-   5,38h /    5,4h  Upgrade Town Specialist r1 (Water Tanker)
+-   5,38h /    5,4h  Upgrade Comfort Fit-out r1 (Picnic Coach)
+-   5,70h /    5,7h  Upgrade Seat Layout r3 (Iron Parlor)
+-   5,72h /    5,7h  Upgrade Comfort Fit-out r1 (Iron Parlor)
+-   5,72h /    5,7h  Researched Diesel-Era Boxcar (T3 Model)
+-   5,72h /    5,7h  Upgrade Load Racks r3 (Tinker Wagon)
+-   5,72h /    5,7h  Upgrade Load Racks r3 (Iron Flatbed)
+-   5,77h /    5,8h  Upgrade Superheater r1 (Iron Mare)
+-   6,00h /    6,0h  Swapped Steel Duke → Diesel Workhorse on Train 3
+-   6,05h /    6,1h  Upgrade Load Racks r3 (Iron Combi)
+-   6,05h /    6,1h  Upgrade Load Racks r3 (Iron Fullback)
+-   6,07h /    6,1h  Upgrade Town Specialist r1 (Iron Combi)
+-   6,07h /    6,1h  Upgrade Town Specialist r1 (Iron Fullback)
+-   6,07h /    6,1h  Upgrade Town Specialist r1 (Tinker Wagon)
+-   6,07h /    6,1h  Upgrade Town Specialist r1 (Iron Flatbed)
+-   6,33h /    6,3h  Contract done: grand_tour
+-   6,33h /    6,3h  Swapped Steel Duke → Diesel Workhorse on Train 1
+-   6,35h /    6,4h  Manager Lv.9 (lines 5, research slots 6)
+-   6,38h /    6,4h  Upgrade Seat Layout r3 (Night Sleeper)
+-   6,40h /    6,4h  Upgrade Comfort Fit-out r1 (Night Sleeper)
+-   6,47h /    6,5h  Upgrade Steel Hoppers r2 (Iron Hopper)
+-   6,47h /    6,5h  Upgrade Wide Aisles r2 (Iron Double-Decker)
+-   6,47h /    6,5h  Upgrade Wide Aisles r2 (Iron Coach)
+-   6,67h /    6,7h  Swapped Steel Duke → Diesel Workhorse on Train 5
+-   6,72h /    6,7h  Upgrade Reinforced Frame r2 (Iron Terrier)
+-   6,72h /    6,7h  Upgrade Reinforced Frame r2 (Iron Ox)
+-   6,80h /    6,8h  Upgrade Superheater r2 (Iron Mare)
+-   6,80h /    6,8h  Upgrade Steel Hoppers r2 (Padded Van)
+-   6,83h /    6,8h  Upgrade Wide Aisles r3 (Iron Coach)
+-   6,98h /    7,0h  Researched Diesel-Era Fullback (T3 Model)
+-   7,00h /    7,0h  Swapped Steel Duke → Diesel Workhorse on Train 2
+-   7,07h /    7,1h  Upgrade Reinforced Frame r3 (Iron Terrier)
+-   7,07h /    7,1h  Upgrade Reinforced Frame r3 (Iron Ox)
+-   7,08h /    7,1h  Upgrade Extra Coupling r1 (Iron Ox)
+-   7,17h /    7,2h  Upgrade Steel Hoppers r3 (Padded Van)
+-   7,17h /    7,2h  Upgrade Steel Hoppers r3 (Iron Hopper)
+-   7,17h /    7,2h  Upgrade Wide Aisles r3 (Iron Double-Decker)
+-   7,42h /    7,4h  Upgrade Extra Coupling r1 (Iron Terrier)
+-   7,53h /    7,5h  Upgrade Ore Contracts r1 (Padded Van)
+-   7,53h /    7,5h  Upgrade Ore Contracts r1 (Iron Hopper)
+-   7,53h /    7,5h  Upgrade Sleeper Berths r1 (Iron Double-Decker)
+-   7,53h /    7,5h  Upgrade Sleeper Berths r1 (Iron Coach)
+-   7,73h /    7,7h  Upgrade Load Racks r1 (Steel Boxcar)
+-   7,73h /    7,7h  Upgrade Seat Layout r1 (Steel Commuter)
+-   7,83h /    7,8h  Upgrade Superheater r3 (Iron Mare)
+-   7,87h /    7,9h  Upgrade Express Drivers r1 (Iron Mare)
+-   7,98h /    8,0h  Researched Diesel-Era Combi (T3 Model)
+-   8,07h /    8,1h  Upgrade Load Racks r1 (Steel Fullback)
+-   8,07h /    8,1h  Upgrade Load Racks r1 (Steel Flatbed)
+-   8,07h /    8,1h  Upgrade Comfort Rider r1 (Steel Duke)
+-   8,08h /    8,1h  Upgrade Seat Layout r2 (Steel Commuter)
+-   8,33h /    8,3h  Swapped in Diesel-Era Fullback
+-   8,33h /    8,3h  First Diesel-Era Fullback bought
+-   8,40h /    8,4h  Upgrade Tuned Cylinders r1 (Steel Duke)
+-   8,42h /    8,4h  Upgrade Load Racks r2 (Steel Flatbed)
+-   8,42h /    8,4h  Upgrade Load Racks r2 (Steel Boxcar)
+-   8,42h /    8,4h  Upgrade Comfort Rider r1 (Steel Titan)
+-   8,48h /    8,5h  Researched Workshop Car (T3 Model)
+-   8,75h /    8,8h  Upgrade Load Racks r2 (Steel Fullback)
+-   8,75h /    8,8h  Upgrade Reinforced Frame r1 (Steel Titan)
+-   8,78h /    8,8h  Upgrade Load Racks r3 (Steel Boxcar)
+-   8,78h /    8,8h  Upgrade Seat Layout r3 (Steel Commuter)
+-   8,80h /    8,8h  Upgrade Comfort Fit-out r1 (Steel Commuter)
+-   8,82h /    8,8h  Researched Diesel Mule (T3 Model)
+-   9,10h /    9,1h  Upgrade Tuned Cylinders r2 (Steel Duke)
+-   9,12h /    9,1h  Upgrade Load Racks r3 (Steel Fullback)
+-   9,12h /    9,1h  Upgrade Load Racks r3 (Steel Flatbed)
+-   9,13h /    9,1h  Upgrade Town Specialist r1 (Steel Fullback)
+-   9,13h /    9,1h  Upgrade Town Specialist r1 (Steel Flatbed)
+-   9,13h /    9,1h  Upgrade Town Specialist r1 (Steel Boxcar)
+-   9,27h /    9,3h  Manager Lv.10 (lines 6, research slots 6)
+-  10,63h /   10,6h  Pine Valley Welfare 4
+-  16,12h /   16,1h  Manager Lv.11 (lines 6, research slots 7)
+-  18,23h /   24,0h  — end of day 1: Freight Baron 3: $119.55M (+$207949/min), lifetime $151.56M, Manager Lv.11, Welfare 4, lines 5/6 on 4 routes [diesel_workhorseL7+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w], steel 1385 gears 1397 lumber 0
+-  18,23h /   24,0h  Contract done: valley_boom
+-  18,23h /   24,0h  Started research Electrification
+-  18,23h /   24,0h  New line #6: Diesel Workhorse (T3)
+-  18,23h /   24,0h  First Diesel-Era Combi bought
+-  18,23h /   24,0h  First Diesel-Era Coach bought
+-  18,23h /   24,0h  Swapped in Diesel-Era Combi
+-  18,23h /   24,0h  Swapped in Diesel-Era Coach
+-  18,35h /   24,1h  Upgrade Reinforced Frame r2 (Steel Titan)
+-  18,37h /   24,1h  Upgrade Tuned Cylinders r3 (Steel Duke)
+-  18,38h /   24,2h  Upgrade Load Racks r1 (Diesel-Era Boxcar)
+-  18,38h /   24,2h  Upgrade Seat Layout r1 (Diesel-Era Coach)
+-  18,38h /   24,2h  Upgrade Extra Coupling r1 (Steel Duke)
+-  18,42h /   24,2h  Upgrade Extra Coupling r1 (Steel Titan)
+-  18,72h /   24,5h  Upgrade Reinforced Frame r3 (Steel Titan)
+-  18,72h /   24,5h  Upgrade Comfort Rider r1 (Diesel Workhorse)
+-  18,72h /   24,5h  Upgrade Load Racks r1 (Diesel-Era Combi)
+-  18,72h /   24,5h  Upgrade Load Racks r1 (Diesel-Era Fullback)
+-  18,77h /   24,5h  Upgrade Comfort Rider r1 (Diesel Mule)
+-  18,77h /   24,5h  Upgrade Load Racks r1 (Workshop Car)
+-  18,92h /   24,7h  Diesel Workhorse reached its cap Lv.12
+-  19,10h /   24,9h  Upgrade Reinforced Frame r1 (Diesel Mule)
+-  19,10h /   24,9h  Upgrade Load Racks r2 (Diesel-Era Combi)
+-  19,10h /   24,9h  Upgrade Load Racks r2 (Diesel-Era Fullback)
+-  19,10h /   24,9h  Upgrade Load Racks r2 (Diesel-Era Boxcar)
+-  19,10h /   24,9h  Upgrade Seat Layout r2 (Diesel-Era Coach)
+-  19,22h /   25,0h  Upgrade Turbocharger r1 (Diesel Workhorse)
+-  19,50h /   25,3h  Upgrade Load Racks r2 (Workshop Car)
+-  19,50h /   25,3h  Upgrade Load Racks r3 (Diesel-Era Combi)
+-  19,50h /   25,3h  Upgrade Load Racks r3 (Diesel-Era Fullback)
+-  19,50h /   25,3h  Upgrade Load Racks r3 (Diesel-Era Boxcar)
+-  19,50h /   25,3h  Upgrade Seat Layout r3 (Diesel-Era Coach)
+-  19,72h /   25,5h  Upgrade Dynamic Brakes r1 (Diesel Workhorse)
+-  19,72h /   25,5h  Researched Electrification (T4 Milestone)
+-  19,88h /   25,7h  Upgrade Town Specialist r1 (Diesel-Era Combi)
+-  19,88h /   25,7h  Upgrade Town Specialist r1 (Diesel-Era Fullback)
+-  19,88h /   25,7h  Upgrade Town Specialist r1 (Diesel-Era Boxcar)
+-  19,88h /   25,7h  Upgrade Comfort Fit-out r1 (Diesel-Era Coach)
+-  19,90h /   25,7h  Researched Town Council (T0 BuildRank)
+-  19,90h /   25,7h  Researched Waterworks (T1 BuildRank)
+-  19,98h /   25,8h  Upgrade Turbocharger r2 (Diesel Workhorse)
+-  20,17h /   25,9h  Upgrade Reinforced Frame r2 (Diesel Mule)
+-  20,23h /   26,0h  New line #7: Diesel Workhorse (T3)
+-  20,25h /   26,0h  Upgrade Load Racks r3 (Workshop Car)
+-  20,30h /   26,1h  Upgrade Extra Coupling r1 (Diesel Mule)
+-  20,30h /   26,1h  Upgrade Town Specialist r1 (Workshop Car)
+-  20,53h /   26,3h  Researched Insulated Van (T2 Model)
+-  20,57h /   26,3h  Contract done: rail_empire
+-  20,57h /   26,3h  Swapped Diesel Workhorse → Diesel Mule on Train 3
+-  20,57h /   26,3h  First Diesel Mule built
+-  20,57h /   26,3h  First Diesel-Era Boxcar bought
+-  20,58h /   26,4h  Upgrade Reinforced Frame r3 (Diesel Mule)
+-  20,78h /   26,6h  Upgrade Turbocharger r3 (Diesel Workhorse)
+-  20,88h /   26,7h  Manager Lv.12 (lines 8, research slots 7)
+-  20,88h /   26,7h  Researched Strongbox Car (T2 Model)
+-  20,88h /   26,7h  Researched Oil Tanker (T2 Model)
+-  20,90h /   26,7h  New line #8: Diesel Workhorse (T3)
+-  20,95h /   26,7h  Researched Steel Terrier (T2 Model)
+-  20,97h /   26,7h  Upgrade Load Racks r1 (Insulated Van)
+-  20,97h /   26,7h  Upgrade Load Racks r1 (Strongbox Car)
+-  20,97h /   26,7h  Upgrade Load Racks r1 (Oil Tanker)
+-  21,28h /   27,1h  Researched Climate Van (T3 Model)
+-  21,32h /   27,1h  Upgrade Load Racks r2 (Insulated Van)
+-  21,32h /   27,1h  Upgrade Comfort Rider r1 (Steel Terrier)
+-  21,38h /   27,2h  Upgrade Overhauled Frame r1 (Diesel Mule)
+-  21,38h /   27,2h  Researched Electric Freighter (T4 Model)
+-  21,72h /   27,5h  Upgrade Load Racks r1 (Climate Van)
+-  21,88h /   27,7h  Researched Chemical Tanker (T3 Model)
+-  21,88h /   27,7h  Researched Eco Shunter (T3 Model)
+-  21,90h /   27,7h  Swapped Diesel Workhorse → Electric Freighter on Train 8
+-  21,90h /   27,7h  First Electric Freighter built
+-  21,92h /   27,7h  First Tier 4 train: Electric Freighter
+-  21,93h /   27,7h  Upgrade Comfort Rider r1 (Electric Freighter)
+-  21,98h /   27,8h  Upgrade Reinforced Frame r1 (Steel Terrier)
+-  22,00h /   27,8h  Upgrade Load Racks r2 (Strongbox Car)
+-  22,00h /   27,8h  Upgrade Load Racks r2 (Oil Tanker)
+-  22,02h /   27,8h  Upgrade Load Racks r3 (Insulated Van)
+-  22,03h /   27,8h  Upgrade Town Specialist r1 (Insulated Van)
+-  22,05h /   27,8h  Upgrade Town Specialist r1 (Oil Tanker)
+-  22,38h /   28,2h  Upgrade Low-Friction Bearings r1 (Eco Shunter)
+-  22,38h /   28,2h  Upgrade Load Racks r1 (Chemical Tanker)
+-  22,38h /   28,2h  Upgrade Comfort Rider r1 (Eco Shunter)
+-  22,43h /   28,2h  Upgrade Load Racks r2 (Climate Van)
+-  22,55h /   28,3h  Upgrade Town Specialist r1 (Climate Van)
+-  22,57h /   28,3h  Swapped Diesel Workhorse → Electric Freighter on Train 2
+-  22,68h /   28,5h  Upgrade Reinforced Frame r2 (Steel Terrier)
+-  22,70h /   28,5h  Upgrade Load Racks r3 (Strongbox Car)
+-  22,70h /   28,5h  Upgrade Load Racks r3 (Oil Tanker)
+-  22,72h /   28,5h  Upgrade Town Specialist r1 (Strongbox Car)
+-  22,75h /   28,5h  Upgrade Extra Coupling r1 (Steel Terrier)
+-  22,77h /   28,5h  Upgrade Low-Friction Bearings r2 (Eco Shunter)
+-  22,77h /   28,5h  Upgrade Load Racks r2 (Chemical Tanker)
+-  23,17h /   28,9h  Upgrade Low-Friction Bearings r3 (Eco Shunter)
+-  23,17h /   28,9h  Upgrade Load Racks r3 (Chemical Tanker)
+-  23,17h /   28,9h  Upgrade Load Racks r3 (Climate Van)
+-  23,22h /   29,0h  Upgrade Extra Coupling r1 (Eco Shunter)
+-  23,22h /   29,0h  Upgrade Town Specialist r1 (Chemical Tanker)
+-  23,23h /   29,0h  Swapped Diesel Workhorse → Electric Freighter on Train 5
+-  23,38h /   29,2h  Upgrade Reinforced Frame r3 (Steel Terrier)
+-  23,40h /   29,2h  Researched Iron Comet (T1 Model)
+-  23,60h /   29,4h  Upgrade Reinforced Frame r1 (Electric Freighter)
+-  23,60h /   29,4h  Upgrade Streamlined Valves r1 (Iron Comet)
+-  23,87h /   29,6h  Pine Valley Welfare 5
+-  23,90h /   29,7h  Swapped Diesel Workhorse → Electric Freighter on Train 1
+-  23,95h /   29,7h  Upgrade Streamlined Valves r2 (Iron Comet)
+-  23,98h /   29,8h  Upgrade Extra Coupling r1 (Iron Comet)
+-  24,30h /   30,1h  Upgrade Streamlined Valves r3 (Iron Comet)
+-  24,38h /   30,2h  Upgrade Reinforced Frame r2 (Electric Freighter)
+-  24,57h /   30,3h  Swapped Diesel Workhorse → Electric Freighter on Train 6
+-  24,63h /   30,4h  Upgrade Extra Coupling r1 (Electric Freighter)
+-  25,20h /   31,0h  Upgrade Reinforced Frame r3 (Electric Freighter)
+-  25,23h /   31,0h  Swapped Diesel Mule → Electric Freighter on Train 3
+-  25,37h /   31,1h  Manager Lv.13 (lines 8, research slots 7)
+-  25,90h /   31,7h  Swapped Diesel Workhorse → Electric Freighter on Train 4
+-  26,12h /   31,9h  Upgrade Overhauled Frame r1 (Electric Freighter)
+-  26,57h /   32,3h  Swapped Diesel Workhorse → Electric Freighter on Train 7
+-  26,57h /   32,3h  First Climate Van bought
+-  26,90h /   32,7h  First Chemical Tanker bought
+-  27,23h /   33,0h  First Oil Tanker bought
+-  27,63h /   33,4h  Researched Armored Vault (T3 Model)
+-  28,12h /   33,9h  Researched Electric Commuter (T4 Model)
+-  31,12h /   36,9h  Manager Lv.14 (lines 9, research slots 7)
+-  36,47h /   48,0h  — end of day 2: Freight Baron 3 · Valley Builder 2: $1.6B (+$2153847/min), lifetime $2.24B, Manager Lv.14, Welfare 5, lines 8/9 on 5 routes [electric_freighterL9+10w, electric_freighterL10+5w, electric_freighterL9+10w, electric_freighterL11+5w, electric_freighterL10+5w, electric_freighterL11+5w, electric_freighterL2+8w, electric_freighterL5+3w], steel 2216 gears 3387 lumber 0
+-  36,47h /   48,0h  Contract done: golden_spike
+-  36,47h /   48,0h  New line #9: Electric Freighter (T4)
+-  36,47h /   48,0h  First Electric Commuter bought
+-  36,47h /   48,0h  First Steel Boxcar bought
+-  36,47h /   48,0h  Swapped in Electric Commuter
+-  36,47h /   48,0h  First Strongbox Car bought
+-  36,65h /   48,2h  Upgrade Load Racks r1 (Armored Vault)
+-  36,69h /   48,2h  Upgrade Seat Layout r1 (Electric Commuter)
+-  36,80h /   48,3h  First Iron Combi bought
+-  37,04h /   48,6h  Upgrade Load Racks r2 (Armored Vault)
+-  37,09h /   48,6h  Upgrade Seat Layout r2 (Electric Commuter)
+-  37,17h /   48,7h  Upgrade Town Specialist r1 (Armored Vault)
+-  37,24h /   48,8h  Upgrade Comfort Fit-out r1 (Electric Commuter)
+-  37,35h /   48,9h  Researched Electric-Era Fullback (T4 Model)
+-  37,35h /   48,9h  Researched Mega Flatbed (T4 Model)
+-  37,35h /   48,9h  Researched Electric-Era Boxcar (T4 Model)
+-  37,44h /   49,0h  Upgrade Load Racks r3 (Armored Vault)
+-  37,47h /   49,0h  Swapped in Electric-Era Fullback
+-  37,47h /   49,0h  First Electric-Era Fullback bought
+-  37,50h /   49,0h  Upgrade Seat Layout r3 (Electric Commuter)
+-  37,69h /   49,2h  Upgrade Load Racks r1 (Electric-Era Fullback)
+-  37,69h /   49,2h  Upgrade Load Racks r1 (Mega Flatbed)
+-  37,69h /   49,2h  Upgrade Load Racks r1 (Electric-Era Boxcar)
+-  37,80h /   49,3h  Swapped in Armored Vault
+-  37,80h /   49,3h  First Armored Vault bought
+-  38,09h /   49,6h  Upgrade Load Racks r2 (Electric-Era Fullback)
+-  38,09h /   49,6h  Upgrade Load Racks r2 (Mega Flatbed)
+-  38,09h /   49,6h  Upgrade Load Racks r2 (Electric-Era Boxcar)
+-  38,24h /   49,8h  Upgrade Town Specialist r1 (Electric-Era Fullback)
+-  38,24h /   49,8h  Upgrade Town Specialist r1 (Mega Flatbed)
+-  38,24h /   49,8h  Upgrade Town Specialist r1 (Electric-Era Boxcar)
+-  38,47h /   50,0h  Swapped in Mega Flatbed
+-  38,47h /   50,0h  First Mega Flatbed bought
+-  38,47h /   50,0h  Swapped in Water Tanker
+-  38,50h /   50,0h  Upgrade Load Racks r3 (Electric-Era Fullback)
+-  38,50h /   50,0h  Upgrade Load Racks r3 (Mega Flatbed)
+-  38,50h /   50,0h  Upgrade Load Racks r3 (Electric-Era Boxcar)
+-  39,80h /   51,3h  Swapped in Electric-Era Boxcar
+-  39,80h /   51,3h  First Electric-Era Boxcar bought
+-  44,80h /   56,3h  Swapped in Tinker Wagon
+-  44,80h /   56,3h  First Tinker Wagon bought
+-  45,89h /   57,4h  Manager Lv.15 (lines 10, research slots 8)
+-  54,70h /   72,0h  — end of day 3: Freight Baron 3 · Valley Builder 2: $6.86B (+$7140205/min), lifetime $9.37B, Manager Lv.15, Welfare 5, lines 9/10 on 5 routes [electric_freighterL9+12w, electric_freighterL10+12w, electric_freighterL9+12w, electric_freighterL11+12w, electric_freighterL10+12w, electric_freighterL11+12w, electric_freighterL2+12w, electric_freighterL5+12w, electric_freighterL2+12w], steel 2493 gears 5785 lumber 0
+-  54,70h /   72,0h  New line #10: Electric Freighter (T4)
+-  54,70h /   72,0h  Swapped in Chemical Tanker
+-  54,70h /   72,0h  Swapped in Iron Combi
+-  72,94h /   96,0h  — end of day 4: Freight Baron 3 · Valley Builder 2: $17.47B (+$12961007/min), lifetime $22.35B, Manager Lv.15, Welfare 5, lines 10/10 on 5 routes [electric_freighterL9+12w, electric_freighterL10+12w, electric_freighterL9+12w, electric_freighterL11+12w, electric_freighterL10+12w, electric_freighterL11+12w, electric_freighterL9+12w, electric_freighterL9+12w, electric_freighterL10+12w, electric_freighterL9+12w], steel 2771 gears 9345 lumber 0
+
+## Snapshots
+- **1h** Freight Baron 1: $26.31K (+$10378/min), lifetime $152.97K, Manager Lv.4, Welfare 1, lines 3/3 on 3 routes [iron_mareL5+4w, red_tank_engineL4+4w, iron_mareL5+4w], steel 5 gears 10 lumber 0; researching [rail_telegraph 5m, ss_oil_bath 4m]; next: steel_duke costs $180K + 22 scrap_steel 12 brass_gears
+- **2h** Freight Baron 1: $468.16K (+$21934/min), lifetime $916.92K, Manager Lv.6, Welfare 2, lines 3/4 on 3 routes [iron_mareL5+5w, iron_mareL3+5w, iron_mareL5+5w], steel 30 gears 30 lumber 0; researching []; next: diesel_engines needs Welfare 3; diesel_workhorse needs 
+- **3h** Freight Baron 2: $1.65M (+$34106/min), lifetime $3M, Manager Lv.7, Welfare 2, lines 4/4 on 4 routes [iron_mareL5+5w, steel_dukeL3+6w, steel_dukeL3+6w, steel_dukeL2+4w], steel 40 gears 52 lumber 0; researching []; next: diesel_engines needs Welfare 3; diesel_workhorse needs 
+- **4h** Freight Baron 2: $787.55K (+$39704/min), lifetime $5.01M, Manager Lv.7, Welfare 3, lines 4/4 on 4 routes [steel_dukeL3+6w, steel_dukeL3+6w, steel_dukeL3+6w, steel_dukeL2+6w], steel 40 gears 40 lumber 0; researching [diesel_engines 4m]; next: diesel_workhorse needs 
+- **5h** Freight Baron 3: $1.63M (+$52401/min), lifetime $9.19M, Manager Lv.8, Welfare 3, lines 5/5 on 4 routes [steel_dukeL3+6w, steel_dukeL3+6w, steel_dukeL3+6w, steel_dukeL2+6w, steel_dukeL2+6w], steel 50 gears 50 lumber 0; researching [diesel_workhorse 4m, diesel_coach 4m]; next: nothing
+- **6h** Freight Baron 3: $2.33M (+$64902/min), lifetime $12.79M, Manager Lv.8, Welfare 3, lines 5/5 on 4 routes [steel_dukeL3+6w, steel_dukeL3+6w, steel_dukeL3+6w, diesel_workhorseL1+7w, steel_dukeL2+6w], steel 90 gears 79 lumber 0; researching []; next: electrification needs Railroad Level 4; metro_sprinter needs City Lines rank 3 (Builds)
+- **7h** Freight Baron 3: $3.58M (+$95640/min), lifetime $21.21M, Manager Lv.9, Welfare 3, lines 5/5 on 4 routes [diesel_workhorseL7+7w, steel_dukeL3+6w, diesel_workhorseL2+7w, diesel_workhorseL2+7w, diesel_workhorseL2+7w], steel 51 gears 80 lumber 0; researching []; next: electrification needs Railroad Level 4; metro_sprinter needs City Lines rank 3 (Builds)
+- **8h** Freight Baron 3: $6.18M (+$134679/min), lifetime $28.48M, Manager Lv.9, Welfare 3, lines 5/5 on 4 routes [diesel_workhorseL7+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w, diesel_workhorseL2+7w, diesel_workhorseL2+7w], steel 50 gears 50 lumber 0; researching [workshop_car 30m]; next: electrification needs Railroad Level 4; metro_sprinter needs City Lines rank 3 (Builds)
+- **9h** Freight Baron 3: $10.96M (+$184882/min), lifetime $38.18M, Manager Lv.9, Welfare 3, lines 5/5 on 4 routes [diesel_workhorseL7+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w], steel 50 gears 50 lumber 0; researching []; next: electrification needs Railroad Level 4; electric_freighter needs ; metro_sprinter needs City Lines rank 3 (Builds)
+- **10h** Freight Baron 3: $21M (+$200838/min), lifetime $49.9M, Manager Lv.10, Welfare 3, lines 5/6 on 4 routes [diesel_workhorseL7+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w], steel 150 gears 162 lumber 0; researching []; next: electrification needs Railroad Level 4; electric_freighter needs ; metro_sprinter needs City Lines rank 3 (Builds)
+- **11h** Freight Baron 3: $33.06M (+$203544/min), lifetime $62.34M, Manager Lv.10, Welfare 4, lines 5/6 on 4 routes [diesel_workhorseL7+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w], steel 300 gears 312 lumber 0; researching []; next: electrification costs $21M + 140 scrap_steel 105 brass_gears; electric_freighter needs ; metro_sprinter needs City Lines rank 3 (Builds)
+- **12h** Freight Baron 3: $44.66M (+$204570/min), lifetime $74.32M, Manager Lv.10, Welfare 4, lines 5/6 on 4 routes [diesel_workhorseL7+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w], steel 450 gears 462 lumber 0; researching []; next: electrification costs $21M + 140 scrap_steel 105 brass_gears; electric_freighter needs ; metro_sprinter needs City Lines rank 3 (Builds)
+- **13h** Freight Baron 3: $56.61M (+$205743/min), lifetime $86.63M, Manager Lv.10, Welfare 4, lines 5/6 on 4 routes [diesel_workhorseL7+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w], steel 600 gears 612 lumber 0; researching []; next: electrification costs $21M + 140 scrap_steel 105 brass_gears; electric_freighter needs ; metro_sprinter needs City Lines rank 3 (Builds)
+- **17h** Freight Baron 3: $104.73M (+$207949/min), lifetime $136.27M, Manager Lv.11, Welfare 4, lines 5/6 on 4 routes [diesel_workhorseL7+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w, diesel_workhorseL2+8w], steel 1200 gears 1212 lumber 0; researching []; next: electrification costs $21M + 140 scrap_steel 105 brass_gears; electric_freighter needs ; metro_sprinter needs City Lines rank 3 (Builds)
+- **21h** Freight Baron 3 · Valley Builder 2: $195.3M (+$1554514/min), lifetime $387.75M, Manager Lv.12, Welfare 4, lines 8/8 on 6 routes [diesel_workhorseL12+8w, diesel_workhorseL12+8w, diesel_muleL8+9w, diesel_workhorseL12+8w, diesel_workhorseL12+8w, diesel_workhorseL12+8w, diesel_workhorseL2+5w, diesel_workhorseL2+6w], steel 24 gears 619 lumber 0; researching [electric_freighter 24m, climate_van 18m, diesel_mule_frame 24m]; next: metro_sprinter needs City Lines rank 3 (Builds); electric_terrier needs Valley Builder rank 3 (Builds)
+- **25h** Freight Baron 3 · Valley Builder 2: $336.13M (+$1735433/min), lifetime $774.21M, Manager Lv.12, Welfare 5, lines 8/8 on 6 routes [electric_freighterL9+5w, electric_freighterL10+5w, diesel_muleL8+10w, diesel_workhorseL12+8w, electric_freighterL10+5w, electric_freighterL11+5w, diesel_workhorseL2+5w, electric_freighterL5+3w], steel 110 gears 1024 lumber 0; researching [electric_freighter_tune 12m]; next: nothing
+- **29h** Freight Baron 3 · Valley Builder 2: $671.47M (+$2153847/min), lifetime $1.27B, Manager Lv.13, Welfare 5, lines 8/8 on 5 routes [electric_freighterL9+10w, electric_freighterL10+5w, electric_freighterL9+10w, electric_freighterL11+5w, electric_freighterL10+5w, electric_freighterL11+5w, electric_freighterL2+8w, electric_freighterL5+3w], steel 424 gears 1595 lumber 0; researching []; next: nothing
+- **33h** Freight Baron 3 · Valley Builder 2: $1.17B (+$2153847/min), lifetime $1.79B, Manager Lv.14, Welfare 5, lines 8/9 on 5 routes [electric_freighterL9+10w, electric_freighterL10+5w, electric_freighterL9+10w, electric_freighterL11+5w, electric_freighterL10+5w, electric_freighterL11+5w, electric_freighterL2+8w, electric_freighterL5+3w], steel 1384 gears 2555 lumber 0; researching []; next: nothing
+- **37h** Freight Baron 3 · Valley Builder 2: $1.24B (+$4604885/min), lifetime $2.53B, Manager Lv.14, Welfare 5, lines 9/9 on 5 routes [electric_freighterL9+12w, electric_freighterL10+12w, electric_freighterL9+12w, electric_freighterL11+12w, electric_freighterL10+12w, electric_freighterL11+12w, electric_freighterL2+11w, electric_freighterL5+3w, electric_freighterL2+12w], steel 54 gears 1831 lumber 0; researching [electric_boxcar 21m, mega_flatbed 21m, electric_fullback 21m, armored_vault_racks 2m, armored_vault_express 10m, electric_commuter_seats 5m, electric_commuter_comfort 15m]; next: nothing
+- **41h** Freight Baron 3 · Valley Builder 2: $1.95B (+$5440706/min), lifetime $3.74B, Manager Lv.14, Welfare 5, lines 9/9 on 5 routes [electric_freighterL9+12w, electric_freighterL10+12w, electric_freighterL9+12w, electric_freighterL11+12w, electric_freighterL10+12w, electric_freighterL11+12w, electric_freighterL2+12w, electric_freighterL5+10w, electric_freighterL2+12w], steel 54 gears 2501 lumber 0; researching []; next: nothing
+- **45h** Freight Baron 3 · Valley Builder 2: $2.97B (+$7041217/min), lifetime $5.22B, Manager Lv.14, Welfare 5, lines 9/9 on 5 routes [electric_freighterL9+12w, electric_freighterL10+12w, electric_freighterL9+12w, electric_freighterL11+12w, electric_freighterL10+12w, electric_freighterL11+12w, electric_freighterL2+12w, electric_freighterL5+12w, electric_freighterL2+12w], steel 54 gears 3221 lumber 0; researching []; next: nothing
+- **49h** Freight Baron 3 · Valley Builder 2: $4.53B (+$7140205/min), lifetime $6.92B, Manager Lv.15, Welfare 5, lines 9/10 on 5 routes [electric_freighterL9+12w, electric_freighterL10+12w, electric_freighterL9+12w, electric_freighterL11+12w, electric_freighterL10+12w, electric_freighterL11+12w, electric_freighterL2+12w, electric_freighterL5+12w, electric_freighterL2+12w], steel 954 gears 4245 lumber 0; researching []; next: nothing
+- **53h** Freight Baron 3 · Valley Builder 2: $6.16B (+$7140205/min), lifetime $8.64B, Manager Lv.15, Welfare 5, lines 9/10 on 5 routes [electric_freighterL9+12w, electric_freighterL10+12w, electric_freighterL9+12w, electric_freighterL11+12w, electric_freighterL10+12w, electric_freighterL11+12w, electric_freighterL2+12w, electric_freighterL5+12w, electric_freighterL2+12w], steel 2034 gears 5325 lumber 0; researching []; next: nothing
+- **57h** Freight Baron 3 · Valley Builder 2: $7.02B (+$10115739/min), lifetime $10.71B, Manager Lv.15, Welfare 5, lines 10/10 on 5 routes [electric_freighterL9+12w, electric_freighterL10+12w, electric_freighterL9+12w, electric_freighterL11+12w, electric_freighterL10+12w, electric_freighterL11+12w, electric_freighterL2+12w, electric_freighterL5+12w, electric_freighterL2+12w, electric_freighterL2+12w], steel 90 gears 4988 lumber 0; researching []; next: nothing
+- **61h** Freight Baron 3 · Valley Builder 2: $8.97B (+$10874647/min), lifetime $13.25B, Manager Lv.15, Welfare 5, lines 10/10 on 5 routes [electric_freighterL9+12w, electric_freighterL10+12w, electric_freighterL9+12w, electric_freighterL11+12w, electric_freighterL10+12w, electric_freighterL11+12w, electric_freighterL2+12w, electric_freighterL5+12w, electric_freighterL2+12w, electric_freighterL2+12w], steel 90 gears 5765 lumber 0; researching []; next: nothing
+- **65h** Freight Baron 3 · Valley Builder 2: $11.59B (+$12961007/min), lifetime $16.18B, Manager Lv.15, Welfare 5, lines 10/10 on 5 routes [electric_freighterL9+12w, electric_freighterL10+12w, electric_freighterL9+12w, electric_freighterL11+12w, electric_freighterL10+12w, electric_freighterL11+12w, electric_freighterL9+12w, electric_freighterL9+12w, electric_freighterL10+12w, electric_freighterL9+12w], steel 390 gears 6965 lumber 0; researching []; next: nothing
+- **69h** Freight Baron 3 · Valley Builder 2: $14.55B (+$12961007/min), lifetime $19.29B, Manager Lv.15, Welfare 5, lines 10/10 on 5 routes [electric_freighterL9+12w, electric_freighterL10+12w, electric_freighterL9+12w, electric_freighterL11+12w, electric_freighterL10+12w, electric_freighterL11+12w, electric_freighterL9+12w, electric_freighterL9+12w, electric_freighterL10+12w, electric_freighterL9+12w], steel 1590 gears 8165 lumber 0; researching []; next: nothing
+
+## Spending
+- wagons: $2.736.552.996
+- upgrades: $380.695.850
+- lines: $358.101.377
+- research: $315.852.806
+- stations: $187.000
+
+## Warnings
+- 20h: can't afford diesel_workhorse for a new line: Need 45 Scrap Steel in Universal Storage (have 0).
+- 20h: can't afford diesel_mule for a new line: Need 50 Scrap Steel in Universal Storage (have 0).
+- 20h: can't afford steel_duke for a new line: Need 25 Scrap Steel in Universal Storage (have 0).
+- 20h: can't afford steel_titan for a new line: Need 27 Scrap Steel in Universal Storage (have 0).

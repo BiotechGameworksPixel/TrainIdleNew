@@ -826,8 +826,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 9ec09897d0bf56b45bb02800f9d5aa3a, type: 3}
-  m_Type: 1
+  m_Sprite: {fileID: 21300000, guid: e2d8be96335936040ad472d996a74c2c, type: 3}
+  m_Type: 2
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -1305,6 +1305,204 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: 0
   m_LayoutPriority: 1
+--- !u!1 &3627254550808069054
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4835351852779030894}
+  - component: {fileID: 3061775911802839674}
+  - component: {fileID: 5990202824014916104}
+  - component: {fileID: 7471375653912874735}
+  m_Layer: 0
+  m_Name: InfoPlates
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &4835351852779030894
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3627254550808069054}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5253036082437573304}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &3061775911802839674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3627254550808069054}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
+  m_IgnoreLayout: 1
+  m_MinWidth: -1
+  m_MinHeight: -1
+  m_PreferredWidth: -1
+  m_PreferredHeight: -1
+  m_FlexibleWidth: -1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
+--- !u!222 &5990202824014916104
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3627254550808069054}
+  m_CullTransparentMesh: 1
+--- !u!114 &7471375653912874735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3627254550808069054}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed89a5b58ea20d646864defae174c427, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TrainIdle.Game::TrainIdle.Game.UI.StatPlates
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  text: {fileID: 2507218402747327729}
+  looks:
+  - text: {r: 0.18431373, g: 0.36862746, b: 0.14117648, a: 1}
+  - text: {r: 0.16862746, g: 0.2901961, b: 0.5254902, a: 1}
+  - text: {r: 0.41568628, g: 0.21568628, b: 0.40784314, a: 1}
+  - text: {r: 0.43137255, g: 0.25490198, b: 0.0627451, a: 1}
+  - text: {r: 0.6039216, g: 0.12156863, b: 0.10980392, a: 1}
+  - text: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
+  - text: {r: 0.08235294, g: 0.3764706, b: 0.627451, a: 1}
+  - text: {r: 0.41568628, g: 0.16470589, b: 0.07058824, a: 1}
+  group: {fileID: 21300000, guid: 59371aef527349e5999b6bf8390e1549, type: 3}
+  artPixel: 2.5
+  over: 2
+--- !u!1 &4023187317557494005
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5848513088916223670}
+  - component: {fileID: 8576464765504378878}
+  - component: {fileID: 2421831600527767233}
+  - component: {fileID: 382968470353187256}
+  m_Layer: 0
+  m_Name: InfoPlates
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &5848513088916223670
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4023187317557494005}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5867332895327002628}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8576464765504378878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4023187317557494005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
+  m_IgnoreLayout: 1
+  m_MinWidth: -1
+  m_MinHeight: -1
+  m_PreferredWidth: -1
+  m_PreferredHeight: -1
+  m_FlexibleWidth: -1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
+--- !u!222 &2421831600527767233
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4023187317557494005}
+  m_CullTransparentMesh: 1
+--- !u!114 &382968470353187256
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4023187317557494005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed89a5b58ea20d646864defae174c427, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TrainIdle.Game::TrainIdle.Game.UI.StatPlates
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  text: {fileID: 8245072302899577850}
+  looks:
+  - text: {r: 0.18431373, g: 0.36862746, b: 0.14117648, a: 1}
+  - text: {r: 0.16862746, g: 0.2901961, b: 0.5254902, a: 1}
+  - text: {r: 0.41568628, g: 0.21568628, b: 0.40784314, a: 1}
+  - text: {r: 0.43137255, g: 0.25490198, b: 0.0627451, a: 1}
+  - text: {r: 0.6039216, g: 0.12156863, b: 0.10980392, a: 1}
+  - text: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
+  - text: {r: 0.08235294, g: 0.3764706, b: 0.627451, a: 1}
+  - text: {r: 0.41568628, g: 0.16470589, b: 0.07058824, a: 1}
+  group: {fileID: 21300000, guid: 59371aef527349e5999b6bf8390e1549, type: 3}
+  artPixel: 2.5
+  over: 2
 --- !u!1 &4063596858336597764
 GameObject:
   m_ObjectHideFlags: 0
@@ -1337,6 +1535,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1260075335108478346}
+  - {fileID: 5848513088916223670}
   - {fileID: 6976393186633141157}
   - {fileID: 6727916237330414986}
   m_Father: {fileID: 8125925024771925767}
@@ -1409,7 +1608,7 @@ MonoBehaviour:
   bar: {fileID: 0}
   listRoot: {fileID: 8134953029061325346}
   rowsContent: {fileID: 2127944107119507580}
-  rowPrefab: {fileID: 8775794509369846840, guid: 05cf69cdd126ada489c89ff992be0fcc, type: 3}
+  rowPrefab: {fileID: 7266019135102280994, guid: 9651a64c0a9679c41a18ac21a53dfe3d, type: 3}
   emptyHint: {fileID: 3659987810209190965}
   footerRoot: {fileID: 0}
   footerButtons: []
@@ -2228,6 +2427,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4555987951251301065}
+  - {fileID: 4835351852779030894}
   - {fileID: 7003177363593597243}
   - {fileID: 3062676453809209392}
   m_Father: {fileID: 8125925024771925767}

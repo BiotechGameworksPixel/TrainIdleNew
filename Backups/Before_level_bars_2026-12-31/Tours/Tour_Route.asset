@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950a2945f35fd4c4b9ba16d8e2d52e20, type: 3}
+  m_Name: Tour_Route
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
+  steps:
+  - title: Ping-Pong or Loop
+    text: There and back, or round and round.
+    target: Body/LeftColumn/RouteMode
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: Stops
+    text: Click a stop to drive through it, or a grey one to stop there.
+    target: Body/LeftColumn/List
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: Apply
+    text: Gives the route to the train. It needs two stops.
+    target: Body/LeftColumn/Footer/FooterButton_2
+    tab: 
+    elsewhere: 
+    textElsewhere: 

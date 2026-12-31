@@ -13,9 +13,8 @@ MonoBehaviour:
   m_Name: Occurrence_RetiredEngineer
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: retired_engineer
-  displayName: The retired engineer
-  description: A famous engineer is bored at home and offers to help. Should she
-    tune your engines or patch them up?
+  displayName: The old engineer
+  description: A famous engineer is bored at home and offers to help.
   icon: {fileID: 103725138, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 2
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Tune the engines
+  - label: Tune engines
     result: They purr. She purrs too.
     minutes: 30
     effects:

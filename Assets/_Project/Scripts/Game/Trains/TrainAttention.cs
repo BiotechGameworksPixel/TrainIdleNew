@@ -70,11 +70,11 @@ namespace TrainIdle.Game
             List<string> parts = new List<string>();
             if ((flags & TrainAttention.NoRoute) != 0) parts.Add("no route");
             if ((flags & TrainAttention.BrokenDown) != 0) parts.Add("broke down");
-            if ((flags & TrainAttention.RunningHot) != 0) parts.Add("runs hot, slow down");
-            if ((flags & TrainAttention.TooSlow) != 0) parts.Add("too slow, passengers are bored");
-            if ((flags & TrainAttention.LineTooLong) != 0) parts.Add("worn out before it can rest");
+            if ((flags & TrainAttention.RunningHot) != 0) parts.Add("runs hot");
+            if ((flags & TrainAttention.TooSlow) != 0) parts.Add("too slow");
+            if ((flags & TrainAttention.LineTooLong) != 0) parts.Add("route too long");
             if ((flags & TrainAttention.Overloaded) != 0) parts.Add("overloaded");
-            if ((flags & TrainAttention.HoldClogged) != 0) parts.Add("materials in hold");
+            if ((flags & TrainAttention.HoldClogged) != 0) parts.Add("hold is full");
             if ((flags & TrainAttention.FreeWagonSlot) != 0) parts.Add("free wagon slot");
             return string.Join(", ", parts);
         }

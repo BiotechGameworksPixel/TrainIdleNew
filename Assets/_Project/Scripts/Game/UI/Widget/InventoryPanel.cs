@@ -118,8 +118,7 @@ namespace TrainIdle.Game.UI
         private void RefreshStock(GameContext ctx)
         {
             List<StockItem> all = OwnedStock.Collect(ctx.Fleet);
-            int locos = OwnedStock.Count(all, StockFilter.Locomotives);
-            trainsColumn.SetHeader($"{locos} {(locos == 1 ? "locomotive" : "locomotives")} and {all.Count - locos} {(all.Count - locos == 1 ? "wagon" : "wagons")}");
+            trainsColumn.SetHeader(null); // the filter buttons have the numbers
             trainsColumn.SetInfo(null);
 
             for (int i = 0; i < filterButtons.Length; i++)
@@ -138,7 +137,7 @@ namespace TrainIdle.Game.UI
 
             trainsColumn.BeginRows();
             foreach (StockItem item in OwnedStock.Pick(all, filter, sort, descending)) StockRow(ctx, item);
-            trainsColumn.EndRows("You own none of these yet. The Shop builds them.");
+            trainsColumn.EndRows("None yet. The Shop has some.");
         }
 
         private void StockRow(GameContext ctx, StockItem item)
@@ -147,31 +146,31 @@ namespace TrainIdle.Game.UI
             int trainId = item.Train.id;
             Sprite icon;
             int cap;
-            string sub;
+            string sub, details = null;
             if (item.IsLocomotive)
             {
                 LocomotiveDef l = item.Locomotive;
                 icon = l.Icon != null ? l.Icon : l.SideViewSprite;
                 cap = fleet.GetLocomotiveMaxLevel(item.Train);
-                sub = $"Locomotive · Tier {item.Tier} {UiFormat.Words(l.Role.ToString())}\nPulls {item.Train.wagons.Count}/{fleet.GetStats(item.Train).WagonSlots} wagons";
+                sub = $"{item.Train.name} · Tier {item.Tier}";
+                details = l.Description;
             }
             else
             {
                 WagonDef w = item.Wagon;
                 icon = w.Icon != null ? w.Icon : w.SideViewSprite;
                 cap = fleet.GetWagonMaxLevel(w);
-                sub = $"{w.Category} wagon · Tier {item.Tier}";
-                if (w.Capacity > 0f) sub += w.Category == WagonCategory.Cargo ? $" · {w.Capacity:0} cargo" : $" · {w.Capacity:0} seats";
-                string effects = UiFormat.WagonEffects(w, item.Level);
-                if (!string.IsNullOrEmpty(effects)) sub += $"\n{effects}";
+                sub = $"{item.Train.name} · Tier {item.Tier}";
+                details = UiFormat.WagonEffects(w, item.Level);
             }
             trainsColumn.AddRow().SetKey("stock")
                 .SetIcon(icon)
-                .SetText($"{item.Name}  Lv.{item.Level}/{cap}  ·  {item.Train.name}", sub)
+                .SetText($"{item.Name}  Lv.{item.Level}/{cap}", sub)
+                .SetTooltip(details)
                 .SetButtonA("Open train", () =>
                 {
                     fleet.SelectTrain(trainId);
-                    Hud?.OpenPanel(WidgetPanelId.Train);
+                    Hud?.OpenPanel(WidgetPanelId.Fleet);
                 }, true, UiButtonStyle.Accent);
         }
 
@@ -189,23 +188,9 @@ namespace TrainIdle.Game.UI
             float totalW = delivW + matW;
             bool overloaded = totalW > normalCap + 1e-3f;
 
-            left.SetHeader($"{train.name} — Cargo Hold");
+            left.SetHeader($"On {train.name}");
 
-            string dock;
-            if (train.docked)
-            {
-                StationDef st = ctx.Fleet.GetCurrentStation(train);
-                dock = $"Docked at {UiFormat.Short(st != null ? st.DisplayName : "station")} — transfers open.";
-            }
-            else
-            {
-                dock = train.storeMaterialsNextStop
-                    ? "In transit — materials unload at the next stop."
-                    : "In transit — transfers open at stations.";
-            }
-            left.SetInfo(overloaded
-                ? $"{dock}\nOVERLOADED {totalW:0.#} / {normalCap:0} (max {maxOverload:0.#})"
-                : $"{dock}\nWeight {totalW:0.#} / {normalCap:0} • deliveries {delivW:0.#} • materials {matW:0.#}");
+            left.SetInfo(null);
 
             // Bar: deliveries, materials, overload — normal capacity ends at the marker.
             left.ShowBar(true);
@@ -219,7 +204,7 @@ namespace TrainIdle.Game.UI
                 float o = overloaded ? Mathf.Max(0f, Mathf.Clamp01(totalW / denom) - normalEnd) : 0f;
                 left.Bar.SetSegments(d, m, o);
                 left.Bar.SetMarker(0, normalEnd);
-                left.Bar.SetText(overloaded ? "Overloaded!" : $"{totalW:0.#} / {normalCap:0}");
+                left.Bar.SetText($"{(overloaded ? "Overloaded! " : "")}{totalW:0.#} / {normalCap:0}");
             }
 
             left.BeginRows();
@@ -231,16 +216,15 @@ namespace TrainIdle.Game.UI
                     if (s.amount <= 0L) continue;
                     ResourceDef def = ctx.Inventory.GetResourceDef(s.resourceId);
                     bool isMat = def == null || def.Category == ResourceCategory.UpgradeMaterial;
-                    float wt = s.amount * (def != null ? def.WeightPerUnit : 1f);
                     string resId = s.resourceId;
                     long amount = s.amount;
 
                     UiListRow row = left.AddRow().SetKey(isMat ? "material" : "delivery")
                         .SetIcon(def != null ? def.Icon : null)
-                        .SetText($"{(def != null ? def.DisplayName : resId)} x{amount}",
-                            $"{wt:0.#} wt • {(isMat ? "material" : "delivery")}");
+                        .SetText(Stat.Tint(def, $"{(def != null ? def.DisplayName : resId)} x{amount}"),
+                            isMat ? null : "For the towns");
                     if (isMat)
-                        row.SetButtonA(train.docked ? "Store" : "At stop", () =>
+                        row.SetButtonA(train.docked ? "Store" : null, () =>
                         {
                             ctx.Fleet.TryStoreCargoItem(train.id, resId, amount, out string msg);
                             Toast(msg);
@@ -248,20 +232,20 @@ namespace TrainIdle.Game.UI
                         }, train.docked);
                 }
             }
-            left.EndRows("Cargo hold is empty.");
+            left.EndRows("Nothing on board.");
 
             if (train.docked)
-                left.SetFooter(0, matW > 0.01f ? "Store all materials" : "No materials aboard", StoreAll, matW > 0.01f, UiButtonStyle.Main);
+                left.SetFooter(0, "Store all", StoreAll, matW > 0.01f, UiButtonStyle.Main);
             else
-                left.SetFooter(0, train.storeMaterialsNextStop ? "Queued for next stop ✓" : "Store at next stop", StoreAll,
+                left.SetFooter(0, train.storeMaterialsNextStop ? "Next stop ✓" : "Store at next stop", StoreAll,
                     matW > 0.01f || train.storeMaterialsNextStop, UiButtonStyle.Secondary);
 
             left.SetFooter(1, train.autoStoreMaterialsAtStop ? "Auto-store: ON" : "Auto-store: OFF", () =>
             {
                 ctx.Fleet.SetAutoStoreMaterials(train.id, !train.autoStoreMaterialsAtStop);
                 Toast(train.autoStoreMaterialsAtStop
-                    ? "Auto-store ON: materials unload to Universal Storage at every stop."
-                    : "Auto-store OFF: materials stay on the train until you store them.");
+                    ? "Materials are stored at every stop."
+                    : "Materials stay on the train.");
                 RefreshNow();
             }, true, train.autoStoreMaterialsAtStop ? UiButtonStyle.Primary : UiButtonStyle.Secondary);
             left.HideFootersFrom(2);
@@ -277,7 +261,7 @@ namespace TrainIdle.Game.UI
         private void RefreshStorage(GameContext ctx, TrainState train)
         {
             if (right == null) return;
-            right.SetHeader("Universal Storage");
+            right.SetHeader("Storage");
             right.ShowBar(false);
 
             right.SetInfo(null);
@@ -292,16 +276,15 @@ namespace TrainIdle.Game.UI
                 string resId = s.resourceId;
                 right.AddRow().SetKey("storage")
                     .SetIcon(def != null ? def.Icon : null)
-                    .SetText($"{(def != null ? def.DisplayName : resId)} x{s.amount}",
-                        $"{(def != null ? def.WeightPerUnit : 1f):0.#} wt each")
-                    .SetButtonA(train.docked ? "Load 1" : "Dock first", () =>
+                    .SetText(Stat.Tint(def, def != null ? def.DisplayName : resId), Stat.Tint(def, $"x{UiFormat.Count(s.amount)}"))
+                    .SetButtonA(train.docked ? "Load 1" : null, () =>
                     {
                         ctx.Fleet.TryWithdrawCargoItem(train.id, resId, 1L, out string msg);
                         Toast(msg);
                         RefreshNow();
-                    }, train.docked, UiButtonStyle.Secondary);
+                    }, true, UiButtonStyle.Secondary);
             }
-            right.EndRows("Storage is empty. Store materials at a station.");
+            right.EndRows("Storage is empty.");
 
             right.HideFootersFrom(0);
         }

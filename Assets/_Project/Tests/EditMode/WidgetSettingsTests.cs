@@ -25,7 +25,7 @@ namespace TrainIdle.Tests
                 trayIcon = false, showInTaskbar = false, minimizeToTray = true, monitorDevice = null,
             };
             s.Sanitize();
-            Assert.AreEqual(250, s.uiSizePercent);
+            Assert.AreEqual(300, s.uiSizePercent);
             Assert.AreEqual(50, s.widthPercent);
             Assert.AreEqual(20, s.opacityPercent);
             Assert.AreEqual(1, s.idleFps);
@@ -40,8 +40,8 @@ namespace TrainIdle.Tests
         {
             Assert.AreEqual(110, WidgetSettings.Step(WidgetSettings.UiSizeSteps, 100, 1));
             Assert.AreEqual(90, WidgetSettings.Step(WidgetSettings.UiSizeSteps, 100, -1));
-            Assert.AreEqual(250, WidgetSettings.Step(WidgetSettings.UiSizeSteps, 250, 1), "clamps at the end");
-            Assert.AreEqual(150, WidgetSettings.Step(WidgetSettings.UiSizeSteps, 120, 1), "from the nearest step (125) one up");
+            Assert.AreEqual(300, WidgetSettings.Step(WidgetSettings.UiSizeSteps, 300, 1), "clamps at the end");
+            Assert.AreEqual(130, WidgetSettings.Step(WidgetSettings.UiSizeSteps, 122, 1), "from the nearest step (120) one up");
             Assert.AreEqual(30, WidgetSettings.Step(WidgetSettings.ActiveFpsSteps, 0, 1, wrap: true), "wraps");
             Assert.AreEqual(WidgetAlignment.Right, WidgetSettings.Cycle(WidgetAlignment.Center));
             Assert.AreEqual(WidgetAlignment.Left, WidgetSettings.Cycle(WidgetAlignment.Right));
@@ -50,7 +50,7 @@ namespace TrainIdle.Tests
         [Test]
         public void ResolveScale_FollowsWindowsScaling_AndFitsTheScreen()
         {
-            WidgetSettings s = new WidgetSettings();
+            WidgetSettings s = new WidgetSettings { crispPixels = true };
             Assert.AreEqual(1f, WidgetLayoutMath.ResolveScale(1920, 1040, 96, s, out bool limited), 1e-4f, "1080p at 100%");
             Assert.IsFalse(limited);
             Assert.AreEqual(1.5f, WidgetLayoutMath.ResolveScale(3840, 2110, 144, s, out _), 1e-4f, "4K at 150%");
@@ -100,11 +100,70 @@ namespace TrainIdle.Tests
             WidgetSettings s = new WidgetSettings();
             float At(float w, float h, float dpi) => WidgetLayoutMath.ResolveScale(w, h, dpi, s, out _, art, needWidth, needHeight);
             Assert.AreEqual(0.8f, At(1920, 1040, 96), 1e-4f, "1080p with a taskbar: 2 screen pixels per art pixel");
-            Assert.AreEqual(1.2f, At(2560, 1400, 120), 1e-4f, "1440p at 125 %: 3");
-            Assert.AreEqual(1.6f, At(3840, 2110, 144), 1e-4f, "4K at 150 %: 4");
+            Assert.AreEqual(1f, At(2560, 1400, 120), 1e-4f, "1440p at 125 %: 2.5");
+            Assert.AreEqual(1.2f, At(3840, 2110, 144), 1e-4f, "4K at 150 %: 3");
             Assert.AreEqual(0.8f, At(1366, 728, 96), 1e-4f, "768p: 2");
             s.uiSizePercent = 150;
             Assert.AreEqual(1.2f, At(1920, 1040, 96), 1e-4f, "1080p with a taskbar still has room for 3");
+        }
+
+        [Test]
+        public void UiSize_EveryStepIsAsBigAsItSays_AndStopsAtWhatFits()
+        {
+            const float art = 2.5f, needWidth = 1597.5f, needHeight = 865f;
+            foreach ((float w, float h, float dpi) in new[] { (2560f, 1438f, 96f), (1920f, 1040f, 96f), (3840f, 2110f, 144f), (1366f, 728f, 96f) })
+            {
+                WidgetSettings s = new WidgetSettings();
+                float full = WidgetLayoutMath.FullSize(h, dpi, s.scaleBasis, art), fit = WidgetLayoutMath.FitLimit(w, h, 1f, needWidth, needHeight);
+                float Scale() => WidgetLayoutMath.ResolveScale(w, h, dpi, s, out _, art, needWidth, needHeight);
+                foreach (int percent in WidgetSettings.UiSizeSteps)
+                {
+                    s.uiSizePercent = percent;
+                    Assert.AreEqual(Mathf.Min(full * percent / 100f, fit), Scale(), 1e-4f, $"{w}: {percent}%");
+                }
+                foreach (bool crisp in new[] { false, true })
+                {
+                    s.crispPixels = crisp;
+                    s.uiSizePercent = WidgetSettings.UiSizeSteps[0];
+                    for (int i = 0; i < 30; i++)
+                    {
+                        float before = Scale();
+                        int next = WidgetLayoutMath.StepSize(before, full, fit, 1, crisp, art);
+                        if (next <= WidgetLayoutMath.SizePercent(before, full)) break;
+                        s.uiSizePercent = next;
+                        Assert.Greater(Scale(), before, $"{w}, crisp {crisp}: {next}% is bigger");
+                        Assert.AreEqual(next, WidgetLayoutMath.SizePercent(Scale(), full), 1f, $"{w}, crisp {crisp}: the number is the size");
+                    }
+                    float biggest = Scale();
+                    Assert.Less(WidgetLayoutMath.StepSize(biggest, full, fit, -1, crisp, art), WidgetLayoutMath.SizePercent(biggest, full), "one press down is smaller at once");
+                    Assert.LessOrEqual(needHeight * biggest, h + 0.5f, "windows fit");
+                    Assert.LessOrEqual(needWidth * biggest, w + 0.5f, "windows fit");
+                }
+            }
+        }
+
+        [Test]
+        public void OldFiles_KeepTheSizeTheyHadOnScreen()
+        {
+            int Load(int percent, bool crisp)
+            {
+                WidgetSettings s = new WidgetSettings { version = 3, uiSizePercent = percent, crispPixels = crisp };
+                s.Sanitize();
+                Assert.IsFalse(s.crispPixels);
+                s.Sanitize();
+                return s.uiSizePercent;
+            }
+            Assert.AreEqual(100, Load(100, true), "2 pixels then and now");
+            Assert.AreEqual(150, Load(110, true), "was rounded up to 3 pixels");
+            Assert.AreEqual(190, Load(150, false), "3.75 pixels");
+        }
+
+        [Test]
+        public void SceneZoom_StepsFromTheDefaultToTheNextOne()
+        {
+            Assert.AreEqual(175, WidgetSettings.StepSceneZoom(0, 150, 1));
+            Assert.AreEqual(125, WidgetSettings.StepSceneZoom(0, 150, -1));
+            Assert.AreEqual(100, WidgetSettings.StepSceneZoom(100, 150, -1));
         }
 
         [Test]

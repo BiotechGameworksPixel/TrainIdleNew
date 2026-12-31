@@ -33,7 +33,7 @@ namespace TrainIdle.Tests
         [Test]
         public void Choice_IsRemembered_AndOldFilesShowTheWholeWidget()
         {
-            File.WriteAllText(path, "{\"version\":3,\"uiSizePercent\":125}");
+            File.WriteAllText(path, "{\"version\":4,\"uiSizePercent\":125}");
             WidgetSettingsStore.UsePath(path);
             Assert.IsFalse(WidgetSettingsStore.Current.cornerMode);
             Assert.AreEqual("C", WidgetSettingsStore.Current.hotkeyCorner.key, "old files get the new hotkey");

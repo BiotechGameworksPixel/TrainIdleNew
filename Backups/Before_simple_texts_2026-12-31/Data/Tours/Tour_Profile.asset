@@ -1,0 +1,119 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950a2945f35fd4c4b9ba16d8e2d52e20, type: 3}
+  m_Name: Tour_Profile
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
+  steps:
+  - title: You
+    text: Your title and your Manager level.
+    target: Body/LeftColumn/Header
+    tab: Lines
+    elsewhere: 
+    textElsewhere: 
+  - title: Money
+    text: What you have now, what all your trains earn per minute with the cost of
+      Auto-Repair taken off, everything you earned so far, and how many train lines
+      you have and can have.
+    target: Body/LeftColumn/Info
+    tab: Lines
+    elsewhere: 
+    textElsewhere: 
+  - title: Your lines
+    text: What the line earns per minute, and what it needs or what the train is
+      doing.
+    target: '@shown | @needs | @line'
+    tab: Lines
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: Open
+    text: Shows this line in the Fleet manager, with every part of its train.
+    target: '@shown/ButtonA | @needs/ButtonA | @line/ButtonA'
+    tab: Lines
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: Needs
+    text: Something about this line could be better. The text says what, and this
+      button helps with it.
+    target: '@needs/ButtonB'
+    tab: Lines
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: When a line has a problem, it says Needs and gets a button that
+      helps, for example with its route or its hold.
+  - title: Show
+    text: Puts that train on the strip. The console and the other windows then work
+      with it too.
+    target: '@line/ButtonB'
+    tab: Lines
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: Other lines without a problem have a Show button. It puts that
+      train on the strip.
+  - title: New line
+    text: Goes to the locomotives in the Shop. Every new one starts a line of its
+      own, as long as you may have more.
+    target: Body/LeftColumn/Footer
+    tab: Lines
+    elsewhere: 
+    textElsewhere: 
+  - title: Your Manager
+    text: Your title and level, your train lines and your research slots.
+    target: Body/ManagerColumn/Header + Body/ManagerColumn/Info
+    tab: Manager
+    elsewhere: 
+    textElsewhere: 
+  - title: XP
+    text: Trips, deliveries, contracts, research, new trains and growing towns all
+      give XP.
+    target: Body/ManagerColumn/Bar
+    tab: Manager
+    elsewhere: 
+    textElsewhere: 
+  - title: Next levels
+    text: What the next level brings, and the XP it takes.
+    target: '@level'
+    tab: Manager
+    elsewhere: Body/ManagerColumn/List
+    textElsewhere: 
+  - title: Where XP came from
+    text: All your XP so far, by what gave it.
+    target: '@xp'
+    tab: Manager
+    elsewhere: Body/ManagerColumn/List
+    textElsewhere: Once you have some XP, the last line here says where it came from.
+  - title: Welfare and Rail
+    text: Welfare is how well the region is doing. Rail rises with it. Both open
+      the way for newer locomotives, and some tracks need Rail too.
+    target: Body/RightColumn/Header
+    tab: Region
+    elsewhere: 
+    textElsewhere: 
+  - title: Freight
+    text: Everything your trains deliver in the region counts here. When the bar
+      is full, Welfare goes up a level.
+    target: Body/RightColumn/Bar
+    tab: Region
+    elsewhere: 
+    textElsewhere: 
+  - title: Next unlock
+    text: Stations that open for free when Welfare is high enough. On the Map you
+      can also pay to open the ones next to yours.
+    target: Body/RightColumn/Info
+    tab: Region
+    elsewhere: 
+    textElsewhere: 
+  - title: New stations
+    text: Deliveries to a station you opened lately pay extra. The bonus gets smaller
+      until the time is up.
+    target: '@newline'
+    tab: Region
+    elsewhere: Body/RightColumn/List
+    textElsewhere: Deliveries to a newly opened station pay extra for a while. The
+      bonus and its time will show up here.

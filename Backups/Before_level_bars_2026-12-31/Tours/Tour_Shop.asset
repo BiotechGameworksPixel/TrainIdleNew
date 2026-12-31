@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950a2945f35fd4c4b9ba16d8e2d52e20, type: 3}
+  m_Name: Tour_Shop
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
+  steps:
+  - title: A locomotive
+    text: It pulls wagons up to its own tier. Hold the mouse on it to read what it
+      is good at.
+    target: '@card | @swap | @research'
+    tab: Locomotives
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: Price
+    text: Buys it and starts a new line. The materials come from your storage.
+    target: '@card/BuyButton | @swap/BuyButton'
+    tab: Locomotives
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: The yellow button buys a locomotive and starts a new line.
+  - title: Swap
+    text: Puts it in front of the train on the strip instead of the old one.
+    target: '@swap/OtherButton'
+    tab: Locomotives
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: Swap puts another locomotive in front of the train on the strip.
+  - title: Research
+    text: You have to research this one first.
+    target: '@research/BuyButton'
+    tab: Locomotives
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: A blue button means that you have to research it first.
+  - title: Wagons
+    text: They go to this train, if it has a free slot.
+    target: Body/LeftColumn/Header
+    tab: Passenger
+    elsewhere: 
+    textElsewhere: 
+  - title: What it brings
+    text: How much more this train would earn, and the materials it costs.
+    target: '@wagon/Content/Note | @research/Content/Note'
+    tab: Passenger
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: Comfort or crowds
+    text: Some towns pay for comfort, others for many seats. The Map shows which.
+    target: '@wagon/Content/Stats | @research/Content/Stats'
+    tab: Passenger
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: Careful or bulk
+    text: 'The same for freight: some towns want care, others big loads.'
+    target: '@wagon/Content/Stats | @research/Content/Stats'
+    tab: Cargo
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 
+  - title: Special wagons
+    text: They fit in any free slot and help in their own way.
+    target: '@wagon | @research'
+    tab: Special
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: 

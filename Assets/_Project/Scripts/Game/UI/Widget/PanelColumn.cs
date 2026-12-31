@@ -47,6 +47,7 @@ namespace TrainIdle.Game.UI
         /// <summary>Tells the layout how high the list would like to be: its rows, or the hint when there are none.</summary>
         public void AskForRoom()
         {
+            KeepInfoWhole();
             if (listRoot == null || rowsContent == null || !listRoot.activeInHierarchy) return;
             if (listRoom == null)
             {
@@ -65,22 +66,37 @@ namespace TrainIdle.Game.UI
             if (!Mathf.Approximately(listRoom.minHeight, least)) listRoom.minHeight = least;
         }
 
+        private LayoutElement infoRoom;
+
+        /// <summary>When the window is at its highest the list gives way (it scrolls), never the text above it.</summary>
+        private void KeepInfoWhole()
+        {
+            if (info == null || !info.gameObject.activeInHierarchy) return;
+            if (infoRoom == null && !info.TryGetComponent(out infoRoom)) infoRoom = info.gameObject.AddComponent<LayoutElement>();
+            float need = info.HeightFor(info.rectTransform.rect.width);
+            if (!Mathf.Approximately(infoRoom.minHeight, need)) infoRoom.minHeight = need;
+        }
+
         /// <summary>Gives the rows their heights now instead of at the end of the frame.</summary>
         public void LayOutRows()
         {
             if (rowsContent != null && rowsContent.gameObject.activeInHierarchy) LayoutRebuilder.ForceRebuildLayoutImmediate(rowsContent);
         }
 
+        /// <summary>Empty hides it.</summary>
         public void SetHeader(string text)
         {
-            if (header != null) header.text = text ?? "";
+            if (header == null) return;
+            header.text = text ?? "";
+            bool show = !string.IsNullOrEmpty(text);
+            if (header.gameObject.activeSelf != show) header.gameObject.SetActive(show);
         }
 
         /// <summary>Info text under the header; empty hides it.</summary>
         public void SetInfo(string text)
         {
             if (info == null) return;
-            info.text = text ?? "";
+            info.SetStats(text);
             bool show = !string.IsNullOrEmpty(text);
             if (info.gameObject.activeSelf != show) info.gameObject.SetActive(show);
         }

@@ -19,43 +19,48 @@ namespace TrainIdle.Game.UI
             return $"{total}s";
         }
 
-        /// <summary>First word of a station name ("Oakridge Depot" -> "Oakridge").</summary>
-        /// <summary>Cargo Care in words: "care x0.6 (rough)", "care x2.0 (gentle)".</summary>
-        public static string Care(float care) =>
-            $"care x{care:0.0#}{(care < 0.85f ? " (rough)" : care > 1.4f ? " (gentle)" : "")}";
-
-        /// <summary>"Commuter town · wants lots of seats, any cargo" for the station's current town level.</summary>
-        public static string Town(GameContext ctx, StationDef st)
+        /// <summary>What a wagon's comfort or care means, in the words of the town card's sliders. "" for an ordinary one.</summary>
+        public static string Quality(WagonDef w)
         {
-            if (st == null) return "";
-            int level = ctx != null && ctx.Development != null ? ctx.Development.GetStationLevel(st) : 0;
-            return $"{st.TownTraitNames} · wants {st.Wants(level)}";
+            if (w == null || w.Category == WagonCategory.Special) return "";
+            bool cargo = w.Category == WagonCategory.Cargo;
+            float q = cargo ? w.Care : w.Comfort;
+            return q > 1.25f ? (cargo ? "Careful" : "Comfort") : q < 0.85f ? (cargo ? "Bulk" : "Crowds") : "";
         }
 
-        /// <summary>"Asks for: Night trains +20% · from Lv.3 Fragile goods +19%" ("" without standing orders).</summary>
+        /// <summary>"14 seats", "16 cargo", "" for a wagon that carries nothing.</summary>
+        public static string Room(WagonDef w, float room) =>
+            w == null || room <= 0f ? "" : $"{room:0} {(w.Category == WagonCategory.Cargo ? "cargo" : "seats")}";
+
+        /// <summary>The parts that aren't empty, one per line.</summary>
+        public static string Lines(params string[] parts)
+        {
+            StringBuilder sb = new StringBuilder();
+            foreach (string p in parts)
+            {
+                if (string.IsNullOrEmpty(p)) continue;
+                if (sb.Length > 0) sb.Append('\n');
+                sb.Append(p);
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>"Asks for: Night trains +20%": the standing orders that are open now ("" without any).</summary>
         public static string Orders(FleetManager fleet, StationDef st)
         {
             List<TownOrder> orders = fleet != null ? fleet.GetTownOrders(st) : null;
             if (orders == null || orders.Count == 0) return "";
             List<string> parts = new List<string>();
             foreach (TownOrder o in orders)
-                parts.Add($"{(o.Open ? "" : $"from Lv.{o.FromLevel} ")}{o.Info.displayName} +{o.Bonus * 100f:0}%");
-            return "Asks for: " + string.Join(" · ", parts);
+                if (o.Open) parts.Add($"{o.Info.displayName} +{o.Bonus * 100f:0}%{(o.Info.longTripFactor > 1.01f ? $", long trips +{o.Bonus * o.Info.longTripFactor * 100f:0}%" : "")}");
+            return parts.Count > 0 ? "Asks for: " + string.Join(", ", parts) : "";
         }
 
-        /// <summary>"fits this train +24%" / "-30%" / "" (about the same).</summary>
-        public static string Fit(float fit)
-        {
-            float d = fit - 1f;
-            if (Mathf.Abs(d) < 0.05f) return "fits this train";
-            return d > 0f ? $"this train earns +{d * 100f:0}% here" : $"this train earns {d * 100f:0}% here";
-        }
-
-        /// <summary>"+24% for this train" / "-30% for this train" / "fits this train".</summary>
+        /// <summary>"+24% for this train" / "-30% for this train" / "Fits this train".</summary>
         public static string FitShort(float fit)
         {
             float d = fit - 1f;
-            return Mathf.Abs(d) < 0.05f ? "fits this train" : $"{(d > 0f ? "+" : "")}{d * 100f:0}% for this train";
+            return Mathf.Abs(d) < 0.05f ? "Fits this train" : $"{(d > 0f ? "+" : "")}{d * 100f:0}% for this train";
         }
 
         /// <summary>"Busy: passengers -20%, freight -33%", or "" when the town pays in full.</summary>
@@ -71,6 +76,7 @@ namespace TrainIdle.Game.UI
             return "Busy: " + (people == null ? freight : freight == null ? people : $"{people}, {freight}");
         }
 
+        /// <summary>First word of a station name ("Oakridge Depot" -> "Oakridge").</summary>
         public static string Short(string name) => string.IsNullOrEmpty(name) ? "" : name.Split(' ')[0];
 
         /// <summary>"Welfare 2" -> "W2", "Contract" -> "Quest" for narrow labels.</summary>
@@ -137,11 +143,11 @@ namespace TrainIdle.Game.UI
         {
             float speed = fleet.LeverSpeed(train.speedLever);
             GameBalance b = fleet.Balance;
-            if (Mathf.Abs(speed - 1f) < 0.005f) return $"{train.name} drives at normal speed.";
-            string text = $"{train.name} drives at {speed * 100f:0}%: wears x{fleet.GetSpeedWear(speed):0.0#}";
+            if (Mathf.Abs(speed - 1f) < 0.005f) return $"{train.name}: normal speed.";
+            string text = $"{train.name}: {speed * 100f:0}% speed";
             double left = fleet.SecondsToBreakdown(speed, train.engineHeat);
-            if (!double.IsInfinity(left)) return $"{text} and breaks down after {Duration(left)} of driving.";
-            if (b != null && speed < b.slowBelowSpeed) return $"{text}, but passengers get bored after {Duration(b.slowPatienceMinutes * 60d)}.";
+            if (!double.IsInfinity(left)) return $"{text}, breaks down after {Duration(left)}.";
+            if (b != null && speed < b.slowBelowSpeed) return $"{text}, passengers get bored after {Duration(b.slowPatienceMinutes * 60d)}.";
             return text + ".";
         }
 
@@ -150,58 +156,23 @@ namespace TrainIdle.Game.UI
             if (train.brake <= 0f) return $"{train.name}: brake off.";
             float speed = fleet.WantedDrive(train);
             GameBalance b = fleet.Balance;
-            string text = $"{train.name} brakes to {speed * 100f:0}% speed";
-            return b != null && speed < b.slowBelowSpeed ? $"{text}. Nobody minds for {Duration(b.slowPatienceMinutes * 60d)}." : text + ".";
-        }
-
-        /// <summary>"Lever 130% · engine 45% hot · fares -20% · freight -5%"; empty when all is normal.</summary>
-        public static string Driving(FleetManager fleet, TrainState train)
-        {
-            StringBuilder sb = new StringBuilder();
-            void Add(string part) { if (sb.Length > 0) sb.Append(" · "); sb.Append(part); }
-            float lever = fleet.LeverSpeed(train.speedLever);
-            if (Mathf.Abs(lever - 1f) >= 0.005f) Add($"Lever {lever * 100f:0}%");
-            if (train.brake > 0f) Add("brake on");
-            if (train.engineHeat >= 0.01d) Add($"engine {train.engineHeat * 100d:0}% hot");
-            (double fares, double freight) = fleet.GetSlowShares(train);
-            if (fares < 0.995d) Add($"bored passengers -{(1d - fares) * 100d:0}%");
-            if (freight < 0.995d) Add($"{(freight < 0.89d ? "spoiled" : "late")} freight -{(1d - freight) * 100d:0}%");
-            return sb.ToString();
+            string text = $"{train.name}: {speed * 100f:0}% speed";
+            return b != null && speed < b.slowBelowSpeed ? $"{text}, passengers get bored after {Duration(b.slowPatienceMinutes * 60d)}." : text + ".";
         }
 
         /// <summary>After a route change: "Train 1 starts its new line." or that it has to get to the first stop before that.</summary>
         public static string NewLine(GameContext ctx, TrainState train) => train.toStart
-            ? $"{train.name} drives to {ctx.Network.Name(train.nextRoute.stops[0])} first, the new line starts there in {Duration(ctx.Fleet.GetSecondsToStart(train))}."
+            ? $"{train.name} drives to {ctx.Network.Name(train.nextRoute.stops[0])} and starts there in {Duration(ctx.Fleet.GetSecondsToStart(train))}."
             : $"{train.name} starts its new line.";
 
-        /// <summary>"Round 41m 20s · rests 12% · 4 stations +35% · busy towns -18%".</summary>
-        public static string Line(LineEstimate line)
-        {
-            if (!line.IsValid) return "";
-            StringBuilder sb = new StringBuilder($"Round {Duration(line.RoundSeconds)}");
-            if (line.RestShare >= 0.005d) sb.Append($" · rests {line.RestShare * 100d:0}%");
-            sb.Append($" · {line.Stations} stations");
-            if (line.StationBonus >= 0.005d) sb.Append($" +{line.StationBonus * 100d:0}%");
-            if (line.BusyLoss >= 0.005d) sb.Append($" · busy towns -{line.BusyLoss * 100d:0}%");
-            return sb.ToString();
-        }
+        public const string NoChange = "same money";
 
-        /// <summary>"rests 18 min": a new locomotive that comes in as worn as it can get.</summary>
-        public static string LongestRest(GameContext ctx, LocomotiveDef loco)
-        {
-            TrainStats stats = TrainStats.Calculate(loco, 0, System.Array.Empty<WagonDef>(), System.Array.Empty<WagonState>(), ctx.Balance,
-                ctx.Tech != null ? ctx.Tech.GetModifiers : (System.Func<GameDefinition, IReadOnlyList<StatModifier>>)null);
-            double seconds = ctx.Fleet.GetRestSeconds(stats, stats.ConditionFloor, false);
-            string quick = stats.StopTime < 0.995f ? $" · stops {(1f - stats.StopTime) * 100f:0}% shorter" : "";
-            return (seconds < 600d ? $"rests {Duration(seconds)}" : $"rests {seconds / 60d:0} min") + quick;
-        }
-
-        /// <summary>"+$120/min" / "-$35/min" / "about the same".</summary>
+        /// <summary>"+$120/min" / "-$35/min" / "same money".</summary>
         public static string Change(BigNumber now, BigNumber then)
         {
             BigNumber more = then - now;
             BigNumber size = more.IsNegative ? BigNumber.Zero - more : more;
-            if (size.ToDouble() < 0.5d || size < now * new BigNumber(0.002d)) return "about the same money";
+            if (size.ToDouble() < 0.5d || size < now * new BigNumber(0.002d)) return NoChange;
             return $"{(more.IsNegative ? "-" : "+")}${size}/min";
         }
 
@@ -217,51 +188,18 @@ namespace TrainIdle.Game.UI
             return sb.ToString();
         }
 
-        /// <summary>"2 Scrap Steel (have 35), 1 Brass Gears (have 4)".</summary>
-        public static string Materials(GameContext ctx, IReadOnlyList<ResourceAmount> list)
-        {
-            if (list == null) return "";
-            StringBuilder sb = new StringBuilder();
-            foreach (ResourceAmount m in list)
-            {
-                if (m.resource == null || m.amount <= 0) continue;
-                if (sb.Length > 0) sb.Append(", ");
-                long have = ctx?.Inventory != null ? ctx.Inventory.GetAmount(m.resource) : 0L;
-                sb.Append($"{m.amount} {m.resource.DisplayName} (have {Count(have)})");
-            }
-            return sb.ToString();
-        }
-
         /// <summary>"24,546"; from a million on like money ("1.2M").</summary>
         public static string Count(double amount) =>
             amount < 1e6 ? amount.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture) : new BigNumber(amount).ToString();
 
-        /// <summary>A wagon's special effects plus its train-wide stat changes, e.g. "Its seats earn +50% on legs of 7000+ · -5% Speed".</summary>
+        /// <summary>A wagon's special effects plus its train-wide stat changes, e.g. "+50% fares on long trips · -5% Speed".</summary>
         public static string WagonEffects(WagonDef def, int level)
         {
             if (def == null) return "";
             string fx = def.DescribeEffects(level);
             string mods = def.Modifiers != null && def.Modifiers.Count > 0 ? TechTreeManager.DescribeEffects(def.Modifiers) : "";
             if (string.IsNullOrEmpty(fx)) return mods;
-            return string.IsNullOrEmpty(mods) ? fx : $"{fx} · {mods}";
-        }
-
-        /// <summary>Short summary of what a train's special wagons add ("" when none).</summary>
-        public static string TrainEffects(TrainStats s)
-        {
-            List<string> parts = new List<string>();
-            if (s.FareBonus > 0f) parts.Add($"fares +{s.FareBonus * 100f:0}%");
-            if (s.LongRideBonus > 0f) parts.Add($"long rides ({s.LongRideThreshold:0}+) +{s.LongRideBonus * 100f:0}%");
-            if (s.ScenicFareBonus > 0f) parts.Add($"scenic +{s.ScenicFareBonus * 100f:0}%");
-            if (s.FullTrainBonus > 0f) parts.Add($"full train +{s.FullTrainBonus * 100f:0}%");
-            if (s.LuxuryLineBonus > 0f) parts.Add($"luxurious line up to +{s.LuxuryLineBonus * 100f:0}%");
-            if (s.SingleGoodsCargo > 0f) parts.Add($"one kind of goods +{s.SingleGoodsCargo:0} cargo");
-            if (s.OverloadCargo > 0f) parts.Add($"overload +{s.OverloadCargo:0} cargo");
-            if (s.TownValueBonus > 0f) parts.Add($"cargo +{s.TownValueBonus * 100f:0.#}%/town Lv");
-            if (s.DevelopmentBonus > 0f) parts.Add($"town growth +{s.DevelopmentBonus * 100f:0}%");
-            if (s.ManagerXpBonus > 0f) parts.Add($"XP +{s.ManagerXpBonus * 100f:0}%");
-            if (s.HasConverters) parts.Add("crafts on the move");
-            return string.Join(" · ", parts);
+            return string.IsNullOrEmpty(mods) ? fx : $"{fx}, {mods}";
         }
 
         /// <summary>True in the Editor and Development builds; debug tools are hidden otherwise.</summary>

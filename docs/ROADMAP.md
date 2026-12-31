@@ -252,7 +252,7 @@ From the full review of 2026-12-25, in four phases:
 ---
 
 ## Player Builds ⬅ IN PROGRESS (2026-12-29)
-Four paths (Freight Baron, City Lines, Grand Tour, Valley Builder), five build points, towns with standing orders: see `docs/BUILDS.md`. In the game and compiled. Playtest results: `docs/playtests/2026-12-29-builds/`, one run per case. Hours with the game open, all seven builds:
+Four paths (Freight Baron, City Lines, Grand Tour, Special Carrier, until 2026-12-31 Valley Builder), five build points, towns with standing orders: see `docs/BUILDS.md`. In the game and compiled. Playtest results: `docs/playtests/2026-12-29-builds/`, one run per case. Hours with the game open, all seven builds:
 
 | Player | Tier 0 | Tier 1 | Tier 2 | Tier 3 | Tier 4 |
 |---|---|---|---|---|---|
@@ -269,7 +269,8 @@ Left to do:
 - Look at the new parts on screen, on a spare save slot: Builds tab, rank details, reset, "Show path" button, Builds help topic, town cards with standing orders, map tooltips, new wagon cards in Research and Shop.
 - Every run still waits for Electrification overnight, and most lines in Tier 3 still use the Diesel Workhorse, whatever the build.
 - Tier 0 takes 0.9 h against a target of 10 minutes (Tier 0 as a short tutorial is still open).
-- **Later (Sarp, 2026-12-30):** put the new Tiers 0 to 2 into the game: short tutorial track, builds from Tier 2, sectors opened one by one, dearer research. Values are ready in `docs/BUILDS.md`, "Calculated values"; Tiers 3 and 4 keep their numbers. All changes are prepared in `docs/plans/tiers_0_to_2/`. Wait for Sarp to start it.
+- ✅ **Tiers 0 to 2 and a rhythm for every build (in the game since 2026-12-31):** short tutorial track, first build point in Tier 1, sectors opened one by one, one research slot at first, know-how, materials for research, late parts for every build, Special Carrier instead of Valley Builder. See `docs/BUILDS.md`. State before: `Backups/Before_Tiers0to2_2026-12-31_1710`.
+- Demo (Sarp, 2026-12-31): about 3 hours, ending at the peak of a build. Timings: `docs/plans/tiers_0_to_2/demo.py`, only for a demo copy.
 
 ## Random Decisions ✅ (2026-12-30, 493 tests pass)
 36 events in a pop-up with two answers, see `docs/GDD.md` section 7. Add more in `OccurrenceEvents.Table.cs`.
@@ -284,6 +285,15 @@ Sun and moon stay put while zooming; clouds, balloons and birds shift when looki
 Left to do:
 - Try the click-through of the high sky in a Windows build (it only matters there).
 
+## Town hills that fill up towards a town ✅ (2026-12-31)
+The houses on the TownHills get more towards a station and are only there now and then in the open; the hills themselves stay.
+
+## Town streets with uneven spacing ✅ (2026-12-31)
+Town houses stand in blocks of 1-5 (back row 1-6) with yards and open lots between them. The back row no longer repeats the front row's houses. Towards the edge the houses get fewer, with a wider gap after each one, at every size of the town.
+
+## Rows in the Parallax Simulator ✅ (2026-12-31)
+New mode Row (start, middle, end) for electric poles and fences: groups of 4-8 out in the country, one unbroken line through towns. Used by "Electric poles" in MellowForest.
+
 ## Research zoom ✅ (2026-12-30)
 - Boxes in the tech tree are a third smaller in area (104 × 36 instead of 126 × 46 art pixels) with the same text size: names take up to two lines, the lock sits on the picture.
 - Zoom on every page of the Research window: mouse wheel towards the pointer, + and − buttons, drag to move. Letters stay sharp at every step; far out the boxes show pictures only, with the name and price in a tooltip. New step "Zoom" in the window's tour.
@@ -291,8 +301,13 @@ Left to do:
 ## Window sizes ✅ (2026-12-30, 518 tests pass)
 - Every window has its own width, and its height follows what is inside; empty space cut. Profile and Contracts show everything in one column, the Shop has three cards per row that are only as high as their text, Settings shows all pages without scrolling.
 
-Left to do:
-- Train and Train lines keep their old size until they are redesigned as one window.
+## Fleet manager ✅ (2026-12-31)
+- One window for the line on the strip instead of Train and Train lines: the line with its bonuses on the left, a box for the locomotive and each wagon with level, upgrades and bonuses on the right.
+- The Profile has all lines with what they need, the Manager level and the region, in three tabs.
+
+## Window boards and Settings tabs ✅ (2026-12-31)
+- Eight windows have their own board instead of one shared picture; Welcome back keeps the plain one.
+- The tabs in the Settings have Sarp's border; the open one is only lighter inside. All 11 show without scrolling.
 
 ## Phase 8 – UI, Audio & Polish (3–4 wks)
 - Final art pass: trains, wagons, stations, parallax layers.
@@ -309,6 +324,7 @@ The widget is the game's hook, so verify it early instead of at the end.
 
 **Desktop widget** ✅ code complete (2026-12-04; player scripts compile, 142/142 EditMode tests; needs a real Windows build test)
 - Done: widget / window modes, monitor choice + work-area tracking, DPI-aware scale with UI size and crisp snapping, width / alignment / lift, opacity + fade when idle, always on top, hide / show, lock (click-through), window buttons, tray icon + menu, taskbar button toggle, Start with Windows (+ start hidden), global hotkeys, idle frame rate, mute while hidden, Windows notifications while hidden, taskbar flash on attention, number format, autosave interval, backups, settings reset. Fullscreen apps: no auto-hide (player choice: always-on-top toggle + hide button).
+- Invisible start (2026-12-30): no Unity logo, window hidden until placed and drawn. Measured in a Windows build: hidden while loading, and shown after 20 s when loading was made to hang. Still to confirm by eye: how the game appears.
 - To test on Windows builds: transparency on several GPUs, taskbar on left/right/top (auto-hide at the bottom edge works, tried by Sarp on 2026-12-30), mixed-DPI monitors, tray after Explorer restart, Start with Windows from a Steam install path.
 - Later: per-channel audio once audio exists, rebindable hotkeys, macOS.
 
@@ -371,7 +387,7 @@ Estimates assume a solo or very small team. Add about 30% buffer.
 Fixed in P3.5 (from the 2026-11-05 playtest): set wall in ~2 min, hands-off train stopping forever, materials with no use, offline salvage without travel, debug buttons in release builds.
 
 Still open:
-- UI text (pixel fonts) went one sharp step up on 2026-12-30: normal text is 0.8 and titles 1.067 of an art pixel per font pixel (`UiTheme.textPixel` / `titlePixel`, rounded to whole screen pixels by `PixelText`). At UI sizes that give 2 or 3 screen pixels per art pixel, normal text stays the size it was.
+- UI text (pixel fonts) went one sharp step up on 2026-12-30: normal text is 0.8 and titles 1.067 of an art pixel per font pixel (`UiTheme.textPixel` / `titlePixel`, kept in proportion to the UI by `PixelText`: whole screen pixels when they are within 7%, softened edges in between). Since 2026-12-31 a UI size step no longer jumps: before, 110% was drawn 50% bigger than 100% and its text twice as big.
 - 73 UI elements share one `Spr_UI_WhitePixel` sprite (bars, fills, map lines, sky stars), so they can't be reskinned separately yet. The UI overhaul gives each its own sprite slot.
 - After the Tier 0 wall, the Tier 0 tech tree and a second Tier 0 line (Endurance Switcher) are now money sinks; Tier 1 prices still need a balance pass.
 - Tier 0 takes ~24 min without the tutorial; the short tutorial track (P8) should bring it down to a couple of minutes.

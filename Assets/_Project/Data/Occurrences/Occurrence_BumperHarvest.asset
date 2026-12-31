@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: bumper_harvest
   displayName: A bumper harvest
-  description: The farmers thank you for a record harvest. They can pay you a share,
-    or feed every town along your lines.
+  description: The farmers thank you for a record harvest.
   icon: {fileID: -775622054, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 2
   weight: 1
@@ -23,14 +22,14 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Take your share
+  - label: Take a share
     result: Paid in coins, plus one very large pumpkin.
     minutes: 0
     effects: []
     moneyMinutes: 4
     materialMinutes: 0
     condition: 0
-  - label: Feed the towns
+  - label: Feed towns
     result: Full bellies, busy hands, growing towns.
     minutes: 60
     effects:

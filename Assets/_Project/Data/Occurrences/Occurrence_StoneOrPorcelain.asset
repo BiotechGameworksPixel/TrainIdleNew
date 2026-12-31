@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: stone_or_porcelain
   displayName: Stone or porcelain
-  description: A quarry needs rough, heavy hauling. A porcelain maker needs a gentle,
-    slow ride. Both pay well, but not together.
+  description: A quarry needs heavy hauling. A porcelain maker needs a gentle ride.
   icon: {fileID: -775622054, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 0
   weight: 1
@@ -40,7 +39,7 @@ MonoBehaviour:
     moneyMinutes: 0
     materialMinutes: 0
     condition: 0
-  - label: Carry the porcelain
+  - label: Haul porcelain
     result: Not one cup broken. Not one record either.
     minutes: 30
     effects:

@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace TrainIdle.Game.UI
 {
     /// <summary>
-    /// The card that pops up next to a station on the big map: name and level, what kind of town it is, the two
+    /// The card that pops up next to a station on the big map: name, what kind of town it is, the two
     /// sliders (Comfort ↔ Crowds, Careful ↔ Bulk) and how well the selected train fits. A normal object in
     /// PF_Panel_Map (off by default): turn it on in the prefab to edit it.
     /// </summary>
@@ -31,22 +31,21 @@ namespace TrainIdle.Game.UI
         {
             int level = ctx.Development.GetStationLevel(st);
             TrainState train = ctx.Fleet.Trains.Count > 0 ? ctx.Fleet.GetSelectedTrain() : null;
-            if (title != null) title.text = level > 0 ? $"{st.DisplayName}  Lv.{level}" : st.DisplayName;
-            if (traits != null) traits.text = $"{(st.Sector != null ? st.Sector.DisplayName + " · " : "")}{st.TownTraitNames}"; // what it wants: the two sliders
-            if (icon != null && st.Icon != null) icon.sprite = st.Icon;
+            if (title != null) title.text = st.DisplayName; // the pin says the level
+                        if (icon != null && st.Icon != null) icon.sprite = st.Icon;
             if (people != null) people.Set(st.PassengerLeanAt(level), st.PassengerDemand);
             if (cargo != null) cargo.Set(st.CargoLean, st.CargoDemand);
             string locked = ctx.Access != null ? ctx.Access.GetStationLockReason(st) : null;
             if (locked != null && ctx.Access.CanBeBought(st))
             {
                 BigNumber price = new BigNumber(st.OpenPrice);
-                locked = ctx.Wallet.CanAfford(price) ? $"Click to open this station for ${price}" : $"Opens for ${price}: you have ${ctx.Wallet.Money}";
+                locked = ctx.Wallet.CanAfford(price) ? $"Click to open for {Stat.Cost($"${price}")}" : $"Opens for {Stat.Cost($"${price}")}";
             }
             string orders = UiFormat.Orders(ctx.Fleet, st);
-            if (traits != null && orders.Length > 0) traits.text += "\n" + orders;
+            if (traits != null) traits.SetStats(UiFormat.Lines(st.TownTraitNames, Stat.Amounts(orders))); // what it wants: the two sliders
             string busy = UiFormat.Busy(ctx.Fleet, ctx.Fleet.GetTownTraffic(st.Id));
             if (busy.Length > 0) busy = "\n" + busy;
-            if (fit != null) fit.text = locked ?? (train != null ? $"{UiFormat.Fit(ctx.Fleet.GetTownFit(train, st))} · click to add{busy}" : "click to add");
+            if (fit != null) fit.SetStats(locked ?? (train != null ? Stat.Amounts($"{UiFormat.FitShort(ctx.Fleet.GetTownFit(train, st))}{busy}") : ""));
             if (!gameObject.activeSelf) gameObject.SetActive(true);
         }
 

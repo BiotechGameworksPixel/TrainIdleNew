@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: rival_bus
   displayName: The rival bus
-  description: A bus company is after your passengers. Win them over with soft seats
-    and lower fares, or look after freight instead?
+  description: A bus company is after your passengers.
   icon: {fileID: -1378122274, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 0
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Soft seats, lower fares
+  - label: Win them back
     result: The bus has wooden benches. You win.
     minutes: 30
     effects:
@@ -40,7 +39,7 @@ MonoBehaviour:
     moneyMinutes: 0
     materialMinutes: 0
     condition: 0
-  - label: Let the bus have some
+  - label: More freight
     result: A few seats fewer, and happy freight customers.
     minutes: 30
     effects:

@@ -14,8 +14,12 @@ namespace TrainIdle.EditorTools
     {
         public const string OccurrencePanelName = "Occurrence";
         public const string OccurrenceBarPrefabPath = WidgetPrefabDir + "/PF_OccurrenceBar.prefab";
+        /// <summary>What helps and what hurts in a tooltip: light, for its dark plate.</summary>
+        private static readonly Color TipGood = new Color32(0xC8, 0xF0, 0x7A, 0xFF), TipBad = new Color32(0xFF, 0xB8, 0xA8, 0xFF);
         private static readonly Vector2 OccurrencePanelSize = new Vector2(188f, 76f);
-        private const float AnswerGap = 4f, AnswerWidth = 82f, OccurrencePad = 10f;
+        private const float AnswerGap = 6f, AnswerWidth = 72f, OccurrencePad = 10f;
+        /// <summary>Font pixels of the event's name, in art pixels: a good deal bigger than normal text.</summary>
+        private const float OccurrenceTitle = 1.334f;
 
         /// <summary>
         /// Puts the window and the bar into the project as it is: prefabs that are there stay as they are, and in the scene only
@@ -42,6 +46,13 @@ namespace TrainIdle.EditorTools
             window.Rect.sizeDelta = made.sizeDelta;
             window.Rect.anchoredPosition = made.anchoredPosition;
             EditorSceneManager.MarkSceneDirty(canvas.gameObject.scene);
+        }
+
+        /// <summary>Makes the prefab of the Decide! button and the chips anew (overwrites hand edits).</summary>
+        public static void RebuildOccurrenceBar()
+        {
+            theme = EnsureTheme();
+            BuildOccurrenceBarPrefab();
         }
 
         private static bool InstallOccurrences(Canvas canvas)
@@ -72,8 +83,8 @@ namespace TrainIdle.EditorTools
         }
 
         /// <summary>
-        /// The small window: Sarp's frame, the name of the event, and two buttons with what they do below. The story is the
-        /// tooltip of the name. Its height follows the longest answer.
+        /// The small window: Sarp's frame, the name of the event in big letters with a white edge, a short description, and
+        /// two small buttons. What an answer does is the tooltip of its button. The height follows the description.
         /// </summary>
         private static void BuildOccurrencePanelPrefab()
         {
@@ -85,33 +96,36 @@ namespace TrainIdle.EditorTools
             Image frame = go.AddComponent<Image>();
             Dress(frame, DecisionFrame(), true);
             frame.raycastTarget = true;
-            Column(go, 2f, new Vector4(OccurrencePad, OccurrencePad, OccurrencePad, OccurrencePad));
+            Column(go, 2f, new Vector4(OccurrencePad + 2f, OccurrencePad + 2f, OccurrencePad, OccurrencePad));
             go.AddComponent<UnityEngine.UI.ContentSizeFitter>().verticalFit = UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
 
+            float titleLine = theme.font.faceInfo.lineHeight * OccurrenceTitle;
             Vector2 topLeft = new Vector2(0f, 1f), topRight = new Vector2(1f, 1f);
             Image drag = MakeImage("DragArea", rt, null, false, raycast: true);
             drag.color = new Color(1f, 1f, 1f, 0f);
             drag.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().ignoreLayout = true;
-            Place(drag.rectTransform, topLeft, topRight, new Vector2(0.5f, 1f), Vector2.zero, P(0f, OccurrencePad + Line + 1f));
+            Place(drag.rectTransform, topLeft, topRight, new Vector2(0.5f, 1f), Vector2.zero, P(0f, OccurrencePad + titleLine));
             PanelDragHandle handle = drag.gameObject.AddComponent<PanelDragHandle>();
-            UiTooltipTarget story = drag.gameObject.AddComponent<UiTooltipTarget>();
 
-            Text title = MakeText("Title", rt, "Your decision", Normal, theme.textMain, TextAnchor.UpperLeft, face: Face.Head);
+            Text title = MakeText("Title", rt, "Your decision", OccurrenceTitle, theme.textMain, TextAnchor.UpperLeft, Ink.Contour, Face.Head);
             title.OneLine(cut: false);
-            title.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().preferredHeight = P(Line);
+            title.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().preferredHeight = P(titleLine);
+            Text story = MakeText("Story", rt, "What happened, in a sentence or two.", Normal, theme.textMain, TextAnchor.UpperLeft);
+            story.Wrapped();
 
-            Image closeImg = MakeImage("CloseButton", rt, theme.closeButton.normal, false, raycast: true);
+            Image closeImg = MakeImage("CloseButton", rt, theme.tourClose.normal, false, raycast: true);
             closeImg.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().ignoreLayout = true;
-            Place(closeImg.rectTransform, topRight, topRight, topRight, P(3f, 4f), P(20f, 21f));
+            Place(closeImg.rectTransform, topRight, topRight, topRight, P(2f, 2f), P(14f, 14f));
             Button close = closeImg.gameObject.AddComponent<Button>();
-            SwapSprites(close, closeImg, theme.closeButton);
+            SwapSprites(close, closeImg, theme.tourClose);
 
             RectTransform answers = MakeRect("Answers", rt);
             UnityEngine.UI.HorizontalLayoutGroup row = answers.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
             row.spacing = P(AnswerGap);
             row.childControlWidth = row.childControlHeight = true;
-            row.childForceExpandWidth = true;
-            row.childForceExpandHeight = false;
+            row.childForceExpandWidth = row.childForceExpandHeight = false;
+            row.childAlignment = TextAnchor.UpperCenter;
+            row.padding.top = (int)P(2f);
             OccurrenceChoiceCard[] cards = { MakeAnswer("Answer_0", answers), MakeAnswer("Answer_1", answers) };
 
             OccurrencePanel panel = go.AddComponent<OccurrencePanel>();
@@ -120,27 +134,33 @@ namespace TrainIdle.EditorTools
             SavePrefab<RectTransform>(go, PanelPrefabPath(OccurrencePanelName));
         }
 
-        /// <summary>One answer: its button, and what it does below.</summary>
+        /// <summary>One answer: its button, with a tooltip that says what it does and comes up quickly.</summary>
         private static OccurrenceChoiceCard MakeAnswer(string name, Transform parent)
         {
-            RectTransform rt = MakeRect(name, parent);
-            Column(rt.gameObject, 2f, Vector4.zero);
-            UnityEngine.UI.LayoutElement le = rt.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
-            le.minWidth = le.preferredWidth = P(AnswerWidth);
+            UiButton pick = MakeButton(name, parent, "An answer", big: false);
+            pick.Label.OneLine(cut: false);
+            SmallOrange(pick);
+            UnityEngine.UI.LayoutElement size = pick.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
+            size.minWidth = size.preferredWidth = P(AnswerWidth);
+            size.minHeight = size.preferredHeight = P(14f);
+            UiTooltipTarget tip = pick.gameObject.AddComponent<UiTooltipTarget>();
+            tip.Wait = 0.15f;
 
-            UiButton pick = MakeButton("ChooseButton", rt, "An answer", big: true);
-            UnityEngine.UI.LayoutElement high = pick.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
-            high.minHeight = high.preferredHeight = P(22f); // two lines of text
-
-            Text effects = MakeText("Effects", rt, "+10% Fares\n-10% Freight pay", Normal, theme.textMain, TextAnchor.UpperCenter);
-            effects.Wrapped();
-            effects.richText = true;
-            Text time = MakeText("Duration", rt, "for 30m", Normal, theme.textMuted, TextAnchor.UpperCenter);
-            time.OneLine(cut: false);
-
-            OccurrenceChoiceCard card = rt.gameObject.AddComponent<OccurrenceChoiceCard>();
-            card.Configure(effects, time, pick);
+            OccurrenceChoiceCard card = pick.gameObject.AddComponent<OccurrenceChoiceCard>();
+            card.Configure(pick, tip, TipGood, TipBad);
             return card;
+        }
+
+        /// <summary>A small button whose main look is orange instead of green.</summary>
+        private static void SmallOrange(UiButton b)
+        {
+            SerializedObject so = new SerializedObject(b);
+            so.FindProperty("main.normal").objectReferenceValue = theme.buttonMainSmall.normal;
+            so.FindProperty("main.hover").objectReferenceValue = theme.buttonMainSmall.hover;
+            so.FindProperty("main.pressed").objectReferenceValue = theme.buttonMainSmall.pressed;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            SwapSprites(b.Button, b.GetComponent<Image>(), theme.buttonMainSmall);
+            b.GetComponent<Image>().sprite = theme.buttonMainSmall.normal;
         }
 
         /// <summary>Children below each other, as wide as the parent. <paramref name="pad"/>: left, right, top, bottom in art pixels.</summary>
@@ -197,17 +217,26 @@ namespace TrainIdle.EditorTools
 
             Vector2 topLeft = new Vector2(0f, 1f);
             Image plate = MakeImage("Chip", rt, theme.row, true, raycast: true);
-            plate.rectTransform.sizeDelta = P(50f, 19f);
+            plate.rectTransform.sizeDelta = P(38f, 19f);
             Image icon = MakeImage("Icon", plate.rectTransform, theme.iconQuests, false);
             Place(icon.rectTransform, topLeft, topLeft, new Vector2(0.5f, 0.5f), P(10f, -9.5f), P(17f, 17f));
             icon.preserveAspect = true;
             Text time = MakeText("Time", plate.rectTransform, "25m", Normal, theme.textMain, TextAnchor.UpperLeft, face: Face.Head);
-            Place(time.rectTransform, topLeft, topLeft, topLeft, P(20f, -3f), P(29f, Line));
+            Place(time.rectTransform, topLeft, topLeft, topLeft, P(20f, -5.5f), P(29f, Line));
             time.OneLine(cut: false);
-            UiBar left = MakeBar("Left", plate.rectTransform, new[] { theme.barFill }, 0);
-            Place((RectTransform)left.transform, topLeft, topLeft, topLeft, P(20f, -13f), P(26f, 3f));
+
+            // Only under the mouse: the name over the time, and the bar beside it. The mask uncovers them as the chip grows.
+            RectTransform details = MakeRect("Details", plate.rectTransform);
+            Stretch(details, P(20f, 1f), P(-2f, -1f));
+            details.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
+            Text name = MakeText("Name", details, "The event", Normal, theme.textMain, TextAnchor.UpperLeft, face: Face.Head);
+            Place(name.rectTransform, topLeft, topLeft, topLeft, P(0f, -0.5f), P(100f, Line));
+            name.OneLine(cut: false);
+            UiBar left = MakeBar("Left", details, new[] { theme.barFill }, 0);
+            Place((RectTransform)left.transform, topLeft, new Vector2(1f, 1f), topLeft, P(0f, -11.5f), P(-1f, 3f));
+            details.gameObject.SetActive(false);
             OccurrenceChip chip = plate.gameObject.AddComponent<OccurrenceChip>();
-            chip.Configure(icon, time, left, plate.gameObject.AddComponent<UiTooltipTarget>());
+            chip.Configure(icon, time, left, plate.gameObject.AddComponent<UiTooltipTarget>(), details, name, P(-5.5f), P(-9.5f), P(3f), U, TipGood, TipBad);
 
             go.AddComponent<OccurrenceBar>().Configure(decide, chip);
             SavePrefab<RectTransform>(go, OccurrenceBarPrefabPath);

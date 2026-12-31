@@ -15,14 +15,17 @@ namespace TrainIdle.Tests
         private static UiTheme Theme => AssetDatabase.LoadAssetAtPath<UiTheme>(WidgetHudBuilder.ThemeAssetPath);
 
         [Test]
-        public void FontPixels_AreWholeScreenPixelsAtEveryUiSize()
+        public void FontPixels_GrowWithTheUi_AndAreWholeScreenPixelsWhenClose()
         {
             const float art = 2.5f, normal = 0.8f, title = 16f / 15f;
             float Screen(float size, float scale) => PixelText.UnitsPerFontPixel(size, art, scale) * scale;
-            Assert.AreEqual(1f, Screen(normal, 0.8f), 1e-3f, "kit pixel 2: font pixel 1");
-            Assert.AreEqual(2f, Screen(normal, 1.2f), 1e-3f, "kit pixel 3: font pixel 2");
+            Assert.AreEqual(1.6f, Screen(normal, 0.8f), 1e-3f, "kit pixel 2: in between, in proportion");
+            Assert.AreEqual(2.4f, Screen(normal, 1.2f), 1e-3f, "kit pixel 3");
+            Assert.AreEqual(2f, Screen(normal, 1.04f), 1e-3f, "close to 2: 2");
             Assert.AreEqual(3f, Screen(normal, 1.6f), 1e-3f, "kit pixel 4: rounded down, so it always fits");
-            Assert.AreEqual(3f, Screen(normal, 1.5f), 1e-3f, "UI size 150% without crisp pixels");
+            for (float scale = 0.55f; scale < 2.4f; scale += 0.08f)
+                Assert.Less(Screen(normal, scale + 0.08f) / Screen(normal, scale), (scale + 0.08f) / scale * 1.08f, $"{scale}: text never jumps");
+            Assert.AreEqual(3f, Screen(normal, 1.5f), 1e-3f, "kit pixel 3.75");
             Assert.AreEqual(4f, Screen(title, 1.5f), 1e-3f, "titles there");
             Assert.AreEqual(3f, Screen(title, 1.2f), 1e-3f, "titles: as big as the kit's pixels");
             Assert.AreEqual(1f, Screen(normal, 0.4f), 1e-3f, "never less than one");

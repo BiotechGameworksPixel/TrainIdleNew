@@ -13,70 +13,59 @@ MonoBehaviour:
   m_Name: Tour_Fleet
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
   steps:
-  - title: All lines
-    text: How many lines you have and can have, how many need you, and what they
-      earn together.
+  - title: This line
+    text: Everything here is about the train on the strip.
     target: Body/LeftColumn/Header + Body/LeftColumn/Info
     tab: 
     elsewhere: 
     textElsewhere: 
-  - title: One line
-    text: What the train is doing, what it earns per minute and how much of its time
-      it rests. Busy towns pay less because many of your trains stop there.
-    target: '@line | @other | @needs'
-    tab: 
-    elsewhere: Body/LeftColumn/List
-    textElsewhere: 
-  - title: Upgrades
-    text: Opens this train's window with its levels, wagons and condition.
-    target: '@line/ButtonA | @other/ButtonA | @needs/ButtonA'
-    tab: 
-    elsewhere: Body/LeftColumn/List
-    textElsewhere: 
-  - title: Needs
-    text: Something about this line could be better. The text says what, and this
-      button helps with it.
-    target: '@needs/ButtonB'
-    tab: 
-    elsewhere: Body/LeftColumn/List
-    textElsewhere: When a line has a problem, it says Needs and gets a button that
-      helps, for example with its route or its hold.
-  - title: Show
-    text: Puts that train on the strip.
-    target: '@other/ButtonB'
-    tab: 
-    elsewhere: Body/LeftColumn/List
-    textElsewhere: Other lines without a problem have a Show button. It puts that
-      train on the strip.
-  - title: New line
-    text: Goes to the locomotives in the Shop. Every new one starts a line of its
-      own, as long as you may have more.
-    target: Body/LeftColumn/Footer
+  - title: Condition
+    text: A worn train is slower. It rests at the end of its line until it is fresh.
+    target: Body/LeftColumn/Bar
     tab: 
     elsewhere: 
     textElsewhere: 
-  - title: Your Manager
-    text: Your title and level, your train lines and your research slots.
-    target: Body/RightColumn/Header + Body/RightColumn/Info
+  - title: Needs you
+    text: This line has a problem. The button helps with it.
+    target: '@needs'
     tab: 
-    elsewhere: 
-    textElsewhere: 
-  - title: XP
-    text: Trips, deliveries, contracts, research, new trains and growing towns all
-      give XP.
-    target: Body/RightColumn/Bar
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: A problem of this line comes first in this list, with a button
+      that helps.
+  - title: Bonuses
+    text: Green helps, red hurts. Hold the mouse on it to see where it comes from.
+    target: '@bonuses'
     tab: 
-    elsewhere: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: What helps or hurts this line shows up here.
+  - title: Rest
+    text: The horn makes a rest shorter. Finish ends it for money.
+    target: '@rest'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: While the train rests you can end the rest here for money.
+  - title: Retire line
+    text: Sells the whole train. You can't undo it.
+    target: '@retire'
+    tab: 
+    elsewhere: Body/LeftColumn/List
     textElsewhere: 
-  - title: Next levels
-    text: What the next level brings, and the XP it takes.
-    target: '@level'
+  - title: Parts
+    text: Every part of the train has its own level. Hold the mouse on it to see
+      its upgrades.
+    target: '@loco'
     tab: 
     elsewhere: Body/RightColumn/List
     textElsewhere: 
-  - title: Where XP came from
-    text: All your XP so far, by what gave it.
-    target: '@xp'
+  - title: Up and Tech
+    text: Up buys the next level. Tech has upgrades for every copy you own.
+    target: '@loco/UpButton + @loco/TechButton'
     tab: 
     elsewhere: Body/RightColumn/List
-    textElsewhere: Once you have some XP, the last line here says where it came from.
+    textElsewhere: 
+  - title: Shop
+    text: More wagons for this train.
+    target: Body/RightColumn/Footer/FooterButton_0
+    tab: 
+    elsewhere: 
+    textElsewhere: 

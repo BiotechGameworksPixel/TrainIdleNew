@@ -63,7 +63,7 @@ namespace TrainIdle.EditorTools
             Center(knob.rectTransform, P(10f, 10f));
             knob.rectTransform.anchoredPosition = P(0f, 0.5f);
             bar.gameObject.AddComponent<UiTooltipTarget>().Text =
-                "How worn out this train is. At 100% it drives at its slowest and rests longest at the end of the line.";
+                "How worn out this train is";
 
             // The console's own instrument, without levers.
             ControlPanelView wear = hood.gameObject.AddComponent<ControlPanelView>();

@@ -15,6 +15,18 @@ namespace TrainIdle.Data
         public bool IsSet => normal != null;
     }
 
+    /// <summary>A kind of important number: the colour of its text.</summary>
+    [Serializable]
+    public struct UiStat
+    {
+        public Color text;
+
+        public UiStat(byte r, byte g, byte b)
+        {
+            text = new Color32(r, g, b, 0xFF);
+        }
+    }
+
     /// <summary>
     /// Every sprite slot and colour of the widget UI, in one asset (Assets/_Project/Data/UiTheme.asset).
     /// The slots point at the kit in Assets/_Project/Art/UINew (one art pixel = 2 UI units, so the sheets import at
@@ -40,6 +52,16 @@ namespace TrainIdle.Data
         [Header("Window")]
         [Tooltip("UIBase: icon plate top left, title band, content area.")]
         public Sprite panelFrame;
+        [Header("Boards (behind each window; same layout and borders as UIBase, the grain repeats)")]
+        [Tooltip("The manager's office: green rim, brass corners.")] public Sprite boardProfile;
+        [Tooltip("Striped awning.")] public Sprite boardShop;
+        [Tooltip("Cork notice board.")] public Sprite boardQuests;
+        [Tooltip("Workshop steel.")] public Sprite boardSettings;
+        [Tooltip("Freight crate.")] public Sprite boardInventory;
+        [Tooltip("Locomotive red with a gold line.")] public Sprite boardFleet;
+        [Tooltip("Parchment in brass, for the map and the route.")] public Sprite boardMap;
+        [Tooltip("Drawing board, blueprint blue.")] public Sprite boardResearch;
+        [Header("Window buttons and plates")]
         public UiStates closeButton;
         [Tooltip("The i beside the close button: starts the window's tour. 14 x 14 art pixels.")]
         public UiStates infoButton;
@@ -68,6 +90,8 @@ namespace TrainIdle.Data
         public UiStates buttonDanger;
         [Tooltip("The big orange one: a panel's main action. Drawn 19 art pixels high and at least 49 wide.")]
         public UiStates buttonMain;
+        [Tooltip("The same orange as a small button (the answers of a decision).")]
+        public UiStates buttonMainSmall;
         [Tooltip("Shown when a button can't be pressed right now.")]
         public Sprite buttonOff;
         [Tooltip("Square button: rails, map zoom, window buttons.")]
@@ -104,6 +128,10 @@ namespace TrainIdle.Data
         [Header("Lists")]
         public Sprite row;
         public Sprite rowHighlight;
+        [Tooltip("A page in the Settings: Sarp's border.")]
+        public Sprite settingsTab;
+        [Tooltip("The page that is open: the same border, lighter inside.")]
+        public Sprite settingsTabPressed;
         [Tooltip("Plate behind a row's icon.")]
         public Sprite iconPlate;
         [Tooltip("White ring: picked or under the mouse.")]
@@ -173,6 +201,27 @@ namespace TrainIdle.Data
         public Sprite stripBottomBar;
         public Sprite stripBallast;
         public Sprite skyStar;
+
+        [Header("Stats: one plate behind each group of them, and the colours of their texts on it")]
+        [Tooltip("Stretched by its borders.")]
+        public Sprite statGroup;
+        [Tooltip("Money coming in, bonuses and everything else that helps.")]
+        public UiStat statGood = new UiStat(0x2F, 0x5E, 0x24);
+        public UiStat statSpeed = new UiStat(0x2B, 0x4A, 0x86);
+        [Tooltip("Seats, cargo room, wagons.")]
+        public UiStat statRoom = new UiStat(0x6A, 0x37, 0x68);
+        [Tooltip("Materials and money something takes.")]
+        public UiStat statCost = new UiStat(0x6E, 0x41, 0x10);
+        [Tooltip("What hurts, and materials you don't have enough of.")]
+        public UiStat statBad = new UiStat(0x9A, 0x1F, 0x1C);
+        [Tooltip("Counts and progress.")]
+        public UiStat statPlain = new UiStat(0x2E, 0x1E, 0x29);
+        public UiStat statXp = new UiStat(0x15, 0x60, 0xA0);
+        [Tooltip("The word in front of a box: Takes, Pays.")]
+        public UiStat statLead = new UiStat(0x6A, 0x2A, 0x12);
+
+        /// <summary>The looks in the order of StatKind.</summary>
+        public UiStat[] StatLooks => new[] { statGood, statSpeed, statRoom, statCost, statBad, statPlain, statXp, statLead };
 
         [Header("Text")]
         [Tooltip("TextMeshPro font of titles, headings, names, buttons and plates. To use another pixel font: TrainIdle ▸ UI ▸ Pixel Font.")]

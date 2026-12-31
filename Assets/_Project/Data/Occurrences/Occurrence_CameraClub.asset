@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: camera_club
   displayName: The camera club
-  description: The camera club will pay extra for your tourist wagons if every stop
-    is long enough for a group picture.
+  description: The camera club wants longer stops for group pictures.
   icon: {fileID: -1378122274, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 0
   weight: 1
@@ -40,7 +39,7 @@ MonoBehaviour:
     moneyMinutes: 0
     materialMinutes: 0
     condition: 0
-  - label: No time for pictures
+  - label: No time
     result: The view goes by in a pretty blur.
     minutes: 30
     effects:

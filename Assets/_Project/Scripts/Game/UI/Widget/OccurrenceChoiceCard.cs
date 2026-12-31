@@ -1,40 +1,31 @@
 using System;
-using TMPro;
 using UnityEngine;
 
 namespace TrainIdle.Game.UI
 {
-    /// <summary>One answer in the decision window: the button with its name, what it does and how long. Restyle it in PF_Panel_Occurrence.</summary>
+    /// <summary>One answer in the decision window: a button. What the answer does is the button's tooltip. Restyle it in PF_Panel_Occurrence.</summary>
     public sealed class OccurrenceChoiceCard : MonoBehaviour
     {
-        [SerializeField] private TMP_Text effects;
-        [SerializeField] private TMP_Text duration;
         [SerializeField] private UiButton button;
-        [Tooltip("Lines that help the player.")]
-        [SerializeField] private Color goodColor = new Color32(0x12, 0x3F, 0x1C, 0xFF);
-        [Tooltip("Lines that hurt.")]
-        [SerializeField] private Color badColor = new Color32(0x6E, 0x0F, 0x14, 0xFF);
+        [SerializeField] private UiTooltipTarget tip;
+        [Header("Colours in the tooltip")]
+        [SerializeField] private Color good = Color.green;
+        [SerializeField] private Color bad = Color.red;
 
-        public Color GoodColor => goodColor;
-        public Color BadColor => badColor;
         public UiButton Button => button;
+        public UiTooltipTarget Tip => tip;
+        public Color Good => good;
+        public Color Bad => bad;
 
-        public void Configure(TMP_Text effectText, TMP_Text durationText, UiButton pick)
+        public void Configure(UiButton pick, UiTooltipTarget what, Color goodText, Color badText)
         {
-            effects = effectText; duration = durationText; button = pick;
+            button = pick; tip = what; good = goodText; bad = badText;
         }
 
-        public void Show(string name, string what, string howLong, bool canPick, Action pick)
+        public void Show(string name, string what, bool canPick, Action pick)
         {
-            Set(effects, what);
-            Set(duration, howLong);
-            if (duration != null && duration.gameObject.activeSelf != (howLong.Length > 0)) duration.gameObject.SetActive(howLong.Length > 0);
+            if (tip != null) tip.Text = what;
             if (button != null) button.Set(name, pick, canPick, UiButtonStyle.Main);
-        }
-
-        private static void Set(TMP_Text t, string text)
-        {
-            if (t != null && t.text != text) t.text = text;
         }
     }
 }

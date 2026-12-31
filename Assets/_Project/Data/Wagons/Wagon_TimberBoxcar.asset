@@ -14,11 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.WagonDef
   id: timber_boxcar
   displayName: Timber Boxcar
-  description: Carries town deliveries and generates small passive income.
+  description: 
   icon: {fileID: 21300000, guid: 68b63aac2f7085645886fb417bca0bad, type: 3}
   set: {fileID: 11400000, guid: be7f0f21c0c8e734d8588b342dd662e5, type: 2}
   category: 1
   kind: 0
+  length: 0
   sideViewSprite: {fileID: 859269716, guid: 33c202178d497024cb1ef43cbb67eff9, type: 3}
   look:
     frames: []
@@ -34,6 +35,7 @@ MonoBehaviour:
   visualTint: {r: 1, g: 1, b: 1, a: 1}
   couplerGap: 10
   capacity: 16
+  fixedCapacity: 0
   comfort: 1
   passiveIncome: 0.25
   requiredRailLevel: 0

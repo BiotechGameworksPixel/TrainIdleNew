@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.WagonDef
   id: panorama_dome
   displayName: Panorama Dome
-  description: Glass roof for scenic routes.
+  description: 
   icon: {fileID: 21300000, guid: 8da4ae6aed9fbc64a9169cfb3629a95b, type: 3}
   set: {fileID: 11400000, guid: 892e3b2dc82d5264e8c3d579c4d3c8d6, type: 2}
   category: 0
@@ -42,9 +42,9 @@ MonoBehaviour:
   craftMoney: 285000
   craftMaterials:
   - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-    amount: 6
+    amount: 7
   - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-    amount: 15
+    amount: 14
   levelCapOverride: 0
   upgradeCost:
     baseMoney: 32100

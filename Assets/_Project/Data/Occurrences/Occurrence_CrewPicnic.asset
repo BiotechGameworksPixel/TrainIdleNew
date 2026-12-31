@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: crew_picnic
   displayName: The crew picnic
-  description: The repair crews want a long picnic. The conductors promise to be
-    extra charming if everybody may go.
+  description: The repair crews ask for a long picnic.
   icon: {fileID: -609528951, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 0
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Enjoy the picnic
+  - label: Picnic time
     result: Charming conductors, unhurried repairs.
     minutes: 30
     effects:
@@ -40,7 +39,7 @@ MonoBehaviour:
     moneyMinutes: 0
     materialMinutes: 0
     condition: 0
-  - label: Pay for overtime
+  - label: Pay overtime
     result: The engines are ready early. The wages add up.
     minutes: 30
     effects:

@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: platform_buffet
   displayName: The platform buffet
-  description: A cook could sell hot pies on every platform, but people eat slowly.
-    Or you haul her pies as freight, smell and all.
+  description: A cook wants to sell hot pies at your stations.
   icon: {fileID: -609528951, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 0
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Let them eat pies
+  - label: Sell the pies
     result: Happy, slow, slightly sticky passengers.
     minutes: 30
     effects:

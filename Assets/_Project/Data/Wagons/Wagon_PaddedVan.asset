@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.WagonDef
   id: padded_van
   displayName: Padded Van
-  description: Felt-padded walls for glass and fine goods. Best at towns that want
-    careful cargo.
+  description: 
   icon: {fileID: 21300000, guid: 68b63aac2f7085645886fb417bca0bad, type: 3}
   set: {fileID: 11400000, guid: 0325974c01a21e7429b9330fc8b7e78b, type: 2}
   category: 1
@@ -43,7 +42,9 @@ MonoBehaviour:
   craftMoney: 2160
   craftMaterials:
   - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-    amount: 2
+    amount: 1
+  - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+    amount: 1
   levelCapOverride: 0
   upgradeCost:
     baseMoney: 230

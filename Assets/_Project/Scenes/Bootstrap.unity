@@ -522,7 +522,6 @@ MonoBehaviour:
   - {fileID: 840547754}
   - {fileID: 884786533}
   - {fileID: 412985569}
-  - {fileID: 1030726141}
   - {fileID: 1552635139}
   - {fileID: 337056606}
   - {fileID: 1805244882}
@@ -1909,7 +1908,6 @@ RectTransform:
   - {fileID: 840547753}
   - {fileID: 884786532}
   - {fileID: 412985568}
-  - {fileID: 1030726140}
   - {fileID: 1552635138}
   - {fileID: 337056605}
   - {fileID: 1805244881}
@@ -2530,11 +2528,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3250787632922704559, guid: 71c7959c670209c4ca368b823073144f, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 1200
+      value: 1075
       objectReference: {fileID: 0}
     - target: {fileID: 3250787632922704559, guid: 71c7959c670209c4ca368b823073144f, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 520
+      value: 575
       objectReference: {fileID: 0}
     - target: {fileID: 3250787632922704559, guid: 71c7959c670209c4ca368b823073144f, type: 3}
       propertyPath: m_LocalPosition.x
@@ -7469,123 +7467,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ee4a540ac0dcc04f86db23843eb827b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TrainIdle.Game::TrainIdle.Game.UI.MapStationPinView
---- !u!1001 &1030726139
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 216751015}
-    m_Modifications:
-    - target: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_Pivot.x
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_Pivot.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_AnchorMin.x
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 1000
-      objectReference: {fileID: 0}
-    - target: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 560
-      objectReference: {fileID: 0}
-    - target: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: -465
-      objectReference: {fileID: 0}
-    - target: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 287.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6122597760569049481, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_Name
-      value: Panel_Train
-      objectReference: {fileID: 0}
-    - target: {fileID: 6122597760569049481, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
---- !u!224 &1030726140 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 853136810826767594, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-  m_PrefabInstance: {fileID: 1030726139}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1030726141 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7634392872113373878, guid: 6785501cd9a495b4cbf6abde65f32c43, type: 3}
-  m_PrefabInstance: {fileID: 1030726139}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f012e9f60e6199c4fb937b18a6937aab, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TrainIdle.Game::TrainIdle.Game.UI.TrainPanel
 --- !u!1001 &1034296496
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7763,7 +7644,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1041547391}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
   m_Name: 
@@ -11401,7 +11282,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7569033828858416082, guid: d3a756a5a7c95f44d8d17673728c58f4, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 1350
+      value: 1225
       objectReference: {fileID: 0}
     - target: {fileID: 7569033828858416082, guid: d3a756a5a7c95f44d8d17673728c58f4, type: 3}
       propertyPath: m_SizeDelta.y
@@ -11575,7 +11456,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 81431304368954352, guid: 0654ba7b0751de649a01be6baa62b69e, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 925
+      value: 465
       objectReference: {fileID: 0}
     - target: {fileID: 81431304368954352, guid: 0654ba7b0751de649a01be6baa62b69e, type: 3}
       propertyPath: m_SizeDelta.y

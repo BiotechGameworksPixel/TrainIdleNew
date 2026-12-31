@@ -53,6 +53,8 @@ namespace TrainIdle.Game
         public float remaining;
         public float total;
         public double paidMoney;
+        /// <summary>Paid for and in line: starts once a research slot is free.</summary>
+        public bool waiting;
 
         public float Progress01 => total > 0.0001f ? Mathf.Clamp01(1f - remaining / total) : 1f;
     }
@@ -373,6 +375,7 @@ namespace TrainIdle.Game
             float penalty = balance != null ? balance.aheadOfTimePenaltyPerTier : 0.5f;
             int tiersAhead = slot.tier - (GetHighestRailLevel() + 1);
             if (tiersAhead > 0 && penalty > 0f) seconds *= 1f + penalty * tiersAhead;
+            seconds *= NextTierFactor(slot);
             return Mathf.Max(0f, seconds);
         }
 
@@ -396,7 +399,7 @@ namespace TrainIdle.Game
             message = GetSlotLockReason(tree, slot);
             if (message != null) return false;
             float seconds = GetSlotResearchSeconds(slot);
-            if (seconds > 0f && FreeResearchSlots <= 0) { message = $"All {ResearchSlotCount} research slots are busy."; return false; }
+            if (seconds > 0f && FreeResearchSlots <= 0 && !CanQueueResearch) { message = $"All {ResearchSlotCount} research slots are busy."; return false; }
             if (!CanAffordSlot(slot, out message)) return false;
 
             BigNumber cost = GetSlotMoneyCost(slot);
@@ -410,8 +413,9 @@ namespace TrainIdle.Game
                 return true;
             }
 
-            active.Add(new ActiveResearch { id = slot.id, isUpgrade = false, remaining = seconds, total = seconds, paidMoney = (double)cost });
-            message = $"Researching {slot.Title} ({FormatSeconds(seconds)}).";
+            bool queued = FreeResearchSlots <= 0;
+            active.Add(new ActiveResearch { id = slot.id, isUpgrade = false, remaining = seconds, total = seconds, paidMoney = (double)cost, waiting = queued });
+            message = queued ? $"{slot.Title} is next in line." : $"Researching {slot.Title} ({FormatSeconds(seconds)}).";
             EventBus.Publish(new ResearchChanged(slot.id, false, slot.Title));
             return true;
         }
@@ -443,7 +447,7 @@ namespace TrainIdle.Game
                 {
                     string lineName = p.Substring(TechTreeDef.LinePrefix.Length);
                     TechUpgrade chosen = GetLineChoice(slot, lineName);
-                    if (chosen == null || GetUpgradeRank(chosen.id) <= 0) return $"Pick a {lineName} upgrade first.";
+                    if (chosen == null || GetUpgradeRank(chosen.id) <= 0) return "First choose one of the \"Pick one\" upgrades.";
                     continue;
                 }
                 if (GetUpgradeRank(p) <= 0)
@@ -456,7 +460,7 @@ namespace TrainIdle.Game
             if (!string.IsNullOrEmpty(up.line))
             {
                 TechUpgrade chosen = GetLineChoice(slot, up.line);
-                if (chosen != null && chosen != up) return $"Line chosen: {chosen.displayName}.";
+                if (chosen != null && chosen != up) return $"You chose {chosen.displayName}.";
             }
 
             if (up.requiredModelLevel > 0 && GetBestModelLevel(slot.item) < up.requiredModelLevel)
@@ -489,7 +493,7 @@ namespace TrainIdle.Game
             message = GetUpgradeLockReason(slot, up);
             if (message != null) return false;
             float seconds = GetUpgradeResearchSeconds(up);
-            if (seconds > 0f && FreeResearchSlots <= 0) { message = $"All {ResearchSlotCount} research slots are busy."; return false; }
+            if (seconds > 0f && FreeResearchSlots <= 0 && !CanQueueResearch) { message = $"All {ResearchSlotCount} research slots are busy."; return false; }
             if (!CanAffordUpgrade(up, out message)) return false;
 
             BigNumber cost = GetUpgradeMoneyCost(up);
@@ -502,8 +506,9 @@ namespace TrainIdle.Game
                 message = $"{up.displayName} researched!";
                 return true;
             }
-            active.Add(new ActiveResearch { id = up.id, isUpgrade = true, remaining = seconds, total = seconds, paidMoney = (double)cost });
-            message = $"Researching {up.displayName} ({FormatSeconds(seconds)}).";
+            bool queued = FreeResearchSlots <= 0;
+            active.Add(new ActiveResearch { id = up.id, isUpgrade = true, remaining = seconds, total = seconds, paidMoney = (double)cost, waiting = queued });
+            message = queued ? $"{up.displayName} is next in line." : $"Researching {up.displayName} ({FormatSeconds(seconds)}).";
             EventBus.Publish(new ResearchChanged(up.id, false, up.displayName));
             return true;
         }
@@ -514,6 +519,7 @@ namespace TrainIdle.Game
             ActiveResearch a = GetActive(id);
             if (a == null) { message = "Not being researched."; return false; }
             active.Remove(a);
+            StartWaiting();
             double refundRate = balance != null ? balance.researchCancelRefund : 1f;
             if (a.paidMoney > 0d && refundRate > 0d) wallet?.Add(new BigNumber(a.paidMoney * refundRate));
 
@@ -535,10 +541,26 @@ namespace TrainIdle.Game
         public void Simulate(double deltaSeconds)
         {
             if (deltaSeconds <= 0d || active.Count == 0) return;
+            // From one finished project to the next, so that what waits in line starts at the right moment, offline too.
+            StartWaiting();
+            while (deltaSeconds > 0d && RunningResearch > 0)
+            {
+                double step = deltaSeconds;
+                foreach (ActiveResearch a in active)
+                    if (!a.waiting) step = Math.Min(step, Math.Max(0f, a.remaining));
+                RunResearch(step);
+                deltaSeconds -= step;
+                StartWaiting();
+            }
+        }
+
+        private void RunResearch(double seconds)
+        {
             for (int i = active.Count - 1; i >= 0; i--)
             {
                 ActiveResearch a = active[i];
-                a.remaining -= (float)deltaSeconds;
+                if (a.waiting) continue;
+                a.remaining -= (float)seconds;
                 if (a.remaining > 0f) continue;
                 active.RemoveAt(i);
                 if (a.isUpgrade)
@@ -638,13 +660,13 @@ namespace TrainIdle.Game
             switch (r.type)
             {
                 case TechRequirementType.WelfareLevel: return $"Welfare {r.intValue}";
-                case TechRequirementType.RailLevel: return $"Railroad Level {r.intValue}";
+                case TechRequirementType.RailLevel: return $"Rail Lv.{r.intValue} (now {GetHighestRailLevel()})";
                 case TechRequirementType.QuestCompleted: return $"contract \"{(r.quest != null ? r.quest.DisplayName : "?")}\"";
                 case TechRequirementType.SlotResearched: return $"{TitleOf(r.text)} researched";
                 case TechRequirementType.ModelOwned: return $"{Math.Max(1, r.intValue)}× {model} owned";
                 case TechRequirementType.ModelAtLevel: return $"a {model} at Lv.{r.intValue}";
                 case TechRequirementType.TrainLines: return $"{r.intValue} train lines";
-                case TechRequirementType.LifetimeEarnings: return $"${new BigNumber(r.moneyValue)} earned in total";
+                case TechRequirementType.LifetimeEarnings: return $"${new BigNumber(r.moneyValue)} earned in total{(wallet != null ? $" (now ${wallet.LifetimeEarned})" : "")}";
                 case TechRequirementType.UpgradeResearched:
                     return TryFindUpgrade(r.text, out _, out _, out TechUpgrade u)
                         ? $"{u.displayName}{(r.intValue > 1 ? $" rank {r.intValue}" : "")}" : $"upgrade {r.text}";
@@ -711,6 +733,7 @@ namespace TrainIdle.Game
             foreach (StatModifier m in effects)
             {
                 string stat = StatLabel(m.stat);
+                if (m.stat == StatType.ConditionFloor && m.op == ModifierOp.Add) { parts.Add($"{(m.value >= 0f ? "+" : "")}{m.value * 100f:0.#}% {stat}"); continue; }
                 parts.Add(m.op == ModifierOp.Multiply
                     ? $"{(m.value >= 1f ? "+" : "")}{(m.value - 1f) * 100f:0.#}% {stat}"
                     : $"{(m.value >= 0f ? "+" : "")}{m.value:0.##} {stat}");
@@ -727,18 +750,18 @@ namespace TrainIdle.Game
                 case StatType.MoneyMultiplier: return "Income";
                 case StatType.PassiveIncome: return "Passive Income";
                 case StatType.MaintenanceRate: return "Wear";
-                case StatType.WelfareRate: return "Welfare Gain";
-                case StatType.StopPenalty: return "Stop Penalty";
+                case StatType.WelfareRate: return "Town Growth";
+                case StatType.StopPenalty: return "Station Time";
                 case StatType.PassengerSlots: return "Passenger Slots";
                 case StatType.CargoSlots: return "Cargo Slots";
                 case StatType.WagonSlots: return "Wagon Slots";
-                case StatType.ConditionFloor: return "Condition Floor";
+                case StatType.ConditionFloor: return "Lowest Condition";
                 case StatType.RestTime: return "Rest Time";
                 case StatType.PlayerXp: return "XP";
                 case StatType.PassengerPay: return "Fares";
                 case StatType.CargoPay: return "Freight Pay";
-                case StatType.ServicePay: return "Standing Order Bonus";
-                case StatType.LuxuryPay: return "Pay of Luxury Wagons";
+                case StatType.ServicePay: return "Order Bonus";
+                case StatType.LuxuryPay: return "Luxury Pay";
                 case StatType.BuildPrice: return "Price";
                 default: return stat.ToString();
             }

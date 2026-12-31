@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.WagonDef
   id: steel_long_sleeper
   displayName: Steel Grand Sleeper
-  description: 'A long sleeper: many berths, and longer rides pay more. Only a Fullride
-    can pull it.'
+  description: Only a Fullride can pull it.
   icon: {fileID: 21300000, guid: 90bc803f8d778bc478ce85abb71e067e, type: 3}
   set: {fileID: 11400000, guid: a282d82e424390b4c80b002a98e30da0, type: 2}
   category: 0
@@ -43,9 +42,9 @@ MonoBehaviour:
   craftMoney: 52800
   craftMaterials:
   - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-    amount: 5
+    amount: 6
   - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-    amount: 11
+    amount: 10
   levelCapOverride: 0
   upgradeCost:
     baseMoney: 5950

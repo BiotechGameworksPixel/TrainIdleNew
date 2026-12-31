@@ -359,7 +359,7 @@ namespace TrainIdle.Tests
             Assert.IsTrue(rig.Fleet.TryUpgradeLocomotive(train.id, out _));
             Assert.IsTrue(rig.Fleet.TryUpgradeLocomotive(train.id, out _));
             Assert.IsFalse(rig.Fleet.TryUpgradeLocomotive(train.id, out string wallReason));
-            StringAssert.Contains("Upgrade Wall", wallReason);
+            StringAssert.Contains("highest level", wallReason);
 
             SetWallStatus partial = rig.Fleet.GetSetWallStatus(train);
             Assert.IsTrue(partial.IsLocomotiveAtCap);

@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.LocomotiveDef
   id: solar_runner
   displayName: Solar Runner
-  description: 'Tier 4 self-sustaining: almost no maintenance, so it hardly rests
-    even on long lines. Carries less cargo.'
+  description: Barely wears, so it hardly rests. Carries less cargo.
   icon: {fileID: 21300000, guid: 288b629e598c25b4ab8b938216a34ac3, type: 3}
   set: {fileID: 11400000, guid: 34852ff0a671cc44d99ec1a5047ac8c8, type: 2}
   role: 5
@@ -82,9 +81,9 @@ MonoBehaviour:
   craftMoney: 12200000
   craftMaterials:
   - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-    amount: 70
+    amount: 79
   - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-    amount: 52
+    amount: 43
   craftMinWelfare: 4
   levelCapOverride: 0
   upgradeCost:

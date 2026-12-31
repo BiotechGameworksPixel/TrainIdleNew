@@ -258,7 +258,9 @@ MonoBehaviour:
     moneyCost: 6300
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 4
+      amount: 3
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 2
     researchSeconds: 450
     upgrades:
     - id: t1_hoppers
@@ -274,7 +276,9 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 2
+        amount: 1
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 1
       researchSeconds: 450
       researchGrowth: 1.3
       effects:
@@ -297,7 +301,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
+        amount: 2
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -320,7 +326,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
+        amount: 2
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -360,12 +368,28 @@ MonoBehaviour:
       model: {fileID: 0}
       quest: {fileID: 0}
       customLabel: 
+    - type: 10
+      intValue: 1
+      moneyValue: 0
+      text: freight
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: steel_duke
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
     moneyCost: 8400
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
       amount: 8
-    researchSeconds: 600
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 3
+    researchSeconds: 300
     upgrades:
     - id: iron_flatbed_racks
       displayName: Load Racks
@@ -379,8 +403,10 @@ MonoBehaviour:
       moneyCost: 2520
       moneyGrowth: 1.6
       materials:
-      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
         amount: 2
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 1
       researchSeconds: 150
       researchGrowth: 1.3
       effects:
@@ -402,8 +428,10 @@ MonoBehaviour:
       moneyCost: 6720
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 3
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 2
+        amount: 1
       researchSeconds: 300
       researchGrowth: 1.3
       effects:
@@ -425,8 +453,10 @@ MonoBehaviour:
       moneyCost: 6720
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 3
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 2
+        amount: 1
       researchSeconds: 300
       researchGrowth: 1.3
       effects:
@@ -466,11 +496,13 @@ MonoBehaviour:
       quest: {fileID: 0}
       customLabel: 
     reveal: 0
-    moneyCost: 120000
+    moneyCost: 240000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 15
-    researchSeconds: 1200
+      amount: 11
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 9
+    researchSeconds: 2100
     upgrades:
     - id: steel_boxcar_racks
       displayName: Load Racks
@@ -486,7 +518,9 @@ MonoBehaviour:
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
         amount: 3
-      researchSeconds: 300
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 525
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -508,8 +542,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 600
+        amount: 4
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 4
+      researchSeconds: 1050
       researchGrowth: 1.3
       effects:
       - stat: 18
@@ -531,8 +567,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 600
+        amount: 4
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 4
+      researchSeconds: 1050
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -571,13 +609,13 @@ MonoBehaviour:
       quest: {fileID: 0}
       customLabel: 
     reveal: 0
-    moneyCost: 135000
+    moneyCost: 270000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 12
+      amount: 20
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 8
-    researchSeconds: 1200
+      amount: 6
+    researchSeconds: 1500
     upgrades:
     - id: steel_flatbed_racks
       displayName: Load Racks
@@ -592,8 +630,10 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 300
+        amount: 5
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 600
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -615,8 +655,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 8
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 3
-      researchSeconds: 600
+      researchSeconds: 1200
       researchGrowth: 1.3
       effects:
       - stat: 18
@@ -638,8 +680,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 8
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 3
-      researchSeconds: 600
+      researchSeconds: 1200
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -677,14 +721,21 @@ MonoBehaviour:
       model: {fileID: 0}
       quest: {fileID: 0}
       customLabel: 
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: diesel_engines
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 150000
+    moneyCost: 300000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 14
+      amount: 20
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 10
-    researchSeconds: 1440
+      amount: 11
+    researchSeconds: 2400
     upgrades:
     - id: oil_tanker_racks
       displayName: Load Racks
@@ -699,8 +750,10 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 5
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 3
-      researchSeconds: 360
+      researchSeconds: 600
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -722,8 +775,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 720
+        amount: 8
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 4
+      researchSeconds: 1200
       researchGrowth: 1.3
       effects:
       - stat: 18
@@ -745,8 +800,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 720
+        amount: 8
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 4
+      researchSeconds: 1200
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -792,14 +849,21 @@ MonoBehaviour:
       model: {fileID: 0}
       quest: {fileID: 0}
       customLabel: 
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: diesel_engines
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 180000
+    moneyCost: 360000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 19
+      amount: 27
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 13
-    researchSeconds: 1440
+      amount: 15
+    researchSeconds: 2400
     upgrades:
     - id: strongbox_car_racks
       displayName: Load Racks
@@ -814,8 +878,10 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 360
+        amount: 7
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 4
+      researchSeconds: 600
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -837,8 +903,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 720
+        amount: 11
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 6
+      researchSeconds: 1200
       researchGrowth: 1.3
       effects:
       - stat: 18
@@ -860,8 +928,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 720
+        amount: 11
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 6
+      researchSeconds: 1200
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -896,9 +966,9 @@ MonoBehaviour:
     moneyCost: 1120000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 27
+      amount: 45
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 18
+      amount: 36
     researchSeconds: 2880
     upgrades:
     - id: diesel_boxcar_racks
@@ -913,8 +983,10 @@ MonoBehaviour:
       moneyCost: 338000
       moneyGrowth: 1.6
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 11
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 9
       researchSeconds: 720
       researchGrowth: 1.3
       effects:
@@ -936,8 +1008,10 @@ MonoBehaviour:
       moneyCost: 900000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 18
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 15
       researchSeconds: 1440
       researchGrowth: 1.3
       effects:
@@ -959,8 +1033,10 @@ MonoBehaviour:
       moneyCost: 900000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 18
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 15
       researchSeconds: 1440
       researchGrowth: 1.3
       effects:
@@ -1003,9 +1079,9 @@ MonoBehaviour:
     moneyCost: 1350000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 34
+      amount: 67
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 23
+      amount: 36
     researchSeconds: 2880
     upgrades:
     - id: chem_tanker_racks
@@ -1020,8 +1096,10 @@ MonoBehaviour:
       moneyCost: 405000
       moneyGrowth: 1.6
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 17
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 9
       researchSeconds: 720
       researchGrowth: 1.3
       effects:
@@ -1043,8 +1121,10 @@ MonoBehaviour:
       moneyCost: 1080000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 27
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 14
       researchSeconds: 1440
       researchGrowth: 1.3
       effects:
@@ -1066,8 +1146,10 @@ MonoBehaviour:
       moneyCost: 1080000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 27
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 14
       researchSeconds: 1440
       researchGrowth: 1.3
       effects:
@@ -1110,9 +1192,9 @@ MonoBehaviour:
     moneyCost: 1650000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 47
+      amount: 91
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 31
+      amount: 49
     researchSeconds: 3600
     upgrades:
     - id: armored_vault_racks
@@ -1127,8 +1209,10 @@ MonoBehaviour:
       moneyCost: 495000
       moneyGrowth: 1.6
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 23
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 12
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -1150,8 +1234,10 @@ MonoBehaviour:
       moneyCost: 1320000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 37
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 20
       researchSeconds: 1800
       researchGrowth: 1.3
       effects:
@@ -1173,8 +1259,10 @@ MonoBehaviour:
       moneyCost: 1320000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 37
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 20
       researchSeconds: 1800
       researchGrowth: 1.3
       effects:
@@ -1195,8 +1283,7 @@ MonoBehaviour:
     kind: 0
     item: {fileID: 11400000, guid: 7fba4fcd4d848bd4199329dafbf9529a, type: 2}
     displayName: 
-    description: 'Special: a rolling workshop. Turns resources into parts on the
-      move (feature hook: WagonKind.Crafting).'
+    description: 
     icon: {fileID: 0}
     laneId: crafting
     tier: 3
@@ -1211,9 +1298,9 @@ MonoBehaviour:
     moneyCost: 1500000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 30
+      amount: 59
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 30
+      amount: 49
     researchSeconds: 3600
     upgrades:
     - id: workshop_car_racks
@@ -1228,8 +1315,10 @@ MonoBehaviour:
       moneyCost: 450000
       moneyGrowth: 1.6
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 15
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 12
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -1251,8 +1340,10 @@ MonoBehaviour:
       moneyCost: 1200000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 24
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 19
       researchSeconds: 1800
       researchGrowth: 1.3
       effects:
@@ -1274,8 +1365,10 @@ MonoBehaviour:
       moneyCost: 1200000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 24
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 19
       researchSeconds: 1800
       researchGrowth: 1.3
       effects:
@@ -1311,9 +1404,9 @@ MonoBehaviour:
     moneyCost: 10500000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 63
+      amount: 127
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 42
+      amount: 104
     researchSeconds: 4320
     upgrades:
     - id: electric_boxcar_racks
@@ -1329,7 +1422,9 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 32
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 26
       researchSeconds: 1080
       researchGrowth: 1.3
       effects:
@@ -1352,7 +1447,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 51
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 42
       researchSeconds: 2160
       researchGrowth: 1.3
       effects:
@@ -1375,7 +1472,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 51
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 42
       researchSeconds: 2160
       researchGrowth: 1.3
       effects:
@@ -1418,9 +1517,9 @@ MonoBehaviour:
     moneyCost: 11400000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 84
+      amount: 231
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 56
+      amount: 77
     researchSeconds: 4320
     upgrades:
     - id: mega_flatbed_racks
@@ -1436,7 +1535,9 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 58
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 19
       researchSeconds: 1080
       researchGrowth: 1.3
       effects:
@@ -1459,7 +1560,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 92
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 31
       researchSeconds: 2160
       researchGrowth: 1.3
       effects:
@@ -1482,7 +1585,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 92
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 31
       researchSeconds: 2160
       researchGrowth: 1.3
       effects:
@@ -1525,9 +1630,9 @@ MonoBehaviour:
     moneyCost: 15700000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 105
+      amount: 250
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 70
+      amount: 135
     researchSeconds: 5400
     upgrades:
     - id: bullion_vault_racks
@@ -1543,7 +1648,9 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 63
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 34
       researchSeconds: 1350
       researchGrowth: 1.3
       effects:
@@ -1566,7 +1673,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 100
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 54
       researchSeconds: 2700
       researchGrowth: 1.3
       effects:
@@ -1589,7 +1698,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 100
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 54
       researchSeconds: 2700
       researchGrowth: 1.3
       effects:
@@ -1610,8 +1721,7 @@ MonoBehaviour:
     kind: 0
     item: {fileID: 11400000, guid: 9a706078b1500a84496f1d9d709fb481, type: 2}
     displayName: 
-    description: 'Special: a caboose for any train. More Conductor XP per trip and
-      a little less wear; uses any free slot.'
+    description: 
     icon: {fileID: 0}
     laneId: crew
     tier: 0
@@ -1641,7 +1751,7 @@ MonoBehaviour:
     kind: 0
     item: {fileID: 11400000, guid: 9f2bb6a3cf2a4444f99a542da9bbc7e1, type: 2}
     displayName: 
-    description: 'Tanker: its deliveries make towns grow (welfare) faster.'
+    description: 
     icon: {fileID: 0}
     laneId: tanker
     tier: 1
@@ -1656,7 +1766,9 @@ MonoBehaviour:
     moneyCost: 7000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 4
+      amount: 3
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 2
     researchSeconds: 450
     upgrades:
     - id: water_tanker_racks
@@ -1671,8 +1783,10 @@ MonoBehaviour:
       moneyCost: 2100
       moneyGrowth: 1.6
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 1
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 2
+        amount: 1
       researchSeconds: 113
       researchGrowth: 1.3
       effects:
@@ -1694,8 +1808,10 @@ MonoBehaviour:
       moneyCost: 5600
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 1
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 2
+        amount: 1
       researchSeconds: 225
       researchGrowth: 1.3
       effects:
@@ -1717,8 +1833,10 @@ MonoBehaviour:
       moneyCost: 5600
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 1
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 2
+        amount: 1
       researchSeconds: 225
       researchGrowth: 1.3
       effects:
@@ -1739,8 +1857,7 @@ MonoBehaviour:
     kind: 0
     item: {fileID: 11400000, guid: e14ddec3e5b9e6d4bb2e5448a6cd838f, type: 2}
     displayName: 
-    description: 'Special: turns Scrap Steel from Universal Storage into Brass Gears
-      while the train travels.'
+    description: 
     icon: {fileID: 0}
     laneId: crafting
     tier: 1
@@ -1750,14 +1867,21 @@ MonoBehaviour:
     - timber_boxcar
     anyOfPrerequisites: []
     exclusiveGroup: 
-    requirements: []
+    requirements:
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: steel_duke
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
     moneyCost: 8400
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
       amount: 6
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 2
+      amount: 5
     researchSeconds: 600
     upgrades:
     - id: tinker_wagon_racks
@@ -1772,8 +1896,10 @@ MonoBehaviour:
       moneyCost: 2520
       moneyGrowth: 1.6
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 1
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 2
+        amount: 1
       researchSeconds: 150
       researchGrowth: 1.3
       effects:
@@ -1795,6 +1921,8 @@ MonoBehaviour:
       moneyCost: 6720
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 2
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
       researchSeconds: 300
@@ -1818,6 +1946,8 @@ MonoBehaviour:
       moneyCost: 6720
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 2
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 2
       researchSeconds: 300
@@ -1840,8 +1970,7 @@ MonoBehaviour:
     kind: 0
     item: {fileID: 11400000, guid: c516c80a810d1754987b25049131f62f, type: 2}
     displayName: 
-    description: Felt-padded walls for glass and fine goods. Best at towns that want
-      careful cargo.
+    description: 
     icon: {fileID: 0}
     laneId: careful
     tier: 1
@@ -1863,7 +1992,9 @@ MonoBehaviour:
     moneyCost: 6930
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 4
+      amount: 3
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 2
     researchSeconds: 495
     upgrades:
     - id: padded_van_t1_hoppers
@@ -1879,7 +2010,9 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 2
+        amount: 1
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 1
       researchSeconds: 450
       researchGrowth: 1.3
       effects:
@@ -1902,7 +2035,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
+        amount: 3
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 1
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -1925,7 +2060,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 4
+        amount: 3
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 1
       researchSeconds: 900
       researchGrowth: 1.3
       effects:
@@ -1947,7 +2084,7 @@ MonoBehaviour:
     kind: 0
     item: {fileID: 11400000, guid: b9fb87dceb949c445a802092e899ca48, type: 2}
     displayName: 
-    description: 'Steady temperature, soft springs: fresh food and fragile freight.'
+    description: 
     icon: {fileID: 0}
     laneId: careful
     tier: 2
@@ -1972,12 +2109,21 @@ MonoBehaviour:
       model: {fileID: 0}
       quest: {fileID: 0}
       customLabel: 
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: diesel_engines
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 132000
+    moneyCost: 264000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 15
-    researchSeconds: 1320
+      amount: 13
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 7
+    researchSeconds: 2400
     upgrades:
     - id: insulated_van_steel_boxcar_racks
       displayName: Load Racks
@@ -1993,7 +2139,9 @@ MonoBehaviour:
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
         amount: 3
-      researchSeconds: 300
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 545
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -2015,8 +2163,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 5
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 3
-      researchSeconds: 600
+      researchSeconds: 1091
       researchGrowth: 1.3
       effects:
       - stat: 18
@@ -2038,8 +2188,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 5
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 3
-      researchSeconds: 600
+      researchSeconds: 1091
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -2059,7 +2211,7 @@ MonoBehaviour:
     kind: 0
     item: {fileID: 11400000, guid: ec4a1813ee5d99f4ab794c52654b7a5d, type: 2}
     displayName: 
-    description: Diesel-era climate control for the most delicate goods.
+    description: 
     icon: {fileID: 0}
     laneId: careful
     tier: 3
@@ -2077,13 +2229,20 @@ MonoBehaviour:
       model: {fileID: 0}
       quest: {fileID: 0}
       customLabel: 
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: electrification
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
     moneyCost: 1240000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 27
+      amount: 53
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 18
+      amount: 28
     researchSeconds: 3168
     upgrades:
     - id: climate_van_diesel_boxcar_racks
@@ -2098,8 +2257,10 @@ MonoBehaviour:
       moneyCost: 338000
       moneyGrowth: 1.6
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 13
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 7
       researchSeconds: 720
       researchGrowth: 1.3
       effects:
@@ -2121,8 +2282,10 @@ MonoBehaviour:
       moneyCost: 900000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 21
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 11
       researchSeconds: 1440
       researchGrowth: 1.3
       effects:
@@ -2144,8 +2307,10 @@ MonoBehaviour:
       moneyCost: 900000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 21
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 11
       researchSeconds: 1440
       researchGrowth: 1.3
       effects:
@@ -2166,7 +2331,7 @@ MonoBehaviour:
     kind: 0
     item: {fileID: 11400000, guid: b969b9c3a9885434daa758cd853bfdd7, type: 2}
     displayName: 
-    description: 'Air suspension: nothing rattles. The top careful-cargo wagon.'
+    description: 
     icon: {fileID: 0}
     laneId: careful
     tier: 4
@@ -2188,9 +2353,9 @@ MonoBehaviour:
     moneyCost: 11500000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 63
+      amount: 150
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 42
+      amount: 81
     researchSeconds: 4752
     upgrades:
     - id: air_ride_van_electric_boxcar_racks
@@ -2206,7 +2371,9 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 38
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 20
       researchSeconds: 1080
       researchGrowth: 1.3
       effects:
@@ -2229,7 +2396,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 60
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 32
       researchSeconds: 2160
       researchGrowth: 1.3
       effects:
@@ -2252,7 +2421,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 60
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 32
       researchSeconds: 2160
       researchGrowth: 1.3
       effects:
@@ -2296,6 +2467,8 @@ MonoBehaviour:
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
       amount: 8
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 3
     researchSeconds: 600
     upgrades:
     - id: iron_fullback_racks
@@ -2310,8 +2483,10 @@ MonoBehaviour:
       moneyCost: 2520
       moneyGrowth: 1.6
       materials:
-      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
         amount: 2
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 1
       researchSeconds: 150
       researchGrowth: 1.3
       effects:
@@ -2333,8 +2508,10 @@ MonoBehaviour:
       moneyCost: 6720
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 3
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 2
+        amount: 1
       researchSeconds: 300
       researchGrowth: 1.3
       effects:
@@ -2356,8 +2533,10 @@ MonoBehaviour:
       moneyCost: 6720
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 3
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 2
+        amount: 1
       researchSeconds: 300
       researchGrowth: 1.3
       effects:
@@ -2396,14 +2575,21 @@ MonoBehaviour:
       model: {fileID: 0}
       quest: {fileID: 0}
       customLabel: 
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: diesel_engines
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
-    moneyCost: 135000
+    moneyCost: 270000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 12
+      amount: 20
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 8
-    researchSeconds: 1200
+      amount: 6
+    researchSeconds: 2400
     upgrades:
     - id: steel_fullback_racks
       displayName: Load Racks
@@ -2418,8 +2604,10 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 3
-      researchSeconds: 300
+        amount: 5
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 2
+      researchSeconds: 600
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -2441,8 +2629,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 8
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 3
-      researchSeconds: 600
+      researchSeconds: 1200
       researchGrowth: 1.3
       effects:
       - stat: 18
@@ -2464,8 +2654,10 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 8
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
         amount: 3
-      researchSeconds: 600
+      researchSeconds: 1200
       researchGrowth: 1.3
       effects:
       - stat: 5
@@ -2507,9 +2699,9 @@ MonoBehaviour:
     moneyCost: 1120000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 27
+      amount: 61
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 18
+      amount: 20
     researchSeconds: 2880
     upgrades:
     - id: diesel_fullback_racks
@@ -2524,8 +2716,10 @@ MonoBehaviour:
       moneyCost: 338000
       moneyGrowth: 1.6
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 15
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 5
       researchSeconds: 720
       researchGrowth: 1.3
       effects:
@@ -2547,8 +2741,10 @@ MonoBehaviour:
       moneyCost: 900000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 24
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 8
       researchSeconds: 1440
       researchGrowth: 1.3
       effects:
@@ -2570,8 +2766,10 @@ MonoBehaviour:
       moneyCost: 900000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 24
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 8
       researchSeconds: 1440
       researchGrowth: 1.3
       effects:
@@ -2614,9 +2812,9 @@ MonoBehaviour:
     moneyCost: 11400000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 84
+      amount: 231
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 56
+      amount: 77
     researchSeconds: 4320
     upgrades:
     - id: electric_fullback_racks
@@ -2632,7 +2830,9 @@ MonoBehaviour:
       moneyGrowth: 1.6
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 58
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 19
       researchSeconds: 1080
       researchGrowth: 1.3
       effects:
@@ -2655,7 +2855,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 92
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 31
       researchSeconds: 2160
       researchGrowth: 1.3
       effects:
@@ -2678,7 +2880,9 @@ MonoBehaviour:
       moneyGrowth: 1
       materials:
       - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-        amount: 9
+        amount: 92
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 31
       researchSeconds: 2160
       researchGrowth: 1.3
       effects:
@@ -2717,11 +2921,20 @@ MonoBehaviour:
       model: {fileID: 0}
       quest: {fileID: 0}
       customLabel: 
+    - type: 3
+      intValue: 1
+      moneyValue: 0
+      text: steel_duke
+      model: {fileID: 0}
+      quest: {fileID: 0}
+      customLabel: 
     reveal: 0
     moneyCost: 8400
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
       amount: 8
+    - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      amount: 3
     researchSeconds: 600
     upgrades:
     - id: iron_combi_racks
@@ -2736,8 +2949,10 @@ MonoBehaviour:
       moneyCost: 2520
       moneyGrowth: 1.6
       materials:
-      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
         amount: 2
+      - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
+        amount: 1
       researchSeconds: 150
       researchGrowth: 1.3
       effects:
@@ -2759,8 +2974,10 @@ MonoBehaviour:
       moneyCost: 6720
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 3
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 2
+        amount: 1
       researchSeconds: 300
       researchGrowth: 1.3
       effects:
@@ -2782,8 +2999,10 @@ MonoBehaviour:
       moneyCost: 6720
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 3
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 2
+        amount: 1
       researchSeconds: 300
       researchGrowth: 1.3
       effects:
@@ -2826,9 +3045,9 @@ MonoBehaviour:
     moneyCost: 1120000
     materials:
     - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-      amount: 27
+      amount: 61
     - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-      amount: 18
+      amount: 20
     researchSeconds: 2880
     upgrades:
     - id: diesel_combi_racks
@@ -2843,8 +3062,10 @@ MonoBehaviour:
       moneyCost: 338000
       moneyGrowth: 1.6
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 15
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 5
       researchSeconds: 720
       researchGrowth: 1.3
       effects:
@@ -2866,8 +3087,10 @@ MonoBehaviour:
       moneyCost: 900000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 24
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 8
       researchSeconds: 1440
       researchGrowth: 1.3
       effects:
@@ -2889,8 +3112,10 @@ MonoBehaviour:
       moneyCost: 900000
       moneyGrowth: 1
       materials:
+      - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
+        amount: 24
       - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-        amount: 6
+        amount: 8
       researchSeconds: 1440
       researchGrowth: 1.3
       effects:

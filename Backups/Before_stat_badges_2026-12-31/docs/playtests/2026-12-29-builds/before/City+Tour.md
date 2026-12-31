@@ -1,0 +1,486 @@
+# Playtest — Widget worker, City + Tour
+Open 9h/day, check-in every 20 min, 4 days. Played 72,9h (real 96,0h). Check-ins 129 (40 with nothing to do). Research slots idle 77% of open time.
+
+## Tiers in open hours (widget open 36,0h)
+- Tier 0: 0,9h (target 0,17h)
+- Tier 1: 1,5h (target 1h)
+- Tier 2: 2,7h (target 3h)
+- Tier 3: 12,3h (target 6h)
+- Tier 4: 9,7h (target 8h)
+
+## Timeline (played h / real h)
+-   0,02h /    0,0h  Station open: Lakeside Crossing
+-   0,02h /    0,0h  Station open: Millbrook Mill
+-   0,02h /    0,0h  Station open: Oakridge Depot
+-   0,02h /    0,0h  Station open: Watchtower Pass
+-   0,10h /    0,1h  Contract done: trackside_salvage
+-   0,10h /    0,1h  First Passenger Coach bought
+-   0,13h /    0,1h  Upgrade Fold-down Seats r1 (Passenger Coach)
+-   0,17h /    0,2h  Researched Brake Van (T0 Model)
+-   0,18h /    0,2h  Upgrade Reinforced Racks r1 (Timber Boxcar)
+-   0,20h /    0,2h  Manager Lv.2 (lines 2, research slots 2)
+-   0,20h /    0,2h  Contract done: valley_supply_run
+-   0,20h /    0,2h  New line #2: Red Tank Engine (T0)
+-   0,20h /    0,2h  First Red Tank Engine built
+-   0,22h /    0,2h  Station open: Fernhill
+-   0,23h /    0,2h  Upgrade Hotter Firebox r1 (Red Tank Engine)
+-   0,25h /    0,3h  Contract done: second_line
+-   0,25h /    0,3h  Swapped in Parlor Car
+-   0,25h /    0,3h  First Parlor Car bought
+-   0,25h /    0,3h  Swapped in Passenger Coach
+-   0,25h /    0,3h  Upgrade Fold-down Seats r2 (Passenger Coach)
+-   0,27h /    0,3h  Red Tank Engine reached its cap Lv.6
+-   0,27h /    0,3h  Manager Lv.3 (lines 2, research slots 3)
+-   0,30h /    0,3h  Swapped Red Tank Engine → Endurance Switcher on Train 2
+-   0,30h /    0,3h  First Endurance Switcher built
+-   0,30h /    0,3h  Upgrade Reinforced Racks r2 (Timber Boxcar)
+-   0,32h /    0,3h  Station open: Goldenfield
+-   0,35h /    0,4h  Swapped Endurance Switcher → Red Tank Engine on Train 2
+-   0,37h /    0,4h  Station open: Willow Bend
+-   0,40h /    0,4h  First Timber Boxcar bought
+-   0,42h /    0,4h  Station open: Ironvale Quarry
+-   0,47h /    0,5h  Station open: Cedar Falls
+-   0,47h /    0,5h  Upgrade Oil-Bath Bearings r1 (Endurance Switcher)
+-   0,48h /    0,5h  Pine Valley Welfare 1
+-   0,48h /    0,5h  Upgrade Fold-down Seats r3 (Passenger Coach)
+-   0,50h /    0,5h  Contract done: oakridge_timber_boom
+-   0,50h /    0,5h  Contract done: survey_quarry_line
+-   0,50h /    0,5h  New line #3: Red Tank Engine (T0)
+-   0,52h /    0,5h  Manager Lv.4 (lines 3, research slots 3)
+-   0,52h /    0,5h  Station open: Northgate
+-   0,55h /    0,6h  Contract done: three_lines
+-   0,55h /    0,6h  Contract done: tune_up
+-   0,55h /    0,6h  Upgrade Commuter Benches r1 (Passenger Coach)
+-   0,57h /    0,6h  Station open: Copperton
+-   0,62h /    0,6h  Researched Picnic Coach (T1 Model)
+-   0,65h /    0,7h  Researched Iron Mare (T1 Model)
+-   0,67h /    0,7h  Station open: Highmoor
+-   0,70h /    0,7h  Researched Season Tickets (T0 BuildRank)
+-   0,70h /    0,7h  Upgrade Hotter Firebox r2 (Red Tank Engine)
+-   0,72h /    0,7h  Station open: Foxhollow
+-   0,72h /    0,7h  Researched Water Tanker (T1 Model)
+-   0,75h /    0,8h  Started research Rail Telegraph
+-   0,85h /    0,9h  Swapped Red Tank Engine → Iron Mare on Train 3
+-   0,85h /    0,9h  First Iron Mare built
+-   0,87h /    0,9h  First Tier 1 train: Iron Mare
+-   0,95h /    1,0h  Swapped Red Tank Engine → Iron Mare on Train 2
+-   1,02h /    1,0h  Station open: Maple Junction
+-   1,05h /    1,1h  Upgrade Oil-Bath Bearings r2 (Endurance Switcher)
+-   1,07h /    1,1h  Researched Rail Telegraph (T1 Milestone)
+-   1,08h /    1,1h  Manager Lv.5 (lines 3, research slots 4)
+-   1,33h /    1,3h  Contract done: quarry_ore_run
+-   1,33h /    1,3h  Swapped Red Tank Engine → Iron Mare on Train 1
+-   1,33h /    1,3h  First Water Tanker bought
+-   1,33h /    1,3h  Swapped in Picnic Coach
+-   1,33h /    1,3h  First Picnic Coach bought
+-   1,35h /    1,4h  Iron Mare reached its cap Lv.8
+-   1,35h /    1,4h  Station open: Westport
+-   1,43h /    1,4h  Researched Iron Hopper (T1 Model)
+-   1,43h /    1,4h  Researched Iron Double-Decker (T1 Model)
+-   1,43h /    1,4h  Researched Iron Coach (T1 Model)
+-   1,45h /    1,5h  Researched Padded Van (T1 Model)
+-   1,53h /    1,5h  Pine Valley Welfare 2
+-   1,53h /    1,5h  Station open: Summit Lodge
+-   1,67h /    1,7h  Contract done: cedar_falls_orders
+-   1,67h /    1,7h  Contract done: summit_grand_opening
+-   1,67h /    1,7h  Swapped in Iron Double-Decker
+-   1,67h /    1,7h  First Iron Double-Decker bought
+-   1,67h /    1,7h  Swapped in Padded Van
+-   1,67h /    1,7h  First Padded Van bought
+-   1,68h /    1,7h  Station open: Stillwater
+-   1,77h /    1,8h  Researched Iron Parlor (T1 Model)
+-   1,78h /    1,8h  Manager Lv.6 (lines 4, research slots 4)
+-   1,82h /    1,8h  Researched Iron Fullback (T1 Model)
+-   1,82h /    1,8h  Researched Tinker Wagon (T1 Model)
+-   2,00h /    2,0h  Contract done: dispatchers_ledger
+-   2,00h /    2,0h  New line #4: Iron Mare (T1)
+-   2,00h /    2,0h  First Iron Fullback bought
+-   2,00h /    2,0h  First Iron Parlor bought
+-   2,00h /    2,0h  Swapped in Iron Parlor
+-   2,02h /    2,0h  Station open: Sunnyside
+-   2,02h /    2,0h  Researched Steel Duke (T2 Model)
+-   2,15h /    2,2h  Researched Night Sleeper (T1 Model)
+-   2,15h /    2,2h  Researched Iron Combi (T1 Model)
+-   2,30h /    2,3h  Researched Steel Double-Decker (T2 Model)
+-   2,33h /    2,3h  Researched Clear Signals (T1 BuildRank)
+-   2,33h /    2,3h  Swapped Iron Mare → Steel Duke on Train 2
+-   2,33h /    2,3h  First Steel Duke built
+-   2,35h /    2,4h  First Tier 2 train: Steel Duke
+-   2,35h /    2,4h  Station open: Eastbrook Market
+-   2,40h /    2,4h  Upgrade Hotter Firebox r3 (Red Tank Engine)
+-   2,40h /    2,4h  Upgrade Reinforced Racks r3 (Timber Boxcar)
+-   2,48h /    2,5h  Upgrade Bulk Loading r1 (Timber Boxcar)
+-   2,63h /    2,6h  Researched Steel Commuter (T2 Model)
+-   2,67h /    2,7h  Contract done: steel_age_freight
+-   2,67h /    2,7h  Contract done: valley_commuters
+-   2,67h /    2,7h  Swapped Iron Mare → Steel Duke on Train 4
+-   2,68h /    2,7h  Station open: Amberley
+-   2,78h /    2,8h  Upgrade Oil-Bath Bearings r3 (Endurance Switcher)
+-   2,82h /    2,8h  Upgrade Express Valves r1 (Red Tank Engine)
+-   2,83h /    2,8h  Manager Lv.7 (lines 4, research slots 5)
+-   2,95h /    3,0h  Pine Valley Welfare 3
+-   2,97h /    3,0h  Researched Steel Boxcar (T2 Model)
+-   3,00h /    3,0h  Contract done: valley_prosperity
+-   3,00h /    3,0h  Started research Diesel Engines
+-   3,02h /    3,0h  Station open: Thornbury
+-   3,02h /    3,0h  Upgrade Load Racks r1 (Water Tanker)
+-   3,02h /    3,0h  Upgrade Seat Layout r1 (Picnic Coach)
+-   3,08h /    3,1h  Researched Steel Sprinter (T2 Model)
+-   3,22h /    3,2h  Upgrade Ticket Office r1 (Passenger Coach)
+-   3,33h /    3,3h  Swapped Iron Mare → Steel Sprinter on Train 3
+-   3,33h /    3,3h  First Steel Sprinter built
+-   3,33h /    3,3h  First Steel Double-Decker bought
+-   3,35h /    3,4h  Station open: Rosewater Spa
+-   3,35h /    3,4h  Upgrade Seat Layout r1 (Iron Parlor)
+-   3,37h /    3,4h  Upgrade Load Racks r1 (Iron Fullback)
+-   3,37h /    3,4h  Upgrade Load Racks r1 (Tinker Wagon)
+-   3,55h /    3,6h  Upgrade Town Supply Deals r1 (Timber Boxcar)
+-   3,67h /    3,7h  Swapped Steel Duke → Steel Sprinter on Train 2
+-   3,67h /    3,7h  Swapped in Steel Boxcar
+-   3,67h /    3,7h  First Steel Boxcar bought
+-   3,70h /    3,7h  Upgrade Load Racks r2 (Water Tanker)
+-   3,70h /    3,7h  Upgrade Seat Layout r2 (Picnic Coach)
+-   3,70h /    3,7h  Upgrade Seat Layout r1 (Night Sleeper)
+-   3,70h /    3,7h  Upgrade Load Racks r1 (Iron Combi)
+-   3,72h /    3,7h  Researched Diesel Engines (T3 Milestone)
+-   4,00h /    4,0h  Contract done: diesel_pioneers
+-   4,00h /    4,0h  Researched Rush Hour Timetable (T2 BuildRank)
+-   4,00h /    4,0h  Swapped Iron Mare → Steel Sprinter on Train 1
+-   4,00h /    4,0h  Swapped in Steel Double-Decker
+-   4,03h /    4,0h  Upgrade Seat Layout r2 (Iron Parlor)
+-   4,03h /    4,0h  Upgrade Seat Layout r2 (Night Sleeper)
+-   4,03h /    4,0h  Upgrade Load Racks r2 (Iron Combi)
+-   4,03h /    4,0h  Upgrade Load Racks r2 (Iron Fullback)
+-   4,03h /    4,0h  Upgrade Load Racks r2 (Tinker Wagon)
+-   4,07h /    4,1h  Manager Lv.8 (lines 5, research slots 6)
+-   4,33h /    4,3h  New line #5: Steel Duke (T2)
+-   4,37h /    4,4h  Upgrade Seat Layout r3 (Picnic Coach)
+-   4,43h /    4,4h  Upgrade Steel Hoppers r1 (Padded Van)
+-   4,43h /    4,4h  Upgrade Steel Hoppers r1 (Iron Hopper)
+-   4,43h /    4,4h  Upgrade Wide Aisles r1 (Iron Double-Decker)
+-   4,43h /    4,4h  Upgrade Wide Aisles r1 (Iron Coach)
+-   4,67h /    4,7h  Swapped in Iron Fullback
+-   4,67h /    4,7h  Swapped in Iron Coach
+-   4,67h /    4,7h  First Iron Coach bought
+-   4,70h /    4,7h  Upgrade Load Racks r3 (Water Tanker)
+-   4,72h /    4,7h  Upgrade Town Specialist r1 (Water Tanker)
+-   4,72h /    4,7h  Upgrade Comfort Fit-out r1 (Picnic Coach)
+-   4,72h /    4,7h  Researched Diesel Workhorse (T3 Model)
+-   5,00h /    5,0h  Swapped Steel Duke → Diesel Workhorse on Train 5
+-   5,00h /    5,0h  First Diesel Workhorse built
+-   5,02h /    5,0h  First Tier 3 train: Diesel Workhorse
+-   5,03h /    5,0h  Upgrade Seat Layout r3 (Iron Parlor)
+-   5,05h /    5,1h  Upgrade Comfort Fit-out r1 (Iron Parlor)
+-   5,05h /    5,1h  Upgrade Load Racks r3 (Tinker Wagon)
+-   5,10h /    5,1h  Upgrade Superheater r1 (Iron Mare)
+-   5,33h /    5,3h  Contract done: grand_tour
+-   5,33h /    5,3h  Swapped Steel Duke → Diesel Workhorse on Train 4
+-   5,38h /    5,4h  Researched Diesel-Era Double-Decker (T3 Model)
+-   5,38h /    5,4h  Researched Diesel-Era Coach (T3 Model)
+-   5,38h /    5,4h  Upgrade Load Racks r3 (Iron Combi)
+-   5,38h /    5,4h  Upgrade Load Racks r3 (Iron Fullback)
+-   5,40h /    5,4h  Upgrade Town Specialist r1 (Iron Fullback)
+-   5,40h /    5,4h  Upgrade Town Specialist r1 (Tinker Wagon)
+-   5,57h /    5,6h  Manager Lv.9 (lines 5, research slots 6)
+-   5,67h /    5,7h  Swapped Steel Sprinter → Diesel Workhorse on Train 3
+-   5,72h /    5,7h  Upgrade Seat Layout r3 (Night Sleeper)
+-   5,73h /    5,7h  Upgrade Comfort Fit-out r1 (Night Sleeper)
+-   5,73h /    5,7h  Upgrade Town Specialist r1 (Iron Combi)
+-   5,80h /    5,8h  Upgrade Steel Hoppers r2 (Iron Hopper)
+-   5,80h /    5,8h  Upgrade Wide Aisles r2 (Iron Double-Decker)
+-   5,80h /    5,8h  Upgrade Wide Aisles r2 (Iron Coach)
+-   6,00h /    6,0h  Swapped Steel Sprinter → Diesel Workhorse on Train 2
+-   6,13h /    6,1h  Upgrade Superheater r2 (Iron Mare)
+-   6,13h /    6,1h  Upgrade Steel Hoppers r2 (Padded Van)
+-   6,17h /    6,2h  Upgrade Steel Hoppers r3 (Iron Hopper)
+-   6,17h /    6,2h  Upgrade Wide Aisles r3 (Iron Double-Decker)
+-   6,17h /    6,2h  Upgrade Wide Aisles r3 (Iron Coach)
+-   6,20h /    6,2h  Upgrade Sleeper Berths r1 (Iron Coach)
+-   6,40h /    6,4h  Upgrade Comfort Rider r1 (Steel Duke)
+-   6,42h /    6,4h  Upgrade Comfort Rider r1 (Steel Sprinter)
+-   6,48h /    6,5h  Upgrade Seat Layout r1 (Diesel-Era Coach)
+-   6,50h /    6,5h  Upgrade Superheater r3 (Iron Mare)
+-   6,50h /    6,5h  Upgrade Steel Hoppers r3 (Padded Van)
+-   6,53h /    6,5h  Upgrade Sleeper Berths r1 (Iron Double-Decker)
+-   6,82h /    6,8h  Upgrade Comfort Rider r1 (Diesel Workhorse)
+-   6,82h /    6,8h  Upgrade Seat Layout r1 (Diesel-Era Double-Decker)
+-   6,87h /    6,9h  Upgrade Ore Contracts r1 (Iron Hopper)
+-   6,87h /    6,9h  Upgrade Seat Layout r2 (Diesel-Era Coach)
+-   6,98h /    7,0h  Upgrade Turbocharger r1 (Diesel Workhorse)
+-   7,07h /    7,1h  Upgrade Seat Layout r1 (Steel Double-Decker)
+-   7,07h /    7,1h  Upgrade Seat Layout r1 (Steel Commuter)
+-   7,20h /    7,2h  Upgrade Express Drivers r1 (Iron Mare)
+-   7,20h /    7,2h  Upgrade Ore Contracts r1 (Padded Van)
+-   7,32h /    7,3h  Researched Diesel-Era Boxcar (T3 Model)
+-   7,33h /    7,3h  Swapped Steel Sprinter → Diesel Workhorse on Train 1
+-   7,33h /    7,3h  First Diesel-Era Coach bought
+-   7,33h /    7,3h  First Tinker Wagon bought
+-   7,40h /    7,4h  Upgrade Load Racks r1 (Steel Boxcar)
+-   7,40h /    7,4h  Upgrade Tuned Cylinders r1 (Steel Duke)
+-   7,42h /    7,4h  Upgrade Seat Layout r2 (Steel Double-Decker)
+-   7,42h /    7,4h  Upgrade Seat Layout r2 (Steel Commuter)
+-   7,42h /    7,4h  Upgrade Quick-Start Gearing r1 (Steel Sprinter)
+-   7,75h /    7,8h  Upgrade Load Racks r2 (Steel Boxcar)
+-   7,82h /    7,8h  Upgrade Load Racks r1 (Diesel-Era Boxcar)
+-   7,82h /    7,8h  Researched Workshop Car (T3 Model)
+-   7,87h /    7,9h  Upgrade Seat Layout r2 (Diesel-Era Double-Decker)
+-   7,93h /    7,9h  Upgrade Seat Layout r3 (Diesel-Era Coach)
+-   7,98h /    8,0h  Upgrade Comfort Fit-out r1 (Diesel-Era Coach)
+-   8,12h /    8,1h  Upgrade Seat Layout r3 (Steel Commuter)
+-   8,20h /    8,2h  Upgrade Load Racks r1 (Workshop Car)
+-   8,20h /    8,2h  Upgrade Load Racks r2 (Diesel-Era Boxcar)
+-   8,27h /    8,3h  Upgrade Seat Layout r3 (Diesel-Era Double-Decker)
+-   8,32h /    8,3h  Upgrade Town Specialist r1 (Diesel-Era Boxcar)
+-   8,32h /    8,3h  Upgrade Comfort Fit-out r1 (Diesel-Era Double-Decker)
+-   8,35h /    8,4h  Manager Lv.10 (lines 6, research slots 6)
+-   8,45h /    8,5h  Upgrade Seat Layout r3 (Steel Double-Decker)
+-   8,60h /    8,6h  Upgrade Load Racks r2 (Workshop Car)
+-   8,60h /    8,6h  Upgrade Load Racks r3 (Diesel-Era Boxcar)
+-   8,73h /    8,7h  Upgrade Town Specialist r1 (Workshop Car)
+-   8,75h /    8,8h  Upgrade Turbocharger r2 (Diesel Workhorse)
+-   9,02h /    9,0h  Upgrade Load Racks r3 (Workshop Car)
+-   9,55h /    9,6h  Upgrade Turbocharger r3 (Diesel Workhorse)
+-  10,95h /   11,0h  Pine Valley Welfare 4
+-  13,60h /   13,6h  Manager Lv.11 (lines 6, research slots 7)
+-  18,23h /   24,0h  — end of day 1: City Lines 3: $164.7M (+$281491/min), lifetime $207.59M, Manager Lv.11, Welfare 4, lines 5/6 on 4 routes [diesel_workhorseL3+8w, diesel_workhorseL3+8w, diesel_workhorseL5+8w, diesel_workhorseL3+8w, diesel_workhorseL3+7w], steel 33 gears 1871 lumber 0
+-  18,23h /   24,0h  Contract done: valley_boom
+-  18,23h /   24,0h  New line #6: Diesel Workhorse (T3)
+-  18,23h /   24,0h  First Diesel-Era Boxcar bought
+-  21,57h /   27,3h  Manager Lv.12 (lines 7, research slots 7)
+-  21,57h /   27,3h  New line #7: Diesel Workhorse (T3)
+-  23,57h /   29,3h  Started research Electrification
+-  23,68h /   29,5h  Upgrade Load Racks r3 (Steel Boxcar)
+-  24,00h /   29,8h  Upgrade Tuned Cylinders r2 (Steel Duke)
+-  24,02h /   29,8h  Upgrade Quick-Start Gearing r2 (Steel Sprinter)
+-  24,03h /   29,8h  Upgrade Town Specialist r1 (Steel Boxcar)
+-  24,03h /   29,8h  Upgrade Comfort Fit-out r1 (Steel Double-Decker)
+-  24,03h /   29,8h  Upgrade Comfort Fit-out r1 (Steel Commuter)
+-  24,05h /   29,8h  Upgrade Extra Coupling r1 (Steel Duke)
+-  24,37h /   30,1h  Upgrade Tuned Cylinders r3 (Steel Duke)
+-  24,38h /   30,2h  Upgrade Quick-Start Gearing r3 (Steel Sprinter)
+-  24,40h /   30,2h  Researched Iron Comet (T1 Model)
+-  24,42h /   30,2h  Upgrade Extra Coupling r1 (Steel Sprinter)
+-  24,57h /   30,3h  Swapped in Iron Combi
+-  24,57h /   30,3h  First Iron Combi bought
+-  24,60h /   30,4h  Upgrade Streamlined Valves r1 (Iron Comet)
+-  24,95h /   30,7h  Researched Steel Arrow (T2 Model)
+-  24,95h /   30,7h  Upgrade Streamlined Valves r2 (Iron Comet)
+-  24,98h /   30,8h  Upgrade Extra Coupling r1 (Iron Comet)
+-  25,05h /   30,8h  Researched Electrification (T4 Milestone)
+-  25,23h /   31,0h  Researched Travel Agency (T0 BuildRank)
+-  25,23h /   31,0h  Researched Smooth Ride (T1 BuildRank)
+-  25,30h /   31,1h  Upgrade Streamlined Valves r3 (Iron Comet)
+-  25,32h /   31,1h  Upgrade Comfort Rider r1 (Steel Arrow)
+-  25,38h /   31,2h  Upgrade Dynamic Brakes r1 (Diesel Workhorse)
+-  25,50h /   31,3h  Researched Observation Car (T2 Model)
+-  25,55h /   31,3h  Researched Dining Car (T2 Model)
+-  25,57h /   31,3h  New line #8: Diesel Workhorse (T3)
+-  25,78h /   31,6h  Upgrade Chef's Menu r1 (Dining Car)
+-  25,83h /   31,6h  Researched Steel Sleeper (T2 Model)
+-  25,88h /   31,7h  Researched Grand Parlor (T3 Model)
+-  25,90h /   31,7h  Contract done: rail_empire
+-  25,90h /   31,7h  Swapped in Dining Car
+-  25,90h /   31,7h  First Dining Car bought
+-  25,90h /   31,7h  Swapped in Diesel-Era Coach
+-  25,90h /   31,7h  Swapped in Diesel-Era Double-Decker
+-  25,90h /   31,7h  First Diesel-Era Double-Decker bought
+-  25,90h /   31,7h  Swapped in Grand Parlor
+-  25,90h /   31,7h  First Grand Parlor bought
+-  25,95h /   31,7h  Researched Steel Grandee (T2 Model)
+-  26,22h /   32,0h  Researched Panorama Dome (T3 Model)
+-  26,23h /   32,0h  Swapped in Diesel-Era Boxcar
+-  26,28h /   32,1h  Researched Steel Pacer (T2 Model)
+-  26,47h /   32,2h  Researched Metro Sprinter (T4 Model)
+-  26,50h /   32,3h  Researched Steel Grand Sleeper (T2 Model)
+-  26,55h /   32,3h  Researched Couchette Sleeper (T3 Model)
+-  26,57h /   32,3h  Swapped Diesel Workhorse → Metro Sprinter on Train 5
+-  26,57h /   32,3h  First Metro Sprinter built
+-  26,58h /   32,4h  First Tier 4 train: Metro Sprinter
+-  26,63h /   32,4h  Upgrade Seat Layout r1 (Steel Grand Sleeper)
+-  26,63h /   32,4h  Upgrade Seat Layout r1 (Steel Sleeper)
+-  26,63h /   32,4h  Upgrade Seat Layout r1 (Observation Car)
+-  26,65h /   32,4h  Upgrade Comfort Rider r1 (Steel Pacer)
+-  26,72h /   32,5h  Researched Diesel Bullet (T3 Model)
+-  26,72h /   32,5h  Researched Diesel Ranger (T3 Model)
+-  26,90h /   32,7h  Swapped Diesel Workhorse → Metro Sprinter on Train 3
+-  26,98h /   32,8h  Upgrade Seat Layout r2 (Steel Grand Sleeper)
+-  26,98h /   32,8h  Upgrade Seat Layout r2 (Steel Sleeper)
+-  26,98h /   32,8h  Upgrade Seat Layout r2 (Observation Car)
+-  26,98h /   32,8h  Upgrade Comfort Rider r1 (Steel Grandee)
+-  27,05h /   32,8h  Researched Diesel Grandee (T3 Model)
+-  27,12h /   32,9h  Upgrade Long-Haul Tender r1 (Steel Pacer)
+-  27,18h /   33,0h  Upgrade Chef's Menu r2 (Dining Car)
+-  27,23h /   33,0h  Swapped Diesel Workhorse → Metro Sprinter on Train 8
+-  27,32h /   33,1h  Upgrade Longer Frames r1 (Steel Grandee)
+-  27,35h /   33,1h  Upgrade Seat Layout r3 (Steel Sleeper)
+-  27,35h /   33,1h  Upgrade Seat Layout r3 (Observation Car)
+-  27,37h /   33,1h  Upgrade Comfort Fit-out r1 (Observation Car)
+-  27,52h /   33,3h  Upgrade Long-Haul Tender r2 (Steel Pacer)
+-  27,53h /   33,3h  Manager Lv.13 (lines 8, research slots 7)
+-  27,55h /   33,3h  Upgrade Wine Cellar r1 (Dining Car)
+-  27,88h /   33,7h  Researched Grand Saloon (T3 Model)
+-  35,87h /   41,6h  Manager Lv.14 (lines 9, research slots 7)
+-  36,47h /   48,0h  — end of day 2: City Lines 3 · Grand Tour 2: $576.32M (+$510191/min), lifetime $742M, Manager Lv.14, Welfare 4, lines 8/9 on 7 routes [diesel_workhorseL3+8w, diesel_workhorseL3+8w, metro_sprinterL3+7w, diesel_workhorseL3+8w, metro_sprinterL2+7w, diesel_workhorseL2+7w, diesel_workhorseL2+7w, metro_sprinterL2+7w], steel 2216 gears 4674 lumber 0
+-  36,47h /   48,0h  New line #9: Metro Sprinter (T4)
+-  36,47h /   48,0h  Swapped in Couchette Sleeper
+-  36,47h /   48,0h  First Couchette Sleeper bought
+-  36,49h /   48,0h  Diesel Workhorse reached its cap Lv.12
+-  36,57h /   48,1h  Upgrade Seat Layout r3 (Steel Grand Sleeper)
+-  36,59h /   48,1h  Upgrade Comfort Fit-out r1 (Steel Grand Sleeper)
+-  36,59h /   48,1h  Upgrade Comfort Fit-out r1 (Steel Sleeper)
+-  36,90h /   48,4h  Upgrade Longer Frames r2 (Steel Grandee)
+-  36,97h /   48,5h  Upgrade Extra Coupling r1 (Steel Grandee)
+-  36,99h /   48,5h  Upgrade Streamlined Shell r1 (Steel Arrow)
+-  37,27h /   48,8h  Upgrade Longer Frames r3 (Steel Grandee)
+-  37,35h /   48,9h  Researched Electric-Era Boxcar (T4 Model)
+-  37,35h /   48,9h  Researched Electric Double-Decker (T4 Model)
+-  37,35h /   48,9h  Researched Electric Commuter (T4 Model)
+-  37,39h /   48,9h  Upgrade Streamlined Shell r2 (Steel Arrow)
+-  37,47h /   49,0h  Swapped Diesel Workhorse → Metro Sprinter on Train 1
+-  37,47h /   49,0h  Upgrade Chef's Menu r3 (Dining Car)
+-  37,49h /   49,0h  Metro Sprinter reached its cap Lv.14
+-  37,60h /   49,1h  Upgrade Seat Layout r1 (Grand Parlor)
+-  37,60h /   49,1h  Upgrade Seat Layout r1 (Couchette Sleeper)
+-  37,60h /   49,1h  Upgrade Seat Layout r1 (Panorama Dome)
+-  37,79h /   49,3h  Researched Electric Express (T4 Model)
+-  37,80h /   49,3h  Swapped Diesel Workhorse → Electric Express on Train 7
+-  37,80h /   49,3h  First Electric Express built
+-  37,80h /   49,3h  Upgrade Streamlined Shell r3 (Steel Arrow)
+-  37,80h /   49,3h  Upgrade Long-Haul Tender r3 (Steel Pacer)
+-  37,94h /   49,5h  Upgrade Seat Layout r1 (Grand Saloon)
+-  37,99h /   49,5h  Upgrade Comfort Rider r1 (Diesel Bullet)
+-  37,99h /   49,5h  Upgrade Comfort Rider r1 (Diesel Grandee)
+-  37,99h /   49,5h  Upgrade Comfort Rider r1 (Diesel Ranger)
+-  37,99h /   49,5h  Upgrade Seat Layout r2 (Panorama Dome)
+-  38,14h /   49,7h  Swapped Diesel Workhorse → Electric Express on Train 6
+-  38,32h /   49,9h  Upgrade Streamlined Valves r1 (Diesel Bullet)
+-  38,32h /   49,9h  Upgrade Longer Frames r1 (Diesel Grandee)
+-  38,32h /   49,9h  Upgrade Long-Haul Boiler r1 (Diesel Ranger)
+-  38,32h /   49,9h  Upgrade Seat Layout r2 (Grand Saloon)
+-  38,32h /   49,9h  Upgrade Seat Layout r2 (Grand Parlor)
+-  38,32h /   49,9h  Upgrade Seat Layout r2 (Couchette Sleeper)
+-  38,39h /   49,9h  Upgrade Seat Layout r3 (Panorama Dome)
+-  38,47h /   50,0h  Swapped Diesel Workhorse → Electric Express on Train 4
+-  38,70h /   50,2h  Upgrade Longer Frames r2 (Diesel Grandee)
+-  38,70h /   50,2h  Upgrade Long-Haul Boiler r2 (Diesel Ranger)
+-  38,72h /   50,3h  Upgrade Seat Layout r3 (Grand Saloon)
+-  38,72h /   50,3h  Upgrade Seat Layout r3 (Grand Parlor)
+-  38,72h /   50,3h  Upgrade Seat Layout r3 (Couchette Sleeper)
+-  38,75h /   50,3h  Upgrade Comfort Fit-out r1 (Couchette Sleeper)
+-  38,75h /   50,3h  Upgrade Comfort Fit-out r1 (Panorama Dome)
+-  38,80h /   50,3h  Swapped Diesel Workhorse → Electric Express on Train 2
+-  39,04h /   50,6h  Upgrade Streamlined Valves r2 (Diesel Bullet)
+-  39,09h /   50,6h  Upgrade Comfort Fit-out r1 (Grand Saloon)
+-  39,09h /   50,6h  Upgrade Comfort Fit-out r1 (Grand Parlor)
+-  39,10h /   50,6h  Upgrade Longer Frames r3 (Diesel Grandee)
+-  39,10h /   50,6h  Upgrade Long-Haul Boiler r3 (Diesel Ranger)
+-  39,14h /   50,7h  Swapped in Electric Double-Decker
+-  39,14h /   50,7h  First Electric Double-Decker bought
+-  39,17h /   50,7h  Upgrade Extra Coupling r1 (Diesel Grandee)
+-  39,17h /   50,7h  Upgrade Extra Coupling r1 (Diesel Ranger)
+-  39,35h /   50,9h  Upgrade Load Racks r1 (Electric-Era Boxcar)
+-  39,35h /   50,9h  Upgrade Seat Layout r1 (Electric Double-Decker)
+-  39,35h /   50,9h  Upgrade Seat Layout r1 (Electric Commuter)
+-  39,44h /   51,0h  Upgrade Streamlined Valves r3 (Diesel Bullet)
+-  39,47h /   51,0h  Swapped in Electric Commuter
+-  39,47h /   51,0h  First Electric Commuter bought
+-  39,50h /   51,0h  Upgrade Extra Coupling r1 (Diesel Bullet)
+-  39,74h /   51,3h  Upgrade Quick-Start Gearing r1 (Metro Sprinter)
+-  39,74h /   51,3h  Upgrade Eco Loco r1 (Metro Sprinter)
+-  39,75h /   51,3h  Upgrade Load Racks r2 (Electric-Era Boxcar)
+-  39,75h /   51,3h  Upgrade Seat Layout r2 (Electric Double-Decker)
+-  39,75h /   51,3h  Upgrade Seat Layout r2 (Electric Commuter)
+-  39,79h /   51,3h  Upgrade Comfort Rider r1 (Electric Express)
+-  40,12h /   51,7h  Upgrade Streamlined Valves r1 (Electric Express)
+-  40,15h /   51,7h  Upgrade Quick-Start Gearing r2 (Metro Sprinter)
+-  40,17h /   51,7h  Upgrade Load Racks r3 (Electric-Era Boxcar)
+-  40,17h /   51,7h  Upgrade Seat Layout r3 (Electric Double-Decker)
+-  40,17h /   51,7h  Upgrade Seat Layout r3 (Electric Commuter)
+-  40,24h /   51,8h  Upgrade Comfort Fit-out r1 (Electric Double-Decker)
+-  40,24h /   51,8h  Upgrade Comfort Fit-out r1 (Electric Commuter)
+-  40,57h /   52,1h  Upgrade Town Specialist r1 (Electric-Era Boxcar)
+-  40,62h /   52,2h  Researched Iron Terrier (T1 Model)
+-  40,62h /   52,2h  Researched Iron Ox (T1 Model)
+-  40,84h /   52,4h  Upgrade Reinforced Frame r1 (Iron Terrier)
+-  40,84h /   52,4h  Upgrade Reinforced Frame r1 (Iron Ox)
+-  40,89h /   52,4h  Upgrade Streamlined Valves r2 (Electric Express)
+-  40,92h /   52,5h  Researched Iron Flatbed (T1 Model)
+-  40,94h /   52,5h  Upgrade Quick-Start Gearing r3 (Metro Sprinter)
+-  41,02h /   52,6h  Upgrade Extra Coupling r1 (Metro Sprinter)
+-  41,12h /   52,7h  Upgrade Extra Coupling r1 (Electric Express)
+-  41,15h /   52,7h  Upgrade Load Racks r1 (Iron Flatbed)
+-  41,19h /   52,7h  Upgrade Reinforced Frame r2 (Iron Terrier)
+-  41,19h /   52,7h  Upgrade Reinforced Frame r2 (Iron Ox)
+-  41,20h /   52,7h  Upgrade Extra Coupling r1 (Iron Terrier)
+-  41,20h /   52,7h  Upgrade Extra Coupling r1 (Iron Ox)
+-  41,50h /   53,0h  Upgrade Load Racks r2 (Iron Flatbed)
+-  41,52h /   53,1h  Upgrade Town Specialist r1 (Iron Flatbed)
+-  41,52h /   53,1h  Upgrade Reinforced Frame r3 (Iron Terrier)
+-  41,52h /   53,1h  Upgrade Reinforced Frame r3 (Iron Ox)
+-  41,69h /   53,2h  Upgrade Streamlined Valves r3 (Electric Express)
+-  41,79h /   53,3h  Upgrade Overhauled Frame r1 (Metro Sprinter)
+-  41,80h /   53,3h  Swapped Metro Sprinter → Electric Express on Train 8
+-  41,85h /   53,4h  Upgrade Load Racks r3 (Iron Flatbed)
+-  42,14h /   53,7h  Swapped Metro Sprinter → Electric Express on Train 9
+-  42,25h /   53,8h  Upgrade Overhauled Frame r1 (Electric Express)
+-  42,47h /   54,0h  Swapped Metro Sprinter → Electric Express on Train 3
+-  42,80h /   54,3h  First Iron Hopper bought
+-  44,90h /   56,4h  Manager Lv.15 (lines 10, research slots 8)
+-  45,14h /   56,7h  New line #10: Electric Express (T4)
+-  45,47h /   57,0h  Swapped Electric Express → Metro Sprinter on Train 10
+-  48,40h /   59,9h  Pine Valley Welfare 5
+-  54,70h /   72,0h  — end of day 3: City Lines 3 · Grand Tour 2: $6.59B (+$8578870/min), lifetime $8.6B, Manager Lv.15, Welfare 5, lines 10/10 on 8 routes [metro_sprinterL14+8w, electric_expressL10+7w, metro_sprinterL3+8w, electric_expressL8+7w, metro_sprinterL8+8w, electric_expressL8+7w, electric_expressL9+7w, electric_expressL5+7w, electric_expressL5+7w, metro_sprinterL2+8w], steel 2770 gears 2863 lumber 0
+-  54,70h /   72,0h  Contract done: golden_spike
+-  54,70h /   72,0h  Swapped Metro Sprinter → Electric Express on Train 10
+-  54,70h /   72,0h  First Electric-Era Boxcar bought
+-  54,70h /   72,0h  Swapped in Electric-Era Boxcar
+-  54,72h /   72,0h  Electric Express reached its cap Lv.14
+-  72,94h /   96,0h  — end of day 4: City Lines 3 · Grand Tour 2: $30.99B (+$25878234/min), lifetime $36.97B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [metro_sprinterL14+8w, electric_expressL14+7w, metro_sprinterL14+8w, electric_expressL14+7w, metro_sprinterL14+8w, electric_expressL14+7w, electric_expressL14+7w, electric_expressL14+7w, electric_expressL14+7w, electric_expressL14+7w], steel 6156 gears 5153 lumber 0
+
+## Snapshots
+- **1h** City Lines 1: $43.47K (+$11210/min), lifetime $170.57K, Manager Lv.4, Welfare 1, lines 3/3 on 3 routes [red_tank_engineL6+4w, iron_mareL2+4w, iron_mareL6+4w], steel 5 gears 10 lumber 0; researching [rail_telegraph 5m, ss_oil_bath 4m]; next: steel_duke costs $180K + 22 scrap_steel 12 brass_gears
+- **2h** City Lines 1: $751.43K (+$26858/min), lifetime $1.23M, Manager Lv.6, Welfare 2, lines 3/4 on 3 routes [iron_mareL8+5w, iron_mareL3+5w, iron_mareL6+5w], steel 30 gears 30 lumber 0; researching [steel_duke 2m]; next: nothing
+- **3h** City Lines 2: $1.83M (+$36778/min), lifetime $3.48M, Manager Lv.7, Welfare 3, lines 4/4 on 4 routes [iron_mareL8+5w, steel_dukeL4+5w, iron_mareL6+5w, steel_dukeL3+6w], steel 40 gears 55 lumber 0; researching [steel_sprinter 5m]; next: diesel_engines costs $1.88M + 45 scrap_steel 36 brass_gears; diesel_workhorse needs 
+- **4h** City Lines 2: $1.68M (+$57376/min), lifetime $6.23M, Manager Lv.7, Welfare 3, lines 4/4 on 4 routes [iron_mareL8+5w, steel_sprinterL5+5w, steel_sprinterL7+5w, steel_dukeL3+6w], steel 41 gears 48 lumber 0; researching []; next: diesel_workhorse costs $1.5M + 45 scrap_steel 30 brass_gears; metro_sprinter needs City Lines rank 3 (Builds)
+- **5h** City Lines 3: $2.96M (+$82690/min), lifetime $12.05M, Manager Lv.8, Welfare 3, lines 5/5 on 3 routes [steel_sprinterL5+5w, steel_sprinterL5+5w, steel_sprinterL7+5w, steel_dukeL3+6w, steel_dukeL2+6w], steel 50 gears 50 lumber 0; researching [diesel_coach 24m, diesel_highcap 24m]; next: electrification needs Railroad Level 4; metro_sprinter needs 
+- **6h** City Lines 3: $7.09M (+$103804/min), lifetime $21.52M, Manager Lv.9, Welfare 3, lines 5/5 on 3 routes [steel_sprinterL5+5w, steel_sprinterL5+5w, diesel_workhorseL5+6w, diesel_workhorseL3+7w, diesel_workhorseL3+6w], steel 51 gears 80 lumber 0; researching []; next: electrification needs Railroad Level 4; metro_sprinter needs 
+- **7h** City Lines 3: $9.18M (+$150677/min), lifetime $28.97M, Manager Lv.9, Welfare 3, lines 5/5 on 4 routes [steel_sprinterL5+5w, diesel_workhorseL3+8w, diesel_workhorseL5+6w, diesel_workhorseL3+7w, diesel_workhorseL3+7w], steel 95 gears 70 lumber 0; researching [diesel_boxcar 20m]; next: electrification needs Railroad Level 4; metro_sprinter needs 
+- **8h** City Lines 3: $12.79M (+$191474/min), lifetime $39.61M, Manager Lv.9, Welfare 3, lines 5/5 on 4 routes [diesel_workhorseL3+8w, diesel_workhorseL3+8w, diesel_workhorseL5+7w, diesel_workhorseL3+7w, diesel_workhorseL3+7w], steel 5 gears 66 lumber 0; researching []; next: electrification needs Railroad Level 4; metro_sprinter needs 
+- **9h** City Lines 3: $16.83M (+$241100/min), lifetime $52.89M, Manager Lv.10, Welfare 3, lines 5/6 on 4 routes [diesel_workhorseL3+8w, diesel_workhorseL3+8w, diesel_workhorseL5+8w, diesel_workhorseL3+8w, diesel_workhorseL3+7w], steel 10 gears 96 lumber 0; researching [workshop_car_racks 1m]; next: electrification needs Railroad Level 4; metro_sprinter needs 
+- **10h** City Lines 3: $30.56M (+$278767/min), lifetime $69.05M, Manager Lv.10, Welfare 3, lines 5/6 on 4 routes [diesel_workhorseL3+8w, diesel_workhorseL3+8w, diesel_workhorseL5+8w, diesel_workhorseL3+8w, diesel_workhorseL3+7w], steel 16 gears 230 lumber 0; researching []; next: electrification needs Railroad Level 4; metro_sprinter needs 
+- **11h** City Lines 3: $46.97M (+$278767/min), lifetime $86.02M, Manager Lv.10, Welfare 4, lines 5/6 on 4 routes [diesel_workhorseL3+8w, diesel_workhorseL3+8w, diesel_workhorseL5+8w, diesel_workhorseL3+8w, diesel_workhorseL3+7w], steel 19 gears 429 lumber 0; researching []; next: electrification costs $21M + 140 scrap_steel 105 brass_gears; metro_sprinter needs 
+- **12h** City Lines 3: $63.07M (+$280526/min), lifetime $102.65M, Manager Lv.10, Welfare 4, lines 5/6 on 4 routes [diesel_workhorseL3+8w, diesel_workhorseL3+8w, diesel_workhorseL5+8w, diesel_workhorseL3+8w, diesel_workhorseL3+7w], steel 19 gears 629 lumber 0; researching []; next: electrification costs $21M + 140 scrap_steel 105 brass_gears; metro_sprinter needs 
+- **13h** City Lines 3: $79.37M (+$280789/min), lifetime $119.49M, Manager Lv.10, Welfare 4, lines 5/6 on 4 routes [diesel_workhorseL3+8w, diesel_workhorseL3+8w, diesel_workhorseL5+8w, diesel_workhorseL3+8w, diesel_workhorseL3+7w], steel 22 gears 828 lumber 0; researching []; next: electrification costs $21M + 140 scrap_steel 105 brass_gears; metro_sprinter needs 
+- **17h** City Lines 3: $144.68M (+$281270/min), lifetime $186.94M, Manager Lv.11, Welfare 4, lines 5/6 on 4 routes [diesel_workhorseL3+8w, diesel_workhorseL3+8w, diesel_workhorseL5+8w, diesel_workhorseL3+8w, diesel_workhorseL3+7w], steel 31 gears 1625 lumber 0; researching []; next: electrification costs $21M + 140 scrap_steel 105 brass_gears; metro_sprinter needs 
+- **21h** City Lines 3: $222.72M (+$315631/min), lifetime $270.79M, Manager Lv.11, Welfare 4, lines 6/6 on 5 routes [diesel_workhorseL3+8w, diesel_workhorseL3+8w, diesel_workhorseL5+8w, diesel_workhorseL3+8w, diesel_workhorseL3+7w, diesel_workhorseL2+6w], steel 98 gears 2411 lumber 0; researching []; next: electrification costs $21M + 140 scrap_steel 105 brass_gears; metro_sprinter needs 
+- **25h** City Lines 3: $277.69M (+$376503/min), lifetime $354.56M, Manager Lv.12, Welfare 4, lines 7/7 on 6 routes [diesel_workhorseL3+8w, diesel_workhorseL3+8w, diesel_workhorseL5+8w, diesel_workhorseL3+8w, diesel_workhorseL3+8w, diesel_workhorseL2+6w, diesel_workhorseL2+7w], steel 21 gears 3150 lumber 0; researching [electrification 4m, dw_dynamic_brakes 24m]; next: metro_sprinter needs 
+- **29h** City Lines 3 · Grand Tour 2: $354.57M (+$508815/min), lifetime $513.81M, Manager Lv.13, Welfare 4, lines 8/8 on 7 routes [diesel_workhorseL3+8w, diesel_workhorseL3+8w, metro_sprinterL3+7w, diesel_workhorseL3+8w, metro_sprinterL2+7w, diesel_workhorseL2+7w, diesel_workhorseL2+7w, metro_sprinterL2+7w], steel 424 gears 2882 lumber 0; researching []; next: nothing
+- **33h** City Lines 3 · Grand Tour 2: $473.14M (+$509801/min), lifetime $635.83M, Manager Lv.13, Welfare 4, lines 8/8 on 7 routes [diesel_workhorseL3+8w, diesel_workhorseL3+8w, metro_sprinterL3+7w, diesel_workhorseL3+8w, metro_sprinterL2+7w, diesel_workhorseL2+7w, diesel_workhorseL2+7w, metro_sprinterL2+7w], steel 1384 gears 3842 lumber 0; researching []; next: nothing
+- **37h** City Lines 3 · Grand Tour 2: $412.64M (+$2357248/min), lifetime $814.02M, Manager Lv.14, Welfare 4, lines 9/9 on 8 routes [diesel_workhorseL12+8w, diesel_workhorseL12+8w, metro_sprinterL6+7w, diesel_workhorseL12+8w, metro_sprinterL5+7w, diesel_workhorseL12+8w, diesel_workhorseL12+8w, metro_sprinterL5+7w, metro_sprinterL5+7w], steel 127 gears 2096 lumber 0; researching [electric_commuter 21m, electric_highcap 21m, electric_boxcar 21m, electric_express 48m]; next: nothing
+- **41h** City Lines 3 · Grand Tour 2: $305.02M (+$5549188/min), lifetime $1.59B, Manager Lv.14, Welfare 4, lines 9/9 on 7 routes [metro_sprinterL14+7w, electric_expressL10+6w, metro_sprinterL8+7w, electric_expressL8+6w, metro_sprinterL8+7w, electric_expressL8+6w, electric_expressL9+6w, metro_sprinterL8+7w, metro_sprinterL8+7w], steel 59 gears 1263 lumber 0; researching [metro_sprinter_coupling 1m, electric_express_coupling 8m]; next: nothing
+- **45h** City Lines 3 · Grand Tour 2: $1.89B (+$8502706/min), lifetime $3.61B, Manager Lv.15, Welfare 4, lines 9/10 on 7 routes [metro_sprinterL14+8w, electric_expressL10+7w, metro_sprinterL3+8w, electric_expressL8+7w, metro_sprinterL8+8w, electric_expressL8+7w, electric_expressL9+7w, electric_expressL5+7w, electric_expressL5+7w], steel 54 gears 452 lumber 0; researching []; next: nothing
+- **49h** City Lines 3 · Grand Tour 2: $3.79B (+$8572344/min), lifetime $5.67B, Manager Lv.15, Welfare 5, lines 10/10 on 8 routes [metro_sprinterL14+8w, electric_expressL10+7w, metro_sprinterL3+8w, electric_expressL8+7w, metro_sprinterL8+8w, electric_expressL8+7w, electric_expressL9+7w, electric_expressL5+7w, electric_expressL5+7w, metro_sprinterL2+8w], steel 1060 gears 1152 lumber 0; researching []; next: nothing
+- **53h** City Lines 3 · Grand Tour 2: $5.75B (+$8578870/min), lifetime $7.73B, Manager Lv.15, Welfare 5, lines 10/10 on 8 routes [metro_sprinterL14+8w, electric_expressL10+7w, metro_sprinterL3+8w, electric_expressL8+7w, metro_sprinterL8+8w, electric_expressL8+7w, electric_expressL9+7w, electric_expressL5+7w, electric_expressL5+7w, metro_sprinterL2+8w], steel 2260 gears 2352 lumber 0; researching []; next: nothing
+- **57h** City Lines 3 · Grand Tour 2: $7.37B (+$25878234/min), lifetime $12.23B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [metro_sprinterL14+8w, electric_expressL14+7w, metro_sprinterL14+8w, electric_expressL14+7w, metro_sprinterL14+8w, electric_expressL14+7w, electric_expressL14+7w, electric_expressL14+7w, electric_expressL14+7w, electric_expressL14+7w], steel 1375 gears 373 lumber 0; researching []; next: nothing
+- **61h** City Lines 3 · Grand Tour 2: $13.3B (+$25878234/min), lifetime $18.44B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [metro_sprinterL14+8w, electric_expressL14+7w, metro_sprinterL14+8w, electric_expressL14+7w, metro_sprinterL14+8w, electric_expressL14+7w, electric_expressL14+7w, electric_expressL14+7w, electric_expressL14+7w, electric_expressL14+7w], steel 2575 gears 1573 lumber 0; researching []; next: nothing
+- **65h** City Lines 3 · Grand Tour 2: $19.23B (+$25878234/min), lifetime $24.65B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [metro_sprinterL14+8w, electric_expressL14+7w, metro_sprinterL14+8w, electric_expressL14+7w, metro_sprinterL14+8w, electric_expressL14+7w, electric_expressL14+7w, electric_expressL14+7w, electric_expressL14+7w, electric_expressL14+7w], steel 3775 gears 2773 lumber 0; researching []; next: nothing
+- **69h** City Lines 3 · Grand Tour 2: $25.16B (+$25878234/min), lifetime $30.86B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [metro_sprinterL14+8w, electric_expressL14+7w, metro_sprinterL14+8w, electric_expressL14+7w, metro_sprinterL14+8w, electric_expressL14+7w, electric_expressL14+7w, electric_expressL14+7w, electric_expressL14+7w, electric_expressL14+7w], steel 4975 gears 3973 lumber 0; researching []; next: nothing
+
+## Spending
+- wagons: $2.173.600.839
+- upgrades: $1.061.166.603
+- lines: $619.271.965
+- research: $357.288.544
+- stations: $187.000
+
+## Warnings
+- 9h: can't afford diesel_workhorse for a new line: Need 45 Scrap Steel in Universal Storage (have 5).
+- 9h: can't afford steel_duke for a new line: Need 25 Scrap Steel in Universal Storage (have 5).
+- 9h: can't afford steel_sprinter for a new line: Need 20 Scrap Steel in Universal Storage (have 5).
+- 9h: can't afford diesel_workhorse for a new line: Need 45 Scrap Steel in Universal Storage (have 10).
+- 9h: can't afford steel_duke for a new line: Need 25 Scrap Steel in Universal Storage (have 10).
+- 9h: can't afford steel_sprinter for a new line: Need 20 Scrap Steel in Universal Storage (have 10).
+- 25h: can't afford diesel_workhorse for a new line: Need 45 Scrap Steel in Universal Storage (have 0).
+- 25h: can't afford steel_duke for a new line: Need 25 Scrap Steel in Universal Storage (have 0).
+- 25h: can't afford steel_arrow for a new line: Need 22 Scrap Steel in Universal Storage (have 0).
+- 25h: can't afford steel_sprinter for a new line: Need 20 Scrap Steel in Universal Storage (have 0).

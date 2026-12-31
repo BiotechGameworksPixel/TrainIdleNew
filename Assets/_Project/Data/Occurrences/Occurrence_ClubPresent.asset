@@ -13,9 +13,8 @@ MonoBehaviour:
   m_Name: Occurrence_ClubPresent
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: club_present
-  displayName: A present from the club
-  description: The railway club loves your trains and wants to give you something.
-    Soft cushions, or stronger wagon springs?
+  displayName: The club's present
+  description: The railway club loves your trains and has a present.
   icon: {fileID: 1746611013, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 2
   weight: 1
@@ -35,7 +34,7 @@ MonoBehaviour:
     moneyMinutes: 0
     materialMinutes: 0
     condition: 0
-  - label: Stronger springs
+  - label: Firm springs
     result: The freight wagons swallow a few crates more.
     minutes: 30
     effects:

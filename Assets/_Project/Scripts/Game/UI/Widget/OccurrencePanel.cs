@@ -1,3 +1,4 @@
+using TMPro;
 using TrainIdle.Data;
 using UnityEngine;
 using UnityEngine.UI;
@@ -5,22 +6,23 @@ using UnityEngine.UI;
 namespace TrainIdle.Game.UI
 {
     /// <summary>
-    /// The small pop-up of a random occurrence: its name (the story is the tooltip) and two answers. It opens by itself (<see cref="OccurrenceBar"/>).
+    /// The small pop-up of a random occurrence: its name, a short description and two answers (what they do is the tooltip
+    /// of the button). It opens by itself (<see cref="OccurrenceBar"/>).
     /// Closing it decides nothing: the button in the strip brings it back.
     /// </summary>
     public sealed class OccurrencePanel : WidgetPanel
     {
         [Header("Occurrence")]
-        [Tooltip("On the name of the event: tells the story.")]
-        [SerializeField] private UiTooltipTarget story;
+        [Tooltip("What happened, in a sentence or two.")]
+        [SerializeField] private TMP_Text story;
         [SerializeField] private OccurrenceChoiceCard[] cards = new OccurrenceChoiceCard[0];
 
         public override WidgetPanelId Id => WidgetPanelId.Occurrence;
         public override string Title => "Your decision";
 
-        public void ConfigureOccurrence(UiTooltipTarget storyTip, OccurrenceChoiceCard[] answers)
+        public void ConfigureOccurrence(TMP_Text storyText, OccurrenceChoiceCard[] answers)
         {
-            story = storyTip; cards = answers;
+            story = storyText; cards = answers;
         }
 
         protected override void Refresh(GameContext ctx, TrainState train)
@@ -33,7 +35,7 @@ namespace TrainIdle.Game.UI
                 return;
             }
             if (TitleText != null && TitleText.text != def.DisplayName) TitleText.text = def.DisplayName;
-            if (story != null) story.Text = def.Description;
+            if (story != null && story.text != def.Description) story.text = def.Description;
 
             for (int i = 0; i < cards.Length; i++)
             {
@@ -44,8 +46,7 @@ namespace TrainIdle.Game.UI
                 OccurrenceChoice c = def.Choices[i];
                 int index = i;
                 bool can = manager.CanChoose(i);
-                cards[i].Show(c.label, OccurrenceText.Choice(manager, c, cards[i].GoodColor, cards[i].BadColor),
-                    !can ? "Not enough money" : c.HasLasting ? $"for {OccurrenceText.Left(c.minutes * 60d)}" : "",
+                cards[i].Show(c.label, OccurrenceText.Choice(manager, c, can, cards[i].Good, cards[i].Bad),
                     can, () => Choose(manager, def, index));
             }
             // The height follows the texts; the window is kept on screen right after this.

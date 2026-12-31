@@ -11,7 +11,7 @@ Transparent and half-transparent pixels work (the soft shadows under the trees a
 | `Props/Spr_World_*.png` | Trees, pines, mountains, mesas, fields, rocks, boats… One file per kind: one repaint changes all of them | any; it stands on its bottom centre |
 | `Towns/Spr_MapTown*.png` | The towns behind the pins | any; it stands on its bottom centre |
 | `../UI/Spr_Map_StationPin.png` | Pin of an open station | 12 × 12 |
-| `../UI/MapTracks/Spr_MapTrack_RailsBed.png` | The rails: a 6 × 6 tile repeated along the track (`Spr_MapTrack_Rails.png` is the one without the brown bed) | any |
+| `../UI/MapTracks/Spr_MapTrack_RailsBed.png` | The rails: a 6 × 7 tile repeated along the track, cream rails and copper sleepers on a dark bed (`Spr_MapTrack_Rails.png` is another one, without a bed) | any |
 
 - **Where things stand:** TrainIdle ▸ Map ▸ Map Maker (map `Data/Map/Map_PineValley`). The ground and the haze are locked there so you don't grab them by accident.
 - **Which picture a town has:** the station's asset ▸ Map Town Sprites. Several pictures = it grows with the town level (Small → Medium → Large).

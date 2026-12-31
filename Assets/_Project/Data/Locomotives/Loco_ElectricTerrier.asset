@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.LocomotiveDef
   id: electric_terrier
   displayName: Electric Terrier
-  description: 'Tier 4 shortstack: whole trains of tankers, vaults and careful vans.'
+  description: Carries far more in tankers, vaults and careful vans.
   icon: {fileID: 21300000, guid: d695d190d6323d842a474e74f7d711de, type: 3}
   set: {fileID: 11400000, guid: 34852ff0a671cc44d99ec1a5047ac8c8, type: 2}
   role: 6
@@ -81,9 +81,9 @@ MonoBehaviour:
   craftMoney: 15700000
   craftMaterials:
   - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-    amount: 126
+    amount: 136
   - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-    amount: 84
+    amount: 74
   craftMinWelfare: 4
   levelCapOverride: 0
   upgradeCost:

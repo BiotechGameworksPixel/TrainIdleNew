@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.WagonDef
   id: electric_highcap
   displayName: Electric Double-Decker
-  description: Cramped, but every seat earns more the fuller the train is. For busy
-    commuter towns.
+  description: 
   icon: {fileID: 21300000, guid: 5c7c943a38d7dd1448131f28095bc6d9, type: 3}
   set: {fileID: 11400000, guid: 34852ff0a671cc44d99ec1a5047ac8c8, type: 2}
   category: 0
@@ -43,9 +42,9 @@ MonoBehaviour:
   craftMoney: 2820000
   craftMaterials:
   - resource: {fileID: 11400000, guid: c3baa480a51043c4c9704a2e507d9b2c, type: 2}
-    amount: 32
+    amount: 19
   - resource: {fileID: 11400000, guid: 3efb67e78fd10ae4ba222fdf667d19cd, type: 2}
-    amount: 32
+    amount: 45
   levelCapOverride: 0
   upgradeCost:
     baseMoney: 506000

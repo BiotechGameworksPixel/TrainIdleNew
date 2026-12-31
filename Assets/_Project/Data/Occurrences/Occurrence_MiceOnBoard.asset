@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: mice_on_board
   displayName: Mice on board
-  description: A family of mice has moved in and will not leave this evening. Where
-    should they stay until they find a new home?
+  description: A family of mice has moved in. Where should they stay?
   icon: {fileID: -609528951, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 3
   weight: 1
@@ -35,7 +34,7 @@ MonoBehaviour:
     moneyMinutes: 0
     materialMinutes: 0
     condition: 0
-  - label: In the freight wagons
+  - label: In the freight
     result: Nibbled crates, missing cheese, grumpy customers.
     minutes: 20
     effects:

@@ -116,7 +116,11 @@ namespace TrainIdle.Game.UI
                 TechTreeDef t = trees[i];
                 TechTab tTab = t.Tab;
                 bool shown = tTab == tab;
-                tabButtons[i].Set(t.DisplayName, () => { tab = tTab; selected = null; RefreshNow(); }, true,
+                tabButtons[i].Set(t.DisplayName, () =>
+                    {
+                        if (tTab == TechTab.Builds && !tech.BuildsOpen) { Toast("The Builds page opens with the Tier 1 standard locomotive."); return; }
+                        tab = tTab; selected = null; RefreshNow();
+                    }, true,
                     shown ? UiButtonStyle.Accent : UiButtonStyle.Secondary).SetChosen(shown);
             }
 
@@ -154,11 +158,11 @@ namespace TrainIdle.Game.UI
                 else if (tech.TryFindSlot(id, out _, out TechSlot s2)) { title = s2.Title; icon = s2.Icon; }
                 right.AddRow()
                     .SetIcon(icon)
-                    .SetText(title, $"{a.Progress01 * 100f:0}% · {TechTreeManager.FormatSeconds(a.remaining)} left")
+                    .SetText(title, a.waiting ? "Next in line" : $"{TechTreeManager.FormatSeconds(a.remaining)} left")
                     .SetBar(a.Progress01)
                     .SetButtonA("Cancel", () => { tech.CancelResearch(id, out string m); Toast(m); RefreshNow(); }, true, UiButtonStyle.Danger);
             }
-            right.EndRows("No projects running. Pick a box in the tree to start one.");
+            right.EndRows("Pick a box in the tree.");
             right.HideFootersFrom(0);
         }
 
@@ -168,9 +172,9 @@ namespace TrainIdle.Game.UI
             if (right == null || tree == null) return;
             right.SetHeader("Your build");
             right.SetInfo(tech.BuildPoints == 0
-                ? "Your first build point comes with the Tier 1 standard locomotive. Until then, try what you like."
-                : tech.BuildIsSpreadTooThin ? "All points are spent and no path has the rank its next locomotives need. Take your points back below and put more of them into one path."
-                : "Every rank costs a build point. Higher ranks open that path's later models and make its trains and wagons better. There are far more ranks than points, so choose what your railway is good at.");
+                ? "Your first build point comes with the Tier 1 standard locomotive."
+                : tech.BuildIsSpreadTooThin ? "No path is far enough for its next locomotives. Take your points back and put more into one path."
+                : "Choose what your railway is good at. One path taken far beats a bit of each.");
             right.ShowBar(false);
             right.BeginRows();
             foreach (TechLane lane in tree.Lanes)
@@ -178,17 +182,28 @@ namespace TrainIdle.Game.UI
                 if (lane == null) continue;
                 int rank = tech.GetPathRank(lane.id), ranks = 0;
                 foreach (TechSlot s in tree.Slots) if (s != null && s.laneId == lane.id) ranks++;
-                right.AddRow().SetKey("path").SetText($"{lane.title}  {rank}/{ranks}", lane.description).SetState(rank > 0, false);
+                right.AddRow().SetKey("path").SetText($"{lane.title}  {rank}/{ranks}", lane.description + WantedIn(lane.id)).SetState(rank > 0, false);
             }
             if (tech.SpentBuildPoints > 0)
             {
                 BigNumber price = tech.BuildResetPrice;
-                right.AddRow().SetKey("reset").SetText("Change the build", $"Gives all {tech.SpentBuildPoints} points back. Researched models stay.")
+                right.AddRow().SetKey("reset").SetText("Change the build", $"Gives {tech.SpentBuildPoints} points back")
                     .SetButtonA($"${price}", () => { tech.TryResetBuild(out string m); Toast(m); RefreshNow(); },
                         GameContext.Current != null && GameContext.Current.Wallet.CanAfford(price), UiButtonStyle.Danger);
             }
             right.EndRows();
             right.HideFootersFrom(0);
+        }
+
+        /// <summary>" Most towns for it: Quarryside (closed)." The sector that leans towards this path.</summary>
+        private static string WantedIn(string pathId)
+        {
+            GameContext ctx = GameContext.Current;
+            if (ctx?.Network == null) return "";
+            foreach (StationDef s in ctx.Network.Stations)
+                if (s.Sector != null && s.Sector.LeansTo == pathId)
+                    return $" Most towns for it: {s.Sector.DisplayName}{(ctx.Access != null && !ctx.Access.IsSectorOpen(s.Sector) ? " (closed)" : "")}.";
+            return "";
         }
 
         /// <summary>The models that ask for exactly this rank.</summary>
@@ -201,11 +216,11 @@ namespace TrainIdle.Game.UI
                     if (s != null)
                         foreach (TechRequirement r in s.requirements)
                             if (r != null && r.type == TechRequirementType.PathRank && r.text == slot.laneId && r.intValue == rank)
-                                right.AddRow().SetIcon(tech.IsKnown(t, s) ? s.Icon : null).SetText(tech.IsKnown(t, s) ? $"Opens {s.Title}" : "Opens an unknown model", $"Tier {s.tier} · {t.DisplayName}");
+                                right.AddRow().SetIcon(tech.IsKnown(t, s) ? s.Icon : null).SetText(tech.IsKnown(t, s) ? $"Opens {s.Title}" : "Opens an unknown model");
         }
 
         private static string BuildStatus(TechTreeManager tech) =>
-            $"Build points: {tech.FreeBuildPoints} free of {tech.BuildPoints}";
+            $"Build points: {tech.FreeBuildPoints}/{tech.BuildPoints}";
 
         private void RefreshSlot(GameContext ctx, TechTreeManager tech, TechTreeDef tree, TechSlot slot)
         {
@@ -220,19 +235,24 @@ namespace TrainIdle.Game.UI
             {
                 string stats = ModelStats(ctx, slot.item);
                 if (!string.IsNullOrEmpty(stats)) info.Append(stats);
-                string desc = !string.IsNullOrEmpty(slot.description) ? slot.description : (slot.item != null ? slot.item.Description : "");
-                if (!string.IsNullOrEmpty(desc)) info.Append(info.Length > 0 ? "\n" : "").Append(desc);
-                if (slot.grantsResearchSlots > 0) info.Append($"\n+{slot.grantsResearchSlots} research slot(s).");
-                if (slot.kind == TechSlotKind.BuildRank) info.Append(info.Length > 0 ? "\n" : "").Append(TechTreeManager.DescribeBuildEffects(slot.fleetEffects));
-                if (slot.grantsBuildPoints > 0) info.Append($"\n+{slot.grantsBuildPoints} build point(s) for the Builds page.");
-                if (slot.grantsTrainLines > 0) info.Append($"\n+{slot.grantsTrainLines} train line(s).");
-                if (slot.unlocksAutoRepair) info.Append("\nUnlocks Auto-Repair: rests at the end of the line take less time.");
+                string desc = UiFormat.Lines(slot.item != null ? slot.item.Description : null, slot.description);
+                if (!string.IsNullOrEmpty(desc) && slot.kind != TechSlotKind.BuildRank) info.Append(info.Length > 0 ? "\n" : "").Append(desc);
+                if (slot.grantsResearchSlots > 0) info.Append('\n').Append(Stat.Good($"+{slot.grantsResearchSlots} research slot{(slot.grantsResearchSlots > 1 ? "s" : "")}"));
+                if (slot.kind == TechSlotKind.BuildRank) info.Append(info.Length > 0 ? "\n" : "").Append(BuildEffects(slot.fleetEffects));
+                if (slot.grantsBuildPoints > 0) info.Append('\n').Append(Stat.Good($"+{slot.grantsBuildPoints} build point{(slot.grantsBuildPoints > 1 ? "s" : "")}"));
+                if (slot.grantsTrainLines > 0) info.Append('\n').Append(Stat.Good($"+{slot.grantsTrainLines} train line{(slot.grantsTrainLines > 1 ? "s" : "")}"));
+                if (slot.unlocksAutoRepair) info.Append("\nAuto-Repair: shorter rests");
             }
-            else info.Append("Research a model that is connected to it to learn more.");
+            else info.Append("Research the model before it first.");
             int ahead = tech.TiersAhead(slot);
             if (!silhouette && state != TechSlotState.Researched && ahead > 0 && slot.kind != TechSlotKind.BuildRank)
-                info.Append($"\nAhead of its time: +{ahead * (ctx.Balance != null ? ctx.Balance.aheadOfTimePenaltyPerTier : 0.5f) * 100f:0}% research time (raise Railroad Level).");
-            right.SetInfo(info.ToString());
+                info.Append($"\nToo early: {Stat.Bad($"+{ahead * (ctx.Balance != null ? ctx.Balance.aheadOfTimePenaltyPerTier : 0.5f) * 100f:0}%")} research time until Welfare is higher");
+            float factor = tech.NextTierFactor(slot);
+            if (!silhouette && state != TechSlotState.Researched && factor > 1.005f)
+                info.Append($"\nTakes {factor:0.0}x as long. Tier {slot.tier - 1} research makes it quicker ({tech.KnowHow(slot.tier - 1)}/{tech.KnowHowNeeded(slot.tier - 1)}).");
+            if (!silhouette && state != TechSlotState.Researched && factor < 0.995f)
+                info.Append($"\nOlder tier: takes {factor * 100f:0}% of the time.");
+            right.SetInfo(info.ToString().TrimStart('\n'));
 
             ActiveResearch a = tech.GetActive(slot.id);
             right.ShowBar(a != null);
@@ -240,7 +260,7 @@ namespace TrainIdle.Game.UI
             {
                 right.Bar.SetValue(a.Progress01);
                 right.Bar.SetMarker(0, -1f);
-                right.Bar.SetText($"{a.Progress01 * 100f:0}% · {TechTreeManager.FormatSeconds(a.remaining)} left");
+                right.Bar.SetText(a.waiting ? "Next in line" : $"{TechTreeManager.FormatSeconds(a.remaining)} left");
             }
 
             right.BeginRows();
@@ -256,26 +276,26 @@ namespace TrainIdle.Game.UI
             string lockReason = tech.GetSlotLockReason(tree, slot);
             if (slot.kind == TechSlotKind.BuildRank)
             {
-                right.SetFooter(0, state == TechSlotState.Researched ? "Chosen" : lockReason == null ? "Choose (1 build point)" : lockReason.TrimEnd('.'),
+                right.SetFooter(0, state == TechSlotState.Researched ? "Chosen" : lockReason == null ? "Choose (1 point)" : lockReason.TrimEnd('.'),
                     () => { tech.TryStartSlot(slot.id, out string m); Toast(m); RefreshNow(); }, lockReason == null, UiButtonStyle.Main);
             }
             else if (state == TechSlotState.Researched)
             {
                 bool craftable = slot.kind == TechSlotKind.Model;
-                right.SetFooter(0, craftable ? "Researched — Craft in Shop" : "Researched", () => Hud?.OpenShop(ShopPanel.TabFor(slot.item)),
+                right.SetFooter(0, craftable ? "Build it in the Shop" : "Researched", () => Hud?.OpenShop(ShopPanel.TabFor(slot.item)),
                     craftable, UiButtonStyle.Main);
             }
             else if (state == TechSlotState.Researching)
             {
-                right.SetFooter(0, "Cancel research (refund)", () => { tech.CancelResearch(slot.id, out string m); Toast(m); RefreshNow(); },
+                right.SetFooter(0, "Cancel", () => { tech.CancelResearch(slot.id, out string m); Toast(m); RefreshNow(); },
                     true, UiButtonStyle.Danger);
             }
             else
             {
                 bool affordable = tech.CanAffordSlot(slot, out string missing);
-                bool slotFree = tech.FreeResearchSlots > 0 || tech.GetSlotResearchSeconds(slot) <= 0f;
+                bool slotFree = tech.FreeResearchSlots > 0 || tech.CanQueueResearch || tech.GetSlotResearchSeconds(slot) <= 0f;
                 string label = lockReason == null
-                    ? (!slotFree ? "All research slots busy" : $"Research  ${tech.GetSlotMoneyCost(slot)} · {TechTreeManager.FormatSeconds(tech.GetSlotResearchSeconds(slot))}")
+                    ? (!slotFree ? "All research slots busy" : $"{(tech.CanQueueResearch ? "Next in line" : "Research")}  ${tech.GetSlotMoneyCost(slot)} · {TechTreeManager.FormatSeconds(tech.GetSlotResearchSeconds(slot))}")
                     : "Locked";
                 string path = silhouette ? null : tech.PathMissingFor(tree, slot);
                 if (path != null) right.SetFooter(0, $"Show {tech.PathName(path)}", () => { tab = TechTab.Builds; selected = null; RefreshNow(); }, true, UiButtonStyle.Main);
@@ -291,7 +311,7 @@ namespace TrainIdle.Game.UI
 
             TechEra era = tree != null ? tree.EraOf(slot.tier) : null;
             if (era != null && !string.IsNullOrEmpty(era.gateSlotId) && era.gateSlotId != slot.id)
-                AddCheck(tech.IsSlotResearched(era.gateSlotId), tech.IsKnown(era.gateSlotId) ? $"{TitleOf(tech, era.gateSlotId)} ({era.title})" : era.title);
+                AddCheck(tech.IsSlotResearched(era.gateSlotId), tech.IsKnown(era.gateSlotId) ? TitleOf(tech, era.gateSlotId) : era.title);
             foreach (string p in slot.prerequisites)
                 if (!string.IsNullOrEmpty(p)) AddCheck(tech.IsSlotResearched(p), TitleOf(tech, p));
             if (slot.anyOfPrerequisites.Count > 0)
@@ -299,28 +319,27 @@ namespace TrainIdle.Game.UI
                 bool any = false;
                 List<string> names = new List<string>();
                 foreach (string p in slot.anyOfPrerequisites) { names.Add(TitleOf(tech, p)); any |= tech.IsSlotResearched(p); }
-                AddCheck(any, "One of: " + string.Join(" / ", names));
+                AddCheck(any, string.Join(" or ", names));
             }
             foreach (TechRequirement r in slot.requirements)
                 AddCheck(tech.IsRequirementMet(r), GivesAway(tech, r) ? Unknown : tech.DescribeRequirement(r));
             if (!string.IsNullOrEmpty(slot.exclusiveGroup))
-                right.AddRow().SetText($"Choice: {slot.exclusiveGroup}", "Researching this locks the other models of this choice.");
+                right.AddRow().SetText("Locks the other choice");
 
             if (slot.materials != null && slot.materials.Count > 0)
-                right.AddRow().SetText("Materials", FormatMaterials(slot.materials));
+                right.AddRow().SetText("Research takes", FormatMaterials(slot.materials));
         }
 
+        /// <summary>Only what is still missing: what is done needs no line.</summary>
         private void AddCheck(bool met, string label)
         {
-            right.AddRow().SetKey("requirement")
-                .SetText($"{(met ? "✓" : "✗")}  {label}", met ? "Done" : "Needed")
-                .SetState(met, !met);
+            if (!met) right.AddRow().SetKey("requirement").SetText("Needs", label);
         }
 
         private void AddUpgradeRows(GameContext ctx, TechTreeManager tech, TechSlot slot)
         {
             if (slot.upgrades == null || slot.upgrades.Count == 0) return;
-            right.AddRow().SetText("Upgrades inside this model");
+            bool known = tech.IsSlotResearched(slot.id);
             foreach (TechUpgrade up in slot.upgrades)
             {
                 if (up == null) continue;
@@ -332,19 +351,21 @@ namespace TrainIdle.Game.UI
                 string lockReason = maxed || active != null ? null : tech.GetUpgradeLockReason(slot, u);
 
                 StringBuilder sub = new StringBuilder();
-                if (!string.IsNullOrEmpty(u.line)) sub.Append($"Line «{u.line}» · ");
-                sub.Append(TechTreeManager.DescribeEffects(u.effects));
-                if (u.unlocksAutoRepair) sub.Append(", unlocks Auto-Repair");
-                if (active != null) sub.Append($" — {TechTreeManager.FormatSeconds(active.remaining)} left");
-                else if (lockReason != null) sub.Append($" — {lockReason}");
-                else if (!maxed && u.materials.Count > 0) sub.Append($" — {FormatMaterials(u.materials)}");
+                if (!string.IsNullOrEmpty(u.line)) sub.Append("Pick one:\n");
+                sub.Append(Stat.Effects(u.effects));
+                if (u.unlocksAutoRepair) sub.Append(", Auto-Repair");
+                if (active != null && active.waiting) sub.Append("\nNext in line");
+                else if (active != null) sub.Append($"\n{TechTreeManager.FormatSeconds(active.remaining)} left");
+                else if (!known) { } // all of them would say the same
+                else if (lockReason != null) sub.Append($"\n{lockReason.TrimEnd('.')}");
+                else if (!maxed && u.materials.Count > 0) sub.Append('\n').Append(Stat.Under("Takes", FormatMaterials(u.materials)));
 
                 string title = maxRank > 1 ? $"{u.displayName}  ({rank}/{maxRank})" : u.displayName;
                 UiListRow row = right.AddRow().SetKey("upgrade")
                     .SetIcon(u.icon)
                     .SetText(title, sub.ToString())
-                    .SetBar(active != null ? active.Progress01 : (maxRank > 1 ? (float)rank / maxRank : -1f))
-                    .SetState(rank > 0, lockReason != null && lockReason.StartsWith("Line chosen"));
+                    .SetBar(active != null ? active.Progress01 : -1f)
+                    .SetState(rank > 0, lockReason != null && lockReason.StartsWith("You chose"));
 
                 if (active != null)
                     row.SetButtonA("Cancel", () => { tech.CancelResearch(u.id, out string m); Toast(m); RefreshNow(); }, true, UiButtonStyle.Danger);
@@ -353,8 +374,8 @@ namespace TrainIdle.Game.UI
                 else
                 {
                     bool canStart = lockReason == null && tech.CanAffordUpgrade(u, out _) &&
-                                    (tech.FreeResearchSlots > 0 || tech.GetUpgradeResearchSeconds(u) <= 0f);
-                    row.SetButtonA(lockReason != null ? "Locked" : $"${tech.GetUpgradeMoneyCost(u)}",
+                                    (tech.FreeResearchSlots > 0 || tech.CanQueueResearch || tech.GetUpgradeResearchSeconds(u) <= 0f);
+                    row.SetButtonA(lockReason != null ? null : $"${tech.GetUpgradeMoneyCost(u)}",
                         () => { tech.TryStartUpgrade(u.id, out string m); Toast(m); RefreshNow(); }, canStart, UiButtonStyle.Buy);
                 }
             }
@@ -364,50 +385,46 @@ namespace TrainIdle.Game.UI
 
         private static string ResearchStatus(TechTreeManager tech)
         {
-            StringBuilder sb = new StringBuilder($"Research {tech.Active.Count}/{tech.ResearchSlotCount}");
-            foreach (ActiveResearch a in tech.Active)
-            {
-                string title = a.id;
-                if (a.isUpgrade && tech.TryFindUpgrade(a.id, out _, out _, out TechUpgrade u)) title = u.displayName;
-                else if (tech.TryFindSlot(a.id, out _, out TechSlot s)) title = s.Title;
-                sb.Append($"  ·  {title} {a.Progress01 * 100f:0}% ({TechTreeManager.FormatSeconds(a.remaining)})");
-            }
-            if (tech.FreeResearchSlots > 0) sb.Append($"  ·  {tech.FreeResearchSlots} free");
-            return sb.ToString();
+            // Which ones run: the boxes say it, and the list beside the tree while no box is picked.
+            return $"Research {tech.RunningResearch}/{tech.ResearchSlotCount}";
         }
 
         /// <summary>Model stats shown in the detail pane (edited on the LocomotiveDef / WagonDef asset).</summary>
         private static string ModelStats(GameContext ctx, GameDefinition item)
         {
+            // Two lines: what it can do, and what one costs to build. The rest is in its description.
             if (item is LocomotiveDef l)
             {
-                string slots = l.UsesCategorySlots ? $"{l.PassengerSlots} passenger + {l.CargoSlots} cargo slots" : $"{l.WagonSlots} wagon slots";
-                string kinds = l.AllowedWagonKinds != null && l.AllowedWagonKinds.Count > 0 ? string.Join(", ", System.Linq.Enumerable.Select(l.AllowedWagonKinds, k => UiFormat.Words(k.ToString()))) : (l.CanPullLength(WagonLength.Long) ? "any wagons" : "any wagons but long ones");
-                int cap = ctx.Fleet.GetUpgradeLimit(l);
-                return $"Tier {(l.Set != null ? l.Set.Tier : 0)} {UiFormat.Words(l.Role.ToString())} · {l.BaseSpeed:0.#} u/s · accel {l.Acceleration:0.#}\n" +
-                       $"{slots} · pulls {kinds}\n" + (l.DescribeStrengths() is { Length: > 0 } good ? good + "\n" : "") +
-                       $"Level cap {cap} · worn at most to {l.ConditionFloor * 100f:0}% · wear x{l.MaintenanceRate:0.##} · {UiFormat.LongestRest(ctx, l)}\n" +
-                       $"Build: ${ctx.Fleet.GetBuildPrice(l)}{MaterialsSuffix(l.CraftMaterials)}{(l.CraftMinWelfare > 0 ? $" · Welfare {l.CraftMinWelfare}" : "")}";
+                int slots = l.UsesCategorySlots ? l.PassengerSlots + l.CargoSlots : l.WagonSlots;
+                return $"{Stat.Speed($"Speed {l.BaseSpeed:0}")}\n{Stat.Room($"{slots} wagons")}\nBuild: {Stat.Cost($"${ctx.Fleet.GetBuildPrice(l)}")}";
             }
             if (item is WagonDef w)
             {
-                string cap = w.Category == WagonCategory.Cargo ? $"{w.Capacity:0} cargo · {UiFormat.Care(w.Care)}" : (w.Capacity > 0f ? $"{w.Capacity:0} seats · comfort x{w.Comfort:0.0#}" : $"comfort x{w.Comfort:0.0#}");
-                string passive = w.PassiveIncome > 0d ? $" · +${w.PassiveIncome:0.##}/s passive" : "";
-                string mods = w.Modifiers != null && w.Modifiers.Count > 0 ? $"\nTrain effect: {TechTreeManager.DescribeEffects(w.Modifiers)}" : "";
-                if (w.HasEffects) mods += $"\nSpecial: {w.DescribeEffects()}";
-                return $"Tier {(w.Set != null ? w.Set.Tier : 0)} {w.Category} · {UiFormat.Words(w.Kind.ToString())} · {cap}{passive}{mods}\n" +
-                       $"Level cap {ctx.Fleet.GetUpgradeLimit(w)} · Build: ${new BigNumber(w.CraftMoney)}{MaterialsSuffix(w.CraftMaterials)}";
+                string room = Stat.Room(UiFormat.Room(w, w.Capacity)), quality = Stat.Plain(UiFormat.Quality(w));
+                if (room.Length > 0 && quality.Length > 0) room += $"\n{quality}";
+                return UiFormat.Lines(room, Stat.Effects(w, 0), $"Build: {Stat.Cost($"${new BigNumber(w.CraftMoney)}")}");
             }
             return null;
         }
 
-        private static string MaterialsSuffix(IReadOnlyList<ResourceAmount> mats)
-        {
-            string m = FormatMaterials(mats);
-            return string.IsNullOrEmpty(m) ? "" : $" + {m}";
-        }
+        private static string FormatMaterials(IReadOnlyList<ResourceAmount> mats) => Stat.Materials(GameContext.Current, mats);
 
-        private static string FormatMaterials(IReadOnlyList<ResourceAmount> mats) => UiFormat.Materials(GameContext.Current, mats);
+        /// <summary>"+10% Fares" marked, and for whom. One line per effect.</summary>
+        private static string BuildEffects(IReadOnlyList<BuildEffect> effects)
+        {
+            StringBuilder sb = new StringBuilder();
+            if (effects == null) return "";
+            foreach (BuildEffect e in effects)
+            {
+                if (e == null) continue;
+                string line = TechTreeManager.DescribeBuildEffects(new[] { e });
+                int who = line.IndexOf(": ", System.StringComparison.Ordinal);
+                if (sb.Length > 0) sb.Append('\n');
+                sb.Append(Stat.Mark(OccurrenceDef.IsGood(e) ? StatKind.Good : StatKind.Bad, who > 0 ? line.Substring(0, who) : line));
+                if (who > 0) sb.Append(' ').Append(line.Substring(who + 2));
+            }
+            return sb.ToString();
+        }
 
         private const string Unknown = "An unknown model";
 

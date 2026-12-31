@@ -72,6 +72,13 @@ namespace TrainIdle.Tests
             Assert.IsTrue(string.IsNullOrEmpty(target.Text), "a reused row doesn't keep the old one");
         }
 
+        [Test]
+        public void TrainParts_HaveATooltip()
+        {
+            root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(WidgetHudBuilder.PartCardPrefabPath));
+            Assert.IsTrue(root.GetComponent<TrainPartCard>().HasTooltip);
+        }
+
         private static RectTransform Child(string name, Transform parent)
         {
             RectTransform rt = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;

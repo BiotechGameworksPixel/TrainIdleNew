@@ -38,9 +38,9 @@ namespace TrainIdle.EditorTools
         public static ParallaxLayerDef HouseLayer(BuildingKitDef kit, bool back = false) => new ParallaxLayerDef
         {
             name = back ? "Houses (back row)" : "Houses", mode = ParallaxLayerMode.Scatter, buildings = kit,
-            parallax = back ? 0.68f : 0.86f, y = back ? 63f : 60f, gap = back ? 8f : 0f, gapMax = back ? 60f : 26f,
+            parallax = back ? 0.68f : 0.86f, y = back ? 63f : 60f, gap = back ? 8f : 0f, gapMax = 26f, blockMin = 1, blockMax = back ? 6 : 5, lotMin = back ? 20f : 40f, lotMax = back ? 150f : 260f, edgeGap = back ? 400f : 600f,
             tint = back ? new Color(0.82f, 0.76f, 0.82f) : Color.white,
-            town = true, townDensity = true, townInside = 1f, townOutside = 0f, townRange = back ? 1200f : 1500f, growWithTown = true, shadeJitter = 0.04f, seed = UnityEngine.Random.Range(1, 9999),
+            town = true, townDensity = true, townInside = 1f, townOutside = 0f, townRange = back ? 1800f : 2200f, growWithTown = true, shadeJitter = 0.04f, seed = UnityEngine.Random.Range(1, 9999),
         };
 
         /// <summary>Every (background, layer number) that draws this kit.</summary>

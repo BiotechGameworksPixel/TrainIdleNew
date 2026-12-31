@@ -25,21 +25,60 @@ namespace TrainIdle.Game
 
         /// <summary>
         /// Canvas scale factor for a window of <paramref name="width"/> × <paramref name="height"/> screen pixels.
-        /// UI size multiplies the basis (Windows scaling or screen height); the result is capped so the HUD
-        /// and its biggest pop-up fit (<paramref name="limited"/> tells when the cap kicked in), and optionally
-        /// snapped for crisp pixel art (<see cref="SnapCrisp"/>). <paramref name="artPixel"/> = canvas units per art
-        /// pixel of the UI kit; the required size is what the HUD plus its biggest pop-up take.
+        /// UI size multiplies the basis (Windows scaling or screen height) exactly: 110% is 1.1 times as big as 100%, where an
+        /// art pixel is <see cref="ArtPixelsAt100"/> screen pixels. The result is capped so the HUD and its biggest pop-up fit
+        /// (<paramref name="limited"/> tells when the cap kicked in). Only with Crisp pixels on it goes to the nearest sharp size
+        /// (<see cref="SnapCrisp"/>); Settings then shows the size it really has (<see cref="SizePercent"/>).
+        /// <paramref name="artPixel"/> = canvas units per art pixel of the UI kit; the required size is what the HUD plus its
+        /// biggest pop-up take.
         /// </summary>
         public static float ResolveScale(float width, float height, float dpi, WidgetSettings s, out bool limited,
             float artPixel = 2f, float requiredWidth = RequiredWidth, float requiredHeight = RequiredHeight)
         {
-            float basis = s.scaleBasis == WidgetScaleBasis.ScreenHeight ? height / 1080f : DpiScale(dpi);
-            float wanted = basis * Mathf.Max(0.1f, s.uiSizePercent / 100f);
+            float wanted = FullSize(height, dpi, s.scaleBasis, artPixel) * Mathf.Max(0.1f, s.uiSizePercent / 100f);
             float fit = FitLimit(width, height, s.widthPercent / 100f, requiredWidth, requiredHeight);
             limited = wanted > fit + 1e-4f;
             float scale = Mathf.Min(wanted, fit);
             if (s.crispPixels) scale = SnapCrisp(scale, artPixel, fit);
             return Mathf.Max(Mathf.Min(MinScale, fit), scale);
+        }
+
+        /// <summary>Screen pixels per art pixel at UI size 100% on a screen without Windows scaling: sharp, and room to grow.</summary>
+        public const float ArtPixelsAt100 = 2f;
+
+        /// <summary>
+        /// Screen height / 1080 in steps of 1/96, like Windows scaling, so the <see cref="AutoHideLine"/> pixels left free for a
+        /// hidden taskbar don't change the size.
+        /// </summary>
+        public static float HeightScale(float height) => Mathf.Max(1f, Mathf.Round((height + AutoHideLine * 0.5f) / 1080f * 96f)) / 96f;
+
+        /// <summary>Canvas scale factor at UI size 100%.</summary>
+        public static float FullSize(float height, float dpi, WidgetScaleBasis basis, float artPixel = 2f) =>
+            (basis == WidgetScaleBasis.ScreenHeight ? HeightScale(height) : DpiScale(dpi)) * ArtPixelsAt100 / Mathf.Max(0.01f, artPixel);
+
+        /// <summary>The UI size a canvas scale factor really is, in percent.</summary>
+        public static int SizePercent(float scale, float fullSize) => Mathf.RoundToInt(scale / Mathf.Max(0.01f, fullSize) * 100f);
+
+        /// <summary>
+        /// The UI size one step bigger (1) or smaller (-1) than what is on screen now (<paramref name="scale"/>), never above what
+        /// fits (<paramref name="fit"/>). With <paramref name="crisp"/> a step is the next sharp size.
+        /// </summary>
+        public static int StepSize(float scale, float fullSize, float fit, int dir, bool crisp, float artPixel = 2f)
+        {
+            int most = Mathf.Max(1, Mathf.FloorToInt(fit / Mathf.Max(0.01f, fullSize) * 100f + 0.01f));
+            int now = SizePercent(scale, fullSize), next;
+            if (crisp)
+            {
+                float pixels = scale * artPixel;
+                float step = pixels < 2f - 1e-3f || (dir < 0 && pixels < 2f + 1e-3f) ? 0.5f : 1f;
+                float to = SnapCrisp((pixels + dir * step) / artPixel, artPixel, fit);
+                next = SizePercent(to, fullSize);
+                most = Mathf.Max(most, now);
+            }
+            else next = WidgetSettings.Step(WidgetSettings.UiSizeSteps, now, dir);
+            int least = WidgetSettings.UiSizeSteps[0];
+            if (next < least) next = Mathf.Min(now, least);
+            return Mathf.Min(next, most);
         }
 
         /// <summary>

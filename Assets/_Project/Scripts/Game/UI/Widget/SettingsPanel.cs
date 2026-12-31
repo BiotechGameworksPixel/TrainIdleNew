@@ -67,7 +67,7 @@ namespace TrainIdle.Game.UI
         private void RefreshCategories()
         {
             if (left == null) return;
-            left.SetHeader("Settings");
+            left.SetHeader(null); // the window says it; all pages fit without scrolling
             left.ShowBar(false);
             left.SetInfo(null);
             left.BeginRows();
@@ -77,7 +77,7 @@ namespace TrainIdle.Game.UI
                 bool on = c == category;
                 left.AddRow()
                     .SetText(title)
-                    .SetClick(() => { category = c; RefreshNow(); FitNow(); })
+                    .SetClick(() => { category = c; RefreshNow(); FitNow(); }, opens: false)
                     .SetState(on);
             }
             left.EndRows();
@@ -126,22 +126,22 @@ namespace TrainIdle.Game.UI
                     () => w?.ToggleOverlayMode(), () => w?.ToggleOverlayMode());
             else
                 Choice("Mode", widget ? "Desktop widget" : "Window",
-                    "Widget: transparent, above the taskbar, clicks pass through. Window: a normal window (F11).",
+                    "On your desktop, or in a normal window (F11).",
                     () => w?.ToggleOverlayMode(), () => w?.ToggleOverlayMode());
             Toggle("Always on top", null, s.alwaysOnTop, (st, v) => st.alwaysOnTop = v);
             ActionRow("Hide the widget", s.trayIcon ? $"Back with the tray icon or {Key(s.hotkeyShowHide)}." : $"Back from the taskbar or {Key(s.hotkeyShowHide)}.",
                 "Hide", () => w?.Hide());
-            Toggle("Corner map", $"Only the map with the wear slider, in a corner of the screen ({Key(s.hotkeyCorner)}). The button beside the money does the same.",
+            Toggle("Corner map", $"Only the map, in a corner of the screen ({Key(s.hotkeyCorner)}).",
                 s.cornerMode, (st, v) => st.cornerMode = v);
-            Cycle("Corner", s.cornerLeft ? "Left" : "Right", "Where the corner map stands.", (st, dir) => st.cornerLeft = !st.cornerLeft);
-            Toggle("Lock (click-through)", $"Clicks go to your desktop everywhere except the small window buttons ({Key(s.hotkeyLock)}).",
+            Cycle("Corner", s.cornerLeft ? "Left" : "Right", null, (st, dir) => st.cornerLeft = !st.cornerLeft);
+            Toggle("Lock (click-through)", $"Clicks go through to your desktop ({Key(s.hotkeyLock)}).",
                 s.locked, (st, v) => st.locked = v);
-            Toggle("Quiet during fullscreen apps", "No messages or sounds, and a low frame rate.",
+            Toggle("Quiet during fullscreen apps", "No messages, no sounds.",
                 s.quietWhenFullscreen, (st, v) => st.quietWhenFullscreen = v);
             Toggle("Hide during fullscreen apps", null, s.hideWhenFullscreen, (st, v) => st.hideWhenFullscreen = v);
-            Toggle("Window buttons", "Hide / lock / pin buttons above the left rail.", s.showWindowControls, (st, v) => st.showWindowControls = v);
+            Toggle("Window buttons", "Hide, lock and pin, above the left rail.", s.showWindowControls, (st, v) => st.showWindowControls = v);
             Toggle("Tray icon", null, s.trayIcon, (st, v) => st.trayIcon = v);
-            Toggle("Hide to the tray", "Hiding removes the widget from the taskbar too (needs the tray icon).", s.minimizeToTray,
+            Toggle("Hide to the tray", "Hiding takes it off the taskbar too. Needs the tray icon.", s.minimizeToTray,
                 (st, v) => st.minimizeToTray = v, s.trayIcon);
             Toggle("Taskbar button", s.trayIcon ? null : "Always on without the tray icon.",
                 s.showInTaskbar, (st, v) => st.showInTaskbar = v, s.trayIcon);
@@ -177,24 +177,27 @@ namespace TrainIdle.Game.UI
             WidgetSettings s = S;
             WidgetLayoutController layout = WidgetLayoutController.Current;
             Cycle("Size based on", s.scaleBasis == WidgetScaleBasis.WindowsScaling ? "Windows" : "Screen height",
-                s.scaleBasis == WidgetScaleBasis.WindowsScaling ? "100% follows Windows display scaling, like other apps."
-                                                                : "100% = the same share of the screen on every monitor.",
+                s.scaleBasis == WidgetScaleBasis.WindowsScaling ? "Follows the Windows display scaling."
+                                                                : "The same share of every screen.",
                 (st, dir) => st.scaleBasis = WidgetSettings.Cycle(st.scaleBasis, dir));
-            Choice("UI size", $"{s.uiSizePercent}%", layout != null ? layout.DescribeScale() : null,
-                () => Edit(st => st.uiSizePercent = WidgetSettings.Step(WidgetSettings.UiSizeSteps, st.uiSizePercent, -1)),
-                () => Edit(st => st.uiSizePercent = WidgetSettings.Step(WidgetSettings.UiSizeSteps, st.uiSizePercent, 1)));
-            Toggle("Crisp pixels", "Rounds the size so every art pixel is a whole number of screen pixels.", s.crispPixels, (st, v) => st.crispPixels = v);
+            (int size, bool biggest) = layout != null ? layout.SizeNow() : (s.uiSizePercent, false);
+            int NextSize(WidgetSettings st, int dir) => layout != null ? layout.NextSize(st, dir)
+                : WidgetSettings.Step(WidgetSettings.UiSizeSteps, st.uiSizePercent, dir);
+            Choice("UI size", $"{size}%", biggest ? "The biggest that fits on this screen." : null,
+                () => Edit(st => st.uiSizePercent = NextSize(st, -1)),
+                () => Edit(st => st.uiSizePercent = NextSize(st, 1)));
+            Toggle("Crisp pixels", "Only sizes with perfectly sharp pixels.", s.crispPixels, (st, v) => st.crispPixels = v);
             Choice("Width", $"{s.widthPercent}%", null,
                 () => Edit(st => st.widthPercent = WidgetSettings.Step(WidgetSettings.WidthSteps, st.widthPercent, -1)),
                 () => Edit(st => st.widthPercent = WidgetSettings.Step(WidgetSettings.WidthSteps, st.widthPercent, 1)));
-            Cycle("Alignment", s.alignment.ToString(), s.widthPercent < 100 ? null : "Used when the width is under 100%.",
+            Cycle("Alignment", s.alignment.ToString(), s.widthPercent < 100 ? null : "For a width under 100%.",
                 (st, dir) => st.alignment = WidgetSettings.Cycle(st.alignment, dir), s.widthPercent < 100);
-            Choice("Lift", $"{s.liftPixels} px", "Space between the taskbar and the widget.",
+            Choice("Lift", $"{s.liftPixels} px", "Space above the taskbar.",
                 () => Edit(st => st.liftPixels = WidgetSettings.Step(WidgetSettings.LiftSteps, st.liftPixels, -1)),
                 () => Edit(st => st.liftPixels = WidgetSettings.Step(WidgetSettings.LiftSteps, st.liftPixels, 1)));
             ActionRow("Reset size and position", null, "Reset", () => Edit(st =>
             {
-                st.scaleBasis = WidgetScaleBasis.WindowsScaling; st.uiSizePercent = 100; st.crispPixels = true;
+                st.scaleBasis = WidgetScaleBasis.WindowsScaling; st.uiSizePercent = 100; st.crispPixels = false;
                 st.widthPercent = 100; st.alignment = WidgetAlignment.Center; st.liftPixels = 0;
             }));
         }
@@ -204,7 +207,7 @@ namespace TrainIdle.Game.UI
             WidgetSettings s = S;
             Slide("Opacity", $"{s.opacityPercent}%", null,
                 WidgetSettings.OpacitySteps, s.opacityPercent, (st, v) => st.opacityPercent = v);
-            Toggle("Fade when idle", "Becomes see-through while the mouse is elsewhere.",
+            Toggle("Fade when idle", "See-through while the mouse is elsewhere.",
                 s.fadeWhenIdle, (st, v) => st.fadeWhenIdle = v);
             Slide("Idle opacity", $"{s.idleOpacityPercent}%", null,
                 WidgetSettings.OpacitySteps, s.idleOpacityPercent, (st, v) => st.idleOpacityPercent = v, s.fadeWhenIdle);
@@ -212,25 +215,25 @@ namespace TrainIdle.Game.UI
                 WidgetSettings.IdleDelaySteps, s.idleDelaySeconds, (st, v) => st.idleDelaySeconds = v, s.fadeWhenIdle);
             float baseZoom = BottomStripWorldView.DefaultZoomInScene;
             string zoomText = s.sceneZoomPercent <= 0 ? $"Default ({baseZoom * 100f:0}%)" : $"{s.sceneZoomPercent}%";
-            Choice("Scene zoom", zoomText, "How close you look at the scenery. The mouse wheel over the strip does the same.",
-                () => Edit(st => st.sceneZoomPercent = WidgetSettings.Step(WidgetSettings.SceneZoomSteps, st.sceneZoomPercent, -1)),
-                () => Edit(st => st.sceneZoomPercent = WidgetSettings.Step(WidgetSettings.SceneZoomSteps, st.sceneZoomPercent, 1)));
+            Choice("Scene zoom", zoomText, "The mouse wheel over the strip does the same.",
+                () => Edit(st => st.sceneZoomPercent = WidgetSettings.StepSceneZoom(st.sceneZoomPercent, Mathf.RoundToInt(baseZoom * 100f), -1)),
+                () => Edit(st => st.sceneZoomPercent = WidgetSettings.StepSceneZoom(st.sceneZoomPercent, Mathf.RoundToInt(baseZoom * 100f), 1)));
             int skyHeight = s.skyHeightPercent < 0 ? BottomStripWorldView.DefaultSkyHeightInScene : s.skyHeightPercent;
-            Slide("Sky height", $"{skyHeight}%", "How far the sky reaches above the train. 100%: as high as the windows. 0%: only the train strip.",
+            Slide("Sky height", $"{skyHeight}%", "How far the sky reaches above the train.",
                 WidgetSettings.SkyHeightSteps, skyHeight, (st, v) => st.skyHeightPercent = v);
-            Toggle("Reduce motion", "No train shake, no rising pop-ups, no lightning.",
+            Toggle("Reduce motion", "No shaking, no lightning.",
                 s.reduceMotion, (st, v) => st.reduceMotion = v);
             Cycle("Scenery motion", s.backgroundMotion.ToString(),
-                s.backgroundMotion == BackgroundMotion.Full ? "The landscape moves with the train." :
-                s.backgroundMotion == BackgroundMotion.Calm ? "Slower background, less distracting." : "Still background; the train and rails still move.",
+                s.backgroundMotion == BackgroundMotion.Full ? null :
+                s.backgroundMotion == BackgroundMotion.Calm ? "Slower background." : "Still background.",
                 (st, dir) => st.backgroundMotion = WidgetSettings.Cycle(st.backgroundMotion, dir));
             Cycle("Day and night", DayText(s.dayCycle), DayHint(s.dayCycle), (st, dir) => st.dayCycle = WidgetSettings.Cycle(st.dayCycle, dir));
             Choice("Length of a day", s.dayMinutes >= 120 ? $"{s.dayMinutes / 60} hours" : $"{s.dayMinutes} min", null,
                 () => Edit(st => st.dayMinutes = WidgetSettings.Step(WidgetSettings.DayMinuteSteps, st.dayMinutes, -1)),
                 () => Edit(st => st.dayMinutes = WidgetSettings.Step(WidgetSettings.DayMinuteSteps, st.dayMinutes, 1)), s.dayCycle == DayCycle.Moving);
             Cycle("Weather", s.weather == WeatherLevel.All ? "Everything" : s.weather.ToString(),
-                s.weather == WeatherLevel.All ? "Rain, storms, snow, wind and fog come and go. Only for the eye." :
-                s.weather == WeatherLevel.Gentle ? "Light rain and snow, no storms." : "Always fair.",
+                s.weather == WeatherLevel.All ? "Only for the eye." :
+                s.weather == WeatherLevel.Gentle ? "No storms." : null,
                 (st, dir) => st.weather = WidgetSettings.Cycle(st.weather, dir), s.dayCycle != DayCycle.Painted);
             Slide("Weather density", $"{s.weatherDensity}%", null,
                 WidgetSettings.WeatherDensitySteps, s.weatherDensity, (st, v) => st.weatherDensity = v, s.dayCycle != DayCycle.Painted && s.weather != WeatherLevel.Off);
@@ -253,12 +256,12 @@ namespace TrainIdle.Game.UI
         {
             switch (d)
             {
-                case DayCycle.MyClock: return "The same time as on your PC, with the real moon.";
-                case DayCycle.AlwaysDay: return "It stays late morning.";
-                case DayCycle.AlwaysGolden: return "It stays evening.";
-                case DayCycle.AlwaysNight: return "It stays night, with a full moon.";
-                case DayCycle.Painted: return "No day, no night, no weather.";
-                default: return "Days and nights go by.";
+                case DayCycle.MyClock: return "The time on your PC.";
+                case DayCycle.AlwaysDay: return null;
+                case DayCycle.AlwaysGolden: return null;
+                case DayCycle.AlwaysNight: return null;
+                case DayCycle.Painted: return "No weather either.";
+                default: return null;
             }
         }
 
@@ -269,20 +272,20 @@ namespace TrainIdle.Game.UI
             Choice("Message time", $"{s.toastSeconds:0.#} s", null,
                 () => Edit(st => st.toastSeconds = WidgetSettings.Step(WidgetSettings.ToastSecondsSteps, st.toastSeconds, -1)),
                 () => Edit(st => st.toastSeconds = WidgetSettings.Step(WidgetSettings.ToastSecondsSteps, st.toastSeconds, 1)), s.toasts);
-            Toggle("Windows notifications", "While the widget is hidden (at most one every 15 s). Needs the tray icon.",
+            Toggle("Windows notifications", "While the widget is hidden. Needs the tray icon.",
                 s.windowsNotificationsWhenHidden, (st, v) => st.windowsNotificationsWhenHidden = v, s.trayIcon);
-            Toggle("Flash the taskbar", "When a train needs attention and you're in another app.",
+            Toggle("Flash the taskbar", "When a train needs you.",
                 s.flashTaskbarOnAttention, (st, v) => st.flashTaskbarOnAttention = v);
             Toggle("Money from arrivals", null, s.notifyArrivals, (st, v) => st.notifyArrivals = v);
             Toggle("Research done", null, s.notifyResearch, (st, v) => st.notifyResearch = v, s.toasts);
             Toggle("Level-ups", null, s.notifyLevelUps, (st, v) => st.notifyLevelUps = v, s.toasts);
             Toggle("Contracts", null, s.notifyContracts, (st, v) => st.notifyContracts = v, s.toasts);
-            Toggle("Lines needing you", "Lines without a route or with a full hold (also the taskbar flash).", s.notifyAttention, (st, v) => st.notifyAttention = v);
+            Toggle("Lines needing you", null, s.notifyAttention, (st, v) => st.notifyAttention = v);
             Toggle("New stations and levels", null, s.notifyWorld, (st, v) => st.notifyWorld = v);
             Toggle("Welcome back", "What happened while the game was closed.", s.notifyWelcomeBack, (st, v) => st.notifyWelcomeBack = v, s.toasts);
-            Toggle("Decisions pop up", "Random occurrences open their window by themselves. Off: only the Decide button shows.", s.notifyOccurrences, (st, v) => st.notifyOccurrences = v);
+            Toggle("Decisions pop up", "Off: only the Decide button shows.", s.notifyOccurrences, (st, v) => st.notifyOccurrences = v);
             bool quietNow = s.InQuietHours(DateTime.Now);
-            Toggle("Quiet hours", $"No messages, no sound and a low frame rate.{(quietNow ? " (Quiet now.)" : "")}",
+            Toggle("Quiet hours", $"No messages, no sounds.{(quietNow ? " (Quiet now.)" : "")}",
                 s.quietHours, (st, v) => st.quietHours = v);
             Choice("Quiet from", $"{s.quietFrom:00}:00", null,
                 () => Edit(st => st.quietFrom = (st.quietFrom + 23) % 24), () => Edit(st => st.quietFrom = (st.quietFrom + 1) % 24), s.quietHours);
@@ -293,14 +296,14 @@ namespace TrainIdle.Game.UI
         private void PerformanceOptions()
         {
             WidgetSettings s = S;
-            Choice("While in use", Fps(s.activeFps), "When the mouse is on the widget or a panel is open.",
+            Choice("While in use", Fps(s.activeFps), null,
                 () => Edit(st => st.activeFps = WidgetSettings.Step(WidgetSettings.ActiveFpsSteps, st.activeFps, -1)),
                 () => Edit(st => st.activeFps = WidgetSettings.Step(WidgetSettings.ActiveFpsSteps, st.activeFps, 1)));
-            Choice("When idle", Fps(s.idleFps), "Mouse elsewhere. Hidden: 10 fps at most.",
+            Choice("When idle", Fps(s.idleFps), null,
                 () => Edit(st => st.idleFps = WidgetSettings.Step(WidgetSettings.IdleFpsSteps, st.idleFps, -1)),
                 () => Edit(st => st.idleFps = WidgetSettings.Step(WidgetSettings.IdleFpsSteps, st.idleFps, 1)));
             DesktopWidgetWindow w = Window;
-            Toggle("Battery saver", w != null && w.OnBattery ? "On battery now: using the idle frame rate." : "On battery, always use the idle frame rate.",
+            Toggle("Battery saver", w != null && w.OnBattery ? "On battery now." : "On battery: the idle frame rate.",
                 s.batterySaver, (st, v) => st.batterySaver = v);
             right.AddRow().SetText($"Now: {Application.targetFrameRate} fps").SetTooltip("The game itself runs at full speed whatever the frame rate.");
         }
@@ -312,9 +315,9 @@ namespace TrainIdle.Game.UI
             Volume("Music", s.musicVolume, (st, v) => st.musicVolume = v);
             Volume("Effects", s.effectsVolume, (st, v) => st.effectsVolume = v);
             Toggle("Mute while hidden", null, s.muteWhenHidden, (st, v) => st.muteWhenHidden = v);
-            Toggle("Mute during fullscreen apps", "Part of quiet mode (Window settings).", s.muteWhenFullscreen,
+            Toggle("Mute during fullscreen apps", null, s.muteWhenFullscreen,
                 (st, v) => st.muteWhenFullscreen = v, s.quietWhenFullscreen);
-            Toggle("Mute in the background", "Silent while you're not using the widget (mouse elsewhere, another app focused).",
+            Toggle("Mute in the background", "Silent while you use another app.",
                 s.muteInBackground, (st, v) => st.muteInBackground = v);
         }
 
@@ -335,7 +338,7 @@ namespace TrainIdle.Game.UI
         private void HotkeyOptions()
         {
             WidgetSettings s = S;
-            Toggle("Global hotkeys", "Keys that work while another app is in front. Off if they clash with another program.", s.globalHotkeys, (st, v) => st.globalHotkeys = v);
+            Toggle("Global hotkeys", "Keys that work while another app is in front.", s.globalHotkeys, (st, v) => st.globalHotkeys = v);
             HotkeyRow("show", "Show / hide the widget", s.hotkeyShowHide, (st, h) => st.hotkeyShowHide = h);
             HotkeyRow("corner", "Corner map on / off", s.hotkeyCorner, (st, h) => st.hotkeyCorner = h);
             HotkeyRow("lock", "Lock / unlock (click-through)", s.hotkeyLock, (st, h) => st.hotkeyLock = h);
@@ -353,7 +356,7 @@ namespace TrainIdle.Game.UI
                 bool waiting = KeyBindings.CapturingAction == a;
                 UnityEngine.InputSystem.Key key = KeyBindings.Get(a);
                 bool changed = key != KeyBindings.DefaultKey(a);
-                string desc = waiting ? "Press a key now. Esc cancels. (Esc, F1, F11 and Ctrl / Alt / Shift can't be used.)"
+                string desc = waiting ? "Press a key now. Esc cancels."
                                       : $"{KeyBindings.Label(key)}{(changed ? $"   (default {KeyBindings.Label(KeyBindings.DefaultKey(a))})" : "")}";
                 right.AddRow().SetText(KeyBindings.DisplayName(a), desc)
                     .SetButtonA(waiting ? "Cancel" : "Change", () =>
@@ -376,7 +379,7 @@ namespace TrainIdle.Game.UI
             WidgetSettings s = S;
             DesktopWidgetWindow w = Window;
             bool waiting = capturing == id && w != null && w.IsCapturingHotkey;
-            string desc = waiting ? "Press the new keys now (Ctrl / Alt / Shift + a letter, number or F-key). Esc cancels."
+            string desc = waiting ? "Press Ctrl, Alt or Shift + a key. Esc cancels."
                                   : current.ToString();
             right.AddRow().SetText(what, desc)
                 .SetButtonA(waiting ? "Cancel" : "Change", () =>
@@ -455,12 +458,12 @@ namespace TrainIdle.Game.UI
             int current = SaveSlots.Game.Current;
             for (int i = 1; i <= SaveSlots.Count; i++) SlotRow(ctx, i, i == current);
 
-            ActionRow("Save now", $"Saves by itself every {S.autosaveSeconds} s, after big moments and when you quit. Last saved {(ctx.Saves.LastSaveUtc.HasValue ? WelcomePanel.SaveTime(ctx.Saves.LastSaveUtc.Value.ToLocalTime()) : "never")}.", "Save", () =>
+            ActionRow("Save now", $"The game saves by itself. Last: {(ctx.Saves.LastSaveUtc.HasValue ? WelcomePanel.SaveTime(ctx.Saves.LastSaveUtc.Value.ToLocalTime()) : "never")}.", "Save", () =>
             {
                 Toast(ctx.Saves.Save() ? "Game saved." : "Couldn't save the game. Is the disk full?");
                 ReadSaves(ctx, now: true);
             });
-            ActionRow("Make a backup", "Keeps the game as it is now in the list below.", "Backup", () =>
+            ActionRow("Make a backup", null, "Backup", () =>
             {
                 ctx.Saves.Save();
                 Toast(ctx.Saves.Files.Backup(own: true) != null ? "Backup made." : "Couldn't make a backup.");

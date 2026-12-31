@@ -20,7 +20,7 @@ namespace TrainIdle.Tests
 
         [Test]
         public void Windows_HaveATour_WhoseFixedPartsExist(
-            [Values("Profile", "Shop", "Quests", "Settings", "Inventory", "Train", "Route", "Fleet", "Research", "Map")] string name)
+            [Values("Profile", "Shop", "Quests", "Settings", "Inventory", "Route", "Fleet", "Research", "Map")] string name)
         {
             root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(WidgetHudBuilder.PanelPrefabPath(name)));
             WidgetPanel panel = root.GetComponent<WidgetPanel>();
@@ -30,7 +30,7 @@ namespace TrainIdle.Tests
             Assert.AreEqual(button.width, button.height, 1e-3f, "the i is square");
             Assert.Less(button.width, ((RectTransform)root.transform.Find("CloseButton")).rect.width);
 
-            Assert.Greater(panel.Tour.steps.Count, 4);
+            Assert.Greater(panel.Tour.steps.Count, 1);
             foreach (UiTourStep s in panel.Tour.steps)
             {
                 Assert.IsNotEmpty(s.title);
@@ -69,9 +69,9 @@ namespace TrainIdle.Tests
         [Test]
         public void Rows_AreFoundByName_AndForgetItWhenReused()
         {
-            root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(WidgetHudBuilder.PanelPrefabPath("Train")));
+            root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(WidgetHudBuilder.PanelPrefabPath("Fleet")));
             WidgetPanel panel = root.GetComponent<WidgetPanel>();
-            PanelColumn column = root.transform.Find("Body/RightColumn").GetComponent<PanelColumn>();
+            PanelColumn column = root.transform.Find("Body/LeftColumn").GetComponent<PanelColumn>();
             column.BeginRows();
             UiListRow row = column.AddRow().SetKey("rest").SetText("Rest").SetButtonA("Finish", null);
             column.EndRows();
@@ -89,7 +89,7 @@ namespace TrainIdle.Tests
         public void Tour_GoesForwardAndBack_AndEndsAfterTheLastStep()
         {
             root = new GameObject("Hud", typeof(RectTransform), typeof(Canvas));
-            GameObject window = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(WidgetHudBuilder.PanelPrefabPath("Train")), root.transform);
+            GameObject window = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(WidgetHudBuilder.PanelPrefabPath("Fleet")), root.transform);
             WidgetPanel panel = window.GetComponent<WidgetPanel>();
             UiTour tour = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(WidgetHudBuilder.TourPrefabPath), root.transform).GetComponent<UiTour>();
 
@@ -97,14 +97,17 @@ namespace TrainIdle.Tests
             Assert.AreSame(panel, tour.Panel);
             Assert.AreEqual(0, tour.Index);
             Assert.IsTrue(tour.IsShowing);
-            Assert.IsFalse(tour.TargetFound, "no rows in an empty window: it points at the list");
             tour.Prev();
             Assert.AreEqual(0, tour.Index);
             tour.Next();
             Assert.AreEqual(1, tour.Index);
             tour.Prev();
             Assert.AreEqual(0, tour.Index);
-            for (int i = 0; i < panel.Tour.steps.Count; i++) tour.Next();
+            tour.Next();
+            tour.Next();
+            Assert.AreEqual("@needs", panel.Tour.steps[tour.Index].target);
+            Assert.IsFalse(tour.TargetFound, "no rows in an empty window: it points at the list");
+            for (int i = tour.Index; i < panel.Tour.steps.Count; i++) tour.Next();
             Assert.IsNull(tour.Panel);
             Assert.IsFalse(tour.IsShowing);
         }

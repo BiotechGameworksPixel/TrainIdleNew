@@ -9,7 +9,7 @@ namespace TrainIdle.Game.UI
     /// Sizes and places the whole widget on screen (lives on WidgetCanvas):
     /// <list type="bullet">
     /// <item>UI scale: Windows display scaling (or screen height) × the player's UI size, capped so the strip and
-    /// the biggest pop-up fit, optionally snapped to crisp pixel-art steps (<see cref="WidgetLayoutMath"/>).</item>
+    /// the biggest pop-up fit; only sharp sizes when the player wants that (<see cref="WidgetLayoutMath"/>).</item>
     /// <item>A "WidgetFrame" holding the strip, map and HUD: width %, left / center / right alignment, lift above the taskbar.</item>
     /// <item>Opacity and fade-when-idle (via a CanvasGroup); hidden in the Editor when minimized.</item>
     /// <item>Pop-up panels are kept on screen by <see cref="WidgetHudController"/> (they are movable windows).</item>
@@ -29,7 +29,7 @@ namespace TrainIdle.Game.UI
         [SerializeField] private float fadeSeconds = 0.35f;
 
         [Header("Written by the HUD builder")]
-        [Tooltip("Canvas units per art pixel of the UI kit (UiTheme ▸ Pixels Per Unit Multiplier). With Crisp pixels on, the scale is rounded so an art pixel is always a whole number of screen pixels.")]
+        [Tooltip("Canvas units per art pixel of the UI kit (UiTheme ▸ Pixels Per Unit Multiplier). UI size 100% shows an art pixel as 2 screen pixels (times the Windows scaling).")]
         [SerializeField] private float artPixel = 2f;
         [Tooltip("Room the strip and the biggest window need. The UI gets smaller on screens that don't have it.")]
         [SerializeField] private Vector2 requiredSize = new Vector2(WidgetLayoutMath.RequiredWidth, WidgetLayoutMath.RequiredHeight);
@@ -192,8 +192,29 @@ namespace TrainIdle.Game.UI
             if (frameGroup.blocksRaycasts != interactable) frameGroup.blocksRaycasts = interactable;
         }
 
-        /// <summary>Human-readable scale for Settings ("1.2×, 3 screen pixels per art pixel").</summary>
-        public string DescribeScale() =>
-            $"{Scale:0.##}× · {Scale * artPixel:0.#} screen pixels per art pixel{(ScaleLimited ? " (reduced to fit the screen)" : "")}";
+        /// <summary>The UI size on this screen with the settings as they are now, in percent, and whether it is as big as fits.</summary>
+        public (int percent, bool biggest) SizeNow()
+        {
+            (float scale, float full, float fit) = Sizes(WidgetSettingsStore.Current);
+            int now = WidgetLayoutMath.SizePercent(scale, full);
+            return (now, WidgetLayoutMath.StepSize(scale, full, fit, 1, WidgetSettingsStore.Current.crispPixels, artPixel) <= now);
+        }
+
+        /// <summary>The UI size one step bigger (1) or smaller (-1) than now.</summary>
+        public int NextSize(WidgetSettings s, int dir)
+        {
+            (float scale, float full, float fit) = Sizes(s);
+            return WidgetLayoutMath.StepSize(scale, full, fit, dir, s.crispPixels, artPixel);
+        }
+
+        private (float scale, float full, float fit) Sizes(WidgetSettings s)
+        {
+            Vector2Int screen = ScreenSize();
+            DesktopWidgetWindow window = DesktopWidgetWindow.Instance;
+            float dpi = window != null ? window.Dpi : (Screen.dpi > 1f ? Screen.dpi : 96f);
+            return (WidgetLayoutMath.ResolveScale(screen.x, screen.y, dpi, s, out _, artPixel, requiredSize.x, requiredSize.y),
+                WidgetLayoutMath.FullSize(screen.y, dpi, s.scaleBasis, artPixel),
+                WidgetLayoutMath.FitLimit(screen.x, screen.y, s.widthPercent / 100f, requiredSize.x, requiredSize.y));
+        }
     }
 }

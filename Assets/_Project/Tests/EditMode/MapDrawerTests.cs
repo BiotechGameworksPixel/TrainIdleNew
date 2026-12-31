@@ -81,7 +81,7 @@ namespace TrainIdle.Tests
             string path = Path.Combine(Application.temporaryCachePath, "map_drawer_test.json");
             try
             {
-                File.WriteAllText(path, "{\"version\":3,\"uiSizePercent\":125}");
+                File.WriteAllText(path, "{\"version\":4,\"uiSizePercent\":125}");
                 WidgetSettingsStore.UsePath(path);
                 Assert.IsFalse(WidgetSettingsStore.Current.mapHidden);
                 WidgetSettingsStore.Edit(s => s.mapHidden = true);

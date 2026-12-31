@@ -342,7 +342,7 @@ namespace TrainIdle.Tests
 
             // Direct transfer to Universal Storage while moving is blocked
             Assert.IsFalse(rig.Fleet.TryStoreCargoItem(train.id, "steel", 2L, out string reason));
-            StringAssert.Contains("docked", reason);
+            StringAssert.Contains("at a station", reason);
 
             // Queue "Store @ Next Stop" while in transit
             Assert.IsTrue(rig.Fleet.TryStoreAllMaterialsOrQueue(train.id, out _));

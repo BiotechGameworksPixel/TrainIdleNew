@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: market_or_commuters
   displayName: One free platform
-  description: The big stations have one spare platform this week. Market traders
-    and commuters both want it. Who gets it?
+  description: Traders and commuters both want your spare platform.
   icon: {fileID: -1378122274, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 0
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Give it to the commuters
+  - label: Commuters
     result: The commuters cheer. The crates pile up outside.
     minutes: 30
     effects:
@@ -40,7 +39,7 @@ MonoBehaviour:
     moneyMinutes: 0
     materialMinutes: 0
     condition: 0
-  - label: Give it to the traders
+  - label: Traders
     result: Crates roll in all day. The commuters squeeze in elsewhere.
     minutes: 30
     effects:

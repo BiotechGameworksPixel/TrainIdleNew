@@ -148,7 +148,7 @@ namespace TrainIdle.Game.UI
             if (title != null) title.text = titleText ?? "";
             if (subtitle != null)
             {
-                subtitle.text = subtitleText ?? "";
+                subtitle.SetStats(subtitleText);
                 bool show = !string.IsNullOrEmpty(subtitleText);
                 if (subtitle.gameObject.activeSelf != show) subtitle.gameObject.SetActive(show);
             }

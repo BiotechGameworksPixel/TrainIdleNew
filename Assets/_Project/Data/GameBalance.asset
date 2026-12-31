@@ -44,10 +44,24 @@ MonoBehaviour:
   managerLevels: {fileID: 11400000, guid: a6058901f36ee324fb792ed68ae12f43, type: 2}
   attentionMaterialsShare: 0.25
   attentionFreeWagonSlot: 1
-  researchSlots: 2
+  researchSlots: 1
   researchSpeed: 1
-  aheadOfTimePenaltyPerTier: 0.5
-  buildResetMinutes: 30
+  aheadOfTimePenaltyPerTier: 0
+  nextTierResearchFactor: 5
+  olderTierResearchFactor: 0.4
+  knowHowNeeded:
+  - 0
+  - 4
+  - 8
+  - 10
+  researchQueue: 1
+  fullTripLength: 4400
+  sectorPrices:
+  - 250000
+  - 900000
+  - 4000000
+  sectorsNeedSlot: steel_duke
+  buildResetMinutes: 15
   researchCancelRefund: 1
   wearPerDistanceUnit: 0.000011
   wagonWearPerSlot: 0.06
@@ -91,7 +105,7 @@ MonoBehaviour:
   furtherSalonFactor: 0.5
   travelEventIntervalSeconds: 150
   travelEventExpirySeconds: 60
-  salvageTravelSecondsPerRoll: 60
+  salvageTravelSecondsPerRoll: 25
   previewUnlockAll: 0
   awayRewards:
   - hours: 0

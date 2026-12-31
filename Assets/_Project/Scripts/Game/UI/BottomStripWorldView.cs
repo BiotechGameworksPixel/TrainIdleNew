@@ -1016,7 +1016,7 @@ namespace TrainIdle.Game.UI
             lookCaptured = false;
         }
 
-        /// <summary>The player clicked the train (no drag). The HUD opens the Train panel.</summary>
+        /// <summary>The player clicked the train (no drag). The HUD opens the Fleet manager.</summary>
         public static event System.Action TrainClicked;
 
         private bool PointOnTrain(Vector2 screen)

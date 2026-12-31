@@ -529,7 +529,7 @@ namespace TrainIdle.EditorTools
             AddOpenPrefabButton(pfGrid, "PF_LeftRail", WidgetHudBuilder.LeftRailPrefabPath);
             AddOpenPrefabButton(pfGrid, "PF_TrainRail", WidgetHudBuilder.TrainRailPrefabPath);
             AddOpenPrefabButton(pfGrid, "PF_ControlPanel", WidgetHudBuilder.ControlPanelPrefabPath);
-            foreach (string panelName in new[] { "Profile", "Shop", "Quests", "Settings", "Inventory", "Train", "Route" })
+            foreach (string panelName in new[] { "Profile", "Shop", "Quests", "Settings", "Inventory", "Fleet", "Route" })
                 AddOpenPrefabButton(pfGrid, $"PF_Panel_{panelName}", WidgetHudBuilder.PanelPrefabPath(panelName));
             prefabCard.Add(pfGrid);
             inspectorScroll.Add(prefabCard);

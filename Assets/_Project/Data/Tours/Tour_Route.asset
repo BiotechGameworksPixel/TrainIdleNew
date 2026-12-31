@@ -13,39 +13,20 @@ MonoBehaviour:
   m_Name: Tour_Route
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
   steps:
-  - title: Two routes
-    text: The route the train drives now, and the new one you are making.
-    target: Body/LeftColumn/Header + Body/LeftColumn/Info
+  - title: Ping-Pong or Loop
+    text: There and back, or round and round.
+    target: Body/LeftColumn/RouteMode
     tab: 
     elsewhere: 
     textElsewhere: 
-  - title: Stations
-    text: Add puts a station at the end of the new route. Locked ones say what they
-      need.
-    target: Body/RightColumn/List
-    tab: 
-    elsewhere: 
-    textElsewhere: 
-  - title: New route
-    text: The stops in the order the train visits them. Remove takes one out.
+  - title: Stops
+    text: Click a stop to drive through it, or a grey one to stop there.
     target: Body/LeftColumn/List
     tab: 
     elsewhere: 
     textElsewhere: 
-  - title: Ping-Pong or Loop
-    text: There and back, or round and round. Click to change it.
-    target: Body/LeftColumn/Footer/FooterButton_0
-    tab: 
-    elsewhere: 
-    textElsewhere: 
-  - title: Clear
-    text: Takes all stops out of the new route.
-    target: Body/LeftColumn/Footer/FooterButton_1
-    tab: 
-    elsewhere: 
-    textElsewhere: 
-  - title: Apply Route
-    text: Gives the new route to the train. It needs two stops.
+  - title: Apply
+    text: Gives the route to the train. It needs two stops.
     target: Body/LeftColumn/Footer/FooterButton_2
     tab: 
     elsewhere: 

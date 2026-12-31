@@ -151,7 +151,7 @@ namespace TrainIdle.Tests
         public void APathsModelsNeedItsRank_AndNoBoxNeedsAnotherPathsModel()
         {
             TechTreeDef tree = ctx.Tech.GetTree(TechTab.Locomotives);
-            Know("iron_mare", "iron_ox", "steel_duke");
+            Know("iron_mare", "iron_ox", "steel_duke", "steel_flatbed");
             StringAssert.Contains("Freight Baron", ctx.Tech.GetSlotLockReason(tree, tree.FindSlot("steel_titan")));
             Take("freight");
             Assert.IsNull(ctx.Tech.GetSlotLockReason(tree, tree.FindSlot("steel_titan")));
@@ -191,8 +191,8 @@ namespace TrainIdle.Tests
             Take("freight");
             float all = Stats("steel_titan", "steel_flatbed", "steel_flatbed").CargoPay;
             float mixed = Stats("steel_titan", "steel_flatbed", "steel_boxcar").CargoPay;
-            Assert.AreEqual(1.1f, all, 1e-3f);
-            Assert.That(mixed, Is.InRange(1.02f, 1.09f));
+            Assert.AreEqual(1.1f * 1.8f, all, 1e-3f);
+            Assert.That(mixed, Is.InRange(1.3f, 1.8f));
         }
 
         [Test]
@@ -229,11 +229,11 @@ namespace TrainIdle.Tests
         [Test]
         public void ATownPaysMoreForWhatItAsksFor_AndTheSecondOrderComesWithItsLevel()
         {
-            Assert.IsTrue(db.TryGet("ironvale_quarry", out StationDef quarry)); // bulk freight, then liquids
+            Assert.IsTrue(db.TryGet("ironvale_quarry", out StationDef quarry)); // bulk freight, then mixed goods
             TrainStats flat = Stats("iron_mare", "iron_flatbed"), box = Stats("iron_mare", "iron_hopper"), tank = Stats("iron_mare", "water_tanker");
             Assert.Greater(ctx.Fleet.ServiceFactor(flat, quarry, 5000f, false), 1.1d);
             Assert.AreEqual(1d, ctx.Fleet.ServiceFactor(box, quarry, 5000f, false), 1e-6);
-            Assert.AreEqual(1d, ctx.Fleet.ServiceFactor(tank, quarry, 5000f, false), 1e-6, "liquids only from a higher level");
+            Assert.AreEqual(1d, ctx.Fleet.ServiceFactor(tank, quarry, 5000f, false), 1e-6, "it doesn't want liquids");
             Assert.AreEqual(balance.townServices.secondServiceLevel, ctx.Fleet.GetTownOrders(quarry)[1].FromLevel);
             Assert.AreEqual(1d, ctx.Fleet.ServiceFactor(flat, null, 5000f, false), 1e-6);
         }
@@ -247,6 +247,21 @@ namespace TrainIdle.Tests
             Assert.AreEqual(0.375f, Share("steel_commuter", "dining_car", "dining_car"), 1e-4f, "the second one counts half");
             Assert.Less(Share("steel_commuter", "dining_car", "dining_car", "dining_car", "dining_car"), 0.5f);
             Assert.AreEqual(1f, Share("iron_parlor", "iron_parlor"), 1e-4f);
+        }
+
+        [Test]
+        public void SpecialFreight_IsWantedByAFewTowns_AndPaysMostOnLongTrips()
+        {
+            System.Func<StationDef, bool> wants = s => s.Services.Any(x => x == TownService.Liquids || x == TownService.Valuables || x == TownService.FragileGoods);
+            List<StationDef> towns = db.All<StationDef>().Where(wants).ToList();
+            Assert.That(towns.Count, Is.InRange(4, 7));
+            Assert.IsTrue(db.TryGet("millbrook", out StationDef town));
+            TrainStats tank = Stats("iron_mare", "water_tanker"), box = Stats("iron_mare", "iron_hopper");
+            double near = ctx.Fleet.ServiceFactor(tank, town, 4000f, false), far = ctx.Fleet.ServiceFactor(tank, town, 12000f, false);
+            Assert.Greater(near, 1.1d);
+            Assert.AreEqual((near - 1d) * balance.townServices.Find(TownService.Liquids).longTripFactor, far - 1d, 1e-3);
+            Assert.Less(ctx.Fleet.ServiceFactor(tank, town, 12000f, false, 3d), far, "too many trains share the orders");
+            Assert.AreEqual(1d, ctx.Fleet.ServiceFactor(box, town, 12000f, false), 1e-6, "ordinary freight gets nothing");
         }
 
         [Test]

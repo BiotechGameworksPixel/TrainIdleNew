@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.QuestDef
   id: survey_quarry_line
   displayName: Survey the Quarry Line
-  description: Gather Scrap Steel for survey stakes and grow Pine Valley to Welfare
-    Lv.1. Opens Ironvale Quarry.
+  description: Ironvale Quarry is free once Quarryside is yours.
   icon: {fileID: 21300000, guid: bfb910bb8abb5c84fb5ce230598ac88d, type: 3}
   prerequisites:
   - {fileID: 11400000, guid: 0ffd677217e8d8345b34ff81447769cb, type: 2}

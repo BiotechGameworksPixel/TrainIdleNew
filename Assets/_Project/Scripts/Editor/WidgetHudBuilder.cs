@@ -62,8 +62,8 @@ namespace TrainIdle.EditorTools
         private static readonly Vector2 ResearchPanelSize = new Vector2(608f, 250f);
         private const float ResearchDetailWidth = 141f;
         /// <summary>The big world map: map view on the left (the region map's own proportions), the train-line plan on the right.</summary>
-        private static readonly Vector2 MapPanelSize = new Vector2(540f, 250f);
-        private const float MapSideWidth = 153f;
+        private static readonly Vector2 MapPanelSize = new Vector2(490f, 250f);
+        private const float MapSideWidth = 103f;
 
         /// <summary>Windows from the left rail stand on the strip (UI units).</summary>
         private static float PanelBottom => StripHeight + 8f;
@@ -80,6 +80,14 @@ namespace TrainIdle.EditorTools
         private static readonly (string field, string image, string sprite)[] Slots =
         {
             ("panelFrame", KitDir + "/UIBase.png", null),
+            ("boardProfile", ExtrasDir + "/Board_Profile.png", null),
+            ("boardShop", ExtrasDir + "/Board_Shop.png", null),
+            ("boardQuests", ExtrasDir + "/Board_Quests.png", null),
+            ("boardSettings", ExtrasDir + "/Board_Settings.png", null),
+            ("boardInventory", ExtrasDir + "/Board_Inventory.png", null),
+            ("boardFleet", ExtrasDir + "/Board_Fleet.png", null),
+            ("boardMap", ExtrasDir + "/Board_Map.png", null),
+            ("boardResearch", ExtrasDir + "/Board_Research.png", null),
             ("closeButton.normal", KitDir + "/Close.png", "Close_0"),
             ("closeButton.hover", KitDir + "/Close.png", "Close_1"),
             ("closeButton.pressed", KitDir + "/Close.png", "Close_2"),
@@ -112,6 +120,9 @@ namespace TrainIdle.EditorTools
             ("buttonMain.normal", KitDir + "/GeneralComponents.png", "GeneralComponents_0"),
             ("buttonMain.hover", KitDir + "/GeneralComponents.png", "GeneralComponents_1"),
             ("buttonMain.pressed", KitDir + "/GeneralComponents.png", "GeneralComponents_2"),
+            ("buttonMainSmall.normal", ExtrasDir + "/ButtonsOrange.png", "ButtonsOrange_0"),
+            ("buttonMainSmall.hover", ExtrasDir + "/ButtonsOrange.png", "ButtonsOrange_1"),
+            ("buttonMainSmall.pressed", ExtrasDir + "/ButtonsOrange.png", "ButtonsOrange_2"),
             ("buttonOff", ExtrasDir + "/ButtonOff.png", null),
             ("squareButton.normal", KitDir + "/BaseButton.png", "BaseButton_0"),
             ("squareButton.hover", KitDir + "/BaseButton.png", "BaseButton_1"),
@@ -153,7 +164,10 @@ namespace TrainIdle.EditorTools
 
             ("row", ExtrasDir + "/Row.png", null),
             ("rowHighlight", ExtrasDir + "/RowHighlight.png", null),
+            ("settingsTab", ExtrasDir + "/SettingsTab.png", null),
+            ("settingsTabPressed", ExtrasDir + "/SettingsTabPressed.png", null),
             ("iconPlate", ExtrasDir + "/IconPlate.png", null),
+            ("statGroup", ExtrasDir + "/StatGroup.png", null),
             ("outline", ExtrasDir + "/Outline.png", null),
             ("badge", ExtrasDir + "/Badge.png", null),
             ("badgeSmall", ExtrasDir + "/BadgeSmall.png", null),
@@ -266,6 +280,7 @@ namespace TrainIdle.EditorTools
             BuildResearchPanelPrefab(row, card);
             BuildMapPanelPrefab(row);
 
+            AddStatPlates();
             RetireLegacyPrefabs();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();

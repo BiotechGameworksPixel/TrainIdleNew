@@ -128,12 +128,12 @@ namespace TrainIdle.Data
 
                 if (l.isGround && !l.inFrontOfTrain) anyGround = true;
                 if (l.OnlyInTowns && l.mode == ParallaxLayerMode.Stretch)
-                    Add(ParallaxProblemLevel.Warning, "Town tag: Stretch layers fill the picture and never move, so it stays there all the time. Use Tile or Scatter.");
+                    Add(ParallaxProblemLevel.Warning, "Town tag: Stretch layers fill the picture and never move, so it stays there all the time. Use Tile, Scatter or Row.");
                 else if (l.OnlyInTowns && l.mode != ParallaxLayerMode.Occasional && l.parallax * ShortTrip < StripWidth + 2f * l.townRange)
                     Add(ParallaxProblemLevel.Info, $"Town tag at ×{ParallaxDepth.Format(l.parallax)}: so far away that a town may not be out of the picture when the next one comes, and parts of the next are left out then. Nearer layers (from about ×{(StripWidth + 2f * l.townRange) / ShortTrip:0.##}) have room.");
                 if (l.buildings != null)
                 {
-                    if (l.mode == ParallaxLayerMode.Stretch || l.mode == ParallaxLayerMode.Occasional)
+                    if (l.mode == ParallaxLayerMode.Stretch || l.mode == ParallaxLayerMode.Occasional || l.mode == ParallaxLayerMode.Row)
                         Add(ParallaxProblemLevel.Warning, "Houses need Tile or Scatter: nothing shows in this mode.");
                     else if (BuildingGenerator.Make(l.buildings, 1, default, out string why) == null && !l.buildings.parts.Exists(p => p != null && p.Usable && p.kind == BuildingPartKind.WholeHouse))
                         Add(ParallaxProblemLevel.Warning, $"\"{l.buildings.name}\" makes no houses: {why} Open the Building Maker.");
@@ -171,6 +171,15 @@ namespace TrainIdle.Data
                 else if (l.parallax != 0f || l.drift != 0f)
                     Add(ParallaxProblemLevel.Info, "Stretch layers don't scroll: Parallax and Drift are ignored.");
 
+                if (l.mode == ParallaxLayerMode.Row)
+                {
+                    if (l.VariantCount < 3)
+                        Add(ParallaxProblemLevel.Warning, "Row needs three sprites in this order: start, middle, end. More sprites in between are other middles.");
+                    for (int v = 2; v < l.VariantCount - 1; v++)
+                        if (Mathf.Abs(def.SpriteSize(l, v).x - def.SpriteSize(l, 1).x) > 0.01f) { Add(ParallaxProblemLevel.Warning, "The middle sprites have different widths: they won't meet."); break; }
+                    if (l.parallax <= 0f) Add(ParallaxProblemLevel.Warning, "Row doesn't move with the train (parallax 0): the groups never change.");
+                    if (l.drift != 0f) Add(ParallaxProblemLevel.Info, "Rows stand on the ground: Drift is ignored.");
+                }
                 if (l.mode == ParallaxLayerMode.Scatter && l.gapMax < l.gap)
                     Add(ParallaxProblemLevel.Warning, "Gap Max is smaller than Gap.");
                 if (l.mode == ParallaxLayerMode.Tile && l.parallax == 0f && l.drift == 0f && size.x + l.gap < StripWidth && l.gap > 0f)

@@ -14,11 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.WagonDef
   id: iron_hopper
   displayName: Iron Hopper
-  description: 'Tier 1 cargo wagon: heavy loads and a little passive income.'
+  description: 
   icon: {fileID: 21300000, guid: 68b63aac2f7085645886fb417bca0bad, type: 3}
   set: {fileID: 11400000, guid: 0325974c01a21e7429b9330fc8b7e78b, type: 2}
   category: 1
   kind: 0
+  length: 0
   sideViewSprite: {fileID: 21300000, guid: 68b63aac2f7085645886fb417bca0bad, type: 3}
   look:
     frames: []
@@ -34,6 +35,7 @@ MonoBehaviour:
   visualTint: {r: 0.72, g: 0.78, b: 0.92, a: 1}
   couplerGap: 10
   capacity: 29
+  fixedCapacity: 0
   comfort: 0.75
   passiveIncome: 0.4
   requiredRailLevel: 0

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text;
 using TMPro;
 using TrainIdle.Data;
 using UnityEngine;
@@ -9,10 +8,10 @@ namespace TrainIdle.Game.UI
     /// <summary>
     /// The big world map (train rail ▸ Map, or M). Shows a copy of the mini-map's region map — map art, pixel tracks,
     /// station pins and trains — that you zoom (wheel, +/−, Fit) and pan (drag). The arrows at the bottom go from region
-    /// to region. The right column lists the stops of the selected line as a reminder. Clicking a station starts a new
-    /// route in its place: each click adds a stop. The stations in between are filled in along the shortest track, greyed
-    /// out: the train drives through them. Clicking one in the column makes it a stop, clicking it again undoes that.
-    /// Cancel goes back to the reminder, Clear starts the new route again, Apply gives it to the train.
+    /// to region. The narrow side on the right says what the line's route brings. Its New route and Edit route buttons, or a
+    /// click on a station, start a plan; the plan's stops are in a window of their own beside the map (<see cref="RoutePanel"/>).
+    /// Each click on a station adds a stop. The stations in between are filled in along the shortest track, greyed out: the
+    /// train drives through them.
     /// The panel frame, viewport and buttons are normal objects in PF_Panel_Map; the map itself is copied at runtime.
     /// </summary>
     public sealed class MapPanel : WidgetPanel
@@ -33,10 +32,12 @@ namespace TrainIdle.Game.UI
         [Tooltip("Card shown next to the station under the mouse.")]
         [SerializeField] private TownCardView townCard;
 
-        [Header("Ping-Pong / Loop (above the stops)")]
-        [SerializeField] private GameObject modeRow;
-        [SerializeField] private UiButton pingPongButton;
-        [SerializeField] private UiButton loopButton;
+        [Header("Side: what the route brings")]
+        [SerializeField] private RouteEstimateView estimate;
+        [Tooltip("Under the numbers: compared to now, or what is missing.")]
+        [SerializeField] private TMP_Text note;
+        [SerializeField] private UiButton editRouteButton;
+        [SerializeField] private UiButton newRouteButton;
 
         [Header("Look")]
         [Tooltip("How big the station pins and train markers are on screen, compared to the mini-map (they don't grow with the zoom).")]
@@ -54,8 +55,9 @@ namespace TrainIdle.Game.UI
 
         private RouteData draft = new RouteData();
         private int draftTrainId = -1;
-        private bool planning;       // a new route is being made; otherwise the column shows the line's own
-        private bool onlyModeChanged; // the plan is the line's own route with the other mode
+        private bool planning;     // a route is being made; otherwise the side is about the line's own
+        private bool editing;      // the plan started from the line's own route
+        private bool routeWindow;  // the plan's window was open: when it isn't any more, the player closed it
 
         private MapRegions regions;
         private MapDef regionMap;
@@ -80,8 +82,10 @@ namespace TrainIdle.Game.UI
         public RouteMode DraftMode => draft.mode;
         /// <summary>The plan drives through this station without stopping.</summary>
         public bool DraftPasses(int index) => draft.Passes(index);
-        /// <summary>A new route is being made (it can still be empty). Otherwise the column shows the current one.</summary>
+        /// <summary>A route is being made (it can still be empty).</summary>
         public bool IsPlanning => planning;
+        /// <summary>The plan started from the line's own route.</summary>
+        public bool IsEditing => planning && editing;
         public MapRegions Regions => regions;
         public int RegionShown => regionShown;
         public bool HasMap => mapCopy != null;
@@ -95,12 +99,42 @@ namespace TrainIdle.Game.UI
             zoomInButton = plus; zoomOutButton = minus; fitButton = fit; lineStepper = lines; townCard = card;
         }
 
-        public void ConfigurePlanning(UiStepper region, GameObject modes, UiButton pingPong, UiButton loop)
+        public void ConfigureRegions(UiStepper region) => regionStepper = region;
+
+        public void ConfigureSide(RouteEstimateView view, TMP_Text noteText, UiButton edit, UiButton newRoute)
         {
-            regionStepper = region; modeRow = modes; pingPongButton = pingPong; loopButton = loop;
+            estimate = view; note = noteText; editRouteButton = edit; newRouteButton = newRoute;
         }
 
         // ------------------------------------------------------------------ Planning
+
+        /// <summary>The New route button: an empty plan that waits for the first station.</summary>
+        public void BeginNewRoute()
+        {
+            if (planning) return;
+            StartPlan(GameContext.Current);
+            Changed();
+        }
+
+        /// <summary>The Edit route button: a plan with the line's own route.</summary>
+        public void EditRoute()
+        {
+            RouteData line = CurrentLine(GameContext.Current);
+            if (planning || line == null || line.stops.Count < 2) return;
+            draft = line.Clone();
+            planning = editing = true;
+            Changed();
+        }
+
+        private void StartPlan(GameContext ctx)
+        {
+            RouteData line = CurrentLine(ctx);
+            draft = new RouteData { mode = line != null ? line.mode : RouteMode.PingPong };
+            planning = true;
+            editing = false;
+        }
+
+        private SectorDef askedSector; // clicked once, waits for the second click
 
         /// <summary>
         /// Adds a stop to the plan. If it isn't next to the last one, the train passes through the stations in between
@@ -111,6 +145,24 @@ namespace TrainIdle.Game.UI
             GameContext ctx = GameContext.Current;
             if (station == null || ctx == null) return;
             string locked = ctx.Access?.GetStationLockReason(station);
+            if (locked != null && ctx.Access.CanOpenSector(station.Sector))
+            {
+                // A sector is dear: the first click asks, the second one opens it.
+                SectorDef sector = station.Sector;
+                TrainIdle.Core.BigNumber price = ctx.Access.NextSectorPrice;
+                if (askedSector != sector && ctx.Wallet.CanAfford(price))
+                {
+                    askedSector = sector;
+                    Toast($"Click again to open {sector.DisplayName} for ${price}.");
+                    return;
+                }
+                askedSector = null;
+                Toast(ctx.Access.TryOpenSector(sector, ctx.Wallet, out string no) ? $"{sector.DisplayName} is open. Its towns can be opened now." : no);
+                RefreshPins(ctx);
+                if (hovered != null) ShowCard(hovered);
+                return;
+            }
+            askedSector = null;
             if (locked != null)
             {
                 // A click on a locked neighbour opens it (the card says for how much); the HUD announces it.
@@ -120,16 +172,10 @@ namespace TrainIdle.Game.UI
                 return;
             }
 
-            if (!planning)
-            {
-                RouteData line = CurrentLine(ctx);
-                draft = new RouteData { mode = line != null ? line.mode : RouteMode.PingPong };
-                planning = true;
-            }
+            if (!planning) StartPlan(ctx);
             if (draft.stops.Count == 0)
             {
                 draft.Add(station.Id);
-                onlyModeChanged = false;
                 Changed();
                 return;
             }
@@ -145,11 +191,10 @@ namespace TrainIdle.Game.UI
             }
             draft.RemoveRange(end + 1, draft.stops.Count - end - 1);
             for (int i = 1; i < path.Count; i++) draft.Add(path[i], i < path.Count - 1);
-            onlyModeChanged = false;
             if (path.Count > 2)
                 Toast(path.Count == 3
-                    ? $"Drives through {ctx.Network.Name(path[1])}. Click it in the list to stop there."
-                    : $"Drives through {path.Count - 2} stations on the way. Click one in the list to stop there.");
+                    ? $"Drives through {ctx.Network.Name(path[1])}. Click it to stop there."
+                    : $"Drives through {path.Count - 2} stations. Click one to stop there.");
             Changed();
         }
 
@@ -165,25 +210,23 @@ namespace TrainIdle.Game.UI
         }
 
         /// <summary>
-        /// A click on a station in the column: stop there, or drive through. Works on the current route too (that starts a
-        /// plan with it) and on the way back of a loop. The ends of the line always stop.
+        /// A click on a station of the plan: stop there, or drive through. Works on the way back of a loop too. The ends of
+        /// the line always stop.
         /// </summary>
         public void ToggleStop(int index)
         {
             GameContext ctx = GameContext.Current;
-            if (ctx == null) return;
-            RouteData line = planning ? PlannedLine(ctx) : CurrentLine(ctx);
-            if (line == null || index <= 0 || index >= line.stops.Count || (line.mode == RouteMode.PingPong && index == line.stops.Count - 1)) return;
+            if (ctx == null || !planning) return;
+            RouteData line = PlannedLine(ctx);
+            if (index <= 0 || index >= line.stops.Count || (line.mode == RouteMode.PingPong && index == line.stops.Count - 1)) return;
 
-            RouteData plan = planning ? draft.Clone() : line.Clone();
+            RouteData plan = draft.Clone();
             for (int i = plan.stops.Count; i <= index; i++) plan.Add(line.stops[i], line.Passes(i));
             bool pass = !line.Passes(index);
             plan.SetPass(index, pass);
             if (pass && !ctx.Network.ValidateRoute(WithWayBack(ctx, plan), out string why)) { Toast(why); return; }
 
             draft = plan;
-            planning = true;
-            onlyModeChanged = false;
             Changed();
         }
 
@@ -194,7 +237,6 @@ namespace TrainIdle.Game.UI
             int count = draft.stops.Count, before = index - 1, after = index + 1;
             while (before > 0 && draft.Passes(before)) before--;
             while (after < count && draft.Passes(after)) after++;
-            onlyModeChanged = false;
 
             if (before < 0) draft.RemoveRange(0, after);
             else if (after >= count) draft.RemoveRange(before + 1, count - before - 1);
@@ -219,7 +261,6 @@ namespace TrainIdle.Game.UI
         public void ClearDraft()
         {
             draft = new RouteData { mode = draft.mode };
-            onlyModeChanged = false;
             Changed();
         }
 
@@ -233,28 +274,13 @@ namespace TrainIdle.Game.UI
         private void EndPlan()
         {
             draft = new RouteData { mode = draft.mode };
-            planning = onlyModeChanged = false;
+            planning = editing = false;
         }
 
-        /// <summary>
-        /// Ping-Pong or Loop for the new route. With no new route yet it starts one with the line's own stops, so changing
-        /// only this doesn't take clicking them all again; changing it back ends that.
-        /// </summary>
+        /// <summary>Ping-Pong or Loop for the plan.</summary>
         public void SetMode(RouteMode mode)
         {
-            RouteData line = CurrentLine(GameContext.Current);
-            if (!planning)
-            {
-                if (line == null || line.stops.Count < 2 || line.mode == mode) return;
-                draft = line.Clone();
-                planning = onlyModeChanged = true;
-            }
-            else if (draft.mode == mode) return;
-            else if (onlyModeChanged && line != null && line.mode == mode)
-            {
-                CancelPlan();
-                return;
-            }
+            if (!planning || draft.mode == mode) return;
             // The way back of a loop isn't needed there and back.
             if (mode == RouteMode.PingPong && draft.stops.Count > 0) draft.RemoveRange(LastStop + 1, draft.stops.Count - LastStop - 1);
             draft.mode = mode;
@@ -279,8 +305,19 @@ namespace TrainIdle.Game.UI
             return true;
         }
 
+        /// <summary>Applying the route the line already has would only send the train back to its first stop.</summary>
+        public bool CanApply(GameContext ctx)
+        {
+            if (!planning || draft.stops.Count < 2) return false;
+            RouteData plan = PlannedLine(ctx), line = CurrentLine(ctx);
+            if (line == null || line.mode != plan.mode || line.stops.Count != plan.stops.Count) return true;
+            for (int i = 0; i < plan.stops.Count; i++)
+                if (line.stops[i] != plan.stops[i] || line.Passes(i) != plan.Passes(i)) return true;
+            return false;
+        }
+
         /// <summary>The plan as a line a train can run.</summary>
-        private RouteData PlannedLine(GameContext ctx) => WithWayBack(ctx, draft);
+        public RouteData PlannedLine(GameContext ctx) => WithWayBack(ctx, draft);
 
         /// <summary>A loop that doesn't end next to its first stop drives back along the shortest track, through the stations there.</summary>
         private static RouteData WithWayBack(GameContext ctx, RouteData plan)
@@ -303,7 +340,32 @@ namespace TrainIdle.Game.UI
         {
             Preview();
             UpdateSelection();
-            if (IsOpen) RefreshNow();
+            if (!IsOpen) return;
+            RefreshNow();
+            RoutePanel window = Hud != null ? Hud.GetPanel<RoutePanel>() : null;
+            if (window != null && window.IsOpen) window.RefreshNow();
+        }
+
+        /// <summary>
+        /// The plan's window comes and goes with the plan, beside the map. When the player closes it, that is Cancel. With the
+        /// map closed the plan stays, and its window comes back with the map.
+        /// </summary>
+        private void SyncRouteWindow()
+        {
+            RoutePanel window = Hud != null ? Hud.GetPanel<RoutePanel>() : null;
+            if (window == null) return;
+            if (!planning)
+            {
+                routeWindow = false;
+                if (window.IsOpen) Hud.ClosePanel(window);
+            }
+            else if (window.IsOpen) routeWindow = true;
+            else if (routeWindow)
+            {
+                routeWindow = false;
+                CancelPlan();
+            }
+            else Hud.OpenPanelNextTo(window, this);
         }
 
         /// <summary>The mini-map shows the plan too, with the way back of a loop.</summary>
@@ -343,6 +405,7 @@ namespace TrainIdle.Game.UI
 
         protected override void OnOpened()
         {
+            routeWindow = false;
             WireButtons();
             EnsureMap();
             if (zoomPan != null) zoomPan.SetHome(openingZoom, LineMiddle(GameContext.Current));
@@ -407,118 +470,42 @@ namespace TrainIdle.Game.UI
             if (lineStepper != null)
                 lineStepper.SetChoice(train.name, () => ControlPanelView.StepLine(-1), () => ControlPanelView.StepLine(1), ctx.Fleet.Trains.Count > 1);
             RefreshRegion();
-            RefreshColumn(ctx, train);
+            RefreshSide(ctx, train);
         }
 
-        private void RefreshColumn(GameContext ctx, TrainState train)
-        {
-            PanelColumn col = right != null ? right : left;
-            if (col == null) return;
-            col.ShowBar(false);
-            RefreshMode(ctx);
-            if (planning) ShowPlan(col, ctx, train);
-            else ShowCurrentRoute(col, ctx, train);
-        }
-
-        private void RefreshMode(GameContext ctx)
+        /// <summary>What one run of the line's route brings, or of the plan as soon as it has two stops.</summary>
+        private void RefreshSide(GameContext ctx, TrainState train)
         {
             RouteData line = CurrentLine(ctx);
-            bool show = planning || (line != null && line.stops.Count >= 2);
-            if (modeRow != null && modeRow.activeSelf != show) modeRow.SetActive(show);
-            if (!show) return;
-            RouteMode mode = planning ? draft.mode : line.mode;
-            if (pingPongButton != null)
-                pingPongButton.Set("Ping-Pong", () => SetMode(RouteMode.PingPong), true, UiButtonStyle.Secondary).SetChosen(mode == RouteMode.PingPong);
-            if (loopButton != null)
-                loopButton.Set("Loop", () => SetMode(RouteMode.Loop), true, UiButtonStyle.Secondary).SetChosen(mode == RouteMode.Loop);
-        }
-
-        /// <summary>A small reminder: how the line is doing and its stops, one low row each.</summary>
-        private void ShowCurrentRoute(PanelColumn col, GameContext ctx, TrainState train)
-        {
-            RouteData line = FleetManager.LineOf(train);
-            LineEstimate now = ctx.Fleet.EstimateLine(train);
-            col.SetHeader("Current route");
-            col.SetInfo(now.IsValid
-                ? $"{UiFormat.TrainStatus(ctx, train)}\n+${now.NetPerMinute}/min · {UiFormat.Line(now)}"
-                : UiFormat.TrainStatus(ctx, train));
-            col.BeginRows();
-            if (line != null && line.stops.Count >= 2)
-                for (int i = 0, number = 1; i < line.stops.Count; i++)
-                {
-                    StationDef st = ctx.Network.GetStation(line.stops[i]);
-                    if (line.Passes(i)) { AddPassedRow(col, ctx, train, st, line.stops[i], i); continue; }
-                    col.AddRow()
-                        .SetText($"{number++}. {(st != null ? st.DisplayName : line.stops[i])}")
-                        .SetTooltip(st != null ? $"Wants {st.Wants(ctx.Development.GetStationLevel(st))}. {UiFormat.FitShort(ctx.Fleet.GetTownFit(train, st))}\n{UiFormat.Orders(ctx.Fleet, st)}" : null);
-                }
-            col.EndRows("No route yet. Click its first station.");
-            col.HideFootersFrom(0);
-        }
-
-        /// <summary>A station the train only drives through: greyed out, a click makes it a stop.</summary>
-        private void AddPassedRow(PanelColumn col, GameContext ctx, TrainState train, StationDef st, string id, int index)
-        {
-            col.AddRow()
-                .SetText(st != null ? st.DisplayName : id, st != null ? $"Drives through. {UiFormat.FitShort(ctx.Fleet.GetTownFit(train, st))}" : "Drives through")
-                .SetTooltip("Click to stop here." + (st != null ? $" Wants {st.Wants(ctx.Development.GetStationLevel(st))}.\n{UiFormat.Orders(ctx.Fleet, st)}" : ""))
-                .SetClick(() => ToggleStop(index), opens: false)
-                .SetState(false, true);
-        }
-
-        private void ShowPlan(PanelColumn col, GameContext ctx, TrainState train)
-        {
-            LineEstimate now = ctx.Fleet.EstimateLine(train);
-            RouteData line = PlannedLine(ctx);
-            StringBuilder info = new StringBuilder();
-            if (draft.stops.Count == 1) info.Append("Click the next station.");
-            else if (draft.stops.Count >= 2)
+            bool runs = line != null && line.stops.Count >= 2;
+            LineEstimate now = runs ? ctx.Fleet.EstimateLine(train) : default, shown = now;
+            string text = null;
+            RouteData plan = planning && draft.stops.Count >= 2 ? PlannedLine(ctx) : null;
+            if (planning) shown = plan != null && train.wagons.Count > 0 ? ctx.Fleet.EstimateLine(train, plan) : default;
+            if (train.wagons.Count == 0)
             {
-                LineEstimate plan = ctx.Fleet.EstimateLine(train, line);
-                if (train.wagons.Count == 0) info.Append("Add wagons in the Shop to see what it earns.");
-                else if (plan.IsValid)
-                {
-                    info.Append($"+${plan.NetPerMinute}/min{(now.IsValid ? $" ({UiFormat.Change(now.NetPerMinute, plan.NetPerMinute)})" : "")} · {UiFormat.Line(plan)}");
-                    double others = ctx.Fleet.EstimateOtherLinesChange(train, line);
-                    if (System.Math.Abs(others) >= 0.5d)
-                        info.Append($"\nYour other lines: {(others < 0d ? "-" : "+")}${new TrainIdle.Core.BigNumber(System.Math.Abs(others))}/min");
-                    if (plan.WornOut) info.Append("\nToo long for this locomotive: it is worn out before it can rest.");
-                }
+                shown = default;
+                text = "This train has no wagons yet.";
             }
-            col.SetHeader("New route");
-            col.SetInfo(info.ToString());
-
-            // How busy each town is with this plan running.
-            Dictionary<string, TownTraffic> traffic = ctx.Fleet.GetTraffic(train, draft.stops.Count >= 2 ? line : null);
-            col.BeginRows();
-            for (int i = 0, number = 1; i < line.stops.Count; i++)
+            else if (plan != null && shown.IsValid)
             {
-                int index = i;
-                StationDef st = ctx.Network.GetStation(line.stops[i]);
-                if (line.Passes(i)) { AddPassedRow(col, ctx, train, st, line.stops[i], i); continue; }
-                int level = st != null ? ctx.Development.GetStationLevel(st) : 0;
-                traffic.TryGetValue(line.stops[i], out TownTraffic here);
-                string busy = UiFormat.Busy(ctx.Fleet, here);
-                bool atEnd = i == 0 || (line.mode == RouteMode.PingPong && i == line.stops.Count - 1);
-                col.AddRow()
-                    .SetIcon(st != null ? st.Icon : null)
-                    .SetText($"{number++}. {(st != null ? st.DisplayName : line.stops[i])}",
-                        st != null ? $"Wants {st.Wants(level)}\n{(level > 0 ? $"Town Lv.{level}, " : "")}{UiFormat.FitShort(ctx.Fleet.GetTownFit(train, st))}{(busy.Length > 0 ? "\n" + busy : "")}" : null)
-                    .SetTooltip((st != null ? UiFormat.Orders(ctx.Fleet, st) : "") + (atEnd ? "" : "\nClick to drive through without stopping."))
-                    .SetButtonA("✗", () => RemoveStopAt(index), true, UiButtonStyle.Danger)
-                    .SetClick(atEnd ? null : () => ToggleStop(index), opens: false)
-                    .SetState(i == 0);
+                double others = ctx.Fleet.EstimateOtherLinesChange(train, plan);
+                text = UiFormat.Lines(
+                    now.IsValid && CanApply(ctx) ? $"Compared to now\n{Stat.Change(UiFormat.Change(now.NetPerMinute, shown.NetPerMinute))}" : null,
+                    System.Math.Abs(others) >= 0.5d ? $"Other lines\n{Stat.Change($"{(others < 0d ? "-" : "+")}${new TrainIdle.Core.BigNumber(System.Math.Abs(others))}/min")}" : null,
+                    shown.WornOut ? "Too long for this locomotive" : null);
             }
-            col.EndRows("Click the first station.");
+            else if (!planning && !runs) text = "No route yet.";
 
-            col.SetFooter(0, "Cancel", CancelPlan, true, UiButtonStyle.Danger);
-            col.SetFooter(1, "Clear", ClearDraft, draft.stops.Count > 0, UiButtonStyle.Secondary);
-            col.SetFooter(2, "Apply", () =>
+            if (estimate != null) estimate.Show(shown, plan != null ? plan.mode : line != null ? line.mode : RouteMode.PingPong);
+            if (note != null)
             {
-                if (ApplyDraft(out string reason)) Toast(UiFormat.NewLine(ctx, train));
-                else Toast(reason);
-            }, draft.stops.Count >= 2, UiButtonStyle.Main);
-            col.HideFootersFrom(3);
+                note.SetStats(text);
+                bool show = !string.IsNullOrEmpty(text);
+                if (note.gameObject.activeSelf != show) note.gameObject.SetActive(show);
+            }
+            if (editRouteButton != null) editRouteButton.Set("Edit route", EditRoute, runs && !planning, UiButtonStyle.Secondary);
+            if (newRouteButton != null) newRouteButton.Set("New route", BeginNewRoute, !planning, UiButtonStyle.Main);
         }
 
         // ------------------------------------------------------------------ Regions
@@ -746,6 +733,7 @@ namespace TrainIdle.Game.UI
 
         private void LateUpdate()
         {
+            SyncRouteWindow();
             if (mapCopy == null || zoomPan == null) return;
             // Pins and markers keep their on-screen size whatever the zoom, so names stay readable.
             float inv = pinScreenScale / Mathf.Max(0.01f, zoomPan.Scale);

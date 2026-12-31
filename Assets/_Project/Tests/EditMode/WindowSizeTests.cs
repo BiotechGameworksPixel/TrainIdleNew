@@ -9,7 +9,7 @@ namespace TrainIdle.Tests
     /// <summary>Every window has its own size, and all of them fit above the strip at the size the UI is scaled for.</summary>
     public class WindowSizeTests
     {
-        private static readonly string[] Names = { "Profile", "Shop", "Quests", "Settings", "Inventory", "Route", "Welcome", "Map", "Research" };
+        private static readonly string[] Names = { "Profile", "Shop", "Quests", "Settings", "Inventory", "Fleet", "Route", "Welcome", "Map", "Research" };
 
         private static WidgetPanel Load(string name)
         {

@@ -249,8 +249,11 @@ namespace TrainIdle.Tests
         }
 
         [Test]
-        public void AClickInTheCurrentRouteStartsAPlanWithIt()
+        public void EditRouteLetsYouSwitchTheTownsOfTheLine()
         {
+            panel.ToggleStop(1);
+            Assert.IsFalse(panel.IsPlanning, "only in a plan");
+            panel.EditRoute();
             panel.ToggleStop(1);
             Assert.IsTrue(panel.IsPlanning);
             CollectionAssert.AreEqual(new[] { A, B, C }, panel.Draft);

@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: forgotten_shed
   displayName: The forgotten shed
-  description: Behind the ivy stands an old shed, full of useful parts and old posters.
-    What do you take home?
+  description: Behind the ivy stands an old shed full of useful things.
   icon: {fileID: 1372944373, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 2
   weight: 1
@@ -23,14 +22,14 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Take the parts
+  - label: Old parts
     result: Who leaves this much good steel lying around?
     minutes: 0
     effects: []
     moneyMinutes: 0
     materialMinutes: 20
     condition: 0
-  - label: Hang up the posters
+  - label: Old posters
     result: See the world by train! People line up to pay.
     minutes: 30
     effects:

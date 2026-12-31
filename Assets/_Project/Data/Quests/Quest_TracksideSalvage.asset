@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.QuestDef
   id: trackside_salvage
   displayName: Trackside Salvage
-  description: Gather Scrap Steel. Running trains find some along the way; travel
-    events and contracts give it too.
+  description: Your trains find Scrap Steel on the way.
   icon: {fileID: 21300000, guid: bfb910bb8abb5c84fb5ce230598ac88d, type: 3}
   prerequisites: []
   objectives:

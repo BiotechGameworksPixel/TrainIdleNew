@@ -29,17 +29,33 @@ for m in ('iron_ox', 'iron_comet', 'iron_parlor', 'padded_van'):  # what each bu
     free_of(m, 'steel_duke')
 need('iron_flatbed', 3, 1, 'steel_duke')
 
-# ---------------------------------------------------------------- parts that come a tier late: until then the build improvises
-LATE = {'steel_highcap': 'diesel_engines', 'oil_tanker': 'diesel_engines', 'strongbox_car': 'diesel_engines', 'observation_car': 'diesel_engines', 'diesel_fullback': 'electrification'}
+# ---------------------------------------------------------------- no build gets a full set at once: old wagons behind new locomotives and the other way round
+# City gets its locomotives first and its wagons a tier later; Freight its wagons first; Valley and Tour take turns.
+LATE = {
+    'steel_highcap': 'diesel_engines', 'diesel_highcap': 'electrification', 'electric_express': 'electric_highcap',
+    'steel_titan': 'steel_flatbed', 'steel_fullback': 'diesel_engines', 'diesel_mule': 'diesel_fullback', 'electric_freighter': 'mega_flatbed',
+    'oil_tanker': 'diesel_engines', 'strongbox_car': 'diesel_engines', 'insulated_van': 'diesel_engines', 'eco_shunter': 'strongbox_car', 'climate_van': 'electrification', 'solar_runner': 'bullion_vault',
+    'steel_sleeper': 'diesel_engines', 'steel_long_sleeper': 'diesel_engines', 'observation_car': 'diesel_engines', 'diesel_grandee': 'electrification', 'diesel_ranger': 'diesel_sleeper', 'electric_voyager': 'electric_long_sleeper',
+}
 for m, when in LATE.items():
     need(m, 3, 1, when)
 
+# A build's locomotives earn much more with the build's own wagons, also with old ones: that is why an old High-Capacity
+# Coach beats a new ordinary coach until the next High-Capacity Coach comes. (pay kind 16 = passengers, 17 = cargo; roles; wagon kinds)
+FIT = globals().get('FIT_OVERRIDE') or {'city': 1.65, 'freight': 1.8, 'tour': 1.6, 'valley': 1.3}
+FIT_FOR = {'city': (16, (2, 4), (14,)), 'freight': (17, (1,), (6, 13, 12)), 'tour': (16, (3, 7), (3, 4, 5, 2)), 'valley': (17, (5, 6), (7, 8, 11))}
+for path, x in FIT.items():
+    stat, roles, kinds = FIT_FOR[path]
+    hexed = lambda v: ''.join(f'{n:02x}000000' for n in v)
+    p, head = DATA + 'TechTrees/Tech_Builds.asset', re.search(rf'\n  - id: build_{path}_1\n.*?\n    fleetEffects:\n', text(DATA + 'TechTrees/Tech_Builds.asset'), re.S)[0]
+    sub(p, head, head + f'    - stat: {stat}\n      op: 1\n      value: {x}\n      roles: {hexed(roles)}\n      kinds: {hexed(kinds)}\n')
+
 # ---------------------------------------------------------------- strong and weak times: what a build's locomotives earn on top
 PAY = globals().get('PAY_OVERRIDE') or {
-    'iron_comet': 2.2, 'iron_ox': 1.5, 'iron_terrier': 1.4,
-    'steel_titan': 2.9, 'steel_grandee': 1.9, 'steel_pacer': 1.9, 'steel_arrow': 1.4, 'steel_sprinter': 1.3, 'steel_terrier': 1.4,
-    'eco_shunter': 2.3, 'diesel_bullet': 1.25, 'diesel_grandee': 1.9, 'diesel_ranger': 2.35, 'diesel_mule': 2.5,
-    'electric_grandee': 2.6, 'electric_voyager': 2.35, 'electric_express': 1.7, 'metro_sprinter': 1.25, 'electric_freighter': 2.4, 'electric_terrier': 1.2, 'solar_runner': 1.2,
+    'iron_comet': 1.55, 'iron_ox': 1.0, 'iron_terrier': 1.0,
+    'steel_titan': 4.1, 'steel_grandee': 1.3, 'steel_pacer': 1.3, 'steel_arrow': 1.0, 'steel_sprinter': 1.0, 'steel_terrier': 1.0,
+    'eco_shunter': 1.65, 'diesel_bullet': 1.0, 'diesel_grandee': 1.2, 'diesel_ranger': 1.6, 'diesel_mule': 1.55,
+    'electric_grandee': 2.1, 'electric_voyager': 2.0, 'electric_express': 1.9, 'metro_sprinter': 1.3, 'electric_freighter': 1.6, 'electric_terrier': 1.0, 'solar_runner': 1.0,
 }
 LOCO_FILE = {re.search(r'\n  id: (\w+)', text(f.replace('\\', '/')))[1]: f.replace('\\', '/') for f in glob.glob(DATA + 'Locomotives/Loco_*.asset')}
 for m, x in PAY.items():
@@ -131,7 +147,7 @@ sub(p, '''        /// <summary>The builds that must all work''', '''        /// 
         public string[][] buildByTier;
         public static readonly string[][] WithTheTimes =
         {
-            new[] { "city" }, new[] { "city" }, new[] { "freight", "freight" }, new[] { "valley", "valley", "valley" }, new[] { "tour", "tour", "tour", "tour", "tour" },
+            new[] { "city" }, new[] { "city" }, new[] { "city", "freight" }, new[] { "freight", "tour", "tour" }, new[] { "freight", "tour", "tour", "tour", "tour" },
         };
 
         /// <summary>The builds that must all work''')
@@ -140,7 +156,7 @@ sub(p, '''                int n = 0;
                 if (p.buildByTier != null)
                 {
                     // Points beyond the plan's list stay on its last path.
-                    string[] want = p.buildByTier[Math.Min(BestLocoTier(), p.buildByTier.Length - 1)];
+                    string[] want = p.buildByTier[ctx.Tech.IsSlotResearched("electrification") ? 4 : Math.Min(BestLocoTier(), p.buildByTier.Length - 1)];
                     if (ctx.Tech.SpentBuildPoints > 0 && !ReferenceEquals(want, p.build) && want.Distinct().Sum(x => Math.Min(ctx.Tech.GetPathRank(x), want.Count(y => y == x))) < ctx.Tech.SpentBuildPoints)
                     {
                         if (ctx.Tech.BuildResetPrice.ToDouble() > ctx.Wallet.Money.ToDouble() * 0.5d || !ctx.Tech.TryResetBuild(out _)) return 0;
@@ -149,15 +165,6 @@ sub(p, '''                int n = 0;
                     if (!ReferenceEquals(want, p.build)) { p.build = want; buildChain = null; }
                 }
                 while (ctx.Tech.FreeBuildPoints''')
-
-# ---------------------------------------------------------------- the player sees what a locomotive earns on top
-sub(S + 'Data/LocomotiveDef.cs', '''                if (m.stat == StatType.CargoWeightCapacity && m.op == ModifierOp.Multiply) Add($"{Pct(m.value)} cargo");
-''', '''            {
-                if (m.op != ModifierOp.Multiply) continue;
-                if (m.stat == StatType.CargoWeightCapacity) Add($"{Pct(m.value)} cargo");
-                else if (m.stat == StatType.MoneyMultiplier) Add($"{Pct(m.value)} pay");
-            }
-''')
 
 # ---------------------------------------------------------------- tests
 # The wagon test compares wagons: what the locomotive itself earns on top (its path's strong time) is taken out.
@@ -181,7 +188,7 @@ sub(T + 'TierPlanTests.cs', '''        [Test]
             }
         }
 
-        [TestCase("freight", "iron_ox", "diesel_fullback", "electrification")]
+        [TestCase("freight", "iron_ox", "steel_fullback", "diesel_engines")]
         [TestCase("city", "iron_comet", "steel_highcap", "diesel_engines")]
         [TestCase("tour", "iron_parlor", "observation_car", "diesel_engines")]
         [TestCase("valley", "padded_van", "oil_tanker", "diesel_engines")]
@@ -201,14 +208,58 @@ sub(T + 'TierPlanTests.cs', '''        [Test]
 # Who changes the build goes for this tier's models of the new path, not for the older ones they skipped.
 sub(p, '''                if (s.kind == TechSlotKind.Milestone) return 0;
 ''', '''                if (s.kind == TechSlotKind.Milestone) return 0;
-                if (p.buildByTier != null && s.tier < BestLocoTier() && s.requirements.Any(r => r != null && r.type == TechRequirementType.PathRank) && !(BestLocoTier() >= 4 && LeadsToThisTier(s))) return 5; // Tier 3: straight for the Eco Shunter
+                if (p.buildByTier != null && s.tier < BestLocoTier() && s.requirements.Any(r => r != null && r.type == TechRequirementType.PathRank) && !LeadsToThisTier(s)) return 5; // Tier 3: straight for the Eco Shunter and what it needs
 ''')
 # Tier 0 now really takes about the ten minutes it should.
 sub(T + 'ProgressionTests.cs', 'Assert.That(Tier(0), Is.InRange(0.3d, 1.1d)', 'Assert.That(Tier(0), Is.InRange(0.1d, 0.6d)')
 sub(p, '''            /// <summary>Wagons of the paths this build has points on''', '''            /// <summary>A model of this tier on the build's path needs this one first.</summary>
-            private bool LeadsToThisTier(TechSlot s) => ctx.Tech.Trees.SelectMany(t => t.Slots).Any(x => x != null && x.prerequisites.Contains(s.id) && OfPath(x) &&
+            private bool LeadsToThisTier(TechSlot s) => ctx.Tech.Trees.SelectMany(t => t.Slots).Any(x => x != null && (x.prerequisites.Contains(s.id) || x.requirements.Any(r => r != null && r.type == TechRequirementType.SlotResearched && r.text == s.id)) && OfPath(x) &&
                 (x.tier >= BestLocoTier() || LeadsToThisTier(x)));
 
             /// <summary>Wagons of the paths this build has points on''')
 # Freight Baron after Tier 2: its Tier 3 locomotive comes sooner, while the build still waits for its Fullback.
-field('diesel_mule', 'researchSeconds', 3600, 2400)
+field('diesel_mule', 'researchSeconds', 3600, 1800)
+field('steel_flatbed', 'researchSeconds', 2400, 1500)  # Freight's second half of Tier 2: flatbeds first, then the Titan that pulls them
+field('steel_titan', 'researchSeconds', 2700, 1500)
+# The playtest report names the wagons too, so mixed trains can be seen.
+sub(p, 'return $"{(l != null ? l.Id : "?")}L{t.locomotiveLevel}+{t.wagons.Count}w";',
+    'return $"{(l != null ? l.Id : "?")}L{t.locomotiveLevel}+{string.Join("/", t.wagons.GroupBy(w => w.defId).Select(g => $"{g.Count()}{g.Key}"))}";')
+# The Titan waits for its flatbeds now, and a build's own wagons count much more behind its own locomotives.
+sub(T + 'BuildPathTests.cs', 'Know("iron_mare", "iron_ox", "steel_duke");\n            StringAssert.Contains("Freight Baron"', 'Know("iron_mare", "iron_ox", "steel_duke", "steel_flatbed");\n            StringAssert.Contains("Freight Baron"')
+sub(T + 'BuildPathTests.cs', 'Assert.AreEqual(1.1f, all, 1e-3f);\n            Assert.That(mixed, Is.InRange(1.02f, 1.09f));', 'Assert.AreEqual(1.1f * 1.8f, all, 1e-3f);\n            Assert.That(mixed, Is.InRange(1.3f, 1.8f));')
+
+# ---------------------------------------------------------------- catching up: models of older tiers are quick, so changing the build pays
+OLDER = globals().get('OLDER_OVERRIDE') or 0.4
+sub(DATA + 'GameBalance.asset', '\n  nextTierResearchFactor: 5\n', f'\n  nextTierResearchFactor: 5\n  olderTierResearchFactor: {OLDER}\n')
+sub(S + 'Data/GameBalance.cs', '        [Min(1f)] public float nextTierResearchFactor = 1f;\n', '''        [Min(1f)] public float nextTierResearchFactor = 1f;
+        [Tooltip("Models of a tier below the best researched locomotive take this share of their time (0.4 = 40%), so a player who changes the build catches up quickly. 1 = off.")]
+        [Range(0.05f, 1f)] public float olderTierResearchFactor = 1f;
+''')
+k = S + 'Game/Progression/TechTreeManager.KnowHow.cs'
+sub(k, '        /// <summary>1 = normal time. More for', '        /// <summary>1 = normal time. Less for models of older tiers. More for')
+sub(k, 'slot.kind == TechSlotKind.BuildRank || slot.tier <= HighestLocomotiveTier) return 1f;', '''slot.kind == TechSlotKind.BuildRank) return 1f;
+            if (slot.tier <= HighestLocomotiveTier) return slot.tier > 0 && slot.tier < HighestLocomotiveTier ? Math.Max(0.05f, Math.Min(1f, balance.olderTierResearchFactor)) : 1f;''')
+sub(S + 'Game/UI/Widget/TechTreePanel.cs', '            right.SetInfo(info.ToString().TrimStart(\'\\n\'));\n\n            ActiveResearch a = tech.GetActive(slot.id);', '''            if (!silhouette && state != TechSlotState.Researched && factor < 0.995f)
+                info.Append($"\\nOlder tier: takes {factor * 100f:0}% of the time.");
+            right.SetInfo(info.ToString().TrimStart('\\n'));
+
+            ActiveResearch a = tech.GetActive(slot.id);''')
+sub(T + 'TierPlanTests.cs', '''        [Test]
+        public void SectorsOpenOneByOne''', '''        [Test]
+        public void ModelsOfOlderTiers_AreQuick_ToCatchUpAfterChangingTheBuild()
+        {
+            Know("iron_mare", "steel_duke");
+            float before = ctx.Tech.GetSlotResearchSeconds(Slot("steel_terrier"));
+            Know("diesel_engines", "diesel_workhorse");
+            Assert.AreEqual(before * ctx.Balance.olderTierResearchFactor, ctx.Tech.GetSlotResearchSeconds(Slot("steel_terrier")), 1f);
+            Assert.AreEqual(1f, ctx.Tech.NextTierFactor(Slot("eco_shunter")), 1e-4f, "this tier is normal");
+        }
+
+        [Test]
+        public void SectorsOpenOneByOne''')
+
+# ---------------------------------------------------------------- Special Carrier's own peak, late in Tier 3
+# On the third rank (the point from Diesel Engines), not on the locomotive: without the build the Eco Shunter would beat every other one.
+VALLEY_PEAK = globals().get('VALLEY_PEAK_OVERRIDE') or 1.3
+b = re.search(r'\n  - id: build_valley_3\n.*?\n    fleetEffects:\n', text(DATA + 'TechTrees/Tech_Builds.asset'), re.S)[0]
+sub(DATA + 'TechTrees/Tech_Builds.asset', b, b + f'    - stat: 6\n      op: 1\n      value: {VALLEY_PEAK}\n      roles: 05000000\n      kinds: \n')

@@ -145,7 +145,7 @@ namespace TrainIdle.Tests
             Assert.AreEqual(1250f, convert.DistanceAt(4), 1e-3f, "upgrades make the workshop faster");
             StringAssert.Contains("3 steel into 1 gears", convert.Describe(0));
             StringAssert.Contains("+50%", Fx(WagonEffectType.LongRideFare, 0.5f).Describe(0));
-            StringAssert.Contains("7000+", Fx(WagonEffectType.LongRideFare, 0.5f).Describe(0));
+            StringAssert.Contains("long trips", Fx(WagonEffectType.LongRideFare, 0.5f).Describe(0));
             Assert.AreEqual("", WagonEffect.DescribeAll(null, 0));
         }
 
@@ -399,6 +399,8 @@ namespace TrainIdle.Tests
                     {
                         TrainState t = Build(b.Value.loco, track.Id, b.Value.wagons);
                         double money = ctx.Fleet.EstimateIncomePerMinute(t).ToDouble();
+                        foreach (StatModifier own in Get<LocomotiveDef>(b.Value.loco).Modifiers)
+                            if (own.stat == StatType.MoneyMultiplier && own.op == ModifierOp.Multiply) money /= own.value; // wagons are compared, not locomotives
                         double growth = ctx.Fleet.EstimateTownGrowthPerMinute(t);
                         bestMoney[b.Key] = System.Math.Max(bestMoney.TryGetValue(b.Key, out double m) ? m : 0d, money);
                         bestGrowth[b.Key] = System.Math.Max(bestGrowth.TryGetValue(b.Key, out double g) ? g : 0d, growth);

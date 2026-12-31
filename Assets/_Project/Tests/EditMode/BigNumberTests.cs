@@ -86,6 +86,8 @@ namespace TrainIdle.Tests
 
         [TestCase(0d, "0")]
         [TestCase(5d, "5")]
+        [TestCase(4.25d, "4.25")]
+        [TestCase(297.7d, "298")]
         [TestCase(999d, "999")]
         [TestCase(1500d, "1.5K")]
         [TestCase(2_500_000d, "2.5M")]

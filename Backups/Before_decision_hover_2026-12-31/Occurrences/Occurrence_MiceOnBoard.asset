@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73db935c0a083644a9e84779074730e8, type: 3}
+  m_Name: Occurrence_MiceOnBoard
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
+  id: mice_on_board
+  displayName: Mice on board
+  description: A family of mice has moved in and will not leave this evening. Where
+    should they stay until they find a new home?
+  icon: {fileID: -609528951, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
+  kind: 3
+  weight: 1
+  fromManagerLevel: 0
+  fromLines: 0
+  needsWagons: 
+  choices:
+  - label: In the coaches
+    result: Squeak! Up go the feet of every passenger.
+    minutes: 20
+    effects:
+    - stat: 4
+      op: 1
+      value: 0.88
+      roles: 
+      kinds: 
+    moneyMinutes: 0
+    materialMinutes: 0
+    condition: 0
+  - label: In the freight wagons
+    result: Nibbled crates, missing cheese, grumpy customers.
+    minutes: 20
+    effects:
+    - stat: 17
+      op: 1
+      value: 0.88
+      roles: 
+      kinds: 
+    moneyMinutes: 0
+    materialMinutes: 0
+    condition: 0

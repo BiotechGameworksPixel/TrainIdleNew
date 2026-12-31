@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950a2945f35fd4c4b9ba16d8e2d52e20, type: 3}
+  m_Name: Tour_Quests
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
+  steps:
+  - title: Contracts
+    text: What to do and what it pays. Press Claim! when it is done.
+    target: '@contract'
+    tab: 
+    elsewhere: Body/LeftColumn/List
+    textElsewhere: Contracts show up here. Press Claim! when one is done.
+  - title: Travel events
+    text: Small things on the way. If you don't answer in time, the second answer
+      counts.
+    target: Body/RightColumn/Header + Body/RightColumn/Info
+    tab: 
+    elsewhere: 
+    textElsewhere: 

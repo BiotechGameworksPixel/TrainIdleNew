@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text;
 using TrainIdle.Core;
 using TrainIdle.Data;
 using UnityEngine;
@@ -37,8 +36,8 @@ namespace TrainIdle.Game.UI
             }
         }
 
-        /// <summary>Everything an answer does, one line each. The colours are for the good and the bad lines.</summary>
-        public static string Choice(OccurrenceManager manager, OccurrenceChoice c, Color good, Color bad)
+        /// <summary>Everything an answer does, one line each and in its colour, and for how long: the tooltip of its button.</summary>
+        public static string Choice(OccurrenceManager manager, OccurrenceChoice c, bool can, Color good, Color bad)
         {
             List<string> up = new List<string>(), down = new List<string>();
             BigNumber money = manager.GetMoney(c);
@@ -51,31 +50,24 @@ namespace TrainIdle.Game.UI
             if (c.HasLasting)
                 foreach (BuildEffect e in c.effects)
                     if (e != null) (OccurrenceDef.IsGood(e) ? up : down).Add(Effect(e));
-            return Lines(up, down, good, bad);
-        }
-
-        /// <summary>Only what goes on for a while.</summary>
-        public static string Lasting(OccurrenceChoice c)
-        {
             List<string> lines = new List<string>();
-            foreach (BuildEffect e in c.effects) if (e != null && OccurrenceDef.IsGood(e)) lines.Add(Effect(e));
-            foreach (BuildEffect e in c.effects) if (e != null && !OccurrenceDef.IsGood(e)) lines.Add(Effect(e));
+            foreach (string s in up) lines.Add(Colored(s, good));
+            foreach (string s in down) lines.Add(Colored(s, bad));
+            if (c.HasLasting) lines.Add($"for {Left(c.minutes * 60d)}");
+            if (!can) lines.Add("Not enough money");
             return string.Join("\n", lines);
         }
 
-        private static string Lines(List<string> up, List<string> down, Color good, Color bad)
+        /// <summary>Only what goes on for a while, one line each and in its colour.</summary>
+        public static string Lasting(OccurrenceChoice c, Color good, Color bad)
         {
-            StringBuilder sb = new StringBuilder();
-            foreach (string s in up) Add(sb, s, good);
-            foreach (string s in down) Add(sb, s, bad);
-            return sb.ToString();
+            List<string> lines = new List<string>();
+            foreach (BuildEffect e in c.effects) if (e != null && OccurrenceDef.IsGood(e)) lines.Add(Colored(Effect(e), good));
+            foreach (BuildEffect e in c.effects) if (e != null && !OccurrenceDef.IsGood(e)) lines.Add(Colored(Effect(e), bad));
+            return string.Join("\n", lines);
         }
 
-        private static void Add(StringBuilder sb, string line, Color color)
-        {
-            if (sb.Length > 0) sb.Append('\n');
-            sb.Append("<color=#").Append(ColorUtility.ToHtmlStringRGB(color)).Append('>').Append(line).Append("</color>");
-        }
+        private static string Colored(string text, Color c) => $"<color=#{ColorUtility.ToHtmlStringRGB(c)}>{text}</color>";
 
         /// <summary>"25 min", "1 h 5 min", "40 s".</summary>
         public static string Left(double seconds)

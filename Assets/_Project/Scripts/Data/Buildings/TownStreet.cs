@@ -18,7 +18,7 @@ namespace TrainIdle.Data
             /// <summary>Left edge in canvas pixels, from the middle of town (or the start of the band).</summary>
             public float X;
             public float Width, Height, YOffset, Shade;
-            /// <summary>0..1: the order they are built in as the town grows (the middle of town first).</summary>
+            /// <summary>0..1: how far the town must have grown for this house to stand (the middle of town first). Above 1: never.</summary>
             public float BuiltAt;
             /// <summary>Its pieces that move (smoke, flags), by number. Null when there are none.</summary>
             public List<int> Moving;
@@ -51,26 +51,27 @@ namespace TrainIdle.Data
             // One house in the middle, then outwards on both sides.
             BuildingPlan first = street.Lot(kit, pixels, styles, rng, onlyOnce, null, 0f, range, landmarks, out float width);
             float start = -width * 0.5f + ((float)rng.NextDouble() - 0.5f) * 40f;
-            if (first != null) street.Put(kit, layer, first, pixels, start, range, rng);
+            if (first != null) street.Put(kit, layer, first, pixels, start, rng);
             for (int side = 0; side < 2; side++)
             {
                 BuildingPlan before = first;
                 float at = side == 0 ? start + width : start;
+                int block = Block(layer, rng);
                 for (int i = 0; i < MostPerSide; i++)
                 {
-                    at += side == 0 ? Gap(layer, rng) : -Gap(layer, rng);
+                    float space = Space(layer, rng, ref block);
+                    at += side == 0 ? space : -space;
                     float far = Mathf.Abs(at) / range;
                     if (far > 1f) break;
-                    // A solid middle, then fewer and fewer houses towards the edge of town.
-                    bool built = rng.NextDouble() < layer.TownShare((1f - far) * 1.7f);
+                    bool built = rng.NextDouble() < layer.townInside;
                     BuildingPlan next = street.Lot(kit, pixels, styles, rng, onlyOnce, before, Mathf.Abs(at), range, landmarks && built && far < 0.55f, out width);
                     if (side == 1) at -= width;
-                    if (next != null && built) street.Put(kit, layer, next, pixels, at, range, rng);
+                    if (next != null && built) street.Put(kit, layer, next, pixels, at, rng);
                     if (side == 0) at += width;
                     if (next != null) before = next;
                 }
             }
-            street.SetBuildOrder();
+            street.SetBuildOrder(layer, range);
             street.Bake(kit);
             return street;
         }
@@ -84,18 +85,62 @@ namespace TrainIdle.Data
             return known.Count > 0 ? known : null;
         }
 
-        /// <summary>Spreads the order evenly over the town's levels: at half of its growth half of the houses stand.</summary>
-        private void SetBuildOrder()
+        private const int GrowthSteps = 40;
+
+        /// <summary>How far a town that has grown this much reaches to each side.</summary>
+        private static float Reach(float range, float grown) => range * Mathf.Lerp(0.3f, 1f, grown);
+
+        /// <summary>
+        /// Which houses stand at which size of the town. At every size the street is solid in the middle, and towards the edge
+        /// each gap is at least as wide as the one before. Goes from the full town down to the smallest one and only ever takes
+        /// houses away, so a growing town never loses one.
+        /// </summary>
+        private void SetBuildOrder(ParallaxLayerDef layer, float range)
         {
-            List<int> order = new List<int>(houses.Count);
-            for (int i = 0; i < houses.Count; i++) order.Add(i);
-            order.Sort((a, b) => houses[a].BuiltAt.CompareTo(houses[b].BuiltAt));
-            for (int k = 0; k < order.Count; k++)
+            List<int> right = new List<int>(), left = new List<int>();
+            for (int i = 0; i < houses.Count; i++)
             {
-                House h = houses[order[k]];
-                h.BuiltAt = (k + 1) / (float)order.Count;
-                houses[order[k]] = h;
+                House h = houses[i];
+                h.BuiltAt = i == 0 ? 0f : 2f;
+                houses[i] = h;
+                if (i > 0) (h.X > houses[0].X ? right : left).Add(i);
             }
+            if (houses.Count == 0) return;
+            right.Sort((a, b) => houses[a].X.CompareTo(houses[b].X));
+            left.Sort((a, b) => houses[b].X.CompareTo(houses[a].X));
+            for (int step = GrowthSteps; step >= 0; step--)
+            {
+                float grown = step / (float)GrowthSteps, reach = Reach(range, grown);
+                Thin(right, 1, layer, range, reach, grown);
+                Thin(left, -1, layer, range, reach, grown);
+            }
+            houses.RemoveAll(h => h.BuiltAt > 1f); // nobody would ever see them
+        }
+
+        /// <summary>Walks outwards along one side, and keeps the houses that stand when the town reaches this far.</summary>
+        private void Thin(List<int> side, int direction, ParallaxLayerDef layer, float range, float reach, float grown)
+        {
+            float solid = reach * (1f - layer.edgeShare), last = 0f;
+            float widest = layer.edgeGap * reach / range; // a small town has a short edge
+            float end = direction > 0 ? houses[0].X + houses[0].Width : -houses[0].X; // outer end of the house before
+            int kept = 0;
+            for (int k = 0; k < side.Count; k++)
+            {
+                House h = houses[side[k]];
+                float near = direction > 0 ? h.X : -h.X - h.Width, gap = near - end;
+                if (near + h.Width * 0.5f > reach) break;
+                if (near > solid)
+                {
+                    float t = Mathf.Clamp01((near - solid) / Mathf.Max(1f, reach - solid));
+                    if (gap < Mathf.Max(last, widest * t)) continue;
+                    last = gap;
+                }
+                end = near + h.Width;
+                h.BuiltAt = grown;
+                houses[side[k]] = h;
+                side[kept++] = side[k];
+            }
+            side.RemoveRange(kept, side.Count - kept);
         }
 
         /// <summary>A band of <paramref name="count"/> houses that repeats: the countryside, or a layer without towns.</summary>
@@ -106,12 +151,13 @@ namespace TrainIdle.Data
             System.Random rng = new System.Random(BuildingGenerator.Mix(seed));
             float x = 0f;
             BuildingPlan before = null;
+            int block = Block(layer, rng);
             for (int i = 0; i < count; i++)
             {
                 BuildingPlan next = BuildingGenerator.Next(kit, rng, default, before, null);
                 if (next == null) break;
-                street.Put(kit, layer, next, pixels, x, 1f, rng);
-                x += next.width * pixels + Gap(layer, rng);
+                street.Put(kit, layer, next, pixels, x, rng);
+                x += next.width * pixels + Space(layer, rng, ref block);
                 before = next;
             }
             street.Period = x;
@@ -135,6 +181,19 @@ namespace TrainIdle.Data
             return plan;
         }
 
+        /// <summary>How many houses stand close together before the next open space. Without open spaces no chance is used up: the streets stay as they were.</summary>
+        private static int Block(ParallaxLayerDef layer, System.Random rng) =>
+            layer.lotMax > 0f ? rng.Next(Mathf.Max(1, layer.blockMin), Mathf.Max(1, layer.blockMin, layer.blockMax) + 1) : 0;
+
+        /// <summary>The space after a house: narrow within a block, a yard or an open lot after it.</summary>
+        private static float Space(ParallaxLayerDef layer, System.Random rng, ref int block)
+        {
+            if (layer.lotMax <= 0f || --block > 0) return Gap(layer, rng);
+            block = Block(layer, rng);
+            float t = (float)rng.NextDouble();
+            return Mathf.Lerp(Mathf.Min(layer.lotMin, layer.lotMax), layer.lotMax, t * t); // many yards, few wide lots
+        }
+
         private static float Gap(ParallaxLayerDef layer, System.Random rng)
         {
             float lo = layer.gap, hi = layer.mode == ParallaxLayerMode.Scatter ? Mathf.Max(layer.gap, layer.gapMax) : layer.gap;
@@ -152,18 +211,16 @@ namespace TrainIdle.Data
             return list;
         }
 
-        private void Put(BuildingKitDef kit, ParallaxLayerDef layer, BuildingPlan plan, float pixels, float x, float range, System.Random rng)
+        private void Put(BuildingKitDef kit, ParallaxLayerDef layer, BuildingPlan plan, float pixels, float x, System.Random rng)
         {
             float w = plan.width * pixels;
             rng.NextDouble(); // keeps every town's street as it was
-            float order = (float)rng.NextDouble();
+            rng.NextDouble();
             float y = (float)rng.NextDouble() * 2f - 1f, shade = (float)rng.NextDouble() * 2f - 1f;
             houses.Add(new House
             {
                 Plan = plan, X = x, Width = w, Height = plan.height * pixels,
                 YOffset = Mathf.Round(y * layer.yJitter), Shade = shade * layer.shadeJitter,
-                // From the station outwards, with a little chance in it so the edge of a growing town is loose.
-                BuiltAt = Mathf.Lerp(Mathf.Clamp01(Mathf.Abs(x + w * 0.5f) / range), order, 0.15f),
                 Moving = MovingPieces(kit, plan),
             });
         }
@@ -553,6 +610,11 @@ namespace TrainIdle.Data
                 int h = l.seed * 31 + pixels.GetHashCode();
                 h = h * 31 + l.gap.GetHashCode();
                 h = h * 31 + l.gapMax.GetHashCode();
+                h = h * 31 + l.blockMin * 101 + l.blockMax;
+                h = h * 31 + l.lotMin.GetHashCode();
+                h = h * 31 + l.lotMax.GetHashCode();
+                h = h * 31 + l.edgeShare.GetHashCode();
+                h = h * 31 + l.edgeGap.GetHashCode();
                 h = h * 31 + l.townRange.GetHashCode();
                 h = h * 31 + l.townInside.GetHashCode();
                 h = h * 31 + l.townOutside.GetHashCode();

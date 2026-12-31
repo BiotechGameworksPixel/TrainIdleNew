@@ -449,7 +449,7 @@ namespace TrainIdle.EditorTools
                     foreach (string s in town.BuildingStyles) key = key * 31 + BuildingGenerator.Hash(s);
                     key = key * 31 + (town.BuildingKit != null ? town.BuildingKit.GetInstanceID() + town.BuildingKit.Version : 0);
                     ParallaxLayerDef l = LayerForTowns(out _);
-                    key = key * 31 + l.seed + Mathf.RoundToInt(l.gap * 7f + l.gapMax * 3f + l.townRange + l.townInside * 100f + l.townOutside * 1000f);
+                    key = key * 31 + l.seed + Mathf.RoundToInt(l.gap * 7f + l.gapMax * 3f + l.townRange + l.townInside * 100f + l.townOutside * 1000f + l.blockMin * 11f + l.blockMax * 13f + l.lotMin * 17f + l.lotMax * 19f + l.edgeShare * 2300f + l.edgeGap * 23f);
                 }
             }
             if (key == shownKey) return;

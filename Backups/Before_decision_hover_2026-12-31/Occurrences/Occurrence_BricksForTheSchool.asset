@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73db935c0a083644a9e84779074730e8, type: 3}
+  m_Name: Occurrence_BricksForTheSchool
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
+  id: bricks_for_the_school
+  displayName: Bricks for the school
+  description: The towns are building schools and ask for cheap freight. The builders
+    can pay full price, but then they build less.
+  icon: {fileID: 1372944373, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
+  kind: 0
+  weight: 1
+  fromManagerLevel: 0
+  fromLines: 0
+  needsWagons: 
+  choices:
+  - label: Haul it cheaply
+    result: Walls go up everywhere. The children are less thrilled.
+    minutes: 40
+    effects:
+    - stat: 10
+      op: 1
+      value: 1.35
+      roles: 
+      kinds: 
+    - stat: 17
+      op: 1
+      value: 0.88
+      roles: 
+      kinds: 
+    moneyMinutes: 0
+    materialMinutes: 0
+    condition: 0
+  - label: Charge full price
+    result: Good money. The schools get one classroom less.
+    minutes: 40
+    effects:
+    - stat: 17
+      op: 1
+      value: 1.15
+      roles: 
+      kinds: 
+    - stat: 10
+      op: 1
+      value: 0.75
+      roles: 
+      kinds: 
+    moneyMinutes: 0
+    materialMinutes: 0
+    condition: 0

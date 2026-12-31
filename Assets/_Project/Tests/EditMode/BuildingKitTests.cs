@@ -433,6 +433,73 @@ namespace TrainIdle.Tests.EditMode
         }
 
         [Test]
+        public void TowardsTheEdgeEveryGapIsAtLeastAsWide_AtEverySizeOfTheTown()
+        {
+            BuildingKitDef k = TwoStyles();
+            ParallaxLayerDef layer = Layer(k);
+            layer.townRange = 2200f;
+            layer.blockMax = 5;
+            layer.lotMin = 40f;
+            layer.lotMax = 260f;
+            for (int seed = 0; seed < 10; seed++)
+            {
+                TownStreet street = TownStreet.ForTown(k, layer, 1f, null, seed);
+                int before = 0;
+                foreach (float grown in new[] { 0.2f, 0.5f, 1f })
+                {
+                    List<TownStreet.House> row = street.Houses.Where(h => h.BuiltAt <= grown + 0.001f).OrderBy(h => h.X).ToList();
+                    Assert.Greater(row.Count, before, "every size has more houses than the one before");
+                    before = row.Count;
+                    float solid = layer.townRange * Mathf.Lerp(0.3f, 1f, grown) * (1f - layer.edgeShare), last = 0f, widest = 0f;
+                    for (int i = 1; i < row.Count; i++)
+                    {
+                        if (row[i].X <= solid) continue;
+                        float gap = row[i].X - row[i - 1].X - row[i - 1].Width;
+                        Assert.GreaterOrEqual(gap, last - 0.01f, "each gap at least as wide as the one before");
+                        last = widest = gap;
+                    }
+                    if (grown >= 1f) Assert.Greater(widest, 250f, "wide open at the end");
+                }
+                street.Dispose();
+            }
+        }
+
+        [Test]
+        public void HousesStandInBlocks_WithOpenSpacesOfManySizes()
+        {
+            BuildingKitDef k = TwoStyles();
+            ParallaxLayerDef layer = Layer(k);
+            layer.townRange = 3000f;
+            layer.blockMin = 1;
+            layer.blockMax = 4;
+            layer.lotMin = 60f;
+            layer.lotMax = 300f;
+            List<int> blocks = new List<int>();
+            List<float> lots = new List<float>();
+            for (int seed = 0; seed < 10; seed++)
+            {
+                TownStreet street = TownStreet.ForTown(k, layer, 1f, null, seed);
+                List<TownStreet.House> row = street.Houses.OrderBy(h => h.X).Where(h => Mathf.Abs(h.X) < 900f).ToList(); // the solid middle
+                int together = 1;
+                for (int i = 1; i < row.Count; i++)
+                {
+                    float space = row[i].X - row[i - 1].X - row[i - 1].Width;
+                    Assert.GreaterOrEqual(space, layer.gap - 0.01f, "houses never overlap");
+                    if (space <= layer.gapMax + 0.01f) { together++; continue; }
+                    Assert.GreaterOrEqual(space, layer.lotMin - 0.01f, "close together or an open space");
+                    lots.Add(space);
+                    blocks.Add(together);
+                    together = 1;
+                }
+                street.Dispose();
+            }
+            Assert.GreaterOrEqual(blocks.Distinct().Count(), 3, "blocks of different lengths");
+            Assert.Greater(lots.Max(), 200f);
+            Assert.Less(lots.Min(), 80f);
+            Assert.Greater(lots.Count(l => l < 180f), lots.Count / 2, "more yards than wide lots");
+        }
+
+        [Test]
         public void OnePerTownHousesStandOnce_NearTheMiddle_InTheFrontRow()
         {
             BuildingKitDef k = TwoStyles();

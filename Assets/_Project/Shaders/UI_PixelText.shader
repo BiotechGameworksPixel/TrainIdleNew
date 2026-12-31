@@ -1,4 +1,5 @@
-// Pixel font for TextMeshPro: hard pixels, always on whole screen pixels, with an optional dark edge.
+// Pixel font for TextMeshPro: hard pixels when a font pixel is a whole number of screen pixels, otherwise only the screen
+// pixel on the border of two font pixels is a mix of both. With an optional dark edge.
 // The font atlas holds every letter at its own pixel size (TrainIdle > UI > Pixel Font), so one texel = one font pixel.
 Shader "TrainIdle/UI/Pixel Text"
 {
@@ -95,9 +96,9 @@ Shader "TrainIdle/UI/Pixel Text"
                 return step(0.5, tex2Dlod(_MainTex, float4((texel + float2(x, y)) * _MainTex_TexelSize.xy, 0, 0)).a);
             }
 
-            fixed4 frag (v2f i) : SV_Target
+            // Colour of one font pixel, already multiplied with its alpha.
+            float4 Pixel (float2 texel, fixed4 color)
             {
-                float2 texel = floor(i.uv * _MainTex_TexelSize.zw) + 0.5;
                 float face = Ink(texel, 0, 0);
                 float edge = 0;
                 if (_EdgeMode > 0.5 && _EdgeMode < 1.5) edge = Ink(texel, -1, 1);
@@ -106,7 +107,19 @@ Shader "TrainIdle/UI/Pixel Text"
                     edge = max(max(Ink(texel, -1, 0), Ink(texel, 1, 0)), max(Ink(texel, 0, -1), Ink(texel, 0, 1)));
                     edge = max(edge, max(max(Ink(texel, -1, -1), Ink(texel, 1, -1)), max(Ink(texel, -1, 1), Ink(texel, 1, 1))));
                 }
-                fixed4 c = face > 0.5 ? i.color : fixed4(_EdgeColor.rgb, i.color.a * _EdgeColor.a * edge);
+                float4 c = face > 0.5 ? color : float4(_EdgeColor.rgb, color.a * _EdgeColor.a * edge);
+                return float4(c.rgb * c.a, c.a);
+            }
+
+            fixed4 frag (v2f i) : SV_Target
+            {
+                float2 at = i.uv * _MainTex_TexelSize.zw;
+                float2 first = floor(at - 0.5) + 0.5;
+                float2 part = saturate((at - first - 0.5) / max(fwidth(at), 1e-5) + 0.5);
+                part = part < 0.02 ? 0 : part > 0.98 ? 1 : part; // whole screen pixels: no mixing at all
+                float4 m = lerp(lerp(Pixel(first, i.color), Pixel(first + float2(1, 0), i.color), part.x),
+                                lerp(Pixel(first + float2(0, 1), i.color), Pixel(first + float2(1, 1), i.color), part.x), part.y);
+                fixed4 c = fixed4(m.rgb / max(m.a, 1e-4), m.a);
 
                 #ifdef UNITY_UI_CLIP_RECT
                 c.a *= UnityGet2DClipping(i.local, _ClipRect);

@@ -183,7 +183,8 @@ namespace TrainIdle.Core
             string format = decimals > 0 ? "0." + new string('#', decimals) : "0";
             CultureInfo culture = CultureInfo.InvariantCulture;
 
-            if (exponent < 3) return ToDouble().ToString(format, culture);
+            // Cents only count while there are a few: "$4.25", but "$297".
+            if (exponent < 3) return ToDouble().ToString(exponent >= 1 ? "0" : format, culture);
 
             if (Notation == NumberNotation.Scientific)
                 return mantissa.ToString(format, culture) + "e" + exponent.ToString(culture);

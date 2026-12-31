@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73db935c0a083644a9e84779074730e8, type: 3}
+  m_Name: Occurrence_CameraClub
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
+  id: camera_club
+  displayName: The camera club
+  description: The camera club will pay extra for your tourist wagons if every stop
+    is long enough for a group picture.
+  icon: {fileID: -1378122274, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
+  kind: 0
+  weight: 1
+  fromManagerLevel: 0
+  fromLines: 0
+  needsWagons: 05000000
+  choices:
+  - label: Say cheese
+    result: Lovely pictures. Someone blinked, so once more.
+    minutes: 30
+    effects:
+    - stat: 16
+      op: 1
+      value: 1.2
+      roles: 
+      kinds: 05000000
+    - stat: 11
+      op: 1
+      value: 1.6
+      roles: 
+      kinds: 
+    moneyMinutes: 0
+    materialMinutes: 0
+    condition: 0
+  - label: No time for pictures
+    result: The view goes by in a pretty blur.
+    minutes: 30
+    effects:
+    - stat: 0
+      op: 1
+      value: 1.12
+      roles: 
+      kinds: 
+    - stat: 16
+      op: 1
+      value: 0.8
+      roles: 
+      kinds: 05000000
+    moneyMinutes: 0
+    materialMinutes: 0
+    condition: 0

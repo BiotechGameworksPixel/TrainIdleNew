@@ -1003,12 +1003,8 @@ namespace TrainIdle.Game.UI
                 float p = train.docked ? (float)FleetManager.GetStopProgress(train) : ctx.Fleet.GetNormalizedProgress(train);
                 if (train.IsResting) p = (float)(1d - train.restRemaining / train.restTotal);
                 LineEstimate line = ctx.Fleet.EstimateLine(train);
-                closeUpInfoText.text =
-                    $"<b>{train.name}</b>\n{UiFormat.TrainStatus(ctx, train)}\n" +
-                    $"Speed {UiFormat.Speed(ctx.Fleet.GetCurrentSpeed(train))} / {UiFormat.Speed(ctx.Fleet.GetEffectiveMaxSpeed(train, stats))}\n" +
-                    $"Condition {train.condition * 100d:0}%\n" +
-                    $"+${line.NetPerMinute}/min{(line.RestShare >= 0.005d ? $" · rests {line.RestShare * 100d:0}%" : "")}\n" +
-                    $"{stats.PassengerCapacity:0} seats (x{stats.Comfort:F2}) · {stats.CargoCapacity:0} cargo";
+                closeUpInfoText.SetStats(
+                    $"<b>{train.name}</b>\n{UiFormat.TrainStatus(ctx, train)}\n{Stat.Income(line.NetPerMinute)}");
 
                 if (closeUpProgressBarFill != null)
                     closeUpProgressBarFill.anchorMax = new Vector2(Mathf.Clamp01(p), 1f);

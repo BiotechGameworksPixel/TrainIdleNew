@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: soot_or_shine
   displayName: Soot or shine
-  description: A dealer pays you to burn his sooty coal. The coach cleaners beg you
-    to buy polish instead.
+  description: A dealer pays you to burn sooty coal. The cleaners want polish.
   icon: {fileID: -340637059, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 0
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Burn the sooty coal
+  - label: Burn the coal
     result: Money in the till, soot on every collar.
     minutes: 30
     effects:

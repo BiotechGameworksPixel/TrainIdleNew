@@ -32,23 +32,23 @@ MonoBehaviour:
     note: 
   - totalXp: 40
     title: Conductor
+    trainLines: 0
+    researchSlots: 0
+    researchSpeedBonus: 0
+    unlocksAutoRepair: 0
+    moneyReward: 500
+    note: 
+  - totalXp: 110
+    title: 
     trainLines: 1
     researchSlots: 0
     researchSpeedBonus: 0
     unlocksAutoRepair: 0
     moneyReward: 0
     note: 
-  - totalXp: 110
-    title: 
-    trainLines: 0
-    researchSlots: 1
-    researchSpeedBonus: 0
-    unlocksAutoRepair: 0
-    moneyReward: 0
-    note: 
   - totalXp: 220
     title: Senior Conductor
-    trainLines: 1
+    trainLines: 0
     researchSlots: 0
     researchSpeedBonus: 0
     unlocksAutoRepair: 1
@@ -73,8 +73,8 @@ MonoBehaviour:
   - totalXp: 1600
     title: 
     trainLines: 0
-    researchSlots: 1
-    researchSpeedBonus: 0
+    researchSlots: 0
+    researchSpeedBonus: 0.1
     unlocksAutoRepair: 0
     moneyReward: 0
     note: 

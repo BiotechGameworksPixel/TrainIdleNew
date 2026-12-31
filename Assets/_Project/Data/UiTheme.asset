@@ -14,6 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTheme
   pixelsPerUnitMultiplier: 0.8
   panelFrame: {fileID: 21300000, guid: 9ec09897d0bf56b45bb02800f9d5aa3a, type: 3}
+  boardProfile: {fileID: 21300000, guid: 2517f4af256de7f46a46dfa6eebbb8c4, type: 3}
+  boardShop: {fileID: 21300000, guid: 61ebb4c9f4a705e4bbbd610217f102e2, type: 3}
+  boardQuests: {fileID: 21300000, guid: 99f7370af4adc044d9c34a37ddbda752, type: 3}
+  boardSettings: {fileID: 21300000, guid: e2d8be96335936040ad472d996a74c2c, type: 3}
+  boardInventory: {fileID: 21300000, guid: 66c6b0e730f210849b4f8661a66299d1, type: 3}
+  boardFleet: {fileID: 21300000, guid: 057174826c87af4469ffc4535c3d8fc4, type: 3}
+  boardMap: {fileID: 21300000, guid: 219eaad0f436b4247821362a81ab103e, type: 3}
+  boardResearch: {fileID: 21300000, guid: 511ccb1e1205882408cca9d77106bf37, type: 3}
   closeButton:
     normal: {fileID: -307192977, guid: bdec4edf9d2fb484785408f1b139692e, type: 3}
     hover: {fileID: -1328130656, guid: bdec4edf9d2fb484785408f1b139692e, type: 3}
@@ -54,6 +62,10 @@ MonoBehaviour:
     normal: {fileID: -456087424, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
     hover: {fileID: 865984621, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
     pressed: {fileID: 1639910590, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+  buttonMainSmall:
+    normal: {fileID: 1793552866, guid: 273391ca3bed4fc598c68e76a4b689bc, type: 3}
+    hover: {fileID: -1272689208, guid: 273391ca3bed4fc598c68e76a4b689bc, type: 3}
+    pressed: {fileID: 174702151, guid: 273391ca3bed4fc598c68e76a4b689bc, type: 3}
   buttonOff: {fileID: 21300000, guid: e0a133b165e79ce419b8d0100e7e96fc, type: 3}
   squareButton:
     normal: {fileID: -1259096400, guid: a265473e99c650a4b9fb12d9d337e912, type: 3}
@@ -99,6 +111,8 @@ MonoBehaviour:
   barTick: {fileID: 21300000, guid: 75f5a9a35589eec4da20a087c55755f8, type: 3}
   row: {fileID: 21300000, guid: 51e515dd6f12d374f8cd0bffe8175274, type: 3}
   rowHighlight: {fileID: 21300000, guid: c48e6386da6e53843b47f526c1dfdf29, type: 3}
+  settingsTab: {fileID: 21300000, guid: 59cd33f74d8ab064c91addd05fc6a19d, type: 3}
+  settingsTabPressed: {fileID: 21300000, guid: aadafedea6e6fa041899ce43b242b443, type: 3}
   iconPlate: {fileID: 21300000, guid: 6d6c9069f42a81b41aae01ab4e41686c, type: 3}
   outline: {fileID: 21300000, guid: 6e5a3087cce71184a8dd4f07eb5ff3c0, type: 3}
   badge: {fileID: 21300000, guid: bdbf80f48a771b9488bd4383752453de, type: 3}
@@ -138,6 +152,23 @@ MonoBehaviour:
   stripBottomBar: {fileID: 21300000, guid: 7d99adcede1fe3d49abfb1d6c2da6a2e, type: 3}
   stripBallast: {fileID: 21300000, guid: ce7a0f61494b67f43a04a65d1f3f8466, type: 3}
   skyStar: {fileID: 21300000, guid: fed36368c576985499a27e7bdff6e9d8, type: 3}
+  statGroup: {fileID: 21300000, guid: 59371aef527349e5999b6bf8390e1549, type: 3}
+  statGood:
+    text: {r: 0.18431373, g: 0.36862746, b: 0.14117648, a: 1}
+  statSpeed:
+    text: {r: 0.16862746, g: 0.2901961, b: 0.5254902, a: 1}
+  statRoom:
+    text: {r: 0.41568628, g: 0.21568628, b: 0.40784314, a: 1}
+  statCost:
+    text: {r: 0.43137255, g: 0.25490198, b: 0.0627451, a: 1}
+  statBad:
+    text: {r: 0.6039216, g: 0.12156863, b: 0.10980392, a: 1}
+  statPlain:
+    text: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
+  statXp:
+    text: {r: 0.08235294, g: 0.3764706, b: 0.627451, a: 1}
+  statLead:
+    text: {r: 0.41568628, g: 0.16470589, b: 0.07058824, a: 1}
   font: {fileID: 11400000, guid: e86ee8200f9ed054dba7532925679ae0, type: 2}
   fontEdge: {fileID: 2100000, guid: 062e5a46b71ea794b977c4140d8c94fa, type: 2}
   fontOutline: {fileID: 2100000, guid: 3c7482ed70599a34e8dd4765c9175b12, type: 2}

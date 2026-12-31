@@ -14,7 +14,9 @@ namespace TrainIdle.Data
         /// <summary>Single sprites at random distances between Gap and Gap Max (seeded): poles, animals, rocks.</summary>
         Scatter,
         /// <summary>Appears now and then at random times (every Interval Min–Max seconds): wildlife, birds, planes, balloons.</summary>
-        Occasional
+        Occasional,
+        /// <summary>Rows with a start, a repeating middle and an end: groups in the country, one unbroken line through towns (electric poles, fences).</summary>
+        Row
     }
 
     /// <summary>Which of a layer's sprites each copy shows.</summary>
@@ -147,9 +149,9 @@ namespace TrainIdle.Data
         public float y = 48f;
         [Tooltip("Size multiplier on top of the background's Pixel Scale (1 = one source pixel per canvas pixel).")]
         [Min(0.05f)] public float scale = 1f;
-        [Tooltip("Tile: space between repeats. Scatter: smallest distance between items (pixels).")]
+        [Tooltip("Tile: space between repeats. Scatter: smallest distance between items, Row: between groups (pixels).")]
         public float gap;
-        [Tooltip("Scatter: largest distance between items (pixels).")]
+        [Tooltip("Scatter: largest distance between items, Row: between groups (pixels).")]
         public float gapMax = 400f;
         [Tooltip("Shifts the whole layer sideways (pixels), so similar layers don't line up.")]
         public float startOffset;
@@ -210,6 +212,14 @@ namespace TrainIdle.Data
         [Tooltip("Bobs per second.")]
         [Min(0f)] public float bobFrequency = 1f;
 
+        [Header("Row (start, middle, end)")]
+        [Tooltip("Smallest number of pieces in a group out in the country (start and end included). Gap and Gap Max = open land between groups.")]
+        [Min(2)] public int rowMin = 4;
+        [Tooltip("Largest number of pieces in a group.")]
+        [Min(2)] public int rowMax = 8;
+        [Tooltip("One line without gaps around every station, Town Range to each side.")]
+        public bool rowThroughTowns = true;
+
         [Header("Towns (houses, fences, lamp posts…)")]
         [Tooltip("Town tag: the layer is only there around stations. Its middle stands at the platform; it comes into the picture " +
                  "from the side and leaves by the side. Town Range = how far it reaches to each side.")]
@@ -226,6 +236,32 @@ namespace TrainIdle.Data
         [Tooltip("Houses from a building kit: a new town is a few houses around its station. Every town level adds houses and " +
                  "spreads them further out, up to Town Range at the highest level.")]
         public bool growWithTown;
+        [Tooltip("Houses from a building kit: smallest number of houses that stand close together (Gap) before an open space.")]
+        [Min(1)] public int blockMin = 1;
+        [Tooltip("Largest number of houses that stand close together before an open space.")]
+        [Min(1)] public int blockMax = 4;
+        [Tooltip("Smallest open space between two blocks of houses: an alley or a yard (pixels).")]
+        [Min(0f)] public float lotMin;
+        [Tooltip("Largest open space between two blocks of houses (pixels). Small ones are the most common. 0 = no blocks: Gap everywhere.")]
+        [Min(0f)] public float lotMax;
+        [Tooltip("Outer share of a town where its houses get fewer and fewer, with a larger gap after each one, until they stop. 0 = the street ends all at once.")]
+        [Range(0f, 0.95f)] public float edgeShare = 0.6f;
+        [Tooltip("Gap between the last houses of a full-grown town (pixels). A smaller town has a shorter edge and smaller gaps.")]
+        [Min(0f)] public float edgeGap = 600f;
+        [Tooltip("Painted land with houses on it, paired with the same land without houses. With 'More near towns' every group of " +
+                 "houses comes and goes on its own and the land stays. Filled in by the Parallax Simulator (Towns ▸ Without houses).")]
+        public List<ParallaxHouseSprite> houseSprites = new List<ParallaxHouseSprite>();
+
+        /// <summary>Its painted houses come and go by group, more of them near towns.</summary>
+        public bool HasHouseGroups => townDensity && !town && buildings == null && houseSprites != null && houseSprites.Count > 0
+            && (mode == ParallaxLayerMode.Tile || mode == ParallaxLayerMode.Scatter) && pick != ParallaxPickMode.Animate;
+
+        public ParallaxHouseSprite HouseSprite(Sprite full)
+        {
+            foreach (ParallaxHouseSprite s in houseSprites) if (s != null && s.full == full && s.full != null && s.plain != null) return s;
+            return null;
+        }
+
         /// <summary>Only there around stations: the Town tag, or a building kit without houses in the countryside.</summary>
         public bool OnlyInTowns => town || (buildings != null && townDensity && townOutside <= 0f);
 
@@ -512,7 +548,7 @@ namespace TrainIdle.Data
 
         /// <summary>Horizontal scroll of a layer for a ground scroll distance and time (pixels).</summary>
         public static float LayerScroll(ParallaxLayerDef layer, float groundScroll, float time) =>
-            groundScroll * layer.parallax + time * layer.drift + layer.startOffset;
+            groundScroll * layer.parallax + (layer.mode == ParallaxLayerMode.Row ? 0f : time * layer.drift) + layer.startOffset; // rows stand on the ground
 
         /// <summary>
         /// Fills <paramref name="results"/> with every copy of the layer visible in a view <paramref name="viewWidth"/>
@@ -574,7 +610,7 @@ namespace TrainIdle.Data
                 });
                 return;
             }
-            if (layer.mode == ParallaxLayerMode.Occasional) return;
+            if (layer.mode == ParallaxLayerMode.Occasional || layer.mode == ParallaxLayerMode.Row) return; // these live in ParallaxSimulation
 
             float scroll = LayerScroll(layer, groundScroll, time) + shift;
             if (layer.mode == ParallaxLayerMode.Tile && !layer.HasVariation)

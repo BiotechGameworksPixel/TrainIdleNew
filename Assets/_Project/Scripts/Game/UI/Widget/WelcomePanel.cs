@@ -39,7 +39,7 @@ namespace TrainIdle.Game.UI
 
             left.SetHeader(away != null ? $"You were away for {UiFormat.Duration(away.Time.AwaySeconds)}" : "About your save");
             left.ShowBar(false);
-            left.SetInfo(notice != null && away != null ? $"{notice}\n{PaceText(ctx, away)}" : notice ?? PaceText(ctx, away));
+            left.SetInfo(notice);
 
             left.BeginRows();
             if (away != null) Rows(ctx, away);
@@ -48,28 +48,18 @@ namespace TrainIdle.Game.UI
             left.HideFootersFrom(1);
         }
 
-        private static string PaceText(GameContext ctx, AwayReport away)
-        {
-            if (away == null) return "";
-            OfflineProgress.Result t = away.Time;
-            if (!t.WasReduced) return "The trains ran at full pace all the time.";
-            string text = $"The trains slow down while you are away: they did {UiFormat.Duration(t.SimulatedSeconds)} of work.";
-            if (t.AwaySeconds > t.CountedSeconds) text += $" After {UiFormat.Duration(ctx.Offline.EndSeconds)} they stop.";
-            return text;
-        }
-
         private void Rows(GameContext ctx, AwayReport away)
         {
             if (away.Trips > 0)
-                left.AddRow().SetText($"+${away.Earned}", $"{UiFormat.Count(away.Trips)} trips · {UiFormat.Count(away.Passengers)} passengers · {UiFormat.Count(away.Cargo)} t of freight").SetState(true);
+                left.AddRow().SetText("Earned", $"{Stat.Good($"+${away.Earned}")} {UiFormat.Count(away.Trips)} trips").SetState(true);
             if (away.BrokeDown.Count > 0)
-                left.AddRow().SetText("Broke down on the way", $"{string.Join(", ", away.BrokeDown)}: driven too fast for too long. The load was lost and the speed lever is back in the middle.");
+                left.AddRow().SetText("Broke down", $"{string.Join(", ", away.BrokeDown)}: too fast for too long");
             if (away.Materials.Count > 0)
                 left.AddRow().SetIcon(away.Materials[0].resource.Icon)
-                    .SetText("Collected on the way", string.Join(", ", away.Materials.Select(m => $"{UiFormat.Count(m.amount)} {m.resource.DisplayName}")));
+                    .SetText("Materials", string.Join("\n", away.Materials.Select(m => Stat.Of(m.resource, $"+{UiFormat.Count(m.amount)} {m.resource.DisplayName}", StatKind.Good))));
             if (away.ManagerLevelsGained > 0)
-                left.AddRow().SetText($"Manager Lv.{ctx.Manager.Level}", $"{ctx.Manager.Title}: {away.ManagerLevelsGained} level{(away.ManagerLevelsGained > 1 ? "s" : "")} up. See Train lines for the rewards.")
-                    .SetButtonA("Look", () => Hud?.OpenPanel(WidgetPanelId.Fleet), true, UiButtonStyle.Accent);
+                left.AddRow().SetText($"Manager Lv.{ctx.Manager.Level}", ctx.Manager.Title)
+                    .SetButtonA("Look", () => { Hud?.GetPanel<ProfilePanel>()?.ShowTab(ProfileTab.Manager); Hud?.OpenPanel(WidgetPanelId.Profile); }, true, UiButtonStyle.Accent);
             if (away.Research.Count > 0)
                 left.AddRow().SetText("Research finished", string.Join(", ", away.Research))
                     .SetButtonA("Look", () => Hud?.OpenPanel(WidgetPanelId.Research), true, UiButtonStyle.Accent);
@@ -77,14 +67,14 @@ namespace TrainIdle.Game.UI
                 left.AddRow().SetText("New stations", string.Join(", ", away.NewStations))
                     .SetButtonA("Map", () => Hud?.OpenPanel(WidgetPanelId.Map), true, UiButtonStyle.Accent);
             if (away.NewWelfareLevel > 0)
-                left.AddRow().SetText($"Region Welfare Lv.{away.NewWelfareLevel}", "The whole region grew.");
+                left.AddRow().SetText($"Region Welfare Lv.{away.NewWelfareLevel}");
             if (away.Towns.Count > 0)
                 left.AddRow().SetText("Towns grew", string.Join(", ", away.Towns.Select(t => $"{UiFormat.Short(ctx.Network.Name(t.Key))} Lv.{t.Value}")));
             if (away.Ended.Count > 0)
                 left.AddRow().SetText("Your decisions ran out", string.Join(", ", away.Ended));
             int ready = ctx.Quests.CountClaimableQuests();
             if (ready > 0)
-                left.AddRow().SetText($"{ready} contract{(ready > 1 ? "s" : "")} finished", "Collect the pay in Contracts.")
+                left.AddRow().SetText($"{ready} contract{(ready > 1 ? "s" : "")} finished")
                     .SetButtonA("Look", () => Hud?.OpenPanel(WidgetPanelId.Quests), true, UiButtonStyle.Accent);
         }
 
@@ -94,11 +84,11 @@ namespace TrainIdle.Game.UI
             switch (ctx.StartNotice)
             {
                 case SaveLoadResult.LoadedOlderCopy:
-                    return $"Your last save was damaged, so the copy from {SaveTime(ctx.Saves.LoadedFrom)} was loaded. The damaged file is kept in the save folder.";
+                    return $"Your last save was damaged, so the copy from {SaveTime(ctx.Saves.LoadedFrom)} was loaded. The damaged file is kept.";
                 case SaveLoadResult.AllDamaged:
-                    return "Your save could not be read, and no older copy either, so a new game was started. The files are kept in the folder \"damaged\" (Settings, Saves, Open folder).";
+                    return "Your save could not be read, so a new game was started. The files are in the folder \"damaged\" (Settings, Saves, Open folder).";
                 case SaveLoadResult.TooNew:
-                    return "Your save is from a newer version of the game, so a new game was started. The save is kept in the folder \"damaged\": update the game and it can be used again.";
+                    return "Your save is from a newer version of the game, so a new game was started. Update the game to use it again: it is in the folder \"damaged\".";
                 default:
                     return null;
             }

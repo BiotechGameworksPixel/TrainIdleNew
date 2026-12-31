@@ -69,6 +69,16 @@ namespace TrainIdle.Game
         /// <summary>Backs ReachManagerLevel objectives (set by GameContext).</summary>
         public void SetManagerLevelLookup(Func<int> level) => managerLevel = level;
 
+        private Func<int> locomotiveTier, buildRanks, openSectors;
+
+        /// <summary>Backs ResearchLocomotiveTier, TakeBuildRanks and OpenSectors objectives (set by GameContext).</summary>
+        public void SetPlanLookups(Func<int> bestLocomotiveTier, Func<int> ranksTaken, Func<int> sectorsOpened)
+        {
+            locomotiveTier = bestLocomotiveTier;
+            buildRanks = ranksTaken;
+            openSectors = sectorsOpened;
+        }
+
         public string SaveKey => "quests";
         public int ClaimedConductorXp => claimedConductorXp;
         public IReadOnlyCollection<string> CompletedQuestIds => completedIds;
@@ -83,6 +93,8 @@ namespace TrainIdle.Game
             EventBus.Subscribe<ResourceObtained>(OnResourceObtained);
             EventBus.Subscribe<RegionWelfareChanged>(OnWelfareChanged);
             EventBus.Subscribe<InventoryChanged>(OnInventoryChanged);
+            EventBus.Subscribe<ResearchChanged>(OnResearchChanged);
+            EventBus.Subscribe<SectorOpened>(OnSectorOpened);
         }
 
         public void Dispose()
@@ -95,6 +107,8 @@ namespace TrainIdle.Game
             EventBus.Unsubscribe<ResourceObtained>(OnResourceObtained);
             EventBus.Unsubscribe<RegionWelfareChanged>(OnWelfareChanged);
             EventBus.Unsubscribe<InventoryChanged>(OnInventoryChanged);
+            EventBus.Unsubscribe<ResearchChanged>(OnResearchChanged);
+            EventBus.Unsubscribe<SectorOpened>(OnSectorOpened);
         }
 
         public List<QuestDef> GetAllQuests()
@@ -182,6 +196,15 @@ namespace TrainIdle.Game
                 case ObjectiveType.CraftLocomotive:
                     // Every crafted locomotive is its own train line beyond the starter train.
                     return Math.Min(target, Math.Max(recorded, fleet != null ? Math.Max(0, fleet.Trains.Count - 1) : 0));
+
+                case ObjectiveType.ResearchLocomotiveTier:
+                    return Math.Min(target, Math.Max(recorded, locomotiveTier != null ? locomotiveTier() : 0));
+
+                case ObjectiveType.TakeBuildRanks:
+                    return Math.Min(target, Math.Max(recorded, buildRanks != null ? buildRanks() : 0));
+
+                case ObjectiveType.OpenSectors:
+                    return Math.Min(target, Math.Max(recorded, openSectors != null ? openSectors() : 0));
 
                 default:
                     return Math.Min(target, recorded);
@@ -319,6 +342,9 @@ namespace TrainIdle.Game
                 case ObjectiveType.ReachWelfareLevel: return $"Region Welfare Lv.{target} (now Lv.{cur})";
                 case ObjectiveType.ReachManagerLevel: return $"Manager Lv.{target} (now Lv.{cur})";
                 case ObjectiveType.CraftLocomotive: return $"Build locomotives for new lines: {progress}";
+                case ObjectiveType.ResearchLocomotiveTier: return $"Research a Tier {target} locomotive (now Tier {cur})";
+                case ObjectiveType.TakeBuildRanks: return $"Choose ranks on the Builds page: {progress}";
+                case ObjectiveType.OpenSectors: return $"Open sectors on the map: {progress}";
                 default: return progress;
             }
         }
@@ -437,6 +463,8 @@ namespace TrainIdle.Game
         }
 
         private void OnWelfareChanged(RegionWelfareChanged _) => EventBus.Publish(new QuestsChanged());
+        private void OnResearchChanged(ResearchChanged e) { if (e.Completed) EventBus.Publish(new QuestsChanged()); }
+        private void OnSectorOpened(SectorOpened _) => EventBus.Publish(new QuestsChanged());
         private void OnInventoryChanged(InventoryChanged _) => EventBus.Publish(new QuestsChanged());
 
         private long GetRecordedCount(QuestDef quest, int index)

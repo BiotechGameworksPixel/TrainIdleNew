@@ -15,6 +15,7 @@ MonoBehaviour:
   baseBonus: 0.22
   bonusPerTownLevel: 0.015
   secondServiceLevel: 2
+  specialOrders: 0.5
   services:
   - service: 1
     displayName: Commuter trains
@@ -25,6 +26,8 @@ MonoBehaviour:
     sharePerWagon: 0.25
     minLegLength: 0
     bonusFactor: 0.8
+    longTrip: {x: 5000, y: 12000}
+    longTripFactor: 1
   - service: 2
     displayName: Night trains
     description: Sleepers that come a long way.
@@ -34,6 +37,8 @@ MonoBehaviour:
     sharePerWagon: 0.25
     minLegLength: 6000
     bonusFactor: 1
+    longTrip: {x: 5000, y: 12000}
+    longTripFactor: 1
   - service: 3
     displayName: Sightseeing
     description: Tourist wagons.
@@ -43,6 +48,8 @@ MonoBehaviour:
     sharePerWagon: 0.25
     minLegLength: 0
     bonusFactor: 1.2
+    longTrip: {x: 5000, y: 12000}
+    longTripFactor: 1
   - service: 4
     displayName: First class
     description: Luxury wagons and Dining Salons.
@@ -52,6 +59,8 @@ MonoBehaviour:
     sharePerWagon: 0.25
     minLegLength: 0
     bonusFactor: 1
+    longTrip: {x: 5000, y: 12000}
+    longTripFactor: 1
   - service: 5
     displayName: Bulk freight
     description: Flatbeds and Fullbacks.
@@ -61,6 +70,8 @@ MonoBehaviour:
     sharePerWagon: 0.25
     minLegLength: 0
     bonusFactor: 1
+    longTrip: {x: 5000, y: 12000}
+    longTripFactor: 1
   - service: 6
     displayName: Mixed goods
     description: Boxcars and Versatile wagons.
@@ -70,30 +81,38 @@ MonoBehaviour:
     sharePerWagon: 0.25
     minLegLength: 0
     bonusFactor: 0.6
+    longTrip: {x: 5000, y: 12000}
+    longTripFactor: 1
   - service: 7
     displayName: Liquids
-    description: Tankers.
+    description: Tankers. Long trips without a stop pay most.
     passengers: 0
     kinds: 07000000
     perWagonKinds: 
     sharePerWagon: 0.25
     minLegLength: 0
-    bonusFactor: 1
+    bonusFactor: 1.6
+    longTrip: {x: 5000, y: 12000}
+    longTripFactor: 4
   - service: 8
     displayName: Valuables
-    description: Vaults.
+    description: Vaults. Long trips without a stop pay most.
     passengers: 0
     kinds: 08000000
     perWagonKinds: 
     sharePerWagon: 0.25
     minLegLength: 0
-    bonusFactor: 1.8
+    bonusFactor: 1.6
+    longTrip: {x: 5000, y: 12000}
+    longTripFactor: 4
   - service: 9
     displayName: Fragile goods
-    description: Careful Vans.
+    description: Careful Vans. Long trips without a stop pay most.
     passengers: 0
     kinds: 0b000000
     perWagonKinds: 
     sharePerWagon: 0.25
     minLegLength: 0
-    bonusFactor: 1.8
+    bonusFactor: 1.6
+    longTrip: {x: 5000, y: 12000}
+    longTripFactor: 4

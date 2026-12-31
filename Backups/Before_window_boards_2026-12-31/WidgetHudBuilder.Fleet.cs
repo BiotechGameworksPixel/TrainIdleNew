@@ -1,0 +1,183 @@
+using TrainIdle.Data;
+using TrainIdle.Game.UI;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using Image = UnityEngine.UI.Image;
+using ScrollRect = UnityEngine.UI.ScrollRect;
+using Text = TMPro.TextMeshProUGUI;
+
+namespace TrainIdle.EditorTools
+{
+    /// <summary>The Fleet manager's cards for the parts of a train, and the Profile's tabs.</summary>
+    public static partial class WidgetHudBuilder
+    {
+        public const string PartCardPrefabPath = WidgetPrefabDir + "/PF_TrainPartCard.prefab";
+
+        /// <summary>One part of a train: picture on a plate, name, text beside it, and under them the level bar with Sell, Tech and Up.</summary>
+        private static TrainPartCard BuildPartCardPrefab()
+        {
+            const float side = 4f, plateWidth = 34f, plateHeight = 26f, textLeft = side + plateWidth + 4f, buttonHeight = 14f;
+            Vector2 topLeft = new Vector2(0f, 1f), topRight = new Vector2(1f, 1f), middle = new Vector2(0.5f, 0.5f), lowRight = new Vector2(1f, 0f);
+            GameObject go = new GameObject("PF_TrainPartCard", typeof(RectTransform));
+            RectTransform rt = (RectTransform)go.transform;
+            rt.sizeDelta = P(218f, 60f);
+            Image frame = go.AddComponent<Image>();
+            Dress(frame, theme.row, true);
+            frame.raycastTarget = true; // for the mouse wheel
+
+            Image plate = MakeImage("IconPlate", rt, theme.iconPlate, true);
+            Place(plate.rectTransform, topLeft, topLeft, topLeft, P(side, -4f), P(plateWidth, plateHeight));
+            Image icon = MakeImage("Icon", plate.rectTransform, theme.iconLines, false);
+            Place(icon.rectTransform, middle, middle, middle, Vector2.zero, P(18f, 18f));
+            icon.preserveAspect = true;
+
+            Text title = MakeText("Title", rt, "Model  Lv.1/6", Normal, theme.textMain, TextAnchor.UpperLeft, face: Face.Head);
+            Place(title.rectTransform, topLeft, topRight, topLeft, P(textLeft, -3f), P(-(textLeft + side), Line));
+            title.OneLine(cut: true);
+
+            Text text = MakeText("Text", rt, "Tier 0 passenger wagon · 18 seats\nNext level: +$47/min", Normal, theme.textMuted, TextAnchor.UpperLeft);
+            Place(text.rectTransform, topLeft, topRight, topLeft, P(textLeft, -(3f + Mathf.Ceil(Line))), P(-(textLeft + side), Line));
+            text.Wrapped();
+            text.richText = true; // green and red parts
+
+            UiBar bar = MakeBar("Bar", rt, new[] { theme.barFill }, markers: 0);
+            RectTransform line = (RectTransform)bar.transform;
+            line.anchorMin = Vector2.zero;
+            line.anchorMax = new Vector2(1f, 0f);
+            line.offsetMin = P(side, 6f);
+            line.offsetMax = P(-120f, 9f);
+
+            UiButton Button(string name, string label, float x, UiStates look)
+            {
+                UiButton b = MakeButton(name, rt, label, big: false);
+                Place((RectTransform)b.transform, lowRight, lowRight, lowRight, P(-x, 3f), P(36f, buttonHeight));
+                SetSprite(b.transform, look.normal, true);
+                SwapSprites(b.Button, b.GetComponent<Image>(), look);
+                return b;
+            }
+            UiButton up = Button("UpButton", "Up $1", 3f, theme.buttonBuy);
+            UiButton tech = Button("TechButton", "Tech", 41f, theme.buttonOpen);
+            UiButton sell = Button("SellButton", "Sell", 79f, theme.buttonDanger);
+
+            TrainPartCard card = go.AddComponent<TrainPartCard>();
+            card.Configure(icon, title, text, bar, up, tech, sell, U, P(plateWidth - 4f, plateHeight - 4f), P(2f / 3f),
+                P(3f + buttonHeight + 3f), P(4f + plateHeight), P(32f));
+            card.ConfigureTooltip(go.AddComponent<UiTooltipTarget>());
+            return SavePrefab<TrainPartCard>(go, PartCardPrefabPath);
+        }
+
+        private static bool AddParts(FleetPanel panel, PanelColumn column, TrainPartCard card)
+        {
+            ScrollRect scroll = column != null ? column.GetComponentInChildren<ScrollRect>(true) : null;
+            if (scroll == null || card == null) return false;
+            panel.ConfigureParts(card, scroll.content);
+            return true;
+        }
+
+        /// <summary>Three tabs, one column each: the lines on the left column, the Manager on a new one, the region on the right one.</summary>
+        private static bool AddProfileTabs(RectTransform window, ProfilePanel panel, UiListRow rowPrefab)
+        {
+            Transform body = window.Find("Body");
+            if (body == null || rowPrefab == null || panel.HasTabs) return false;
+            UiButton[] tabs = AddWindowTabs(window, 66f, "Lines", "Manager", "Region");
+            PanelColumn manager = MakeColumn("ManagerColumn", body, new ColumnSpec(BarKind.Progress, 0), rowPrefab);
+            manager.gameObject.SetActive(false);
+            if (body.Find("RightColumn") is Transform region) region.gameObject.SetActive(false); // the first tab is the open one
+            panel.ConfigureTabs(tabs, manager);
+            return true;
+        }
+
+        /// <summary>Puts a new column in the place of an old one.</summary>
+        private static PanelColumn ReplaceColumn(Transform body, string name, ColumnSpec spec, UiListRow rowPrefab)
+        {
+            Transform old = body.Find(name);
+            int index = old != null ? old.GetSiblingIndex() : body.childCount;
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            PanelColumn made = MakeColumn(name, body, spec, rowPrefab);
+            made.transform.SetSiblingIndex(index);
+            return made;
+        }
+
+        private static PanelSpec SpecOf(string name) => System.Array.Find(Panels, p => p.Name == name);
+
+        /// <summary>
+        /// Turns the existing Train lines window into the Fleet manager, gives the Profile its tabs, and takes the Train window
+        /// out of the scene and the project. Frames, titles and places of the windows stay. Returns what it changed.
+        /// </summary>
+        public static string UpdateFleetManager()
+        {
+            theme = EnsureTheme();
+            string log = "";
+            UiListRow row = AssetDatabase.LoadAssetAtPath<UiListRow>(RowPrefabPath);
+            TrainPartCard card = AssetDatabase.LoadAssetAtPath<TrainPartCard>(PartCardPrefabPath);
+            if (card == null) { card = BuildPartCardPrefab(); log += "card; "; }
+
+            EditPrefab(PanelPrefabPath("Fleet"), root =>
+            {
+                FleetPanel panel = root.GetComponent<FleetPanel>();
+                Transform body = root.transform.Find("Body");
+                if (panel == null || body == null || panel.HasParts) return false;
+                PanelSpec spec = SpecOf("Fleet");
+                PanelColumn left = ReplaceColumn(body, "LeftColumn", spec.Left, row), right = ReplaceColumn(body, "RightColumn", spec.Right, row);
+                SetColumns(panel, left, right);
+                AddParts(panel, right, card);
+                panel.TitleText.text = panel.Title;
+                SizeWindow((RectTransform)root.transform, spec);
+                ApplyFont(root);
+                log += "Fleet manager; ";
+                return true;
+            });
+
+            EditPrefab(PanelPrefabPath("Profile"), root =>
+            {
+                ProfilePanel panel = root.GetComponent<ProfilePanel>();
+                Transform body = root.transform.Find("Body");
+                if (panel == null || body == null || panel.HasTabs) return false;
+                PanelSpec spec = SpecOf("Profile");
+                PanelColumn left = ReplaceColumn(body, "LeftColumn", spec.Left, row);
+                SetColumns(panel, left, body.Find("RightColumn").GetComponent<PanelColumn>());
+                AddProfileTabs((RectTransform)root.transform, panel, row);
+                SizeWindow((RectTransform)root.transform, spec);
+                ApplyFont(root);
+                log += "Profile; ";
+                return true;
+            });
+
+            Canvas canvas = FindWidgetCanvas();
+            WidgetHudController hud = canvas != null ? canvas.GetComponentInChildren<WidgetHudController>(true) : null;
+            if (hud != null)
+            {
+                Transform train = hud.transform.Find("Panels/Panel_Train");
+                SerializedObject so = new SerializedObject(hud);
+                SerializedProperty list = so.FindProperty("panels");
+                for (int i = list.arraySize - 1; i >= 0; i--)
+                {
+                    Object p = list.GetArrayElementAtIndex(i).objectReferenceValue;
+                    if (p != null && (train == null || ((Component)p).transform != train)) continue;
+                    list.GetArrayElementAtIndex(i).objectReferenceValue = null;
+                    list.DeleteArrayElementAtIndex(i);
+                }
+                so.ApplyModifiedPropertiesWithoutUndo();
+                if (train != null) { Object.DestroyImmediate(train.gameObject); log += "Train window out of the scene; "; }
+                foreach (string name in new[] { "Fleet", "Profile" })
+                {
+                    if (!(hud.transform.Find($"Panels/Panel_{name}") is RectTransform shown)) { log += $"{name} NOT in the scene; "; continue; }
+                    shown.sizeDelta = P(SpecOf(name).Size.x, SpecOf(name).Size.y);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(shown);
+                }
+                EditorSceneManager.MarkSceneDirty(hud.gameObject.scene);
+            }
+            AssetDatabase.SaveAssets();
+            return log;
+        }
+
+        private static void SetColumns(WidgetPanel panel, PanelColumn left, PanelColumn right)
+        {
+            SerializedObject so = new SerializedObject(panel);
+            so.FindProperty("left").objectReferenceValue = left;
+            so.FindProperty("right").objectReferenceValue = right;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+}

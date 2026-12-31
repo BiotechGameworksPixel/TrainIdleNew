@@ -92,7 +92,7 @@ namespace TrainIdle.Game.UI
             if (!IsShowing)
             {
                 waited = pressed ? 0f : waited + seconds;
-                if (waited < delay) return;
+                if (waited < (target.Wait >= 0f ? target.Wait : delay)) return;
             }
             Show(target.Text, (RectTransform)target.transform);
         }

@@ -11,7 +11,7 @@ A build is the direction the player takes the railway, like a class in an RPG. T
 | **Freight Baron** (`freight`) | Few long, heavy trains with one kind of goods | Heavy Hauler | Heavy Flatbed, Fullback, Versatile | Trade hub, Mining camp, Industrial town, Farming village | Passenger pay |
 | **City Lines** (`city`) | Many quick trips with full trains | Express, Rapid Transit | Max Capacity, Coach | Commuter town, Industrial town, Boomtown | Pay on long rides, freight pay |
 | **Grand Tour** (`tour`) | Long comfortable rides, few guests who pay a lot | Long Runner, Fullride | Sleeper, Dining Salon, Tourist, Luxury | Resort, Upscale city, Artisan town | Freight pay |
-| **Valley Builder** (`valley`) | Grows towns first, earns from rich towns later | Self Sustaining, Shortstack | Liquid Tanker, Vault, Careful Van | Artisan town, Upscale city, Farming village, Boomtown | Speed; earns little until towns have grown |
+| **Special Carrier** (`valley`) | Special freight for a few towns, long trips without a stop | Self Sustaining, Shortstack | Liquid Tanker, Vault, Careful Van | Artisan town, Upscale city, Farming village, Boomtown | Speed of the other trains; few customers |
 
 Standard locomotives, Boxcars, Coaches and the special wagons belong to nobody and stay open to everyone.
 
@@ -24,7 +24,7 @@ Standard locomotives, Boxcars, Coaches and the special wagons belong to nobody a
 - **Changing the build:** points can be taken back for a price (30 minutes of the current income, `GameBalance.buildResetMinutes`). Researched models stay researched.
 - **Older saves** get their points for what they have already researched, and keep every model.
 
-## When builds start: Tiers 0 to 2 (Sarp's direction 2026-12-30, not in the game yet)
+## When builds start: Tiers 0 to 2 (Sarp's direction 2026-12-30, in the game since 2026-12-31)
 
 Sarp's words in short: Tier 0 is the tutorial and takes no effort. Tier 1 is much the same with some exceptions and teaches the game. The game opens up at Tier 2: many lines to manage, research that is neither easy nor quick, and a player who works out what they need from the map and the regions they have unlocked.
 
@@ -39,28 +39,36 @@ Sarp's words in short: Tier 0 is the tutorial and takes no effort. Tier 1 is muc
 - Older saves keep every town, model and rank they have.
 - The numbers are starting values; the bot has to confirm them.
 
-### A rhythm for every build (Sarp, 2026-12-30: tested in a copy, NOT in the game)
+### A rhythm for every build (Sarp, 2026-12-30/31: in the game since 2026-12-31)
 
 Newer than the calculated values below; where the two differ, this counts. Numbers: `docs/plans/tiers_0_to_2/varied.py`.
 
 - **The first build point comes with the Iron Mare** (Tier 1), the second with the Steel Duke. Tier 1 has something for every path without the Steel Duke: Iron Comet, Iron Ox, Iron Parlor, Padded Van.
-- **Strong tiers.** A path's locomotives earn extra: City in Tier 1 (Iron Comet +120%), Freight in Tier 2 (Steel Titan +190%), Valley in Tier 3 (Eco Shunter +130%), Grand Tour in Tier 4 (Electric Grandee +160%). The Shop and Research show it as "+120% pay".
-- **Late parts.** Until they come, a build improvises: Steel Double-Decker, Oil Tanker, Strongbox Car and Observation Car need Diesel Engines, Diesel-Era Fullback needs Electrification.
+- **Strong times.** City leads in Tier 1, Freight from the end of Tier 2, the Special Carrier around the end of Tier 3 (its third rank gives the Eco Shunter +30% pay), Grand Tour in Tier 4. Part of it is extra pay of single locomotives (`PAY` in varied.py).
+- **Own wagons.** With its first rank a build's locomotives earn more with the build's own kinds of wagon: City +65%, Freight +80%, Grand Tour +60%, Special Carrier +30% (it lives on its orders instead). That is why an old wagon of the right kind stays better than a new ordinary one.
+- **Special Carrier instead of Valley Builder (Sarp, 2026-12-31: "a couple ones that'd want it but it'd pay good, long ways without stopping").** `special.py`. The path keeps the id `valley`, its models and its sector.
+  - Six towns want special freight: Millbrook (liquids) and Watchtower (fragile, from town level 2) from the start, then Goldenfield, Highmoor, Willow Bend and Eastbrook. Amberley, Fernhill, Ironvale and Copperton ask for something else now.
+  - The order bonus for liquids, valuables and fragile goods grows with the trip from stop to stop: x1 up to 5000, x4 from 12000 (`longTrip`, `longTripFactor` in TownServices). With rank 1 (+90% on these orders) that is +67% to +268% on the special part of the load.
+  - A town has orders for about one such train (`specialOrders` 0.5 freight points); more trains share the bonus. Without this every train went between Highmoor and Eastbrook.
+  - Ranks: Courier Office, Direct Trains (faster, 30% less rest, instead of town growth), Armored Escort, Priority Cargo, Special Carrier. A bit of town growth stays in rank 5.
+- **No full set (Sarp, 2026-12-31).** City gets locomotives first: Steel Arrow with Iron Double-Deckers until Diesel Engines, Diesel Bullet with Steel Double-Deckers until Electrification, Electric Express only after the Electric Double-Decker. Freight gets wagons first: Titan needs the Steel Flatbed, Mule the Diesel-Era Fullback, Electric Freighter the Mega Flatbed. Valley: Steel Terrier with Padded Vans in Tier 2, Eco Shunter needs the Strongbox Car, Climate Van comes with Electrification, Solar Runner needs the Bullion Vault. Grand Tour: Steel Grandee with Iron Parlors in Tier 2, Diesel Grandee only with Electrification, Ranger needs the Couchette Sleeper, Voyager the Electric Grand Sleeper.
 - **Materials.** Every model and upgrade from Tier 1 on costs steel and gears (the Iron Mare only steel). Freight and Valley use more steel, City and Grand Tour more gears; also for building and levelling. Trains bring a material every 25 s of travel instead of 60 s.
-- **Changing the build** is possible every 15 minutes instead of 30. Know-how needed: 4 in Tier 1, 8 in Tier 2.
+- **Changing the build** is possible every 15 minutes instead of 30, and models of tiers below the best locomotive take only 40% of their research time (`olderTierResearchFactor`). Know-how needed: 4 in Tier 1, 8 in Tier 2.
 
-Playtest bot, widget player, one run each, income per minute:
+Playtest bot, widget player, average of three runs (a glance every 18, 20 and 22 minutes; single runs differ by up to 30%), income per minute:
 
-| Played hour | City | Freight | Valley | Grand Tour | No build | Switching |
+| Played hour | City | Freight | Special Carrier | Grand Tour | No build | Switching |
 |---|---|---|---|---|---|---|
-| 2 | 148K | 69K | 73K | 60K | 83K | 144K |
-| 4 | 280K | 385K | 323K | 411K | 258K | 228K |
-| 9 | 1.8M | 1.7M | 2.4M | 2.1M | 1.2M | 2.4M |
-| 25 | 23.7M | 12.3M | 15.4M | 32.5M | 1.9M | 31.4M |
+| 2 | 159K | 77K | 83K | 68K | 87K | 161K |
+| 4 | 268K | 457K | 348K | 307K | 260K | 342K |
+| 6 | 952K | 1.5M | 1.0M | 786K | 701K | 1.6M |
+| 9 | 2.1M | 2.1M | 3.1M | 3.1M | 1.2M | 2.2M |
+| 21 | 8.6M | 10.5M | 23.4M | 19.1M | 1.7M | 10.9M |
+| 25 | 17.9M | 18.9M | 31.4M | 34.9M | 1.9M | 30.1M |
 
-Earned after ten hours: switching (City, Freight, Valley, then Grand Tour) $654M, Valley $558M, Grand Tour $553M, City $518M, Freight $477M, no build $377M.
+Earned after ten hours: switching (City; City + Freight; Freight + Grand Tour) $670M, Special Carrier $630M, Freight $626M, Grand Tour $617M, City $561M, no build $387M.
 
-### Calculated values (2026-12-30, on paper only: not in the game, not playtested)
+### Calculated values (2026-12-30, on paper; where they differ from the rhythm above, that one is in the game)
 
 Worked out from the game's prices and the widget bot's income of 2026-12-30. Income in brackets is an estimate.
 
@@ -179,7 +187,7 @@ Dining Salons have hardly any seats, so they count by making the whole train Fir
 
 ## Towns: sectors
 
-Pine Valley has four sectors: Quarryside leans to Freight Baron, Lakeshore to City Lines, High Moors to Grand Tour, Southfields to Valley Builder. Every sector also has towns of two or more other kinds, and every path finds its towns in at least three sectors. That is on purpose (Sarp, 2026-12-30): a train must not be good in one sector only. So there is no bonus for staying inside a sector. The town list is in `docs/GDD.md`, section 6; the table that sets it is `SectorContent.cs`; `SectorTests` guard the mix.
+Pine Valley has four sectors: Quarryside leans to Freight Baron, Lakeshore to City Lines, High Moors to Grand Tour, Southfields to the Special Carrier. Every sector also has towns of two or more other kinds, and every path finds its towns in at least three sectors. That is on purpose (Sarp, 2026-12-30): a train must not be good in one sector only. So there is no bonus for staying inside a sector. The town list is in `docs/GDD.md`, section 6; the table that sets it is `SectorContent.cs`; `SectorTests` guard the mix.
 
 ## Shared names (all threads)
 
@@ -206,7 +214,7 @@ The enum values and `WagonDef.Length` are in the code now, all append-only. Fill
 
 So that no build is left without a train in any tier. **Bold** = new; please use these ids, names are yours.
 
-| Tier | Freight Baron | City Lines | Grand Tour | Valley Builder |
+| Tier | Freight Baron | City Lines | Grand Tour | Special Carrier |
 |---|---|---|---|---|
 | 1 loco | Iron Ox | Iron Comet | (Iron Mare) | **`iron_terrier`** Shortstack |
 | 2 loco | Steel Titan | Steel Arrow, Steel Sprinter | Steel Pacer, **`steel_grandee`** Fullride | **`steel_terrier`** Shortstack |

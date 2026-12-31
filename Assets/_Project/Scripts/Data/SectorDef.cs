@@ -14,8 +14,11 @@ namespace TrainIdle.Data
         [SerializeField] private RegionDef region;
         [Tooltip("Build path most of its towns suit (freight, city, tour, valley). Only a label: the towns decide the pay.")]
         [SerializeField] private string leansTo;
+        [Tooltip("Open in a new game. The others are opened for money (GameBalance ▸ Sector Prices).")]
+        [SerializeField] private bool openAtStart;
 
         public RegionDef Region => region;
         public string LeansTo => leansTo;
+        public bool OpenAtStart => openAtStart;
     }
 }

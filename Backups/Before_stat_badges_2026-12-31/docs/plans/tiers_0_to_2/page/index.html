@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>TrainIdle tier plan</title>
+<meta name="claude:search" content="A picture of the plan for a train idle game's Tiers 0 to 4. A railway map shows where the four player builds split off, and charts compare how long different research choices take, what they cost and what each tier unlocks. Also known as a progression plan, tech tree map or game pacing chart.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--soft:light-dark(#5c5c5c,#a8a8a8);--rule:light-dark(#dcdcdc,#3a3a3a);--sign:#12406e;
+--one:light-dark(#f47230,#e76624);--two:light-dark(#257de0,#338ced);--tour:light-dark(#f2a600,#d28e05);--valley:light-dark(#00b894,#00a888);--all:light-dark(#9a9a9a,#7d7d7d);--up:light-dark(#6a4ce2,#9887ef);--next:var(--ink);--pick:light-dark(#e8f0f9,#26313d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
+header,section,footer{padding:clamp(28px,4vw,52px) max(5vw,16px)}
+header>*,section>*,footer>*{max-width:1180px;margin-inline:auto}
+header{background:var(--sign);color:#fff;padding-bottom:0}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;margin-block:0 14px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:800;margin-block:0 8px;text-wrap:balance}
+p{margin-block:0 16px}p span{display:block;max-width:68ch}
+header img{display:block;width:198px;height:114px;image-rendering:pixelated;transform:translateY(3px);margin-left:max(0px,(100% - 1180px)/2)}
+section+section{border-top:1px solid var(--rule)}
+.map{padding-top:0;border-top:6px solid var(--ink)}
+svg{display:block;width:100%}svg text{font:14px Overpass,"Segoe UI",sans-serif;fill:var(--ink)}svg .b{font-weight:800}svg .s{fill:var(--soft);font-size:13px}
+small,.note{font-size:14px;color:var(--soft)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;margin-bottom:10px}.key i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.g{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:0 12px;align-items:center;font-size:15px;line-height:1.2}
+.g>div{position:relative;height:28px;background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 20%)}
+.g>div i{position:absolute;top:6px;height:16px;border-radius:3px}.g>div b{position:absolute;top:5px;font-size:13px;font-weight:600;white-space:nowrap;padding-inline:5px}
+.g .ax{height:24px;background:none}.ax em{position:absolute;font-style:normal;font-size:13px;color:var(--soft);top:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-bottom:1px solid var(--rule)}thead th{font-size:19px;font-weight:800;border-bottom:3px solid var(--ink)}tbody th{font-weight:600;color:var(--soft)}
+td b{display:block;font-size:22px;line-height:1.2}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.g{grid-template-columns:minmax(0,112px) minmax(0,1fr);font-size:14px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--rule)}.stack td,.stack th{display:flow-root;border:0;padding:3px 0}.stack td{padding-left:7em}.stack td::before{content:attr(data-l);float:left;width:6.5em;margin-left:-7em;color:var(--soft)}.stack tbody th{color:var(--ink);font-weight:800}td b{font-size:18px}}
+.bars>div{background:none!important;height:32px!important}.bars>div i{top:7px!important;height:18px!important}.bars>div b{top:7px!important;font-size:14px!important}
+.mix th small{display:block;font-weight:400}@media(min-width:601px){.mix td{width:21%}}.c{display:flex;gap:8px;align-items:center;font-weight:600;line-height:1.2;margin-bottom:6px}.c i{flex:none;width:22px;height:22px;border-radius:4px;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800}
+.t1{background:#cde2f7;color:#12304d}.t2{background:#7fb2e8;color:#0c2238}.t3{background:#2a6fb8;color:#fff}.t4{background:#12406e;color:#fff;box-shadow:0 0 0 1px light-dark(#12406e,#5d8fc2)}.mix td small{display:block;line-height:1.35}
+details{margin-top:14px}summary{cursor:pointer;min-height:32px}.wide{overflow-x:auto}.num th,.num td{padding:6px 14px 6px 0;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}.num thead th{font-size:14px}
+#grow text.e{font-weight:600}</style></head><body>
+<header><h1>No build is best all the way</h1>
+<p><span>The first build point now comes in Tier 1. City Lines earns the most in Tier 1, Freight Baron from the end of Tier 2, Valley Builder late in Tier 3, and Grand Tour in Tier 4. No build ever has all its parts, so old and new get mixed.</span></p>
+<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEIAAAAmCAYAAABwMU2kAAACVUlEQVRoBe1ZP2sCMRSPpYNTpyIiIh06OJVDioM4dSpFOpVOnTp26kfp1E/gVDoVKU6dxEGKSCcpDiJylNKplOJQsL4jL+Ryubucdx7xSAYvef/fLy/vohJihoNADj6Pao1lWni8DfuOz7j+VGKO4msnbkBZ0d9aIMJ2O4wvbuDWAiEmEne9CwYQvWLpYPlYyMe16dG/+FyQD3uaSG/wGE+IYCqCAulUREKgJmamZ1Wlb7HmaLyxqjIVQbfPAKF6NKDRRRmbaLZR/K8r6zpzsrfGojOKZDvfsjzyAKYKQNX7Y0d3fPPqscETVOVQR6W3pNYs339+MS7fZ5VywmRV5XwdSRiZ7xF3e2Wl71KZB0Ky+VJSakdD6j1F4lf/it1N9httV2+EMExF0M0wQBggKAL0EdojZPcCt4lsrEKByEaahMgaJJ+b6REUDQOEAYI/GOYewdDIfLO8/Z6T68ksNzurs5tl5XlgbpZQAjwoWBIMGZV/jkqlMrHtOeoqPXXR6RT/XPGKVREKBCTiN/xA0VFHBAJy4sEIfH2KCZ1Mhi5MRD4wRZpOOq7gVwv+iCg1Sz4ZnL8c1kS7rjXKARHnuui4AqWLwIqQKWSNhlXBegT8cMsnadXqzhJ3s9l+4tlazntX5ywurL7RcODQBlaB8cQJ9Ap2NMT/Jrv2lJy2LpdgEMEQDei6RhC6nQe20ZVVPkGDAREkBDwebVjLnAEdwIOnDLy0dMB/1KEEBCYAyeE8zBHK6agji52VjowJNNxhGZ8vPZ6vsw4f59rzoAT9jOqsw8f8Dw395+dByQLEAAAAAElFTkSuQmCC" alt="Red Tank Engine, the first train"></header>
+
+<section class="map"><svg id="map" role="img" aria-label="Railway map: Red Tank Engine and Iron Mare on one line, then four lines for City Lines, Freight Baron, Valley Builder and Grand Tour through Tiers 1 to 4"></svg>
+<p class="note"><span>Not to scale. Times are targets, in hours with the game open. Every build has more locomotives and wagons than the ones shown. The place under each build's name is the part of the map with the most towns for it.</span></p></section>
+
+<section><h2>Old wagons stay on the train</h2>
+<p><span>What a train of each build typically looks like when a tier starts. The numbers show which tier the locomotive and the wagon come from. A number below the tier is an older part that stays in use until the missing one is researched.</span></p>
+<table class="stack mix"><thead><tr><th>Build</th><th>Tier 1</th><th>Tier 2</th><th>Tier 3</th><th>Tier 4</th></tr></thead><tbody id="gaps"></tbody></table>
+<p class="note" style="margin-top:14px"><span>It works because a build's locomotives earn 60% to 100% more with the build's own kinds of wagon, old ones included. In the test runs City Lines kept its old Iron Double-Deckers on Tier 2 locomotives, although the newer Steel Commuter was already there.</span></p></section>
+
+<section><h2>Who earns the most changes with the hour</h2>
+<p><span>Income per minute compared with the average of the four builds at that moment. 100% is average.</span></p>
+<div class="key" id="gkey"></div><svg id="grow" role="img" aria-label="Line chart of each build's income compared with the average over the first two days"></svg>
+<details><summary>Show the numbers</summary><div class="wide"><table class="num" id="gtab"></table></div></details></section>
+
+<section><h2>Changing the build pays again</h2>
+<p><span>Total money earned after ten hours. The switching player took City Lines in Tier 1, City Lines plus Freight Baron in Tier 2, and Freight Baron plus Grand Tour in Tier 3. Models from older tiers now take only 40% of their time to research, so the new build's missing parts come quickly.</span></p>
+<div class="g bars" id="tot"></div></section>
+
+
+
+<section><div class="two"><div><h2>Builds need different materials</h2>
+<p>Steel and gears to research all of a build's own Tier 2 models. From Tier 1 on every upgrade costs both too, from a quarter to 60% of what its model cost.</p><div class="key" id="mkey"></div><div class="g bars" id="mats"></div></div>
+<div><h2>Know-how makes the next tier quick</h2>
+<p>How long Diesel Engines takes to research. Every Tier 2 model or upgrade you research counts as one know-how.</p><svg id="know" role="img" aria-label="Diesel Engines takes 1 hour 53 minutes with 1 know-how, 1 hour 3 minutes with 5 and 25 minutes with 8"></svg></div></div></section>
+
+<section><h2>What the player has in each tier</h2>
+<table class="stack"><thead><tr><th></th><th>Tier 0</th><th>Tier 1</th><th>Tier 2</th><th>By the end</th></tr></thead><tbody id="has"></tbody></table></section>
+
+<footer><p class="note"><span>None of this is in the game. The incomes come from test runs on 31 December in a separate copy, the average of three runs per build, with a scripted player who has the game open nine hours a day and looks at it every 18, 20 or 22 minutes. Small changes can move single numbers a lot, so trust the pattern more than the exact values. The switching plan was picked after seeing how the single builds did. No person has played it yet.</span></p></footer>
+<script>{
+const D={"play": {"city": {"inc": {"1": 59136, "2": 157632, "3": 208579, "4": 266867, "5": 557842, "6": 949249, "7": 1259076, "8": 1473462, "9": 2021961, "10": 2303409, "11": 2304605, "12": 2305845, "13": 2306300, "17": 2306471, "21": 9140521, "25": 18912568, "29": 26254391, "33": 26254391}, "total10": 560.0}, "freight": {"inc": {"1": 35100, "2": 76392, "3": 140070, "4": 462189, "5": 1059987, "6": 1495504, "7": 1492903, "8": 1611247, "9": 2152714, "10": 2594290, "11": 2594290, "12": 2594290, "13": 2594290, "17": 2594290, "21": 10675246, "25": 19585971, "29": 27414462, "33": 27414462}, "total10": 616.8}, "tour": {"inc": {"1": 37507, "2": 67557, "3": 99595, "4": 304637, "5": 476897, "6": 762513, "7": 961549, "8": 1752536, "9": 2429201, "10": 2662631, "11": 2666211, "12": 2666211, "13": 2666897, "17": 2667461, "21": 18187998, "25": 32349222, "29": 39263844, "33": 39265875}, "total10": 547.7}, "valley": {"inc": {"1": 38227, "2": 76678, "3": 150987, "4": 307156, "5": 506922, "6": 1054057, "7": 1481046, "8": 1871547, "9": 2728126, "10": 3000598, "11": 3002571, "12": 3006111, "13": 3008353, "17": 3008353, "21": 15431003, "25": 24960475, "29": 35423265, "33": 35423265}, "total10": 637.2}, "none": {"inc": {"1": 44958, "2": 85020, "3": 133432, "4": 248629, "5": 521824, "6": 674976, "7": 751375, "8": 1006291, "9": 1159995, "10": 1241202, "11": 1241466, "12": 1241466, "13": 1241728, "17": 1241728, "21": 1673744, "25": 1816755, "29": 1816755, "33": 1816755}, "total10": 372.9}, "switch": {"inc": {"1": 59136, "2": 160068, "3": 193994, "4": 325408, "5": 1391178, "6": 1617417, "7": 1777971, "8": 2045450, "9": 2395600, "10": 2528090, "11": 2534345, "12": 2540763, "13": 2547347, "17": 2547347, "21": 9154571, "25": 27735493, "29": 30426099, "33": 30430521}, "total10": 700.1}}, "mats": {"city": [[7, 17], [35, 83], [68, 159], [300, 700]], "freight": [[36, 13], [71, 22], [211, 70], [723, 241]], "tour": [[10, 16], [67, 121], [210, 394], [553, 1025]], "valley": [[16, 9], [87, 48], [267, 143], [800, 432]]}},$=i=>document.getElementById(i),hm=m=>(m>=60?Math.floor(m/60)+' h ':'')+(m%60?m%60+' min':'').trim();
+const C={one:'var(--one)',two:'var(--two)',tour:'var(--tour)',valley:'var(--valley)',up:'var(--up)',next:'var(--next)',all:'var(--all)'};
+// ---- railway map: "a" runs along the line, "c" across it
+const B=[['City Lines','Lakeshore','two',['Iron Comet','Steel Arrow','Diesel Bullet','Electric Express']],['Freight Baron','Quarryside','one',['Iron Ox','Steel Titan','Diesel Mule','Electric Freighter']],
+['Valley Builder','Southfields','valley',['Iron Terrier','Steel Terrier','Eco Shunter','Electric Terrier']],['Grand Tour','High Moors','tour',['Iron Parlor','Steel Grandee','Diesel Grandee','Electric Grandee']]];
+const T=[['Tier 0','10 min'],['Tier 1','1 hour'],['Tier 2','3 hours'],['Tier 3','6 hours'],['Tier 4','8 hours']];
+function map(){const s=$('map'),W=s.clientWidth,v=W<680,H=v?1120:550,L=v?H:W;s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.height=H+'px';
+ const at=v?[.05,.135,.34,.53,.72,.9]:[.035,.15,.375,.565,.755,.915],A=at.map(f=>f*L),gate=(v?[.095,.43,.625,.81]:[.09,.47,.66,.845]).map(f=>f*L);
+ const lane=i=>v?W*(i+.5)/4:120+i*105,mid=v?W/2:277,p=(a,c)=>v?`${c} ${a}`:`${a} ${c}`,dot=(a,c,k,r=8)=>`<circle cx="${v?c:a}" cy="${v?a:c}" r="${r}" fill="var(--bg)" stroke="${k}" stroke-width="4"/>`;
+ const two=(x,y,t,an='middle',cl='')=>{const w=t.split(' '),i=w.length>2?2:1;return `<text class="${cl}" text-anchor="${an}" x="${x}" y="${y}">${w.slice(0,i).join(' ')}<tspan x="${x}" dy="1.15em">${w.slice(i).join(' ')}</tspan></text>`};
+ let o='';
+ const edge=[0,...gate,L];
+ T.forEach((t,i)=>{if(v){o+=`<text class="b" x="0" y="${edge[i]+20}">${t[0]}</text><text class="s" x="0" y="${edge[i]+37}">${t[1]}</text>`}else o+=`<text class="b" style="font-size:18px" x="${edge[i]+(i?10:0)}" y="34">${t[0]}</text><text class="s" x="${edge[i]+(i?10:0)}" y="54">${t[1]}</text>`});
+ gate.forEach(g=>o+=`<path d="M${p(g,0)}L${p(g,v?W:H)}" stroke="var(--rule)" stroke-width="1"/>`);
+ const split=A[1],on=split+(v?85:L*.075);
+ B.forEach((b,i)=>{const c=lane(i),k=C[b[2]];o+=`<path d="M${p(split,mid)}C${p(split+(on-split)*.6,mid)} ${p(split+(on-split)*.4,c)} ${p(on,c)}L${p(L,c)}" fill="none" stroke="${k}" stroke-width="7"/>`});
+ o+=`<path d="M${p(A[0],mid)}L${p(split,mid)}" stroke="var(--ink)" stroke-width="7"/>`;
+ [['Red Tank Engine','Tutorial'],['Iron Mare','1 build point']].forEach((t,i)=>{o+=dot(A[i],mid,'var(--ink)',i==1?13:9);
+  o+=v?`<text class="b" x="${mid+22}" y="${A[i]-1}">${t[0]}</text><text class="s" x="${mid+22}" y="${A[i]+16}">${t[1]}</text>`:two(i?A[i]:0,mid+36,t[0],i?'middle':'start','b')+`<text class="s" text-anchor="${['start','end'][i]}" x="${[0,A[1]+18][i]}" y="${mid+72}">${t[1]}</text>`});
+ B.forEach((b,i)=>{const c=lane(i),k=C[b[2]];
+  if(v){o+=`<rect x="${c-W/8+2}" y="${on-6}" width="${W/4-4}" height="56" fill="var(--bg)"/>`+two(c,on+8,b[0],'middle','b')+`<text class="s" text-anchor="middle" x="${c}" y="${on+44}">${b[1]}</text>`}
+  else o+=`<text class="b" x="${on-6}" y="${c-28}">${b[0]}</text><text class="s" x="${on-6}" y="${c-12}">${b[1]}</text>`;
+  b[3].forEach((n,j)=>{const a=A[2+j];o+=dot(a,c,k);if(v)o+=`<rect x="${c-W/8+2}" y="${a+11}" width="${W/4-4}" height="36" fill="var(--bg)"/>`;o+=two(v?c:a,(v?a:c)+26,n)})});
+ [[gate[1],'Steel Duke','+1 build point',T[2]],[gate[2],'Diesel Engines','+1 build point',T[3]],[gate[3],'Electrification','+2 build points',T[4]]].forEach(g=>{o+=v?`<rect x="0" y="${g[0]}" width="${W}" height="46" fill="var(--bg)"/><path d="M0 ${g[0]}H${W}" stroke="var(--rule)"/><text class="b" x="0" y="${g[0]+20}">${g[3][0]}</text><text class="s" x="0" y="${g[0]+37}">${g[3][1]}</text><text class="s" text-anchor="end" x="${W}" y="${g[0]+20}">${g[1]}</text><text class="s" text-anchor="end" x="${W}" y="${g[0]+37}">${g[2]}</text>`:`<text class="s" x="${g[0]+10}" y="${H-26}">${g[1]}</text><text class="s" x="${g[0]+10}" y="${H-9}">${g[2]}</text>`});
+ s.innerHTML=o}
+// ---- growth against the average
+const N={city:['City Lines','two'],freight:['Freight Baron','one'],valley:['Valley Builder','valley'],tour:['Grand Tour','tour'],none:['No build','all'],switch:['Switching','up']},P=D.play,four=['city','freight','valley','tour'],five=[...four,'none'];
+const hrs=[1,2,3,4,5,6,7,8,9,21,25,29],hh=h=>h<18?h:{21:3,25:7,29:9}[h],near=(k,h)=>P[k].inc[h],avg=h=>four.reduce((s,k)=>s+near(k,h),0)/4,rel=(k,h)=>near(k,h)/avg(h)*100,day=h=>h<18?`Day 1, hour ${h}`:`Day 2, hour ${hh(h)}`,cash=v=>'$'+(v>=1e6?(v/1e6).toFixed(1)+'M':Math.round(v/1e3)+'K');
+$('gkey').innerHTML=five.map(k=>`<span><i style="background:${C[N[k][1]]}"></i>${N[k][0]}</span>`).join('');
+function grow(){const s=$('grow'),W=s.clientWidth,n=W<680,H=n?360:420,l=44,rt=n?8:120,x=i=>l+(i<9?i:8+hh(hrs[i]))*(W-l-rt)/17,y=v=>H-44-v*(H-64)/200;s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.height=H+'px';
+ let o=[0,50,100,150,200].map(v=>`<path d="M${l} ${y(v)}H${W-rt}" stroke="${v==100?'var(--soft)':'var(--rule)'}"/><text class="s" x="0" y="${y(v)+4}">${v}%</text>`).join('');
+ hrs.forEach((h,i)=>{if(!n||i%2==0||i>8)o+=`<text class="s" text-anchor="middle" x="${x(i)}" y="${H-24}">${hh(h)}</text>`});
+ o+=`<text class="s" x="${x(0)-4}" y="${H-5}">Day 1, hours played</text><text class="s" x="${x(9)-4}" y="${H-5}">Day 2</text><path d="M${x(8)+(x(1)-x(0))*1.2} 14V${H-38}" stroke="var(--rule)" stroke-dasharray="3 4"/>`;
+ five.slice().reverse().forEach(k=>{[[0,9],[9,12]].forEach(([a,b])=>o+=`<path d="M${hrs.slice(a,b).map((h,i)=>`${x(a+i).toFixed(1)} ${y(rel(k,h)).toFixed(1)}`).join('L')}" fill="none" stroke="${C[N[k][1]]}" stroke-width="${k=='none'?2:3}" stroke-linejoin="round" ${k=='none'?'stroke-dasharray="6 4"':''}/>`)});
+ if(!n){const e=five.map(k=>({k,y:y(rel(k,29))+5})).sort((a,b)=>a.y-b.y);e.forEach((q,i)=>{if(i&&q.y<e[i-1].y+17)q.y=e[i-1].y+17});e.forEach(q=>o+=`<text class="e" x="${W-rt+10}" y="${q.y}">${N[q.k][0]}</text>`)}
+ s.innerHTML=o+'<g id="cur"></g>';
+ s.onpointermove=ev=>{const r=s.getBoundingClientRect(),px=ev.clientX-r.left;let i=0;hrs.forEach((_,j)=>{if(Math.abs(x(j)-px)<Math.abs(x(i)-px))i=j});const h=hrs[i],bw=212,bx=x(i)+bw+14>W?x(i)-bw-12:x(i)+12,ls=five.slice().sort((a,b)=>rel(b,h)-rel(a,h));
+  $('cur').innerHTML=`<path d="M${x(i)} 14V${H-38}" stroke="var(--ink)"/>`+five.map(k=>`<circle cx="${x(i)}" cy="${y(rel(k,h))}" r="5" fill="${C[N[k][1]]}" stroke="var(--bg)" stroke-width="2"/>`).join('')+`<rect x="${bx}" y="16" width="${bw}" height="${32+20*5}" rx="6" fill="var(--bg)" stroke="var(--rule)"/><text class="b" x="${bx+12}" y="37">${day(h)}</text>`+ls.map((k,j)=>`<rect x="${bx+12}" y="${48+j*20}" width="10" height="10" rx="2" fill="${C[N[k][1]]}"/><text x="${bx+28}" y="${58+j*20}">${N[k][0]}</text><text text-anchor="end" x="${bx+bw-10}" y="${58+j*20}">${cash(near(k,h))}</text>`).join('')};
+ s.onpointerleave=()=>$('cur').innerHTML=''}
+$('gtab').innerHTML='<thead><tr><th>Income per minute</th>'+five.map(k=>`<th>${N[k][0]}</th>`).join('')+'</tr></thead><tbody>'+hrs.map(h=>`<tr><th>${day(h)}</th>${five.map(k=>`<td>${cash(near(k,h))}</td>`).join('')}</tr>`).join('')+'</tbody>';
+{const ks=Object.keys(N).sort((a,b)=>P[b].total10-P[a].total10);$('tot').innerHTML=ks.map(k=>`<span>${k=='switch'?'Switching builds':N[k][0]}</span><div><i style="left:0;width:${P[k].total10/800*100}%;background:${C[N[k][1]]}"></i><b style="left:${P[k].total10/800*100}%">$${Math.round(P[k].total10)}M</b></div>`).join('')}
+const M=[['City Lines','Locomotives first',['Iron Comet',1,'Iron Double-Decker',1,''],['Steel Arrow',2,'Iron Double-Decker',1,'Steel Double-Decker comes with Diesel Engines'],['Diesel Bullet',3,'Steel Double-Decker',2,'Diesel-Era Double-Decker comes with Electrification'],['Metro Sprinter',4,'Diesel-Era Double-Decker',3,'Electric Express needs the Electric Double-Decker first']],
+['Freight Baron','Wagons first',['Iron Ox',1,'Iron Fullback',1,''],['Steel Duke',2,'Steel Flatbed',2,'Steel Titan needs the Steel Flatbed first'],['Steel Titan',2,'Steel Fullback',2,'Diesel Mule needs the Diesel-Era Fullback first'],['Diesel Mule',3,'Diesel-Era Fullback',3,'Electric Freighter needs the Mega Flatbed first']],
+['Valley Builder','Takes turns',['Iron Mare',1,'Padded Van',1,'Iron Terrier needs the Steel Duke'],['Steel Terrier',2,'Padded Van',1,'Strongbox Car, Insulated Van and Oil Tanker come with Diesel Engines'],['Steel Terrier',2,'Strongbox Car',2,'Eco Shunter needs the Strongbox Car first'],['Electric Terrier',4,'Climate Van',3,'Solar Runner needs the Bullion Vault first']],
+['Grand Tour','Takes turns',['Iron Mare',1,'Iron Parlor',1,'no locomotive of its own yet'],['Steel Grandee',2,'Iron Parlor',1,'Steel sleepers and the Observation Car come with Diesel Engines'],['Steel Grandee',2,'Steel Grand Sleeper',2,'Diesel Grandee comes with Electrification'],['Electric Grandee',4,'Couchette Sleeper',3,'Electric Voyager needs the Electric Grand Sleeper first']]];
+const chip=(n,k)=>`<span class="c"><i class="t${k}">${k}</i>${n}</span>`;
+$('gaps').innerHTML=M.map(r=>`<tr><th>${r[0]}<small>${r[1]}</small></th>${r.slice(2).map((c,i)=>`<td data-l="Tier ${i+1}">${chip(c[0],c[1])}${chip(c[2],c[3])}${c[4]?`<small>${c[4]}</small>`:''}</td>`).join('')}</tr>`).join('');
+$('mkey').innerHTML='<span><i style="background:var(--all)"></i>Scrap steel</span><span><i style="background:var(--up)"></i>Brass gears</span>';
+$('mats').innerHTML=four.map(k=>{const [a,b]=D.mats[k][1],f=.42;return `<span>${N[k][0]}</span><div><i style="left:0;width:calc(${a*f}% - 2px);background:var(--all)"></i><i style="left:${a*f}%;width:${b*f}%;background:var(--up)"></i><b style="left:${(a+b)*f}%">${a} + ${b}</b></div>`}).join('');
+// ---- know-how
+function know(){const s=$('know'),W=s.clientWidth,H=300,x=k=>46+k*(W-70)/8,y=m=>250-m*1.75;s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.height=H+'px';
+ const pts=[[1,'Right after Steel Duke'],[5,"With a build's models"],[8,'Plus three upgrades']];
+ s.innerHTML=[0,60,120].map(m=>`<path d="M46 ${y(m)}H${W-24}" stroke="var(--rule)"/><text class="s" x="0" y="${y(m)+4}">${m?m/60+' h':'0'}</text>`).join('')+[0,2,4,6,8].map(k=>`<text class="s" text-anchor="middle" x="${x(k)}" y="270">${k}</text>`).join('')+`<text class="s" text-anchor="middle" x="${(46+W-24)/2}" y="292">Know-how</text><path d="M${x(0)} ${y(125)}L${x(8)} ${y(25)}" stroke="var(--two)" stroke-width="3"/>`+
+ pts.map(([k,t],i)=>{const m=Math.round(125-12.5*k),a=i?'end':'start',X=x(k)+(i==1?-6:i?8:6),Y=y(m)+(i?22:-32);return `<circle cx="${x(k)}" cy="${y(m)}" r="6" fill="var(--two)" stroke="var(--bg)" stroke-width="2"/><text class="b" text-anchor="${a}" x="${X}" y="${Y}">${hm(m)}</text><text class="s" text-anchor="${a}" x="${X}" y="${Y+17}">${t}</text>`}).join('')}
+// ---- table
+const H=['','Tier 0','Tier 1','Tier 2','By the end'];
+$('has').innerHTML=[['Train lines',['1'],['2, then 3'],['4 to 6'],['10']],['Research at once',['1'],['1'],['1, then 2'],['5']],['Towns',['4','the starters'],['8','starters plus all of Lakeshore'],['Your choice','buy sectors for $250K, $900K and $4M, in any order'],['22']],['Build points',['0'],['1'],['2'],['5','enough to max one build']],['What it is about',['Run one train'],['A first taste of a build','each has something of its own'],['Pick a build and a sector','upgrade, push for Tier 3, or change the build'],['A railway of your own']]]
+.map(r=>`<tr><th>${r[0]}</th>${r.slice(1).map((c,i)=>`<td data-l="${H[i+1]}"><b>${c[0]}</b>${c[1]?`<small>${c[1]}</small>`:''}</td>`).join('')}</tr>`).join('');
+const all=()=>{map();grow();know()};new ResizeObserver(all).observe(document.body);all();
+}</script></body></html>

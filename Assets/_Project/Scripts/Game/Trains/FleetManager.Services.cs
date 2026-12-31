@@ -37,7 +37,7 @@ namespace TrainIdle.Game
         }
 
         /// <summary>1 + what the town adds to this train's fares (or freight money) for the services it asks for.</summary>
-        public double ServiceFactor(TrainStats stats, StationDef town, float legLength, bool passengers)
+        public double ServiceFactor(TrainStats stats, StationDef town, float legLength, bool passengers, double townFreight = 0d)
         {
             TownServicesDef def = balance != null ? balance.townServices : null;
             if (town == null || def == null || town.Services.Count == 0) return 1d;
@@ -48,7 +48,9 @@ namespace TrainIdle.Game
                 if (i > 0 && level < def.secondServiceLevel) break;
                 TownServiceInfo info = def.Find(town.Services[i]);
                 if (info == null || info.passengers != passengers || (passengers && legLength < info.minLegLength)) continue;
-                extra += def.BonusAt(info, level) * stats.ServiceShare(info);
+                double part = def.BonusAt(info, level) * info.TripFactor(legLength) * stats.ServiceShare(info);
+                // Special freight: a town has orders for about one such train; more of them share the bonus.
+                extra += info.longTripFactor > 1f ? part / Math.Max(1d, townFreight / Math.Max(0.1d, def.specialOrders)) : part;
             }
             return 1d + extra * Math.Max(0f, stats.ServicePay);
         }

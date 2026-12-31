@@ -76,12 +76,12 @@ namespace TrainIdle.Game.UI
             }
             if (tooltip == null || fleet == null || train == null) return;
             string key = KeyBindings.Label(KeyBindings.Get(Shortcut));
-            string text = effect == HornEffect.Resting ? $"Horn ({key}). Wakes the crew: the rest that is left gets {fleet.HornRestCut * 100d:0}% shorter."
-                : train.IsResting && train.restHurried ? $"Horn ({key}). This rest is shorter already."
-                : train.hurried ? $"Horn ({key}). Everybody hurries already."
-                : effect == HornEffect.Hurry ? $"Horn ({key}). Everybody hurries: the rest of this stop goes {fleet.HornHurry:0.#} times faster."
-                : effect == HornEffect.Ahead ? $"Horn ({key}). Blow it now and the coming stop goes {fleet.HornHurry:0.#} times faster."
-                : $"Horn ({key}). Blow it at a station: unloading and loading goes {fleet.HornHurry:0.#} times faster.";
+            string text = effect == HornEffect.Resting ? $"Horn ({key}): makes this rest {fleet.HornRestCut * 100d:0}% shorter"
+                : train.IsResting && train.restHurried ? $"Horn ({key}): used for this rest"
+                : train.hurried ? $"Horn ({key}): used for this stop"
+                : effect == HornEffect.Hurry ? $"Horn ({key}): {fleet.HornHurry:0.#}x faster loading"
+                : effect == HornEffect.Ahead ? $"Horn ({key}): {fleet.HornHurry:0.#}x faster loading at the next stop"
+                : $"Horn ({key}): {fleet.HornHurry:0.#}x faster loading at a station";
             if (tooltip.Text != text) tooltip.Text = text;
         }
 

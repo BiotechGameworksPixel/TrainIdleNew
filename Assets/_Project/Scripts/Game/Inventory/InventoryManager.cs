@@ -412,7 +412,7 @@ namespace TrainIdle.Game
             if (train == null) { reason = "Train not found."; return false; }
             if (!train.docked)
             {
-                reason = "Wait until docked at a station (or queue Store @ Next Stop).";
+                reason = "Only at a station.";
                 return false;
             }
 
@@ -428,7 +428,7 @@ namespace TrainIdle.Game
             AddToCargoList(universalStacks, resourceId, transferred);
 
             ResourceDef def = GetResourceDef(resourceId);
-            reason = $"Stored {transferred}x {(def != null ? def.DisplayName : resourceId)} in Universal Storage.";
+            reason = $"Stored {transferred}x {(def != null ? def.DisplayName : resourceId)}.";
             EventBus.Publish(new InventoryChanged());
             EventBus.Publish(new FleetChanged(train.id));
             return true;
@@ -439,7 +439,7 @@ namespace TrainIdle.Game
         {
             if (train == null || (!train.docked && !anywhere))
             {
-                summary = "Train must be docked at a station to unload into Universal Storage.";
+                summary = "Only at a station.";
                 return 0L;
             }
 
@@ -464,13 +464,13 @@ namespace TrainIdle.Game
 
             if (totalMoved > 0L)
             {
-                summary = $"Unloaded {totalMoved} material(s) to Universal Storage.";
+                summary = $"Stored {totalMoved} materials.";
                 EventBus.Publish(new InventoryChanged());
                 EventBus.Publish(new FleetChanged(train.id));
             }
             else
             {
-                summary = "No upgrade materials on train to store.";
+                summary = "No materials to store.";
             }
 
             return totalMoved;
@@ -484,14 +484,14 @@ namespace TrainIdle.Game
             if (train == null) { reason = "Train not found."; return false; }
             if (!train.docked)
             {
-                reason = "Can only load from Universal Storage while docked at a station.";
+                reason = "Only at a station.";
                 return false;
             }
 
             long available = GetAmount(resourceId);
             if (available <= 0L || amount <= 0L)
             {
-                reason = "Item not in Universal Storage.";
+                reason = "Not in storage.";
                 return false;
             }
 
@@ -508,7 +508,7 @@ namespace TrainIdle.Game
 
             if (maxFit <= 0L)
             {
-                reason = $"Not enough cargo weight capacity ({normalCapacity:0.0} max).";
+                reason = "No room on the train.";
                 return false;
             }
 

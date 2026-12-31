@@ -19,6 +19,13 @@ namespace TrainIdle.Game
         public TrackUnlocked(string trackId) { TrackId = trackId; }
     }
 
+    /// <summary>Published when the player opens a sector.</summary>
+    public readonly struct SectorOpened
+    {
+        public readonly string SectorId;
+        public SectorOpened(string sectorId) { SectorId = sectorId; }
+    }
+
     /// <summary>
     /// Decides which parts of the rail network the player may use, and explains why something is locked:
     /// <list type="bullet">
@@ -30,7 +37,7 @@ namespace TrainIdle.Game
     /// Welfare and claimed contracts are saved elsewhere; this saves only the stations that were bought.
     /// The map shows open stations and their neighbours, nothing further away.
     /// </summary>
-    public sealed class NetworkAccess : IDisposable, ISaveable
+    public sealed partial class NetworkAccess : IDisposable, ISaveable
     {
         private readonly RailNetwork network;
         private readonly DevelopmentManager development;
@@ -92,6 +99,7 @@ namespace TrainIdle.Game
         {
             if (station == null) return false;
             if (UnlockAll || opened.Contains(station.Id)) return true;
+            if (IsBehindClosedSector(station)) return false;
             return GetGateReason(station, out bool hasGate) == null && (hasGate || station.OpenPrice <= 0d);
         }
 
@@ -104,6 +112,7 @@ namespace TrainIdle.Game
             if (UnlockAll) return null;
 
             if (opened.Contains(station.Id)) return null;
+            if (IsBehindClosedSector(station)) return GetSectorLockReason(station.Sector);
 
             string gate = GetGateReason(station, out bool hasGate);
             if (station.OpenPrice <= 0d) return gate;
@@ -147,6 +156,7 @@ namespace TrainIdle.Game
         public string GetStationLockTag(StationDef station)
         {
             if (station == null || IsStationUnlocked(station)) return null;
+            if (IsBehindClosedSector(station)) return SectorsAvailable ? $"${NextSectorPrice}" : "Tier 2";
             if (station.OpenPrice > 0d)
                 return GetRailReason(station) != null ? $"Rail {LowestRail(station)}" : $"${new BigNumber(station.OpenPrice)}";
             if (station.RequiredWelfareLevel > 0)
@@ -177,7 +187,7 @@ namespace TrainIdle.Game
 
         /// <summary>A locked neighbour with a price and a track trains may use: only the money is missing.</summary>
         public bool CanBeBought(StationDef station) =>
-            station != null && station.OpenPrice > 0d && !IsStationUnlocked(station) && IsStationVisible(station) && GetRailReason(station) == null;
+            station != null && station.OpenPrice > 0d && !IsStationUnlocked(station) && IsStationVisible(station) && !IsBehindClosedSector(station) && GetRailReason(station) == null;
 
         /// <summary>Opens a neighbouring station for its price. False with a player-facing reason when that isn't possible.</summary>
         public bool TryOpenStation(StationDef station, Wallet wallet, out string reason)
@@ -185,7 +195,7 @@ namespace TrainIdle.Game
             reason = null;
             if (station == null) { reason = "Unknown station."; return false; }
             if (IsStationUnlocked(station)) { reason = $"{station.DisplayName} is already open."; return false; }
-            if (station.OpenPrice <= 0d) { reason = GetStationLockReason(station); return false; }
+            if (station.OpenPrice <= 0d || IsBehindClosedSector(station)) { reason = GetStationLockReason(station); return false; }
             if (!IsStationVisible(station)) { reason = $"Open a station next to {station.DisplayName} first."; return false; }
             reason = GetRailReason(station);
             if (reason != null) return false;
@@ -236,16 +246,22 @@ namespace TrainIdle.Game
         // ---- Saving ----
 
         [Serializable]
-        private class Snapshot { public List<string> opened = new List<string>(); }
+        private class Snapshot
+        {
+            public List<string> opened = new List<string>();
+            public List<string> sectors = new List<string>();
+        }
 
         public string SaveKey => "network";
 
-        public string Capture() => UnityEngine.JsonUtility.ToJson(new Snapshot { opened = new List<string>(opened) });
+        public string Capture() => UnityEngine.JsonUtility.ToJson(new Snapshot { opened = new List<string>(opened), sectors = new List<string>(openedSectors) });
 
         public void Restore(string json)
         {
             opened.Clear();
+            openedSectors.Clear();
             Snapshot snap = UnityEngine.JsonUtility.FromJson<Snapshot>(json);
+            if (snap?.sectors != null) openedSectors.UnionWith(snap.sectors);
             if (snap?.opened == null) return;
             foreach (string id in snap.opened) KeepOpen(id);
         }

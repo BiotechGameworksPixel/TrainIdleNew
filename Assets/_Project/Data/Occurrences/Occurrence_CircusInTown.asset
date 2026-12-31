@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: circus_in_town
   displayName: The circus is coming
-  description: The circus wants a ride and pays the same either way. You can take
-    the famous elephants or the brass band.
+  description: The circus wants a ride. Who comes aboard?
   icon: {fileID: 1746611013, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 1
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Take the elephants
+  - label: Elephants
     result: They are lovely. They are also everywhere.
     minutes: 30
     effects:
@@ -40,7 +39,7 @@ MonoBehaviour:
     moneyMinutes: 3
     materialMinutes: 0
     condition: 0
-  - label: Take the brass band
+  - label: Brass band
     result: Oompah all the way! The passengers sing along.
     minutes: 30
     effects:

@@ -28,6 +28,13 @@ namespace TrainIdle.EditorTools
         [Tooltip("Build paths in the order the points are spent (\"tour\", \"tour\", \"city\"...). Empty = never spends a point, and then Tier 4 stays closed.")]
         public string[] build = { "freight", "freight", "freight", "freight", "freight" };
 
+        /// <summary>A build for every tier (0 first) instead of one for the whole game: the player takes the points back when the times change.</summary>
+        public string[][] buildByTier;
+        public static readonly string[][] WithTheTimes =
+        {
+            new[] { "city" }, new[] { "city" }, new[] { "city", "freight" }, new[] { "freight", "tour", "tour" }, new[] { "freight", "tour", "tour", "tour", "tour" },
+        };
+
         /// <summary>The builds that must all work: each path to the end, and pairs of three and two ranks.</summary>
         public static readonly (string name, string[] build)[] Builds =
         {
@@ -35,7 +42,7 @@ namespace TrainIdle.EditorTools
             ("Freight Baron", new[] { "freight", "freight", "freight", "freight", "freight" }),
             ("City Lines", new[] { "city", "city", "city", "city", "city" }),
             ("Grand Tour", new[] { "tour", "tour", "tour", "tour", "tour" }),
-            ("Valley Builder", new[] { "valley", "valley", "valley", "valley", "valley" }),
+            ("Special Carrier", new[] { "valley", "valley", "valley", "valley", "valley" }),
             ("Freight + Valley", new[] { "freight", "freight", "freight", "valley", "valley" }),
             ("City + Tour", new[] { "city", "city", "city", "tour", "tour" }),
             ("Tour + Valley", new[] { "tour", "tour", "tour", "valley", "valley" }),
@@ -305,7 +312,7 @@ namespace TrainIdle.EditorTools
                 string lines = string.Join(", ", ctx.Fleet.Trains.Select(t =>
                 {
                     LocomotiveDef l = ctx.Fleet.GetLocomotive(t);
-                    return $"{(l != null ? l.Id : "?")}L{t.locomotiveLevel}+{t.wagons.Count}w";
+                    return $"{(l != null ? l.Id : "?")}L{t.locomotiveLevel}+{string.Join("/", t.wagons.GroupBy(w => w.defId).Select(g => $"{g.Count()}{g.Key}"))}{(FleetManager.HasLine(t) && FleetManager.LineOf(t).StopCount < FleetManager.LineOf(t).stops.Count ? "=direct:" + FleetManager.LineOf(t).stops.First() + "-" + FleetManager.LineOf(t).stops.Last() : "")}";
                 }));
                 return $"{(build.Length > 0 ? build + ": " : "")}${ctx.Wallet.Money} (+${perMin:0}/min), lifetime ${ctx.Wallet.LifetimeEarned}, Manager Lv.{ctx.Manager.Level}, " +
                        $"Welfare {HighestWelfare()}, lines {ctx.Fleet.Trains.Count}/{ctx.Fleet.MaxTrains} on {DifferentRoutes(ctx)} routes [{lines}], " +
@@ -322,7 +329,7 @@ namespace TrainIdle.EditorTools
             private void Snapshot()
             {
                 lastSnapshot = played;
-                string research = string.Join(", ", ctx.Tech.Active.Select(a => $"{a.id} {a.remaining / 60f:0}m"));
+                string research = string.Join(", ", ctx.Tech.Active.Select(a => a.waiting ? $"{a.id} next" : $"{a.id} {a.remaining / 60f:0}m"));
                 Report.Snapshots.Add($"- **{played / 3600d:0}h** {Summary()}; researching [{research}]; next: {NextUp()}");
             }
 
@@ -398,6 +405,17 @@ namespace TrainIdle.EditorTools
             private int DoBuild()
             {
                 int n = 0;
+                if (p.buildByTier != null)
+                {
+                    // Points beyond the plan's list stay on its last path.
+                    string[] want = p.buildByTier[ctx.Tech.IsSlotResearched("electrification") ? 4 : Math.Min(BestLocoTier(), p.buildByTier.Length - 1)];
+                    if (ctx.Tech.SpentBuildPoints > 0 && !ReferenceEquals(want, p.build) && want.Distinct().Sum(x => Math.Min(ctx.Tech.GetPathRank(x), want.Count(y => y == x))) < ctx.Tech.SpentBuildPoints)
+                    {
+                        if (ctx.Tech.BuildResetPrice.ToDouble() > ctx.Wallet.Money.ToDouble() * 0.5d || !ctx.Tech.TryResetBuild(out _)) return 0;
+                        Mark($"reset:{BestLocoTier()}", $"Took the build points back for {want[0]}");
+                    }
+                    if (!ReferenceEquals(want, p.build)) { p.build = want; buildChain = null; }
+                }
                 while (ctx.Tech.FreeBuildPoints > 0 && ctx.Tech.SpentBuildPoints < p.build.Length)
                 {
                     string path = p.build[ctx.Tech.SpentBuildPoints];
@@ -428,17 +446,30 @@ namespace TrainIdle.EditorTools
                 return buildChain.Contains(s.id);
             }
 
+            /// <summary>A model of this tier on the build's path needs this one first.</summary>
+            private bool LeadsToThisTier(TechSlot s) => ctx.Tech.Trees.SelectMany(t => t.Slots).Any(x => x != null && (x.prerequisites.Contains(s.id) || x.requirements.Any(r => r != null && r.type == TechRequirementType.SlotResearched && r.text == s.id)) && OfPath(x) &&
+                (x.tier >= BestLocoTier() || LeadsToThisTier(x)));
+
+            /// <summary>Wagons of the paths this build has points on, also those that need no rank.</summary>
+            private bool MyKind(WagonDef w) => ctx.Tech.Trees.SelectMany(t => t.Slots).Any(s => s != null && s.item is WagonDef x && x.Kind == w.Kind &&
+                s.requirements.Any(r => r != null && r.type == TechRequirementType.PathRank && p.build.Contains(r.text)));
+
+            /// <summary>Upgrades of what runs in the fleet come before the rest.</summary>
+            private int UpgradePriority(TechSlot s) => s.item != null && ctx.Fleet.Trains.Any(t => t.locomotiveId == s.item.Id || t.wagons.Any(w => w.defId == s.item.Id)) ? s.tier >= BestLocoTier() ? 2 : 4 : 5;
+
             /// <summary>Lower = sooner. Locomotive "standard" line and slot/line milestones first, then wagons we can use, then upgrades.</summary>
             private int Priority(TechSlot s)
             {
                 if (s.kind == TechSlotKind.Milestone) return 0;
+                if (p.buildByTier != null && s.tier < BestLocoTier() && s.requirements.Any(r => r != null && r.type == TechRequirementType.PathRank) && !LeadsToThisTier(s)) return 5; // Tier 3: straight for the Eco Shunter and what it needs
                 if (s.item is LocomotiveDef l)
                 {
                     // The standard line drives the tiers; a tier without a standard model (Electric) counts its first locomotives.
                     int tier = l.Set != null ? l.Set.Tier : 0;
                     bool tierHasStandard = ctx.Definitions.All<LocomotiveDef>().Any(x => x.Role == LocomotiveRole.Standard && x.Set != null && x.Set.Tier == tier);
-                    return l.Role == LocomotiveRole.Standard || (!tierHasStandard && tier > BestLocoTier()) ? 0 : OfPath(s) ? 1 : 3;
+                    return l.Role == LocomotiveRole.Standard || (!tierHasStandard && tier > BestLocoTier()) || (OfPath(s) && tier <= BestLocoTier()) ? 0 : OfPath(s) ? 1 : 3;
                 }
+                if (s.item is WagonDef x && !OfPath(s) && !(x.Kind == WagonKind.Coach || x.Kind == WagonKind.Standard) && !MyKind(x)) return 5;
                 if (s.item is WagonDef w) return w.Set != null && w.Set.Tier <= BestLocoTier() + 1 ? 1 : 4;
                 return 5;
             }
@@ -446,7 +477,7 @@ namespace TrainIdle.EditorTools
             private int DoResearch()
             {
                 int n = 0;
-                for (int guard = 0; guard < 8 && ctx.Tech.FreeResearchSlots > 0; guard++)
+                for (int guard = 0; guard < 8 && (ctx.Tech.FreeResearchSlots > 0 || ctx.Tech.CanQueueResearch); guard++)
                 {
                     var options = new List<(int prio, double cost, Func<bool> start, IReadOnlyList<ResourceAmount> mats)>();
                     foreach (TechTreeDef tree in ctx.Tech.Trees)
@@ -457,7 +488,7 @@ namespace TrainIdle.EditorTools
                             if (st == TechSlotState.Available)
                             {
                                 TechSlot slot = s;
-                                options.Add((Priority(s), s.moneyCost, () => ctx.Tech.TryStartSlot(slot.id, out _), s.materials));
+                                options.Add((Priority(s) == 0 && ctx.Tech.NextTierFactor(s) > 1.7f ? 3 : Priority(s), s.moneyCost, () => ctx.Tech.TryStartSlot(slot.id, out _), s.materials));
                             }
                             else if (st == TechSlotState.Researched)
                             {
@@ -465,7 +496,7 @@ namespace TrainIdle.EditorTools
                                 {
                                     if (u == null || ctx.Tech.GetUpgradeLockReason(s, u) != null) continue;
                                     TechUpgrade up = u;
-                                    options.Add((2, ctx.Tech.GetUpgradeMoneyCost(u).ToDouble(), () => ctx.Tech.TryStartUpgrade(up.id, out _), u.materials));
+                                    options.Add((UpgradePriority(s), ctx.Tech.GetUpgradeMoneyCost(u).ToDouble(), () => ctx.Tech.TryStartUpgrade(up.id, out _), u.materials));
                                 }
                             }
                         }
@@ -493,7 +524,7 @@ namespace TrainIdle.EditorTools
                 List<LocomotiveDef> candidates = ctx.Definitions.All<LocomotiveDef>()
                     .Where(l => ctx.Fleet.GetLocomotiveCraftBlockReason(l) == null)
                     .OrderByDescending(l => l.Set != null ? l.Set.Tier : 0)
-                    .ThenBy(l => l.Role == LocomotiveRole.Standard ? 0 : 1).ToList();
+                    .ThenBy(l => MyRole(l) ? 0 : l.Role == LocomotiveRole.Standard ? 1 : 2).ToList();
                 int bestTier = candidates.Select(l => l.Set != null ? l.Set.Tier : 0).DefaultIfEmpty(0).Max();
                 foreach (LocomotiveDef l in candidates)
                 {
@@ -599,6 +630,9 @@ namespace TrainIdle.EditorTools
                 return p1;
             }
 
+            /// <summary>A locomotive of the paths this build has points on.</summary>
+            private bool MyRole(LocomotiveDef l) => l.Role != LocomotiveRole.Standard && ctx.Tech.Trees.SelectMany(t => t.Slots).Any(s => s != null && s.item == l && OfPath(s));
+
             private static int TierOf(LocomotiveDef l) => l != null && l.Set != null ? l.Set.Tier : 0;
 
             private TrainState Probe(TrainState t, RouteData route, IEnumerable<WagonState> wagons)
@@ -615,6 +649,13 @@ namespace TrainIdle.EditorTools
             /// <summary>Opens the cheapest neighbouring station once it costs less than a fifth of the money.</summary>
             private int DoStations()
             {
+                // Sectors first: the one its first path leans to, else any, once it costs less than half of the money.
+                List<SectorDef> closed = ctx.Network.Stations.Select(s => s.Sector).Where(ctx.Access.CanOpenSector).Distinct().ToList();
+                if (closed.Count > 0 && ctx.Access.NextSectorPrice.ToDouble() <= ctx.Wallet.Money.ToDouble() * 0.5d)
+                {
+                    string path = p.build.Length > 0 ? p.build[0] : null;
+                    return ctx.Access.TryOpenSector(closed.FirstOrDefault(s => s.LeansTo == path) ?? closed[0], ctx.Wallet, out _) ? 1 : 0;
+                }
                 StationDef next = ctx.Network.Stations.Where(ctx.Access.CanBeBought).OrderBy(s => s.OpenPrice).FirstOrDefault();
                 if (next == null || next.OpenPrice > ctx.Wallet.Money.ToDouble() * 0.2d) return 0;
                 return ctx.Access.TryOpenStation(next, ctx.Wallet, out _) ? 1 : 0;
@@ -643,8 +684,55 @@ namespace TrainIdle.EditorTools
                     double inc = Income(Probe(t, r, probeWagons));
                     if (inc > bestIncome * (force ? 1d : 1.10d)) { bestIncome = inc; best = r; }
                 }
+                // Direct trips with special freight are judged with the wagons a player would buy for them.
+                if (ctx.Tech.GetPathRank("valley") > 0)
+                {
+                    WagonDef van = ctx.Definitions.All<WagonDef>().Where(w => IsSpecial(w) && ctx.Tech.IsItemUnlocked(w) && loco != null && loco.CanPull(w) && (w.Set == null || loco.Set == null || w.Set.Tier <= loco.Set.Tier))
+                        .OrderByDescending(w => w.Set != null ? w.Set.Tier : 0).ThenByDescending(w => w.CraftMoney).FirstOrDefault();
+                    foreach (WagonDef special in ctx.Definitions.All<WagonDef>().Where(w => van != null && IsSpecial(w) && w.Set == van.Set && ctx.Tech.IsItemUnlocked(w)))
+                    {
+                        List<WagonState> with = probeWagons.Select(w => ctx.Definitions.TryGet(w.defId, out WagonDef d) && d.Category == WagonCategory.Cargo ? new WagonState { defId = special.Id, level = w.level } : w).ToList();
+                        foreach (RouteData r in DirectLines())
+                        {
+                            if (!ctx.Access.ValidateRouteAccess(r, loco, out _)) continue;
+                            double inc = Income(Probe(t, r, with));
+                            if (inc > bestIncome * 1.02d) { bestIncome = inc; best = r; }
+                        }
+                    }
+                }
                 if (best == null) return 0;
                 return ctx.Fleet.TrySetRoute(t.id, best, out _) ? 1 : 0;
+            }
+
+            private static bool IsSpecial(WagonDef w) => w.Kind == WagonKind.LiquidTanker || w.Kind == WagonKind.Vault || w.Kind == WagonKind.CarefulVan;
+
+            /// <summary>There and back between two towns that want special freight, without a stop on the way.</summary>
+            private IEnumerable<RouteData> DirectLines()
+            {
+                Func<StationDef, bool> wants = s => s.Services.Any(x => x == TownService.Liquids || x == TownService.Valuables || x == TownService.FragileGoods);
+                List<TrackDef> tracks = ctx.Network.Tracks.Where(ctx.Access.IsTrackUnlocked).ToList();
+                List<StationDef> towns = tracks.SelectMany(t => new[] { t.StationA, t.StationB }).Distinct().Where(wants).ToList();
+                foreach (StationDef from in towns)
+                {
+                    Dictionary<StationDef, float> far = new Dictionary<StationDef, float> { [from] = 0f };
+                    Dictionary<StationDef, StationDef> back = new Dictionary<StationDef, StationDef>();
+                    for (bool changed = true; changed;)
+                    {
+                        changed = false;
+                        foreach (TrackDef t in tracks)
+                            foreach ((StationDef a, StationDef b) in new[] { (t.StationA, t.StationB), (t.StationB, t.StationA) })
+                                if (far.TryGetValue(a, out float d) && (!far.TryGetValue(b, out float old) || d + t.Length < old - 0.5f)) { far[b] = d + t.Length; back[b] = a; changed = true; }
+                    }
+                    foreach (StationDef to in towns)
+                    {
+                        if (string.CompareOrdinal(from.Id, to.Id) >= 0 || !back.ContainsKey(to)) continue;
+                        List<string> way = new List<string>();
+                        for (StationDef s = to; s != null; s = back.TryGetValue(s, out StationDef p) ? p : null) way.Insert(0, s.Id);
+                        RouteData r = new RouteData { mode = RouteMode.PingPong };
+                        for (int i = 0; i < way.Count; i++) r.Add(way[i], i > 0 && i < way.Count - 1);
+                        yield return r;
+                    }
+                }
             }
 
             private List<RouteData> lines;
@@ -892,7 +980,7 @@ namespace TrainIdle.EditorTools
                 if (ctx.Tech.FreeResearchSlots > 0)
                     foreach (TechTreeDef tree in ctx.Tech.Trees)
                         foreach (TechSlot s in tree.Slots)
-                            if (s != null && Priority(s) == 0 && ctx.Tech.GetSlotState(tree, s) == TechSlotState.Available)
+                            if (s != null && Priority(s) == 0 && ctx.Tech.NextTierFactor(s) <= 1.7f && ctx.Tech.GetSlotState(tree, s) == TechSlotState.Available)
                             {
                                 Consider(s.moneyCost, s.materials);
                                 Reserve(s.materials);

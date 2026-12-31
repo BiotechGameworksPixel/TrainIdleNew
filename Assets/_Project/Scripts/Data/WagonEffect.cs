@@ -62,26 +62,26 @@ namespace TrainIdle.Data
 
         public bool IsValidConversion => type == WagonEffectType.ConvertMaterial && output != null && outputAmount > 0;
 
-        /// <summary>Player-facing line, e.g. "Its seats earn +50% on legs of 7000+".</summary>
+        /// <summary>Player-facing line, e.g. "+50% fares on long trips".</summary>
         public string Describe(int level)
         {
             string pct = $"+{ValueAt(level) * 100f:0.#}%";
             switch (type)
             {
-                case WagonEffectType.PassengerIncome: return $"{pct} on every fare of the train; each further one adds half as much";
-                case WagonEffectType.LongRideFare: return $"Its seats earn {pct} on legs of {threshold:0}+, more the longer the ride";
-                case WagonEffectType.ScenicFare: return $"Its seats earn {pct} on scenic legs";
-                case WagonEffectType.TownValueCargo: return $"Its cargo earns {pct} per town level at the destination";
-                case WagonEffectType.DevelopmentBoost: return $"Its cargo grows towns {pct} faster";
-                case WagonEffectType.ManagerXp: return $"{pct} Conductor XP per trip";
+                case WagonEffectType.PassengerIncome: return $"{pct} fares on this train";
+                case WagonEffectType.LongRideFare: return $"{pct} fares on long trips";
+                case WagonEffectType.ScenicFare: return $"{pct} fares on scenic trips";
+                case WagonEffectType.TownValueCargo: return $"{pct} cargo pay per town level";
+                case WagonEffectType.DevelopmentBoost: return $"Towns grow {pct} faster";
+                case WagonEffectType.ManagerXp: return $"{pct} XP per trip";
                 case WagonEffectType.ConvertMaterial:
                     string inPart = input != null && inputAmount > 0 ? $"{inputAmount} {input.DisplayName}" : "nothing";
                     string outPart = output != null ? $"{outputAmount} {output.DisplayName}" : "?";
-                    return $"Turns {inPart} into {outPart} every {DistanceAt(level):0} travelled, while you have more {(input != null ? input.DisplayName : "of it")} than {(output != null ? output.DisplayName : "?")}";
-                case WagonEffectType.Overload: return $"Carries {pct} over its capacity, and a second kind of goods where a town has one";
-                case WagonEffectType.SingleGoodsCapacity: return $"Carries {pct} while the train holds one kind of goods";
-                case WagonEffectType.FullTrainFare: return $"Its seats earn up to {pct}, the fuller the train";
-                case WagonEffectType.LuxuryLineFare: return $"Its seats earn up to {pct}, the more luxurious the towns of the line";
+                    return $"Turns {inPart} into {outPart} on the way";
+                case WagonEffectType.Overload: return $"Can load {pct} extra cargo";
+                case WagonEffectType.SingleGoodsCapacity: return $"{pct} cargo with one kind of goods";
+                case WagonEffectType.FullTrainFare: return $"Up to {pct} fares on a full train";
+                case WagonEffectType.LuxuryLineFare: return $"Up to {pct} fares in fine towns";
                 default: return type.ToString();
             }
         }

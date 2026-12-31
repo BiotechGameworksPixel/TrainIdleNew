@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: more_steam
   displayName: More steam!
-  description: The drivers found out how far the pressure needle can go. The mechanics
-    have gone rather pale. What now?
+  description: The drivers want more pressure. The mechanics look pale.
   icon: {fileID: -1545192193, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 0
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Let the needle climb
+  - label: Go for it
     result: Whoosh! Something small fell off. Probably fine.
     minutes: 30
     effects:
@@ -40,7 +39,7 @@ MonoBehaviour:
     moneyMinutes: 0
     materialMinutes: 0
     condition: 0
-  - label: Listen to the mechanics
+  - label: Play it safe
     result: Calm engines, calm mechanics.
     minutes: 40
     effects:

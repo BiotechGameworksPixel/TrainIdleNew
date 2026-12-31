@@ -1,0 +1,491 @@
+# Playtest — Casual, Tour + Valley
+Open 6h/day, check-in every 90 min, 7 days. Played 111,6h (real 168,0h). Check-ins 41 (1 with nothing to do). Research slots idle 83% of open time.
+
+## Tiers in open hours (widget open 42,0h)
+- Tier 0: 0,9h (target 0,17h)
+- Tier 1: 3,2h (target 1h)
+- Tier 2: 2,0h (target 3h)
+- Tier 3: 3,0h (target 6h)
+- Tier 4: 9,0h (target 8h)
+
+## Timeline (played h / real h)
+-   0,02h /    0,0h  Station open: Lakeside Crossing
+-   0,02h /    0,0h  Station open: Millbrook Mill
+-   0,02h /    0,0h  Station open: Oakridge Depot
+-   0,02h /    0,0h  Station open: Watchtower Pass
+-   0,17h /    0,2h  Contract done: trackside_salvage
+-   0,17h /    0,2h  First Passenger Coach bought
+-   0,20h /    0,2h  Upgrade Fold-down Seats r1 (Passenger Coach)
+-   0,23h /    0,2h  Researched Brake Van (T0 Model)
+-   0,25h /    0,3h  Manager Lv.2 (lines 2, research slots 2)
+-   0,33h /    0,3h  Contract done: valley_supply_run
+-   0,35h /    0,4h  Red Tank Engine reached its cap Lv.6
+-   0,45h /    0,5h  Researched Water Tanker (T1 Model)
+-   0,45h /    0,5h  Researched Picnic Coach (T1 Model)
+-   0,48h /    0,5h  Manager Lv.3 (lines 2, research slots 3)
+-   0,50h /    0,5h  New line #2: Red Tank Engine (T0)
+-   0,50h /    0,5h  First Red Tank Engine built
+-   0,50h /    0,5h  First Timber Boxcar bought
+-   0,50h /    0,5h  Swapped in Parlor Car
+-   0,50h /    0,5h  First Parlor Car bought
+-   0,52h /    0,5h  Station open: Fernhill
+-   0,55h /    0,6h  Pine Valley Welfare 1
+-   0,55h /    0,6h  Station open: Cedar Falls
+-   0,55h /    0,6h  Upgrade Fold-down Seats r2 (Passenger Coach)
+-   0,57h /    0,6h  Upgrade Oil-Bath Bearings r1 (Endurance Switcher)
+-   0,65h /    0,7h  Upgrade Commuter Benches r1 (Passenger Coach)
+-   0,67h /    0,7h  Contract done: second_line
+-   0,67h /    0,7h  Contract done: survey_quarry_line
+-   0,67h /    0,7h  New line #3: Red Tank Engine (T0)
+-   0,67h /    0,7h  Swapped in Passenger Coach
+-   0,68h /    0,7h  Manager Lv.4 (lines 3, research slots 3)
+-   0,68h /    0,7h  Station open: Goldenfield
+-   0,68h /    0,7h  Station open: Ironvale Quarry
+-   0,75h /    0,8h  Upgrade Fold-down Seats r3 (Passenger Coach)
+-   0,82h /    0,8h  Researched Tinker Wagon (T1 Model)
+-   0,82h /    0,8h  Researched Iron Mare (T1 Model)
+-   0,83h /    0,8h  Contract done: oakridge_timber_boom
+-   0,83h /    0,8h  Contract done: three_lines
+-   0,83h /    0,8h  Researched Travel Agency (T0 BuildRank)
+-   0,83h /    0,8h  Started research Rail Telegraph
+-   0,83h /    0,8h  Swapped Red Tank Engine → Iron Mare on Train 2
+-   0,83h /    0,8h  First Iron Mare built
+-   0,85h /    0,9h  First Tier 1 train: Iron Mare
+-   0,85h /    0,9h  Station open: Willow Bend
+-   0,95h /    1,0h  Researched Iron Coach (T1 Model)
+-   1,00h /    1,0h  Manager Lv.5 (lines 3, research slots 3)
+-   1,00h /    1,0h  Contract done: tune_up
+-   1,00h /    1,0h  Swapped Red Tank Engine → Iron Mare on Train 3
+-   1,02h /    1,0h  Station open: Northgate
+-   1,10h /    1,1h  Researched Iron Parlor (T1 Model)
+-   1,10h /    1,1h  Researched Iron Double-Decker (T1 Model)
+-   1,15h /    1,2h  Researched Rail Telegraph (T1 Milestone)
+-   1,93h /    1,9h  Pine Valley Welfare 2
+-   1,93h /    1,9h  Station open: Summit Lodge
+-   2,50h /    2,5h  Contract done: cedar_falls_orders
+-   2,50h /    2,5h  Contract done: quarry_ore_run
+-   2,50h /    2,5h  Contract done: summit_grand_opening
+-   2,50h /    2,5h  Contract done: dispatchers_ledger
+-   2,50h /    2,5h  New line #4: Iron Mare (T1)
+-   2,50h /    2,5h  First Water Tanker bought
+-   2,50h /    2,5h  First Iron Double-Decker bought
+-   2,50h /    2,5h  First Iron Parlor bought
+-   2,50h /    2,5h  Swapped in Iron Parlor
+-   2,50h /    2,5h  Swapped in Iron Double-Decker
+-   2,50h /    2,5h  Swapped in Water Tanker
+-   2,52h /    2,5h  Iron Mare reached its cap Lv.8
+-   2,52h /    2,5h  Manager Lv.6 (lines 4, research slots 4)
+-   2,52h /    2,5h  Station open: Copperton
+-   2,60h /    2,6h  Researched Iron Hopper (T1 Model)
+-   2,62h /    2,6h  Researched Padded Van (T1 Model)
+-   2,65h /    2,7h  Researched Iron Fullback (T1 Model)
+-   2,85h /    2,9h  Researched Steel Duke (T2 Model)
+-   3,02h /    3,0h  Pine Valley Welfare 3
+-   3,10h /    3,1h  Manager Lv.7 (lines 4, research slots 5)
+-   4,00h /    4,0h  Contract done: steel_age_freight
+-   4,00h /    4,0h  Contract done: valley_commuters
+-   4,00h /    4,0h  Contract done: valley_prosperity
+-   4,00h /    4,0h  Researched Smooth Ride (T1 BuildRank)
+-   4,00h /    4,0h  Started research Diesel Engines
+-   4,00h /    4,0h  Swapped Red Tank Engine → Steel Duke on Train 1
+-   4,00h /    4,0h  First Steel Duke built
+-   4,00h /    4,0h  First Iron Fullback bought
+-   4,00h /    4,0h  Swapped in Iron Fullback
+-   4,00h /    4,0h  Swapped in Padded Van
+-   4,00h /    4,0h  First Padded Van bought
+-   4,02h /    4,0h  First Tier 2 train: Steel Duke
+-   4,02h /    4,0h  Steel Duke reached its cap Lv.10
+-   4,02h /    4,0h  Station open: Highmoor
+-   4,15h /    4,2h  Researched Night Sleeper (T1 Model)
+-   4,15h /    4,2h  Researched Iron Combi (T1 Model)
+-   4,18h /    4,2h  Researched Iron Terrier (T1 Model)
+-   4,30h /    4,3h  Researched Steel Commuter (T2 Model)
+-   4,43h /    4,4h  Manager Lv.8 (lines 5, research slots 5)
+-   4,72h /    4,7h  Researched Diesel Engines (T3 Milestone)
+-   5,50h /    5,5h  Researched Grand Hotel Partners (T2 BuildRank)
+-   5,50h /    5,5h  New line #5: Steel Duke (T2)
+-   5,50h /    5,5h  First Steel Commuter bought
+-   5,50h /    5,5h  Swapped in Picnic Coach
+-   5,50h /    5,5h  First Picnic Coach bought
+-   5,52h /    5,5h  Station open: Foxhollow
+-   5,80h /    5,8h  Researched Steel Sleeper (T2 Model)
+-   5,80h /    5,8h  Researched Observation Car (T2 Model)
+-   5,80h /    5,8h  Researched Steel Boxcar (T2 Model)
+-   5,85h /    5,9h  Researched Dining Car (T2 Model)
+-   5,92h /    5,9h  Researched Steel Pacer (T2 Model)
+-   6,00h /    6,0h  Contract done: diesel_pioneers
+-   6,00h /    6,0h  Swapped Iron Mare → Steel Duke on Train 4
+-   6,02h /    6,0h  Station open: Maple Junction
+-   6,22h /    6,2h  Researched Diesel Workhorse (T3 Model)
+-   6,35h /    6,4h  Manager Lv.9 (lines 5, research slots 6)
+-   6,42h /    6,4h  Researched Steel Grandee (T2 Model)
+-   6,72h /    6,7h  Researched Couchette Sleeper (T3 Model)
+-   6,72h /    6,7h  Researched Panorama Dome (T3 Model)
+-   6,72h /    6,7h  Researched Diesel-Era Boxcar (T3 Model)
+-   6,72h /    6,7h  Researched Diesel-Era Coach (T3 Model)
+-  10,12h /   10,1h  Manager Lv.10 (lines 6, research slots 6)
+-  14,15h /   14,2h  Pine Valley Welfare 4
+-  15,94h /   24,0h  — end of day 1: Grand Tour 3: $53.97M (+$91486/min), lifetime $66.99M, Manager Lv.10, Welfare 4, lines 5/6 on 5 routes [steel_dukeL10+6w, iron_mareL8+5w, iron_mareL8+5w, steel_dukeL10+5w, steel_dukeL2+6w], steel 1492 gears 1492 lumber 0
+-  15,94h /   24,0h  Contract done: grand_tour
+-  15,94h /   24,0h  Contract done: valley_boom
+-  15,94h /   24,0h  Started research Electrification
+-  15,94h /   24,0h  New line #6: Diesel Workhorse (T3)
+-  15,94h /   24,0h  First Diesel Workhorse built
+-  15,94h /   24,0h  First Diesel-Era Boxcar bought
+-  15,94h /   24,0h  First Couchette Sleeper bought
+-  15,94h /   24,0h  First Dining Car bought
+-  15,94h /   24,0h  Swapped in Panorama Dome
+-  15,94h /   24,0h  First Panorama Dome bought
+-  15,94h /   24,0h  Swapped in Observation Car
+-  15,94h /   24,0h  First Observation Car bought
+-  15,94h /   24,0h  Swapped in Steel Sleeper
+-  15,94h /   24,0h  First Steel Sleeper bought
+-  15,94h /   24,0h  Swapped in Steel Boxcar
+-  15,94h /   24,0h  First Steel Boxcar bought
+-  15,94h /   24,0h  Swapped in Couchette Sleeper
+-  15,95h /   24,0h  First Tier 3 train: Diesel Workhorse
+-  15,95h /   24,0h  Diesel Workhorse reached its cap Lv.12
+-  15,95h /   24,0h  Manager Lv.11 (lines 6, research slots 7)
+-  15,95h /   24,0h  Station open: Westport
+-  15,97h /   24,0h  Upgrade Reinforced Racks r1 (Timber Boxcar)
+-  16,20h /   24,3h  Researched Steel Grand Sleeper (T2 Model)
+-  16,59h /   24,7h  Researched Grand Parlor (T3 Model)
+-  16,75h /   24,8h  Researched Diesel Grandee (T3 Model)
+-  16,75h /   24,8h  Researched Diesel Ranger (T3 Model)
+-  16,75h /   24,8h  Researched Workshop Car (T3 Model)
+-  17,42h /   25,5h  Researched Electrification (T4 Milestone)
+-  17,44h /   25,5h  Researched Town Council (T0 BuildRank)
+-  17,44h /   25,5h  Researched Waterworks (T1 BuildRank)
+-  17,44h /   25,5h  New line #7: Diesel Workhorse (T3)
+-  17,44h /   25,5h  Swapped in Grand Parlor
+-  17,44h /   25,5h  First Grand Parlor bought
+-  17,45h /   25,5h  Station open: Stillwater
+-  17,74h /   25,8h  Researched Insulated Van (T2 Model)
+-  17,75h /   25,8h  Researched Strongbox Car (T2 Model)
+-  17,75h /   25,8h  Researched Oil Tanker (T2 Model)
+-  17,82h /   25,9h  Researched Steel Terrier (T2 Model)
+-  18,09h /   26,2h  Researched Eco Shunter (T3 Model)
+-  18,92h /   27,0h  Researched Electric Voyager (T4 Model)
+-  18,92h /   27,0h  Researched Electric Grandee (T4 Model)
+-  18,94h /   27,0h  Contract done: rail_empire
+-  18,94h /   27,0h  Swapped Diesel Workhorse → Electric Voyager on Train 6
+-  18,94h /   27,0h  First Electric Voyager built
+-  18,94h /   27,0h  Swapped in Strongbox Car
+-  18,94h /   27,0h  First Strongbox Car bought
+-  18,94h /   27,0h  Swapped in Insulated Van
+-  18,94h /   27,0h  First Insulated Van bought
+-  18,95h /   27,0h  First Tier 4 train: Electric Voyager
+-  18,95h /   27,0h  Station open: Sunnyside
+-  19,59h /   27,7h  Researched Chemical Tanker (T3 Model)
+-  19,59h /   27,7h  Researched Grand Saloon (T3 Model)
+-  19,65h /   27,7h  Researched Climate Van (T3 Model)
+-  19,75h /   27,8h  Researched Armored Vault (T3 Model)
+-  19,92h /   28,0h  Researched Electric-Era Boxcar (T4 Model)
+-  19,92h /   28,0h  Researched Starlight Sleeper (T4 Model)
+-  19,92h /   28,0h  Researched Electric Commuter (T4 Model)
+-  20,44h /   28,5h  Swapped Steel Duke → Electric Grandee on Train 1
+-  20,44h /   28,5h  First Electric Grandee built
+-  20,45h /   28,5h  Station open: Eastbrook Market
+-  20,47h /   28,5h  Upgrade Hotter Firebox r1 (Red Tank Engine)
+-  20,49h /   28,6h  Upgrade Reinforced Racks r2 (Timber Boxcar)
+-  20,52h /   28,6h  Upgrade Oil-Bath Bearings r2 (Endurance Switcher)
+-  20,57h /   28,6h  Upgrade Bulk Loading r1 (Timber Boxcar)
+-  20,64h /   28,7h  Upgrade Ticket Office r1 (Passenger Coach)
+-  20,95h /   29,0h  Manager Lv.12 (lines 8, research slots 7)
+-  21,42h /   29,5h  Researched Skyline Tourist (T4 Model)
+-  21,67h /   29,7h  Researched Royal Dining Salon (T4 Model)
+-  21,94h /   30,0h  New line #8: Electric Grandee (T4)
+-  21,94h /   30,0h  First Starlight Sleeper bought
+-  21,94h /   30,0h  First Electric-Era Boxcar bought
+-  21,94h /   30,0h  First Royal Dining Salon bought
+-  21,95h /   30,0h  Station open: Amberley
+-  21,95h /   30,0h  Upgrade Load Racks r1 (Water Tanker)
+-  21,95h /   30,0h  Upgrade Seat Layout r1 (Picnic Coach)
+-  21,99h /   30,1h  Upgrade Hotter Firebox r2 (Red Tank Engine)
+-  22,00h /   30,1h  Upgrade Reinforced Racks r3 (Timber Boxcar)
+-  22,05h /   30,1h  Upgrade Oil-Bath Bearings r3 (Endurance Switcher)
+-  22,07h /   30,1h  Upgrade Express Valves r1 (Red Tank Engine)
+-  22,14h /   30,2h  Upgrade Town Supply Deals r1 (Timber Boxcar)
+-  28,35h /   36,4h  Manager Lv.13 (lines 8, research slots 7)
+-  31,88h /   48,0h  — end of day 2: Grand Tour 3 · Valley Builder 2: $598.32M (+$1000702/min), lifetime $954.09M, Manager Lv.13, Welfare 4, lines 8/8 on 6 routes [electric_grandeeL6+5w, iron_mareL8+5w, iron_mareL8+5w, steel_dukeL10+6w, steel_dukeL10+6w, electric_voyagerL11+8w, diesel_workhorseL12+8w, electric_grandeeL9+6w], steel 2975 gears 2490 lumber 0
+-  31,88h /   48,0h  Swapped Steel Duke → Electric Grandee on Train 4
+-  31,88h /   48,0h  Swapped in Starlight Sleeper
+-  31,88h /   48,0h  Swapped in Royal Dining Salon
+-  31,88h /   48,0h  Swapped in Skyline Tourist
+-  31,88h /   48,0h  First Skyline Tourist bought
+-  31,88h /   48,0h  Swapped in Dining Car
+-  31,88h /   48,0h  Swapped in Grand Saloon
+-  31,88h /   48,0h  First Grand Saloon bought
+-  31,88h /   48,0h  Swapped in Climate Van
+-  31,88h /   48,0h  First Climate Van bought
+-  31,88h /   48,0h  Swapped in Steel Grand Sleeper
+-  31,88h /   48,0h  First Steel Grand Sleeper bought
+-  31,89h /   48,0h  Station open: Thornbury
+-  31,89h /   48,0h  Upgrade Seat Layout r1 (Iron Parlor)
+-  31,89h /   48,0h  Upgrade Seat Layout r2 (Picnic Coach)
+-  31,89h /   48,0h  Upgrade Seat Layout r1 (Night Sleeper)
+-  31,89h /   48,0h  Upgrade Load Racks r1 (Iron Combi)
+-  31,89h /   48,0h  Upgrade Load Racks r1 (Iron Fullback)
+-  31,89h /   48,0h  Upgrade Load Racks r1 (Tinker Wagon)
+-  31,93h /   48,1h  Upgrade Hotter Firebox r3 (Red Tank Engine)
+-  33,38h /   49,5h  Swapped Iron Mare → Electric Grandee on Train 3
+-  33,38h /   49,5h  Swapped in Electric-Era Boxcar
+-  33,39h /   49,5h  Station open: Rosewater Spa
+-  33,39h /   49,5h  Upgrade Seat Layout r2 (Iron Parlor)
+-  33,39h /   49,5h  Upgrade Load Racks r2 (Water Tanker)
+-  33,41h /   49,5h  Upgrade Seat Layout r3 (Picnic Coach)
+-  33,41h /   49,5h  Upgrade Seat Layout r2 (Night Sleeper)
+-  33,41h /   49,5h  Upgrade Load Racks r2 (Iron Combi)
+-  33,41h /   49,5h  Upgrade Load Racks r2 (Iron Fullback)
+-  33,41h /   49,5h  Upgrade Load Racks r2 (Tinker Wagon)
+-  34,88h /   51,0h  Swapped Steel Duke → Electric Grandee on Train 5
+-  34,91h /   51,0h  Upgrade Reinforced Frame r1 (Iron Terrier)
+-  34,91h /   51,0h  Upgrade Load Racks r3 (Water Tanker)
+-  34,91h /   51,0h  Upgrade Comfort Fit-out r1 (Picnic Coach)
+-  34,96h /   51,1h  Upgrade Steel Hoppers r1 (Padded Van)
+-  34,96h /   51,1h  Upgrade Steel Hoppers r1 (Iron Hopper)
+-  34,96h /   51,1h  Upgrade Wide Aisles r1 (Iron Double-Decker)
+-  34,96h /   51,1h  Upgrade Wide Aisles r1 (Iron Coach)
+-  36,16h /   52,3h  Manager Lv.14 (lines 9, research slots 7)
+-  36,38h /   52,5h  New line #9: Electric Grandee (T4)
+-  36,38h /   52,5h  Swapped in Electric Commuter
+-  36,38h /   52,5h  First Electric Commuter bought
+-  36,39h /   52,5h  Electric Grandee reached its cap Lv.14
+-  36,41h /   52,5h  Upgrade Seat Layout r3 (Iron Parlor)
+-  36,41h /   52,5h  Upgrade Comfort Fit-out r1 (Iron Parlor)
+-  36,41h /   52,5h  Upgrade Town Specialist r1 (Water Tanker)
+-  36,43h /   52,6h  Upgrade Load Racks r3 (Iron Combi)
+-  36,43h /   52,6h  Upgrade Load Racks r3 (Iron Fullback)
+-  36,43h /   52,6h  Upgrade Load Racks r3 (Tinker Wagon)
+-  36,46h /   52,6h  Upgrade Superheater r1 (Iron Mare)
+-  37,88h /   54,0h  Swapped Iron Mare → Electric Grandee on Train 2
+-  37,93h /   54,1h  Upgrade Seat Layout r3 (Night Sleeper)
+-  37,93h /   54,1h  Upgrade Comfort Fit-out r1 (Night Sleeper)
+-  37,93h /   54,1h  Upgrade Town Specialist r1 (Iron Combi)
+-  37,93h /   54,1h  Upgrade Town Specialist r1 (Iron Fullback)
+-  37,93h /   54,1h  Upgrade Town Specialist r1 (Tinker Wagon)
+-  37,99h /   54,1h  Upgrade Wide Aisles r2 (Iron Double-Decker)
+-  37,99h /   54,1h  Upgrade Wide Aisles r2 (Iron Coach)
+-  41,13h /   57,3h  Pine Valley Welfare 5
+-  47,81h /   72,0h  — end of day 3: Grand Tour 3 · Valley Builder 2: $3.36B (+$5832314/min), lifetime $5.92B, Manager Lv.14, Welfare 5, lines 9/9 on 6 routes [electric_grandeeL13+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL11+8w, diesel_workhorseL12+8w, electric_grandeeL12+7w, electric_grandeeL12+7w], steel 4805 gears 2760 lumber 0
+-  47,81h /   72,0h  Contract done: golden_spike
+-  47,81h /   72,0h  Swapped Diesel Workhorse → Electric Grandee on Train 7
+-  47,83h /   72,0h  Electric Voyager reached its cap Lv.14
+-  47,86h /   72,1h  Upgrade Reinforced Frame r2 (Iron Terrier)
+-  47,88h /   72,1h  Upgrade Extra Coupling r1 (Iron Terrier)
+-  47,93h /   72,1h  Upgrade Superheater r2 (Iron Mare)
+-  47,93h /   72,1h  Upgrade Steel Hoppers r2 (Padded Van)
+-  47,93h /   72,1h  Upgrade Steel Hoppers r2 (Iron Hopper)
+-  47,96h /   72,2h  Upgrade Wide Aisles r3 (Iron Double-Decker)
+-  47,96h /   72,2h  Upgrade Wide Aisles r3 (Iron Coach)
+-  49,31h /   73,5h  Swapped in Tinker Wagon
+-  49,31h /   73,5h  First Tinker Wagon bought
+-  49,36h /   73,6h  Upgrade Reinforced Frame r3 (Iron Terrier)
+-  49,46h /   73,7h  Upgrade Steel Hoppers r3 (Padded Van)
+-  49,46h /   73,7h  Upgrade Steel Hoppers r3 (Iron Hopper)
+-  49,50h /   73,7h  Upgrade Ore Contracts r1 (Padded Van)
+-  49,50h /   73,7h  Upgrade Ore Contracts r1 (Iron Hopper)
+-  49,50h /   73,7h  Upgrade Sleeper Berths r1 (Iron Double-Decker)
+-  49,50h /   73,7h  Upgrade Sleeper Berths r1 (Iron Coach)
+-  50,63h /   74,8h  Manager Lv.15 (lines 10, research slots 8)
+-  50,81h /   75,0h  New line #10: Electric Grandee (T4)
+-  50,86h /   75,1h  Upgrade Seat Layout r1 (Steel Grand Sleeper)
+-  50,86h /   75,1h  Upgrade Seat Layout r1 (Steel Sleeper)
+-  50,86h /   75,1h  Upgrade Seat Layout r1 (Observation Car)
+-  50,86h /   75,1h  Upgrade Load Racks r1 (Insulated Van)
+-  50,86h /   75,1h  Upgrade Load Racks r1 (Steel Boxcar)
+-  50,86h /   75,1h  Upgrade Seat Layout r1 (Steel Commuter)
+-  50,96h /   75,2h  Upgrade Superheater r3 (Iron Mare)
+-  51,00h /   75,2h  Upgrade Express Drivers r1 (Iron Mare)
+-  52,38h /   76,6h  Upgrade Load Racks r1 (Strongbox Car)
+-  52,38h /   76,6h  Upgrade Load Racks r1 (Oil Tanker)
+-  52,38h /   76,6h  Upgrade Comfort Rider r1 (Steel Duke)
+-  52,38h /   76,6h  Upgrade Load Racks r2 (Insulated Van)
+-  52,38h /   76,6h  Upgrade Load Racks r2 (Steel Boxcar)
+-  52,38h /   76,6h  Upgrade Seat Layout r2 (Steel Commuter)
+-  52,40h /   76,6h  Upgrade Comfort Rider r1 (Steel Grandee)
+-  52,40h /   76,6h  Upgrade Comfort Rider r1 (Steel Pacer)
+-  53,88h /   78,1h  Upgrade Tuned Cylinders r1 (Steel Duke)
+-  53,88h /   78,1h  Upgrade Seat Layout r2 (Steel Grand Sleeper)
+-  53,88h /   78,1h  Upgrade Seat Layout r2 (Steel Sleeper)
+-  53,88h /   78,1h  Upgrade Seat Layout r2 (Observation Car)
+-  53,90h /   78,1h  Upgrade Reinforced Frame r1 (Steel Terrier)
+-  53,90h /   78,1h  Upgrade Longer Frames r1 (Steel Grandee)
+-  53,90h /   78,1h  Upgrade Comfort Rider r1 (Steel Terrier)
+-  53,90h /   78,1h  Upgrade Load Racks r2 (Oil Tanker)
+-  63,75h /   96,0h  — end of day 4: Grand Tour 3 · Valley Builder 2: $10.75B (+$12422016/min), lifetime $17.29B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL14+8w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w], steel 3876 gears 3875 lumber 0
+-  63,83h /   96,1h  Upgrade Load Racks r2 (Strongbox Car)
+-  63,85h /   96,1h  Upgrade Load Racks r3 (Insulated Van)
+-  63,85h /   96,1h  Upgrade Load Racks r3 (Steel Boxcar)
+-  63,85h /   96,1h  Upgrade Seat Layout r3 (Steel Commuter)
+-  63,87h /   96,1h  Upgrade Town Specialist r1 (Insulated Van)
+-  63,87h /   96,1h  Upgrade Town Specialist r1 (Steel Boxcar)
+-  63,87h /   96,1h  Upgrade Comfort Fit-out r1 (Steel Commuter)
+-  63,93h /   96,2h  Upgrade Chef's Menu r1 (Dining Car)
+-  65,33h /   97,6h  Upgrade Tuned Cylinders r2 (Steel Duke)
+-  65,35h /   97,6h  Upgrade Seat Layout r3 (Steel Grand Sleeper)
+-  65,35h /   97,6h  Upgrade Seat Layout r3 (Steel Sleeper)
+-  65,35h /   97,6h  Upgrade Seat Layout r3 (Observation Car)
+-  65,37h /   97,6h  Upgrade Comfort Fit-out r1 (Steel Grand Sleeper)
+-  65,37h /   97,6h  Upgrade Comfort Fit-out r1 (Steel Sleeper)
+-  65,37h /   97,6h  Upgrade Comfort Fit-out r1 (Observation Car)
+-  65,43h /   97,7h  Upgrade Long-Haul Tender r1 (Steel Pacer)
+-  66,85h /   99,1h  Upgrade Reinforced Frame r2 (Steel Terrier)
+-  66,85h /   99,1h  Upgrade Longer Frames r2 (Steel Grandee)
+-  66,87h /   99,1h  Upgrade Tuned Cylinders r3 (Steel Duke)
+-  66,87h /   99,1h  Upgrade Load Racks r3 (Strongbox Car)
+-  66,87h /   99,1h  Upgrade Load Racks r3 (Oil Tanker)
+-  66,88h /   99,1h  Upgrade Town Specialist r1 (Strongbox Car)
+-  66,88h /   99,1h  Upgrade Town Specialist r1 (Oil Tanker)
+-  67,00h /   99,3h  Upgrade Chef's Menu r2 (Dining Car)
+-  68,38h /  100,6h  Upgrade Reinforced Frame r3 (Steel Terrier)
+-  68,38h /  100,6h  Upgrade Longer Frames r3 (Steel Grandee)
+-  68,38h /  100,6h  Upgrade Extra Coupling r1 (Steel Duke)
+-  68,42h /  100,7h  Upgrade Extra Coupling r1 (Steel Terrier)
+-  68,42h /  100,7h  Upgrade Extra Coupling r1 (Steel Grandee)
+-  68,50h /  100,8h  Upgrade Long-Haul Tender r2 (Steel Pacer)
+-  68,53h /  100,8h  Upgrade Wine Cellar r1 (Dining Car)
+-  68,58h /  100,8h  Upgrade Chef's Menu r3 (Dining Car)
+-  69,88h /  102,1h  Upgrade Seat Layout r1 (Couchette Sleeper)
+-  69,88h /  102,1h  Upgrade Comfort Rider r1 (Diesel Workhorse)
+-  69,88h /  102,1h  Upgrade Seat Layout r1 (Panorama Dome)
+-  69,88h /  102,1h  Upgrade Load Racks r1 (Climate Van)
+-  69,88h /  102,1h  Upgrade Load Racks r1 (Diesel-Era Boxcar)
+-  69,88h /  102,1h  Upgrade Seat Layout r1 (Diesel-Era Coach)
+-  69,88h /  102,1h  Upgrade Comfort Rider r1 (Eco Shunter)
+-  70,08h /  102,3h  Upgrade Long-Haul Tender r3 (Steel Pacer)
+-  79,69h /  120,0h  — end of day 5: Grand Tour 3 · Valley Builder 2: $23.31B (+$13974429/min), lifetime $30.36B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL14+8w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w], steel 8451 gears 8448 lumber 0
+-  79,82h /  120,1h  Upgrade Low-Friction Bearings r1 (Eco Shunter)
+-  79,82h /  120,1h  Upgrade Load Racks r1 (Chemical Tanker)
+-  79,82h /  120,1h  Upgrade Seat Layout r1 (Grand Saloon)
+-  79,82h /  120,1h  Upgrade Seat Layout r1 (Grand Parlor)
+-  79,87h /  120,2h  Upgrade Load Racks r1 (Armored Vault)
+-  79,87h /  120,2h  Upgrade Load Racks r1 (Workshop Car)
+-  79,87h /  120,2h  Upgrade Comfort Rider r1 (Diesel Grandee)
+-  79,87h /  120,2h  Upgrade Comfort Rider r1 (Diesel Ranger)
+-  81,37h /  121,7h  Upgrade Longer Frames r1 (Diesel Grandee)
+-  81,37h /  121,7h  Upgrade Long-Haul Boiler r1 (Diesel Ranger)
+-  81,37h /  121,7h  Upgrade Seat Layout r2 (Grand Parlor)
+-  81,37h /  121,7h  Upgrade Seat Layout r2 (Couchette Sleeper)
+-  81,37h /  121,7h  Upgrade Seat Layout r2 (Panorama Dome)
+-  81,37h /  121,7h  Upgrade Load Racks r2 (Climate Van)
+-  81,37h /  121,7h  Upgrade Load Racks r2 (Diesel-Era Boxcar)
+-  81,37h /  121,7h  Upgrade Seat Layout r2 (Diesel-Era Coach)
+-  82,87h /  123,2h  Upgrade Low-Friction Bearings r2 (Eco Shunter)
+-  82,87h /  123,2h  Upgrade Load Racks r2 (Chemical Tanker)
+-  82,87h /  123,2h  Upgrade Seat Layout r2 (Grand Saloon)
+-  82,92h /  123,2h  Upgrade Load Racks r2 (Armored Vault)
+-  82,92h /  123,2h  Upgrade Load Racks r2 (Workshop Car)
+-  82,94h /  123,3h  Upgrade Load Racks r3 (Climate Van)
+-  82,94h /  123,3h  Upgrade Load Racks r3 (Diesel-Era Boxcar)
+-  82,94h /  123,3h  Upgrade Seat Layout r3 (Diesel-Era Coach)
+-  84,42h /  124,7h  Upgrade Longer Frames r2 (Diesel Grandee)
+-  84,42h /  124,7h  Upgrade Long-Haul Boiler r2 (Diesel Ranger)
+-  84,44h /  124,8h  Upgrade Seat Layout r3 (Couchette Sleeper)
+-  84,44h /  124,8h  Upgrade Seat Layout r3 (Panorama Dome)
+-  84,47h /  124,8h  Upgrade Comfort Fit-out r1 (Panorama Dome)
+-  84,47h /  124,8h  Upgrade Town Specialist r1 (Climate Van)
+-  84,47h /  124,8h  Upgrade Town Specialist r1 (Diesel-Era Boxcar)
+-  84,47h /  124,8h  Upgrade Comfort Fit-out r1 (Diesel-Era Coach)
+-  85,94h /  126,3h  Upgrade Load Racks r3 (Chemical Tanker)
+-  85,94h /  126,3h  Upgrade Seat Layout r3 (Grand Saloon)
+-  85,94h /  126,3h  Upgrade Seat Layout r3 (Grand Parlor)
+-  85,97h /  126,3h  Upgrade Town Specialist r1 (Chemical Tanker)
+-  85,97h /  126,3h  Upgrade Comfort Fit-out r1 (Grand Saloon)
+-  85,97h /  126,3h  Upgrade Comfort Fit-out r1 (Grand Parlor)
+-  85,97h /  126,3h  Upgrade Comfort Fit-out r1 (Couchette Sleeper)
+-  85,99h /  126,3h  Upgrade Load Racks r3 (Workshop Car)
+-  95,63h /  144,0h  — end of day 6: Grand Tour 3 · Valley Builder 2: $36.22B (+$14167232/min), lifetime $43.85B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL14+8w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w], steel 12987 gears 13025 lumber 0
+-  95,88h /  144,3h  Upgrade Low-Friction Bearings r3 (Eco Shunter)
+-  95,91h /  144,3h  Upgrade Extra Coupling r1 (Eco Shunter)
+-  95,93h /  144,3h  Upgrade Longer Frames r3 (Diesel Grandee)
+-  95,93h /  144,3h  Upgrade Long-Haul Boiler r3 (Diesel Ranger)
+-  95,93h /  144,3h  Upgrade Load Racks r3 (Armored Vault)
+-  95,99h /  144,4h  Upgrade Extra Coupling r1 (Diesel Ranger)
+-  95,99h /  144,4h  Upgrade Town Specialist r1 (Armored Vault)
+-  95,99h /  144,4h  Upgrade Town Specialist r1 (Workshop Car)
+-  97,13h /  145,5h  Swapped in Armored Vault
+-  97,13h /  145,5h  First Armored Vault bought
+-  97,34h /  145,7h  Upgrade Seat Layout r1 (Skyline Tourist)
+-  97,34h /  145,7h  Upgrade Load Racks r1 (Electric-Era Boxcar)
+-  97,34h /  145,7h  Upgrade Seat Layout r1 (Starlight Sleeper)
+-  97,34h /  145,7h  Upgrade Seat Layout r1 (Electric Commuter)
+-  97,39h /  145,8h  Upgrade Seat Layout r1 (Royal Dining Salon)
+-  97,44h /  145,8h  Upgrade Comfort Rider r1 (Electric Voyager)
+-  97,44h /  145,8h  Upgrade Comfort Rider r1 (Electric Grandee)
+-  97,49h /  145,9h  Upgrade Extra Coupling r1 (Diesel Grandee)
+-  98,91h /  147,3h  Upgrade Seat Layout r2 (Skyline Tourist)
+-  98,91h /  147,3h  Upgrade Load Racks r2 (Electric-Era Boxcar)
+-  98,91h /  147,3h  Upgrade Seat Layout r2 (Starlight Sleeper)
+-  98,91h /  147,3h  Upgrade Seat Layout r2 (Electric Commuter)
+-  98,94h /  147,3h  Upgrade Long-Haul Boiler r1 (Electric Voyager)
+-  98,94h /  147,3h  Upgrade Longer Frames r1 (Electric Grandee)
+-  98,98h /  147,4h  Upgrade Seat Layout r2 (Royal Dining Salon)
+-  99,06h /  147,4h  Upgrade Comfort Fit-out r1 (Electric Commuter)
+- 100,49h /  148,9h  Upgrade Seat Layout r3 (Skyline Tourist)
+- 100,49h /  148,9h  Upgrade Load Racks r3 (Electric-Era Boxcar)
+- 100,49h /  148,9h  Upgrade Seat Layout r3 (Starlight Sleeper)
+- 100,49h /  148,9h  Upgrade Seat Layout r3 (Electric Commuter)
+- 100,54h /  148,9h  Upgrade Long-Haul Boiler r2 (Electric Voyager)
+- 100,54h /  148,9h  Upgrade Longer Frames r2 (Electric Grandee)
+- 100,56h /  148,9h  Upgrade Town Specialist r1 (Electric-Era Boxcar)
+- 100,56h /  148,9h  Upgrade Comfort Fit-out r1 (Starlight Sleeper)
+- 101,78h /  150,2h  Researched Iron Comet (T1 Model)
+- 102,06h /  150,4h  Upgrade Comfort Fit-out r1 (Skyline Tourist)
+- 102,09h /  150,5h  Upgrade Seat Layout r3 (Royal Dining Salon)
+- 102,18h /  150,6h  Upgrade Comfort Fit-out r1 (Royal Dining Salon)
+- 102,18h /  150,6h  Upgrade Long-Haul Boiler r3 (Electric Voyager)
+- 102,18h /  150,6h  Upgrade Longer Frames r3 (Electric Grandee)
+- 102,28h /  150,7h  Upgrade Extra Coupling r1 (Electric Voyager)
+- 102,28h /  150,7h  Upgrade Extra Coupling r1 (Electric Grandee)
+- 111,56h /  168,0h  — end of day 7: Grand Tour 3 · Valley Builder 2: $56.37B (+$25349197/min), lifetime $65.09B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL14+8w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w], steel 17304 gears 17689 lumber 0
+
+## Snapshots
+- **1h** Grand Tour 1: $87.27K (+$7409/min), lifetime $181.66K, Manager Lv.5, Welfare 1, lines 3/3 on 2 routes [red_tank_engineL6+4w, iron_mareL7+4w, red_tank_engineL2+3w], steel 15 gears 21 lumber 0; researching [rail_telegraph 10m]; next: steel_duke costs $180K + 22 scrap_steel 12 brass_gears
+- **2h** Grand Tour 1: $445.51K (+$8138/min), lifetime $586.81K, Manager Lv.5, Welfare 2, lines 3/3 on 1 routes [red_tank_engineL6+4w, iron_mareL7+4w, iron_mareL5+3w], steel 90 gears 96 lumber 0; researching []; next: steel_duke costs $180K + 22 scrap_steel 12 brass_gears
+- **3h** Grand Tour 1: $1.52M (+$34640/min), lifetime $2.04M, Manager Lv.6, Welfare 2, lines 4/4 on 2 routes [red_tank_engineL6+4w, iron_mareL8+5w, iron_mareL8+5w, iron_mareL8+5w], steel 71 gears 64 lumber 0; researching []; next: diesel_engines needs Welfare 3; diesel_workhorse needs 
+- **4h** Grand Tour 1: $3.59M (+$34927/min), lifetime $4.18M, Manager Lv.7, Welfare 3, lines 4/4 on 2 routes [red_tank_engineL6+4w, iron_mareL8+5w, iron_mareL8+5w, iron_mareL8+5w], steel 191 gears 184 lumber 0; researching []; next: diesel_engines costs $1.88M + 45 scrap_steel 36 brass_gears; diesel_workhorse needs 
+- **5h** Grand Tour 2: $5.19M (+$65997/min), lifetime $8.48M, Manager Lv.8, Welfare 3, lines 4/5 on 3 routes [steel_dukeL10+6w, iron_mareL8+5w, iron_mareL8+5w, iron_mareL8+5w], steel 146 gears 198 lumber 0; researching []; next: diesel_workhorse costs $1.5M + 45 scrap_steel 30 brass_gears
+- **6h** Grand Tour 3: $6.7M (+$79116/min), lifetime $12.77M, Manager Lv.8, Welfare 3, lines 5/5 on 4 routes [steel_dukeL10+6w, iron_mareL8+5w, iron_mareL8+5w, iron_mareL8+5w, steel_dukeL2+6w], steel 100 gears 111 lumber 0; researching [diesel_workhorse 14m]; next: nothing
+- **7h** Grand Tour 3: $7.78M (+$85038/min), lifetime $19.4M, Manager Lv.9, Welfare 3, lines 5/5 on 5 routes [steel_dukeL10+6w, iron_mareL8+5w, iron_mareL8+5w, steel_dukeL10+5w, steel_dukeL2+6w], steel 152 gears 151 lumber 0; researching []; next: electrification needs Railroad Level 4; metro_sprinter needs City Lines rank 3 (Builds)
+- **8h** Grand Tour 3: $12.76M (+$85988/min), lifetime $24.55M, Manager Lv.9, Welfare 3, lines 5/5 on 5 routes [steel_dukeL10+6w, iron_mareL8+5w, iron_mareL8+5w, steel_dukeL10+5w, steel_dukeL2+6w], steel 302 gears 301 lumber 0; researching []; next: electrification needs Railroad Level 4; metro_sprinter needs City Lines rank 3 (Builds)
+- **9h** Grand Tour 3: $17.74M (+$86127/min), lifetime $29.67M, Manager Lv.9, Welfare 3, lines 5/5 on 5 routes [steel_dukeL10+6w, iron_mareL8+5w, iron_mareL8+5w, steel_dukeL10+5w, steel_dukeL2+6w], steel 452 gears 451 lumber 0; researching []; next: electrification needs Railroad Level 4; metro_sprinter needs City Lines rank 3 (Builds)
+- **10h** Grand Tour 3: $22.84M (+$87626/min), lifetime $34.93M, Manager Lv.9, Welfare 3, lines 5/5 on 5 routes [steel_dukeL10+6w, iron_mareL8+5w, iron_mareL8+5w, steel_dukeL10+5w, steel_dukeL2+6w], steel 602 gears 601 lumber 0; researching []; next: electrification needs Railroad Level 4; metro_sprinter needs City Lines rank 3 (Builds)
+- **11h** Grand Tour 3: $27.92M (+$88575/min), lifetime $40.17M, Manager Lv.10, Welfare 3, lines 5/6 on 5 routes [steel_dukeL10+6w, iron_mareL8+5w, iron_mareL8+5w, steel_dukeL10+5w, steel_dukeL2+6w], steel 752 gears 751 lumber 0; researching []; next: electrification needs Railroad Level 4; metro_sprinter needs City Lines rank 3 (Builds)
+- **12h** Grand Tour 3: $33.1M (+$89099/min), lifetime $45.5M, Manager Lv.10, Welfare 3, lines 5/6 on 5 routes [steel_dukeL10+6w, iron_mareL8+5w, iron_mareL8+5w, steel_dukeL10+5w, steel_dukeL2+6w], steel 902 gears 901 lumber 0; researching []; next: electrification needs Railroad Level 4; metro_sprinter needs City Lines rank 3 (Builds)
+- **13h** Grand Tour 3: $38.36M (+$90713/min), lifetime $50.92M, Manager Lv.10, Welfare 3, lines 5/6 on 5 routes [steel_dukeL10+6w, iron_mareL8+5w, iron_mareL8+5w, steel_dukeL10+5w, steel_dukeL2+6w], steel 1052 gears 1051 lumber 0; researching []; next: electrification needs Railroad Level 4; metro_sprinter needs City Lines rank 3 (Builds)
+- **17h** Grand Tour 3: $40.41M (+$447664/min), lifetime $107.84M, Manager Lv.11, Welfare 4, lines 6/6 on 5 routes [steel_dukeL10+6w, iron_mareL8+5w, iron_mareL8+5w, steel_dukeL10+6w, steel_dukeL10+6w, diesel_workhorseL12+8w], steel 1020 gears 789 lumber 0; researching [electrification 26m]; next: metro_sprinter needs City Lines rank 3 (Builds); electric_grandee needs ; electric_voyager needs 
+- **21h** Grand Tour 3 · Valley Builder 2: $48.36M (+$810232/min), lifetime $310.48M, Manager Lv.12, Welfare 4, lines 7/8 on 5 routes [electric_grandeeL6+5w, iron_mareL8+5w, iron_mareL8+5w, steel_dukeL10+6w, steel_dukeL10+6w, electric_voyagerL11+8w, diesel_workhorseL12+8w], steel 664 gears 211 lumber 0; researching [skyline_tourist 26m, royal_dining 41m]; next: nothing
+- **25h** Grand Tour 3 · Valley Builder 2: $193.65M (+$1000522/min), lifetime $537.38M, Manager Lv.12, Welfare 4, lines 8/8 on 6 routes [electric_grandeeL6+5w, iron_mareL8+5w, iron_mareL8+5w, steel_dukeL10+6w, steel_dukeL10+6w, electric_voyagerL11+8w, diesel_workhorseL12+8w, electric_grandeeL9+6w], steel 1326 gears 841 lumber 0; researching []; next: nothing
+- **29h** Grand Tour 3 · Valley Builder 2: $431.22M (+$1000702/min), lifetime $781.94M, Manager Lv.13, Welfare 4, lines 8/8 on 6 routes [electric_grandeeL6+5w, iron_mareL8+5w, iron_mareL8+5w, steel_dukeL10+6w, steel_dukeL10+6w, electric_voyagerL11+8w, diesel_workhorseL12+8w, electric_grandeeL9+6w], steel 2286 gears 1801 lumber 0; researching []; next: nothing
+- **33h** Grand Tour 3 · Valley Builder 2: $192.15M (+$2896376/min), lifetime $1.16B, Manager Lv.13, Welfare 4, lines 8/8 on 6 routes [electric_grandeeL6+7w, iron_mareL8+5w, iron_mareL8+5w, electric_grandeeL12+7w, steel_dukeL10+6w, electric_voyagerL11+8w, diesel_workhorseL12+8w, electric_grandeeL9+7w], steel 2621 gears 1201 lumber 0; researching []; next: nothing
+- **37h** Grand Tour 3 · Valley Builder 2: $215.72M (+$5428049/min), lifetime $2.16B, Manager Lv.14, Welfare 4, lines 9/9 on 5 routes [electric_grandeeL10+7w, iron_mareL8+5w, electric_grandeeL12+7w, electric_grandeeL14+7w, electric_grandeeL13+7w, electric_voyagerL11+8w, diesel_workhorseL12+8w, electric_grandeeL10+7w, electric_grandeeL9+7w], steel 2347 gears 239 lumber 0; researching []; next: nothing
+- **41h** Grand Tour 3 · Valley Builder 2: $1.07B (+$5832314/min), lifetime $3.54B, Manager Lv.14, Welfare 4, lines 9/9 on 6 routes [electric_grandeeL13+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL11+8w, diesel_workhorseL12+8w, electric_grandeeL12+7w, electric_grandeeL12+7w], steel 2968 gears 923 lumber 0; researching []; next: nothing
+- **45h** Grand Tour 3 · Valley Builder 2: $2.41B (+$5832314/min), lifetime $4.94B, Manager Lv.14, Welfare 5, lines 9/9 on 6 routes [electric_grandeeL13+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL11+8w, diesel_workhorseL12+8w, electric_grandeeL12+7w, electric_grandeeL12+7w], steel 4048 gears 2003 lumber 0; researching []; next: nothing
+- **49h** Grand Tour 3 · Valley Builder 2: $2.14B (+$9376048/min), lifetime $6.77B, Manager Lv.14, Welfare 5, lines 9/9 on 6 routes [electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL14+8w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w], steel 4103 gears 324 lumber 0; researching []; next: nothing
+- **53h** Grand Tour 3 · Valley Builder 2: $3.54B (+$11888178/min), lifetime $9.31B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL14+8w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w], steel 2442 gears 334 lumber 0; researching []; next: nothing
+- **57h** Grand Tour 3 · Valley Builder 2: $5.93B (+$12422016/min), lifetime $12.26B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL14+8w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w], steel 1854 gears 1854 lumber 0; researching []; next: nothing
+- **61h** Grand Tour 3 · Valley Builder 2: $8.79B (+$12422016/min), lifetime $15.24B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL14+8w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w], steel 3054 gears 3054 lumber 0; researching []; next: nothing
+- **65h** Grand Tour 3 · Valley Builder 2: $11.67B (+$12597258/min), lifetime $18.24B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL14+8w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w], steel 4235 gears 4252 lumber 0; researching []; next: nothing
+- **69h** Grand Tour 3 · Valley Builder 2: $14.71B (+$13968768/min), lifetime $21.41B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL14+8w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w], steel 5274 gears 5274 lumber 0; researching []; next: nothing
+- **73h** Grand Tour 3 · Valley Builder 2: $17.94B (+$13974429/min), lifetime $24.78B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL14+8w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w], steel 6450 gears 6447 lumber 0; researching []; next: nothing
+- **77h** Grand Tour 3 · Valley Builder 2: $21.15B (+$13974429/min), lifetime $28.11B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL14+8w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w], steel 7650 gears 7647 lumber 0; researching []; next: nothing
+- **81h** Grand Tour 3 · Valley Builder 2: $24.37B (+$13974429/min), lifetime $31.47B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL14+8w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w], steel 8824 gears 8821 lumber 0; researching []; next: nothing
+- **85h** Grand Tour 3 · Valley Builder 2: $27.57B (+$14059223/min), lifetime $34.83B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL14+8w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w], steel 9916 gears 9913 lumber 0; researching []; next: nothing
+- **89h** Grand Tour 3 · Valley Builder 2: $30.83B (+$14167232/min), lifetime $38.23B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL14+8w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w], steel 11006 gears 11043 lumber 0; researching []; next: nothing
+- **93h** Grand Tour 3 · Valley Builder 2: $34.08B (+$14167232/min), lifetime $41.62B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL14+8w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w], steel 12206 gears 12243 lumber 0; researching []; next: nothing
+- **97h** Grand Tour 3 · Valley Builder 2: $37.35B (+$14167232/min), lifetime $45.03B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL14+8w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w], steel 13407 gears 13397 lumber 0; researching []; next: nothing
+- **101h** Grand Tour 3 · Valley Builder 2: $41.2B (+$23339107/min), lifetime $49.19B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL14+8w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w], steel 14214 gears 14534 lumber 0; researching []; next: nothing
+- **105h** Grand Tour 3 · Valley Builder 2: $46.82B (+$25349197/min), lifetime $55.14B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL14+8w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w], steel 15343 gears 15728 lumber 0; researching []; next: nothing
+- **109h** Grand Tour 3 · Valley Builder 2: $52.66B (+$25349197/min), lifetime $61.23B, Manager Lv.15, Welfare 5, lines 10/10 on 7 routes [electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_voyagerL14+8w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w, electric_grandeeL14+7w], steel 16543 gears 16928 lumber 0; researching []; next: nothing
+
+## Spending
+- lines: $2.223.936.247
+- upgrades: $1.792.221.477
+- wagons: $1.645.876.680
+- research: $408.603.236
+- stations: $182.000
+
+## Warnings
+- 0h: can't afford red_tank_engine for a new line: Need $450.
+- 0h: can't afford endurance_switcher for a new line: Need $540.

@@ -49,7 +49,7 @@ namespace TrainIdle.Game.UI
             if (tooltip == null) return;
             Hotkey key = WidgetSettingsStore.Current.hotkeyCorner;
             string keys = WidgetSettingsStore.Current.globalHotkeys && key.IsSet ? $" ({key.ToString().Replace(" + ", "+")})" : "";
-            tooltip.Text = corner ? $"Back to the whole game{keys}." : $"Only the map, in the corner{keys}. Your trains keep working.";
+            tooltip.Text = corner ? $"Back to the whole game{keys}" : $"Only the map{keys}";
         }
     }
 }

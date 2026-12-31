@@ -17,7 +17,7 @@ namespace TrainIdle.EditorTools
 
         /// <summary>Three cards side by side, about two rows of them.</summary>
         private static Vector2 ShopPanelSize => new Vector2(458f, 250f);
-        private const float ShopCardWidth = 135f, ShopCardHeight = 115f, ShopCardGap = 4f;
+        private const float ShopCardWidth = 135f, ShopCardHeight = 118f, ShopCardGap = 4f;
 
         /// <summary>One card: name, picture on a plate with the stats beside it, note, buy button (and Swap on its left).</summary>
         private static ShopCard BuildShopCardPrefab()
@@ -52,7 +52,7 @@ namespace TrainIdle.EditorTools
             stats.OneLine(cut: false);
 
             Text note = MakeText("Note", content, "+$120/min", Normal, theme.textAccent, TextAnchor.UpperLeft);
-            Place(note.rectTransform, topLeft, topRight, topLeft, P(side + 1f, -44f), P(-2f * (side + 1f), 6f * Line + 1f));
+            Place(note.rectTransform, topLeft, topRight, topLeft, P(side + 1f, -44f), P(-2f * (side + 1f), 6f * Line + 4f)); // plates need more room between the lines
             note.Wrapped(cut: true);
 
             UiButton other = MakeButton("OtherButton", rt, "Swap", big: true);

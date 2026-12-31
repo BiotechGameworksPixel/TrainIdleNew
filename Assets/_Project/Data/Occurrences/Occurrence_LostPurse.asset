@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: lost_purse
   displayName: The lost purse
-  description: A conductor found a fat purse under a seat. Nobody saw it. The owner's
-    name is stitched inside. What do you do?
+  description: A fat purse lay under a seat. The owner's name is inside.
   icon: {fileID: -609528951, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 1
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 
   choices:
-  - label: Keep the purse
+  - label: Keep it
     result: Word gets around. People ride with someone else.
     minutes: 40
     effects:

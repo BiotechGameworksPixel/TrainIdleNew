@@ -19,7 +19,8 @@ namespace TrainIdle.Game.UI
         private readonly List<OccurrenceChip> chips = new List<OccurrenceChip>();
         private WidgetHudController hud;
         private RectTransform rect;
-        private Vector2 rest;
+        private Vector2 rest, home;
+        private RectTransform screen;
         private OccurrenceDef shown;
         private float openFor;
         private bool openedByItself;
@@ -35,13 +36,23 @@ namespace TrainIdle.Game.UI
         public void Initialize(WidgetHudController controller)
         {
             hud = controller;
-            rest = Rect.anchoredPosition;
+            rest = home = Rect.anchoredPosition;
             if (chip != null && !chips.Contains(chip)) chips.Add(chip);
             Redraw();
         }
 
         /// <summary>Corner mode: over the map device. Null = back to its place in the prefab.</summary>
-        public void Place(Vector2? corner) => Rect.anchoredPosition = corner ?? rest;
+        public void Place(Vector2? corner) => Rect.anchoredPosition = home = corner ?? rest;
+
+        /// <summary>A chip that grows at the right edge of the screen (corner mode) pushes the row to the left instead of over the edge.</summary>
+        private void LateUpdate()
+        {
+            if (hud == null) return;
+            if (screen == null) screen = (RectTransform)GetComponentInParent<Canvas>().rootCanvas.transform;
+            float right = screen.InverseTransformPoint(Rect.TransformPoint(Rect.rect.max)).x + home.x - Rect.anchoredPosition.x;
+            Vector2 to = home + Vector2.left * Mathf.Max(0f, right - screen.rect.xMax);
+            if ((Rect.anchoredPosition - to).sqrMagnitude > 0.01f) Rect.anchoredPosition = to;
+        }
 
         private void OnEnable()
         {

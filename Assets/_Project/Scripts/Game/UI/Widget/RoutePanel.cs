@@ -1,149 +1,85 @@
 using System.Collections.Generic;
 using TrainIdle.Data;
+using UnityEngine;
 
 namespace TrainIdle.Game.UI
 {
     /// <summary>
-    /// Route builder (opened from the map's top-left route icon, or by clicking a station pin):
-    /// the active route and the draft stop list on the left, every station with its lock state on the right.
+    /// The route being made, in a window beside the big map: Ping-Pong or Loop, its stops, and Cancel / Clear / Apply.
+    /// <see cref="MapPanel"/> has the plan and opens and closes this window with it; what the route brings is on the map's side.
     /// </summary>
     public sealed class RoutePanel : WidgetPanel
     {
-        private readonly List<string> draftStops = new List<string>();
-        private RouteMode draftMode = RouteMode.PingPong;
-        private int draftTrainId = -1;
+        [Header("Ping-Pong / Loop (above the stops)")]
+        [SerializeField] private UiButton pingPongButton;
+        [SerializeField] private UiButton loopButton;
 
         public override WidgetPanelId Id => WidgetPanelId.Route;
-        public override string Title => "Route";
+        public override string Title => "New route";
 
-        /// <summary>Adds a stop to the draft (used by station pins on the map too).</summary>
-        public void AddDraftStop(StationDef station)
+        public void ConfigureMode(UiButton pingPong, UiButton loop)
         {
-            if (station == null) return;
-            string locked = GameContext.Current?.Access?.GetStationLockReason(station);
-            if (locked != null)
-            {
-                Toast(locked);
-                return;
-            }
-            if (draftStops.Count > 0 && draftStops[draftStops.Count - 1] == station.Id)
-            {
-                Toast($"{station.DisplayName} is already the last stop.");
-                return;
-            }
-            draftStops.Add(station.Id);
-            if (IsOpen) RefreshNow();
+            pingPongButton = pingPong; loopButton = loop;
+        }
+
+        private MapPanel Map => Hud != null ? Hud.GetPanel<MapPanel>() : null;
+
+        /// <summary>Never without the map: that is where you click the stations.</summary>
+        private void LateUpdate()
+        {
+            MapPanel map = Map;
+            if (map == null || !map.IsOpen) Hud?.ClosePanel(this);
         }
 
         protected override void Refresh(GameContext ctx, TrainState train)
         {
-            if (train == null) return;
-            if (train.id != draftTrainId)
-            {
-                // Drafts belong to one train; a brand-new line starts its draft at the station it was built.
-                draftTrainId = train.id;
-                draftStops.Clear();
-                if (train.route != null && train.route.stops.Count == 1) draftStops.Add(train.route.stops[0]);
-            }
-            RefreshDraft(ctx, train);
-            RefreshStations(ctx, train);
-        }
+            MapPanel map = Map;
+            if (train == null || left == null || map == null || !map.IsPlanning) return;
+            if (TitleText != null) TitleText.text = map.IsEditing ? "Edit route" : Title;
+            pingPongButton?.Set("Ping-Pong", () => map.SetMode(RouteMode.PingPong), true, UiButtonStyle.Secondary).SetChosen(map.DraftMode == RouteMode.PingPong);
+            loopButton?.Set("Loop", () => map.SetMode(RouteMode.Loop), true, UiButtonStyle.Secondary).SetChosen(map.DraftMode == RouteMode.Loop);
 
-        private void RefreshDraft(GameContext ctx, TrainState train)
-        {
-            if (left == null) return;
-            left.SetHeader($"{train.name} — Active and draft route");
+            RouteData line = map.PlannedLine(ctx);
+            left.SetHeader(null);
             left.ShowBar(false);
-            left.SetInfo(
-                $"Active: {UiFormat.Route(ctx.Network, FleetManager.LineOf(train))}\n" +
-                $"{UiFormat.TrainStatus(ctx, train)}\n" +
-                (draftStops.Count == 0
-                    ? "Draft: add stations from the list or click pins on the map."
-                    : $"Draft: {UiFormat.Route(ctx.Network, draftStops, draftMode)}"));
+            left.SetInfo(map.Draft.Count == 1 ? "Click the next station on the map." : null);
 
+            // How busy each town is with this plan running.
+            Dictionary<string, TownTraffic> traffic = ctx.Fleet.GetTraffic(train, map.Draft.Count >= 2 ? line : null);
             left.BeginRows();
-            for (int i = 0; i < draftStops.Count; i++)
+            for (int i = 0, number = 1; i < line.stops.Count; i++)
             {
                 int index = i;
-                StationDef st = ctx.Network.GetStation(draftStops[i]);
-                left.AddRow()
-                    .SetIcon(st != null ? st.Icon : null)
-                    .SetText($"{i + 1}. {(st != null ? st.DisplayName : draftStops[i])}")
-                    .SetButtonA("Remove", () =>
-                    {
-                        if (index < draftStops.Count) draftStops.RemoveAt(index);
-                        RefreshNow();
-                    }, true, UiButtonStyle.Danger);
-            }
-            left.EndRows("No draft stops yet.");
-
-            left.SetFooter(0, draftMode == RouteMode.PingPong ? "Ping-Pong" : "Loop", () =>
-            {
-                draftMode = draftMode == RouteMode.PingPong ? RouteMode.Loop : RouteMode.PingPong;
-                RefreshNow();
-            }, true, UiButtonStyle.Secondary);
-            left.SetFooter(1, "Clear", () =>
-            {
-                draftStops.Clear();
-                RefreshNow();
-            }, draftStops.Count > 0, UiButtonStyle.Secondary);
-            left.SetFooter(2, "Apply Route", () =>
-            {
-                RouteData candidate = new RouteData { mode = draftMode, stops = new List<string>(draftStops) };
-                if (!ctx.Fleet.TrySetRoute(train.id, candidate, out string reason))
+                StationDef st = ctx.Network.GetStation(line.stops[i]);
+                string name = st != null ? st.DisplayName : line.stops[i];
+                if (line.Passes(i))
                 {
-                    Toast(reason);
-                    return;
+                    left.AddRow()
+                        .SetText(name, "Drives through")
+                        .SetTooltip("Click to stop here")
+                        .SetClick(() => map.ToggleStop(index), opens: false)
+                        .SetState(false, true);
+                    continue;
                 }
-                draftStops.Clear();
-                Toast(UiFormat.NewLine(ctx, train));
-                RefreshNow();
-            }, draftStops.Count >= 2, UiButtonStyle.Main);
-            left.HideFootersFrom(3);
-
-            // The map outlines the draft with marching ants while it's being planned.
-            RoutePlanPreview.Set(draftStops, draftMode);
-        }
-
-        protected override void OnClosed() => RoutePlanPreview.Clear();
-
-        private void RefreshStations(GameContext ctx, TrainState train)
-        {
-            if (right == null) return;
-            right.SetHeader("Stations");
-            right.ShowBar(false);
-
-            RegionDef region = UiFormat.FirstRegion(ctx);
-            StationDef next = region != null && ctx.Access != null ? ctx.Access.GetNextWelfareUnlock(region) : null;
-            right.SetInfo(next != null ? $"Next unlock: {next.DisplayName} at Welfare {next.RequiredWelfareLevel}." : null);
-
-            right.BeginRows();
-            foreach (StationDef st in ctx.Network.Stations)
-            {
-                if (ctx.Access != null && !ctx.Access.IsStationVisible(st)) continue;
-                StationDef station = st;
-                string lockReason = ctx.Access != null ? ctx.Access.GetStationLockReason(st) : null;
-                string lockTag = ctx.Access != null ? ctx.Access.GetStationLockTag(st) : null;
-                double bonus = ctx.NewLines != null ? ctx.NewLines.GetBonus(st.Id) : 0d;
-                int level = ctx.Development.GetStationLevel(st);
-
-                string sub;
-                string town = UiFormat.Town(ctx, st);
-                if (lockReason != null) sub = lockReason;
-                else if (bonus > 0.005d) sub = $"Town Lv.{level} • NEW line +{bonus * 100d:0}% for {UiFormat.Duration(ctx.NewLines.GetRemainingSeconds(st.Id))}";
-                else sub = $"Town Lv.{level}";
-                sub = $"{sub}\n{town}";
-
-                right.AddRow()
-                    .SetIcon(st.Icon)
-                    .SetText(st.DisplayName, sub)
-                    .SetBar(lockReason == null ? ctx.Development.GetStationProgress01(st) : -1f)
-                    .SetButtonA(lockTag == null ? "+ Add" : UiFormat.ShortLockTag(lockTag), () => AddDraftStop(station),
-                        lockTag == null)
-                    .SetState(lockTag == null && bonus > 0.005d, lockTag != null);
+                traffic.TryGetValue(line.stops[i], out TownTraffic here);
+                bool atEnd = i == 0 || (line.mode == RouteMode.PingPong && i == line.stops.Count - 1);
+                left.AddRow()
+                    .SetText($"{number++}. {name}",
+                        st != null ? Stat.Amounts(UiFormat.Lines(UiFormat.FitShort(ctx.Fleet.GetTownFit(train, st)), UiFormat.Busy(ctx.Fleet, here))) : null)
+                    .SetTooltip(UiFormat.Lines(st != null ? UiFormat.Orders(ctx.Fleet, st) : null, atEnd ? null : "Click to drive through"))
+                    .SetButtonA("✗", () => map.RemoveStopAt(index), true, UiButtonStyle.Danger)
+                    .SetClick(atEnd ? null : () => map.ToggleStop(index), opens: false);
             }
-            right.EndRows("No stations.");
-            right.HideFootersFrom(0);
+            left.EndRows("Click the first station on the map.");
+
+            left.SetFooter(0, "Cancel", map.CancelPlan, true, UiButtonStyle.Danger);
+            left.SetFooter(1, "Clear", map.ClearDraft, map.Draft.Count > 0, UiButtonStyle.Secondary);
+            left.SetFooter(2, "Apply", () =>
+            {
+                if (map.ApplyDraft(out string reason)) Toast(UiFormat.NewLine(ctx, train));
+                else Toast(reason);
+            }, map.CanApply(ctx), UiButtonStyle.Main);
+            left.HideFootersFrom(3);
         }
     }
 }

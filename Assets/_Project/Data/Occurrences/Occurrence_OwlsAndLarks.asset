@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.OccurrenceDef
   id: owls_and_larks
   displayName: Owls and larks
-  description: Night travellers want silence. Morning commuters want trains at dawn,
-    right past the sleepers. Whom do you please?
+  description: Sleepers want silence. Commuters want trains at dawn.
   icon: {fileID: -1378122274, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   kind: 0
   weight: 1
@@ -23,7 +22,7 @@ MonoBehaviour:
   fromLines: 0
   needsWagons: 03000000
   choices:
-  - label: Please the owls
+  - label: Quiet nights
     result: Lights out, blinds down, not a sound.
     minutes: 30
     effects:
@@ -40,7 +39,7 @@ MonoBehaviour:
     moneyMinutes: 0
     materialMinutes: 0
     condition: 0
-  - label: Please the larks
+  - label: Early trains
     result: Up at dawn! The sleepers send a complaint.
     minutes: 30
     effects:
