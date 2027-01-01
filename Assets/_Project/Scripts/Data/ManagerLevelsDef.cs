@@ -21,8 +21,6 @@ namespace TrainIdle.Data
         [Min(0)] public int researchSlots;
         [Tooltip("Faster research from this level (0.1 = +10%, stacks additively).")]
         [Min(0f)] public float researchSpeedBonus;
-        [Tooltip("Unlocks Station Auto-Repair for every train.")]
-        public bool unlocksAutoRepair;
         [Tooltip("One-off money bonus when the level is reached.")]
         [Min(0)] public double moneyReward;
         [Tooltip("Optional line shown with the rewards (\"New contracts in Ironvale\", …).")]
@@ -115,22 +113,7 @@ namespace TrainIdle.Data
             return b;
         }
 
-        /// <summary>The level that brings Auto-Repair, 0 = none does.</summary>
-        public int FirstLevelWithAutoRepair()
-        {
-            for (int i = 1; i <= MaxLevel; i++)
-                if (AutoRepairAt(i)) return i;
-            return 0;
-        }
-
-        public bool AutoRepairAt(int level)
-        {
-            for (int i = 1; i <= level; i++)
-                if (Get(i)?.unlocksAutoRepair == true) return true;
-            return false;
-        }
-
-        /// <summary>"+1 train line, +1 research slot, Auto-Repair" for a level's rewards.</summary>
+        /// <summary>"+1 train line, +1 research slot" for a level's rewards.</summary>
         public string DescribeRewards(int level)
         {
             ManagerLevel l = Get(level);
@@ -139,7 +122,6 @@ namespace TrainIdle.Data
             if (l.trainLines > 0) parts.Add($"+{l.trainLines} train line{(l.trainLines > 1 ? "s" : "")}");
             if (l.researchSlots > 0) parts.Add($"+{l.researchSlots} research slot{(l.researchSlots > 1 ? "s" : "")}");
             if (l.researchSpeedBonus > 0f) parts.Add($"+{l.researchSpeedBonus * 100f:0}% research speed");
-            if (l.unlocksAutoRepair) parts.Add("Auto-Repair");
             if (l.moneyReward > 0d) parts.Add($"${new BigNumber(l.moneyReward)}");
             if (!string.IsNullOrEmpty(l.note)) parts.Add(l.note);
             return string.Join(", ", parts);

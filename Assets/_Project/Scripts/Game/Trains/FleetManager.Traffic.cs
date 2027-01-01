@@ -53,7 +53,7 @@ namespace TrainIdle.Game
             int self = train.sketchOf != 0 ? train.sketchOf : train.id;
             double change = 0d;
             foreach (TrainState t in trains)
-                if (t.id != self) change += EstimateLine(t, null, then).NetPerMinute.ToDouble() - EstimateLine(t, null, now).NetPerMinute.ToDouble();
+                if (t.id != self) change += EstimateLine(t, null, then).IncomePerMinute.ToDouble() - EstimateLine(t, null, now).IncomePerMinute.ToDouble();
             return change;
         }
 

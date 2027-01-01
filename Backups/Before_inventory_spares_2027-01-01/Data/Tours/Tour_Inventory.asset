@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 950a2945f35fd4c4b9ba16d8e2d52e20, type: 3}
+  m_Name: Tour_Inventory
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
+  steps:
+  - title: Filter and sort
+    text: Pick what you see and in which order. The arrow turns it around.
+    target: Body/TrainsColumn/Filters + Body/TrainsColumn/Sorting
+    tab: Trains and Wagons
+    elsewhere: 
+    textElsewhere: 
+  - title: Open train
+    text: Goes to its train in the Fleet manager.
+    target: '@stock/ButtonA'
+    tab: Trains and Wagons
+    elsewhere: Body/TrainsColumn/List
+    textElsewhere: 
+  - title: On the train
+    text: What the train on the strip carries. Past the mark it is overloaded.
+    target: Body/LeftColumn/Header + Body/LeftColumn/Bar
+    tab: Materials
+    elsewhere: 
+    textElsewhere: 
+  - title: Store
+    text: Puts the materials in storage at the next stop. Auto-store does it at every
+      stop.
+    target: Body/LeftColumn/Footer
+    tab: Materials
+    elsewhere: 
+    textElsewhere: 
+  - title: Storage
+    text: Building and upgrading take their materials from here.
+    target: Body/RightColumn/Header + Body/RightColumn/List
+    tab: Materials
+    elsewhere: 
+    textElsewhere: 

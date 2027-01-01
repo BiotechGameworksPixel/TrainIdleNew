@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9df10bcada4ff24ebc68bbbb231e898, type: 3}
+  m_Name: GameBalance
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.GameBalance
+  startingMoney: 25
+  starterLocomotive: {fileID: 11400000, guid: 2c0ff49e6f8046e4f9701cd5d751017f, type: 2}
+  starterWagons:
+  - {fileID: 11400000, guid: c95d8878a4c1df94a9a5974973ac40ea, type: 2}
+  - {fileID: 11400000, guid: 00dc7549fc653ed40bc8c341f9be285d, type: 2}
+  starterRouteFrom: {fileID: 11400000, guid: 684fed6509a2c8142863a302bead25c0, type: 2}
+  starterRouteTo: {fileID: 11400000, guid: 79233ceab3e5c1f49b9cf9f3a525b0b8, type: 2}
+  trainLook: {fileID: 11400000, guid: 0676879979562af4d9ecc953743c7d5a, type: 2}
+  passengerFarePerUnit: 0.013
+  scenicComfortBonus: 0
+  cargoRatePerUnit: 0.00936
+  defaultDelivery: {fileID: 11400000, guid: 8b4a35c0477397545b01a8bf70ff2bca, type: 2}
+  dockSeconds: 8
+  loadSeconds: 10
+  loadSecondsPerPassengerWagon: 2
+  loadSecondsPerCargoWagon: 3
+  loadReferenceSpeed: 14
+  unloadShare: 0.45
+  rapidTransitStopTime: 0.7
+  hornHurry: 5
+  hornAheadSeconds: 15
+  hornRestCut: 0.5
+  arrivalBrakeSeconds: 4
+  speedPerLevel: 0.1
+  capacityPerLevel: 0.12
+  sellRefund: 0.5
+  swapKeepsLevels: 0.67
+  defaultUpgradeLimit: 10
+  maxTrains: 4
+  managerLevels: {fileID: 11400000, guid: a6058901f36ee324fb792ed68ae12f43, type: 2}
+  attentionMaterialsShare: 0.25
+  attentionFreeWagonSlot: 1
+  researchSlots: 1
+  researchSpeed: 1
+  aheadOfTimePenaltyPerTier: 0
+  nextTierResearchFactor: 5
+  olderTierResearchFactor: 0.4
+  knowHowNeeded:
+  - 0
+  - 4
+  - 8
+  - 10
+  researchQueue: 1
+  fullTripLength: 4400
+  sectorPrices:
+  - 250000
+  - 900000
+  - 4000000
+  sectorsNeedSlot: steel_duke
+  buildResetMinutes: 15
+  researchCancelRefund: 1
+  wearPerDistanceUnit: 0.000011
+  wagonWearPerSlot: 0.06
+  speedLossPerConditionLost: 0.5
+  wornThreshold: 0.75
+  slowestSpeed: 0.5
+  fastestSpeed: 1.5
+  brakeStrength: 0.75
+  speedWearExponent: 1.5
+  hotAboveSpeed: 1.25
+  minutesToBreakdown: 15
+  minutesToCoolDown: 10
+  breakdownStopSeconds: 60
+  slowBelowSpeed: 0.75
+  slowPatienceMinutes: 2
+  slowFullMinutes: 12
+  boredFareLoss: 0.3
+  boredPassengerLoss: 0.4
+  lateFreightLoss: 0.1
+  spoiledFreightLoss: 0.9
+  delicateCareNeed: 1
+  restMinutes: 20
+  finishRestPrice: 0.8
+  autoRepairRestTime: 0.5
+  autoRepairPrice: 0.4
+  autoRepairUnlockedAtStart: 0
+  stationBonusMax: 0.6
+  stationBonusStep: 0.35
+  townServices: {fileID: 11400000, guid: 549e2a050b55cdc4e822a7c9de377b6b, type: 2}
+  occurrences: {fileID: 11400000, guid: 44a9f5b38cd2ba24fa02120bba0c92b7, type: 2}
+  trafficPerLine: 2
+  townFreeTraffic: 1
+  busyTownPenalty: 0.5
+  overhaulMinutes: 30
+  overhaulPriceMinutes: 5
+  overhaulSpeedBonus: 0.12
+  overhaulWearMultiplier: 0.5
+  overloadBufferRatio: 0.1
+  demandedDeliveryBonus: 1.25
+  crowdsFillTrains: 0.5
+  furtherSalonFactor: 0.5
+  salvageTravelSecondsPerRoll: 25
+  previewUnlockAll: 0
+  awayRewards:
+  - hours: 0
+    pace: 1
+  - hours: 2
+    pace: 1
+  - hours: 8
+    pace: 0.5
+  - hours: 24
+    pace: 0
+  newLineBonusPeak: 1
+  newLineBonusSeconds: 10800

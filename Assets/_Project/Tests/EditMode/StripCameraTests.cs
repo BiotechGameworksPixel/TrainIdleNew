@@ -95,7 +95,7 @@ namespace TrainIdle.Tests
             region = Child(screen, "Region", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
             region.sizeDelta = new Vector2(1730f, 1060f);
             MiniMapWidgetView map = root.AddComponent<MiniMapWidgetView>();
-            map.ConfigureSceneReferences(null, null, null, null, null, null, null, null, null, null, null, null, region, null, null, null, null, null, null, null, null, null, null);
+            map.ConfigureSceneReferences(null, null, null, null, null, null, null, null, null, null, region, null, null, null, null, null, null, null, null, null, null);
             map.SetZoomState(MiniMapWidgetView.MapZoomState.Region);
             return map;
         }

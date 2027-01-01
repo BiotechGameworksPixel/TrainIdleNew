@@ -20,9 +20,10 @@ namespace TrainIdle.Game
         private class Snapshot
         {
             public int nextTrainId = 1;
-            public bool autoRepairUnlocked;
             public int selectedTrainId;
             public List<TrainState> trains = new List<TrainState>();
+            public List<SpareLocomotive> spareLocomotives = new List<SpareLocomotive>();
+            public List<WagonState> spareWagons = new List<WagonState>();
         }
 
         private readonly DefinitionDatabase definitions;
@@ -34,7 +35,6 @@ namespace TrainIdle.Game
 
         private readonly List<TrainState> trains = new List<TrainState>();
         private int nextTrainId = 1;
-        private bool autoRepairUnlocked;
         private NetworkAccess access;
         private NewLineBonus newLineBonus;
         private TechTreeManager techTree;
@@ -61,7 +61,6 @@ namespace TrainIdle.Game
             this.wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
             this.development = development;
             this.inventory = inventory;
-            autoRepairUnlocked = balance != null && balance.autoRepairUnlockedAtStart;
         }
 
         public string SaveKey => "fleet";
@@ -124,18 +123,6 @@ namespace TrainIdle.Game
 
         public double DockDuration => balance != null ? Math.Max(0d, balance.dockSeconds) : 4d;
 
-        /// <summary>Auto-Repair (Manager level reward, research milestone or GameBalance.autoRepairUnlockedAtStart): rests take less time, for a fee.</summary>
-        public bool AutoRepairUnlocked => autoRepairUnlocked;
-
-        /// <summary>Unlocks Auto-Repair and switches it on for every line.</summary>
-        public void UnlockAutoRepair()
-        {
-            if (autoRepairUnlocked) return;
-            autoRepairUnlocked = true;
-            foreach (TrainState t in trains) t.autoRepair = true;
-            EventBus.Publish(new FleetChanged(0));
-        }
-
         public void EnsureStarterFleet(bool grantStartingMoney = false)
         {
             if (grantStartingMoney && balance != null && balance.startingMoney > 0d)
@@ -146,11 +133,10 @@ namespace TrainIdle.Game
             TrainState starter = new TrainState
             {
                 id = nextTrainId++,
-                name = "Train 1",
+                name = "Train 1", // the player can rename it (RenameLine)
                 locomotiveId = balance.starterLocomotive.Id,
                 locomotiveLevel = 0,
                 condition = 1f,
-                autoRepair = autoRepairUnlocked,
                 autoStoreMaterialsAtStop = true,
                 legSpeedFactor = 1f,
                 docked = true,
@@ -1290,11 +1276,18 @@ namespace TrainIdle.Game
         public string GetWagonAttachBlockReason(TrainState train, WagonDef wagonDef)
         {
             if (train == null || wagonDef == null) return "Invalid train or wagon.";
-            LocomotiveDef loco = GetLocomotive(train);
             if (techTree != null && !techTree.IsItemUnlocked(wagonDef))
                 return $"Research {wagonDef.DisplayName} in the Tech Tree first.";
             if (techTree != null && techTree.IsItemObsolete(wagonDef, out string newer))
                 return $"Replaced by {newer} — no longer built.";
+            return GetWagonFitBlockReason(train, wagonDef);
+        }
+
+        /// <summary>The part of it that also counts for a wagon the player already owns: can this locomotive pull it, and is there a slot?</summary>
+        public string GetWagonFitBlockReason(TrainState train, WagonDef wagonDef)
+        {
+            if (train == null || wagonDef == null) return "Invalid train or wagon.";
+            LocomotiveDef loco = GetLocomotive(train);
             if (loco != null && !loco.CanPullKind(wagonDef.Kind))
                 return $"{loco.DisplayName} can't pull {wagonDef.Kind} wagons.";
             if (loco != null && !loco.CanPullLength(wagonDef.Length))
@@ -1343,16 +1336,20 @@ namespace TrainIdle.Game
             wallet.TrySpend(cost);
             inventory?.TrySpendMaterials(wagonDef.CraftMaterials, out _);
 
+            AttachWagon(train, wagonDef, new WagonState { defId = wagonDef.Id, level = 0 });
+            reason = null;
+            return true;
+        }
+
+        private void AttachWagon(TrainState train, WagonDef def, WagonState wagon)
+        {
             double preservedPos = CaptureCurrentSegmentPosition(train);
-            train.wagons.Add(new WagonState { defId = wagonDef.Id, level = 0 });
+            train.wagons.Add(wagon);
             ResyncSegmentForNewSpeed(train, preservedPos);
 
-            if (train.docked && wagonDef.Category == WagonCategory.Cargo)
+            if (train.docked && def.Category == WagonCategory.Cargo)
                 RestockTrainDeliveriesAtStation(train, GetCurrentStation(train));
-
-            reason = null;
             EventBus.Publish(new FleetChanged(train.id));
-            return true;
         }
 
         public BigNumber GetWagonSellRefund(WagonDef wagonDef)
@@ -1364,6 +1361,16 @@ namespace TrainIdle.Game
 
         public bool TrySellWagon(int trainId, int wagonIndex, out string reason)
         {
+            if (!TryDetachWagon(trainId, wagonIndex, out WagonState sold, out reason)) return false;
+            BigNumber refund = GetWagonSellRefund(GetWagon(sold));
+            if (!refund.IsZero) wallet.Add(refund);
+            EventBus.Publish(new FleetChanged(trainId));
+            return true;
+        }
+
+        private bool TryDetachWagon(int trainId, int wagonIndex, out WagonState wagon, out string reason)
+        {
+            wagon = null;
             TrainState train = GetTrain(trainId);
             if (train == null || wagonIndex < 0 || wagonIndex >= train.wagons.Count)
             {
@@ -1376,21 +1383,17 @@ namespace TrainIdle.Game
 
             if (def != null && def.Category == WagonCategory.Cargo && !train.docked && GetTrainMaterialsWeight(train) > 0.01f)
             {
-                reason = "Unload carried materials at a station before selling a Cargo Wagon.";
+                reason = "Unload carried materials at a station before taking off a Cargo Wagon.";
                 return false;
             }
 
             double preservedPos = CaptureCurrentSegmentPosition(train);
+            wagon = train.wagons[wagonIndex];
             train.wagons.RemoveAt(wagonIndex);
             ResyncSegmentForNewSpeed(train, preservedPos);
 
             TrimCargoAfterCapacityDrop(train);
-
-            BigNumber refund = GetWagonSellRefund(def);
-            if (!refund.IsZero) wallet.Add(refund);
-
             reason = null;
-            EventBus.Publish(new FleetChanged(train.id));
             return true;
         }
 
@@ -1426,14 +1429,17 @@ namespace TrainIdle.Game
             + (techTree != null ? techTree.BonusTrainLines : 0);
 
         /// <summary>Why this locomotive can't be crafted now (ignoring cost), or null.</summary>
-        public string GetLocomotiveCraftBlockReason(LocomotiveDef loco)
+        public string GetLocomotiveCraftBlockReason(LocomotiveDef loco) =>
+            GetBuildBlockReason(loco) ?? (trains.Count >= MaxTrains ? $"No free train line ({trains.Count}/{MaxTrains})." : null);
+
+        /// <summary>Why this model can't be built at all (ignoring cost), or null.</summary>
+        public string GetBuildBlockReason(LocomotiveDef loco)
         {
             if (loco == null) return "Unknown locomotive.";
             if (techTree != null && !techTree.IsItemUnlocked(loco))
                 return $"Research {loco.DisplayName} in the Tech Tree first.";
             if (techTree != null && techTree.IsItemObsolete(loco, out string newer))
                 return $"Replaced by {newer} — no longer built.";
-            if (trains.Count >= MaxTrains) return $"No free train line ({trains.Count}/{MaxTrains}).";
             if (loco.CraftMinWelfare > 0 && GetHighestWelfare() < loco.CraftMinWelfare)
                 return $"Needs Welfare {loco.CraftMinWelfare} to build.";
             return null;
@@ -1460,35 +1466,49 @@ namespace TrainIdle.Game
             if (reason != null) return false;
             if (!CanAffordLocomotive(loco, out reason)) return false;
 
-            StationDef station = network.GetStation(stationId);
-            if (station == null && balance != null) station = balance.starterRouteFrom;
+            StationDef station = StartStation(stationId);
             if (station == null) { reason = "No station to build at."; return false; }
 
             wallet.TrySpend(GetBuildPrice(loco));
             inventory?.TrySpendMaterials(loco.CraftMaterials, out _);
 
-            created = new TrainState
+            created = AddLine(NewLocomotive(loco), station);
+            reason = $"{loco.DisplayName} built at {station.DisplayName}! {created.name} needs wagons and a route.";
+            return true;
+        }
+
+        private StationDef StartStation(string stationId)
+        {
+            StationDef station = network.GetStation(stationId);
+            return station == null && balance != null ? balance.starterRouteFrom : station;
+        }
+
+        /// <summary>A new line with this locomotive, docked at the station. It becomes the selected one.</summary>
+        private TrainState AddLine(SpareLocomotive loco, StationDef station)
+        {
+            TrainState created = new TrainState
             {
                 id = nextTrainId++,
-                locomotiveId = loco.Id,
-                locomotiveLevel = 0,
-                condition = 1d,
+                locomotiveId = loco.defId,
+                locomotiveLevel = loco.level,
+                inheritedLevels = loco.inheritedLevels,
+                locomotiveHandedOn = loco.handedOn,
+                condition = loco.condition,
+                overhaulDistanceRemaining = loco.overhaulDistance,
                 legSpeedFactor = 1f,
                 docked = true,
                 dockRemaining = 0d,
-                autoRepair = autoRepairUnlocked,
                 autoStoreMaterialsAtStop = true,
                 route = new RouteData { mode = RouteMode.PingPong, stops = new List<string> { station.Id } }
             };
-            created.name = $"Train {created.id}";
+            created.name = DefaultLineName(created);
             trains.Add(created);
             selectedTrainId = created.id;
 
-            reason = $"{loco.DisplayName} built at {station.DisplayName}! {created.name} needs wagons and a route.";
             EventBus.Publish(new TrainCreated(created.id));
             EventBus.Publish(new SelectedTrainChanged(created.id));
             EventBus.Publish(new FleetChanged(created.id));
-            return true;
+            return created;
         }
 
         // ---- Line management: put a newer locomotive in front of a line, or retire a line ----
@@ -1500,17 +1520,27 @@ namespace TrainIdle.Game
         public int GetLevelAfterSwap(TrainState train, LocomotiveDef loco)
         {
             if (train == null || loco == null || balance == null) return 0;
-            return Mathf.Clamp(Mathf.FloorToInt(train.locomotiveLevel * Mathf.Clamp01(balance.swapKeepsLevels) + 1e-4f), 0, GetUpgradeLimit(loco));
+            return Mathf.Clamp(LevelsToHandOn(train), 0, GetUpgradeLimit(loco));
         }
 
-        /// <summary>Money back for the current locomotive when it is swapped out: its build price and the levels that don't move on to the new one.</summary>
+        /// <summary>Levels a new locomotive gets from this one. Levels that already went to another one don't count again.</summary>
+        private int LevelsToHandOn(TrainState train) =>
+            Mathf.FloorToInt(Math.Max(0, train.locomotiveLevel - train.locomotiveHandedOn) * (balance != null ? Mathf.Clamp01(balance.swapKeepsLevels) : 0f) + 1e-4f);
+
+        /// <summary>Levels of this locomotive that are not paid back once a new one has taken over its share.</summary>
+        private int UnpaidAfterSwap(TrainState train)
+        {
+            int moved = LevelsToHandOn(train);
+            return Math.Min(train.locomotiveLevel, train.locomotiveHandedOn > 0 ? train.inheritedLevels + moved : Math.Max(train.inheritedLevels, moved));
+        }
+
+        /// <summary>What the current locomotive sells for after a new one took its place: its build price and the levels that don't move on.</summary>
         public BigNumber GetLocomotiveTradeInValue(TrainState train)
         {
             LocomotiveDef loco = GetLocomotive(train);
             if (loco == null) return BigNumber.Zero;
             BigNumber total = GetBuildPrice(loco);
-            int kept = Mathf.FloorToInt(train.locomotiveLevel * (balance != null ? Mathf.Clamp01(balance.swapKeepsLevels) : 0f) + 1e-4f);
-            for (int lv = Math.Max(kept, train.inheritedLevels); lv < train.locomotiveLevel; lv++) total += GetLevelPrice(loco, lv);
+            for (int lv = UnpaidAfterSwap(train); lv < train.locomotiveLevel; lv++) total += GetLevelPrice(loco, lv);
             return total * new BigNumber(TradeInRate);
         }
 
@@ -1525,13 +1555,14 @@ namespace TrainIdle.Game
                 return $"Replaced by {newer} — no longer built.";
             if (loco.CraftMinWelfare > 0 && GetHighestWelfare() < loco.CraftMinWelfare)
                 return $"Needs Welfare {loco.CraftMinWelfare} to build.";
-            if (access != null && train.route != null && train.route.stops.Count >= 2 &&
-                !access.ValidateRouteAccess(train.route, loco, out string routeReason))
-                return routeReason;
-            return null;
+            return GetRouteBlockReason(train, loco);
         }
 
-        /// <summary>Wagons (indexes) that would be sold if this locomotive took over the line.</summary>
+        private string GetRouteBlockReason(TrainState train, LocomotiveDef loco) =>
+            access != null && train.route != null && train.route.stops.Count >= 2 &&
+            !access.ValidateRouteAccess(train.route, loco, out string routeReason) ? routeReason : null;
+
+        /// <summary>Wagons (indexes) that would go to the Inventory if this locomotive took over the line.</summary>
         public List<int> GetWagonsDroppedByLocomotive(TrainState train, LocomotiveDef loco)
         {
             List<int> drop = new List<int>();
@@ -1570,9 +1601,8 @@ namespace TrainIdle.Game
         }
 
         /// <summary>
-        /// Puts a newly built <paramref name="loco"/> in front of an existing line: pays its build cost, trades the old
-        /// locomotive in (<see cref="TradeInRate"/> of its craft + upgrade money), keeps the route and every wagon that
-        /// still fits (others are sold). The new locomotive takes over part of the levels and starts in perfect condition.
+        /// Puts a newly built <paramref name="loco"/> in front of an existing line: pays its build cost, keeps the
+        /// route and every wagon that still fits. The old locomotive and the other wagons become spares. The new locomotive takes over part of the levels and starts in perfect condition.
         /// </summary>
         public bool TryReplaceLocomotive(int trainId, LocomotiveDef loco, out string reason)
         {
@@ -1581,39 +1611,9 @@ namespace TrainIdle.Game
             if (reason != null) return false;
             if (!CanAffordLocomotive(loco, out reason)) return false;
 
-            string oldId = train.locomotiveId;
-            BigNumber tradeIn = GetLocomotiveTradeInValue(train);
-            List<int> drop = GetWagonsDroppedByLocomotive(train, loco);
-
             wallet.TrySpend(GetBuildPrice(loco));
             inventory?.TrySpendMaterials(loco.CraftMaterials, out _);
-            if (!tradeIn.IsZero) wallet.Add(tradeIn);
-
-            if (inventory != null && train.cargo != null && train.cargo.Count > 0) inventory.StoreAllMaterialsFromTrain(train, out _, anywhere: true);
-
-            double preservedPos = CaptureCurrentSegmentPosition(train);
-            List<WagonDef> defs = GetWagonDefs(train);
-            BigNumber wagonRefund = BigNumber.Zero;
-            for (int k = drop.Count - 1; k >= 0; k--)
-            {
-                int i = drop[k];
-                wagonRefund += GetWagonSellRefund(defs[i]);
-                train.wagons.RemoveAt(i);
-            }
-            if (!wagonRefund.IsZero) wallet.Add(wagonRefund);
-
-            train.locomotiveLevel = train.inheritedLevels = GetLevelAfterSwap(train, loco);
-            train.locomotiveId = loco.Id;
-            EndRest(train); // a new locomotive is fresh
-            train.overhaulDistanceRemaining = 0d;
-            ResyncSegmentForNewSpeed(train, preservedPos);
-            TrimCargoAfterCapacityDrop(train);
-            if (train.docked) RestockTrainDeliveriesAtStation(train, GetCurrentStation(train));
-
-            reason = $"{loco.DisplayName} now pulls {train.name}! Trade-in +${tradeIn}" +
-                     (drop.Count > 0 ? $"; {drop.Count} wagon(s) that no longer fit were sold (+${wagonRefund})." : ".");
-            EventBus.Publish(new TrainLocomotiveReplaced(train.id, oldId, loco.Id));
-            EventBus.Publish(new FleetChanged(train.id));
+            reason = PutInFront(train, NewLocomotive(loco));
             return true;
         }
 
@@ -1663,9 +1663,10 @@ namespace TrainIdle.Game
             return JsonUtility.ToJson(new Snapshot
             {
                 nextTrainId = nextTrainId,
-                autoRepairUnlocked = autoRepairUnlocked,
                 selectedTrainId = selectedTrainId,
-                trains = new List<TrainState>(trains)
+                trains = new List<TrainState>(trains),
+                spareLocomotives = new List<SpareLocomotive>(spareLocomotives),
+                spareWagons = new List<WagonState>(spareWagons)
             });
         }
 
@@ -1673,19 +1674,19 @@ namespace TrainIdle.Game
         {
             Snapshot snap = JsonUtility.FromJson<Snapshot>(json);
             trains.Clear();
+            RestoreSpares(snap);
             if (snap != null)
             {
                 nextTrainId = Math.Max(1, snap.nextTrainId);
-                autoRepairUnlocked = snap.autoRepairUnlocked || (balance != null && balance.autoRepairUnlockedAtStart);
                 selectedTrainId = snap.selectedTrainId;
                 if (snap.trains != null)
                 {
                     foreach (TrainState t in snap.trains)
                     {
+                        if (string.IsNullOrWhiteSpace(t.name)) t.name = DefaultLineName(t);
                         if (t.cargo == null) t.cargo = new List<ResourceStack>();
                         // Old saves could hold broken-down trains at 0%: lift them to their Condition Floor.
                         t.condition = Math.Clamp(t.condition, GetConditionFloor(t), 1d);
-                        if (!autoRepairUnlocked) t.autoRepair = false;
                         if (t.nextRoute == null) t.nextRoute = new RouteData();
                         if (t.route == null) t.route = new RouteData();
                         if (t.route.pass == null) t.route.pass = new List<bool>();

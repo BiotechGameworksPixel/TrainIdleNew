@@ -318,7 +318,7 @@ namespace TrainIdle.EditorTools
         {
             foldWeathers = Fold(foldWeathers, "Weathers");
             if (!foldWeathers) return;
-            Props("weatherMinutes", "changeSeconds", "moreClouds");
+            Props("weatherMinutes", "changeSeconds", "moreClouds", "treeSway");
             SerializedProperty list = so.FindProperty("weathers");
             float sum = 0f;
             foreach (WeatherDef w in sky.weathers) sum += w.temperate;

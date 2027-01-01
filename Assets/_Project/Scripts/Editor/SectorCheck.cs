@@ -78,7 +78,7 @@ namespace TrainIdle.EditorTools
                                     TrainState t = new TrainState { id = -1, locomotiveId = l.Id, locomotiveLevel = level, autoStoreMaterialsAtStop = true, route = line };
                                     if (p != null) for (int i = 0; i < l.PassengerSlots; i++) t.wagons.Add(new WagonState { defId = p.Id, level = level });
                                     if (c != null) for (int i = 0; i < l.CargoSlots; i++) t.wagons.Add(new WagonState { defId = c.Id, level = level });
-                                    return fleet.EstimateLine(t).NetPerMinute.ToDouble();
+                                    return fleet.EstimateLine(t).IncomePerMinute.ToDouble();
                                 }
                                 WagonDef bp = l.PassengerSlots > 0 ? people.Where(l.CanPull).OrderByDescending(w => Pay(w, null)).FirstOrDefault() : null;
                                 WagonDef bc = l.CargoSlots > 0 ? cargo.Where(l.CanPull).OrderByDescending(w => Pay(null, w)).FirstOrDefault() : null;

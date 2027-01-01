@@ -137,7 +137,7 @@ namespace TrainIdle.Data
 
         /// <summary>
         /// The same with the stations themselves, so each town gets its own houses. <paramref name="dock"/> = where a station
-        /// is while the train stands at it; <paramref name="sceneryMotion"/> = Settings ▸ Scenery motion (1 = full).
+        /// is while the train stands at it; <paramref name="sceneryMotion"/> = WidgetSettings.backgroundMotion (1 = full).
         /// </summary>
         public void SetTowns(ParallaxTown previous, ParallaxTown next, float dock, float sceneryMotion = 1f)
         {

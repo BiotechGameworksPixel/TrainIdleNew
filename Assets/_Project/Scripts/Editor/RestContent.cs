@@ -12,7 +12,7 @@ namespace TrainIdle.EditorTools
     /// </summary>
     public static class RestContent
     {
-        private const float StandardMinutes = 22f, StandardSpeed = 14f; // the Red Tank Engine
+        private const float StandardMinutes = 15.5f, StandardSpeed = 14f; // the Red Tank Engine
 
         private static readonly Dictionary<LocomotiveRole, float> Need = new Dictionary<LocomotiveRole, float>
         {

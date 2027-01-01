@@ -67,6 +67,8 @@ namespace TrainIdle.Data
         public UiStates infoButton;
         [Tooltip("Copper plate with screws: money on the map, lane titles, messages.")]
         public Sprite namePlate;
+        [Tooltip("The same plate in blue, for the less important one where two would show at the same time.")]
+        public Sprite namePlateQuiet;
         [Tooltip("Behind the tooltips and the steps of a tour. Stretched by its borders.")]
         public Sprite tooltipPlate;
 
@@ -86,6 +88,8 @@ namespace TrainIdle.Data
         public UiStates buttonNeutral;
         [Tooltip("Opens something: research, other panels, the chosen tab.")]
         public UiStates buttonOpen;
+        [Tooltip("The light one with an eye: shows the train of the line beside it (Profile).")]
+        public UiStates buttonView;
         [Tooltip("Remove, sell, cancel.")]
         public UiStates buttonDanger;
         [Tooltip("The big orange one: a panel's main action. Drawn 19 art pixels high and at least 49 wide.")]
@@ -109,12 +113,14 @@ namespace TrainIdle.Data
         public UiStates scrollHandle;
         [Tooltip("Round button under each lever of the console: puts the lever back to normal.")]
         public UiStates leverReset;
-        [Tooltip("The horn on the console, 36 x 10 art pixels, with room for the word on the right.")]
+        [Tooltip("The horn on the console, 36 x 10 art pixels. No word on it.")]
         public UiStates hornButton;
         [Tooltip("The same while blowing it does something: the train is loading or about to arrive.")]
         public UiStates hornReady;
-        [Tooltip("Small dark screen at the bottom of the console with the train's speed, 36 x 8 art pixels: the dial on the left, room for the number on the right.")]
+        [Tooltip("The speed meter at the bottom of the console, 38 x 15 art pixels: three dark digit places on the left, km/h on the right.")]
         public Sprite speedDisplay;
+        [Tooltip("The speed meter's numbers, 0 to 9, 7 x 11 art pixels each.")]
+        public Sprite[] speedDigits = new Sprite[0];
 
         [Header("Bars")]
         public Sprite barEmpty;
@@ -132,13 +138,19 @@ namespace TrainIdle.Data
         public Sprite settingsTab;
         [Tooltip("The page that is open: the same border, lighter inside.")]
         public Sprite settingsTabPressed;
+        [Tooltip("A setting. Square corners and a border of one pixel: the rows share it, so one line parts them.")]
+        public Sprite settingsRow;
+        public Sprite settingsRowHighlight;
+        [Tooltip("A key of the keyboard (Settings, Controls). 15 x 16 art pixels with a free pixel all around; wider for longer names.")]
+        public UiStates keyCap;
+        [Tooltip("The same while it waits for the new key.")]
+        public Sprite keyCapWaiting;
         [Tooltip("Plate behind a row's icon.")]
         public Sprite iconPlate;
         [Tooltip("White ring: picked or under the mouse.")]
         public Sprite outline;
+        [Tooltip("Red exclamation mark: on a rail button, and over a train on the map that needs attention.")]
         public Sprite badge;
-        [Tooltip("A 7 pixel badge: over a train on the map that needs attention.")]
-        public Sprite badgeSmall;
 
         [Header("Icons")]
         public Sprite iconProfile;
@@ -165,6 +177,14 @@ namespace TrainIdle.Data
         public Sprite signUp;
         [Tooltip("On the same button: biggest, or Z, first.")]
         public Sprite signDown;
+        [Tooltip("The eye on the light button. Drawn in the button's own brown.")]
+        public Sprite signView;
+        [Tooltip("The pencil on the light button beside a line's name. The same brown.")]
+        public Sprite signEdit;
+        [Tooltip("The wrench on the blue button of a locomotive or wagon: opens its upgrades in the tech tree.")]
+        public Sprite signWrench;
+        [Tooltip("The field a name is typed in.")]
+        public Sprite nameField;
 
         [Header("Console (bottom right) and left post")]
         [Tooltip("Column behind the rail buttons. The left rail uses it mirrored.")]
@@ -205,6 +225,10 @@ namespace TrainIdle.Data
         [Header("Stats: one plate behind each group of them, and the colours of their texts on it")]
         [Tooltip("Stretched by its borders.")]
         public Sprite statGroup;
+        [Tooltip("The greenish one: what a locomotive or wagon in the Shop can do, next to the other plate with what it takes.")]
+        public Sprite statGroupOwn;
+        [Tooltip("Small pictures in the texts: money, scrap_steel, brass_gears. Also the default sprite asset in TMP Settings, so every text finds them. Draw over Art/UINew/Extras/StatIcons.png to change them.")]
+        public TMP_SpriteAsset statIcons;
         [Tooltip("Money coming in, bonuses and everything else that helps.")]
         public UiStat statGood = new UiStat(0x2F, 0x5E, 0x24);
         public UiStat statSpeed = new UiStat(0x2B, 0x4A, 0x86);
@@ -219,6 +243,13 @@ namespace TrainIdle.Data
         public UiStat statXp = new UiStat(0x15, 0x60, 0xA0);
         [Tooltip("The word in front of a box: Takes, Pays.")]
         public UiStat statLead = new UiStat(0x6A, 0x2A, 0x12);
+
+        [Tooltip("The word \"Tier 0\", \"Tier 1\", ... on a Shop card. A higher tier than there are colours gets the last one.")]
+        public Color[] tierText =
+        {
+            new Color32(0x2E, 0x1E, 0x29, 0xFF), new Color32(0x2C, 0x6A, 0x1E, 0xFF), new Color32(0x1F, 0x4F, 0xA3, 0xFF),
+            new Color32(0x7A, 0x24, 0x86, 0xFF), new Color32(0x9C, 0x36, 0x08, 0xFF),
+        };
 
         /// <summary>The looks in the order of StatKind.</summary>
         public UiStat[] StatLooks => new[] { statGood, statSpeed, statRoom, statCost, statBad, statPlain, statXp, statLead };

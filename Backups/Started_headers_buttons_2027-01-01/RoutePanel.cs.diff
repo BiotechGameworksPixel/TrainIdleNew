@@ -1,0 +1,6 @@
+39,40c39,40
+<             pingPongButton?.Set("Ping-Pong", () => map.SetMode(RouteMode.PingPong), true, UiButtonStyle.Secondary).SetChosen(map.DraftMode == RouteMode.PingPong);
+<             loopButton?.Set("Loop", () => map.SetMode(RouteMode.Loop), true, UiButtonStyle.Secondary).SetChosen(map.DraftMode == RouteMode.Loop);
+---
+>             pingPongButton?.Set("Ping-Pong", () => map.SetMode(RouteMode.PingPong), true, UiButtonStyle.Choice).SetChosen(map.DraftMode == RouteMode.PingPong);
+>             loopButton?.Set("Loop", () => map.SetMode(RouteMode.Loop), true, UiButtonStyle.Choice).SetChosen(map.DraftMode == RouteMode.Loop);

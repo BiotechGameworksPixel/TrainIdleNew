@@ -11,8 +11,6 @@ namespace TrainIdle.Game
     {
         /// <summary>Money per minute over the whole round (driving, stops and rests).</summary>
         public readonly BigNumber IncomePerMinute;
-        /// <summary>What Auto-Repair charges per minute for the shorter rests.</summary>
-        public readonly BigNumber RepairPerMinute;
         /// <summary>One round: there and back, or once around the loop.</summary>
         public readonly double RoundSeconds;
         public readonly double RestSeconds;
@@ -28,11 +26,10 @@ namespace TrainIdle.Game
         /// <summary>How much of its pay the line loses because its towns are busy (0.2 = 20% less).</summary>
         public readonly double BusyLoss;
 
-        public LineEstimate(BigNumber incomePerMinute, BigNumber repairPerMinute, double roundSeconds, double restSeconds,
+        public LineEstimate(BigNumber incomePerMinute, double roundSeconds, double restSeconds,
             int legs, double lowestCondition, bool wornOut, int stations, double stationBonus, double busyLoss)
         {
             IncomePerMinute = incomePerMinute;
-            RepairPerMinute = repairPerMinute;
             RoundSeconds = roundSeconds;
             RestSeconds = restSeconds;
             Legs = legs;
@@ -46,7 +43,6 @@ namespace TrainIdle.Game
         public bool IsValid => RoundSeconds > 0d;
         /// <summary>Share of the round spent resting, 0..1.</summary>
         public double RestShare => RoundSeconds > 0d ? RestSeconds / RoundSeconds : 0d;
-        public BigNumber NetPerMinute => IncomePerMinute > RepairPerMinute ? IncomePerMinute - RepairPerMinute : BigNumber.Zero;
     }
 
     /// <summary>
@@ -57,6 +53,34 @@ namespace TrainIdle.Game
     {
         /// <summary>LocomotiveDef ▸ Rest Minutes are given for a train that arrives with this condition.</summary>
         public const double RestReferenceCondition = 0.4d;
+
+        // ---- The line's name (TrainState.name): every text that mentions a line uses it
+
+        /// <summary>Most letters of a name: as many as fit on the plate under the map.</summary>
+        public const int LineNameLength = 18;
+
+        private static string DefaultLineName(TrainState train) => $"Train {train.id}";
+
+        /// <summary>False for line breaks and for what texts would read as a tag.</summary>
+        public static bool IsLineNameLetter(char c) => c != '<' && c != '>' && !char.IsControl(c) && !char.IsSurrogate(c);
+
+        /// <summary>Gives a line the player's name. Nothing but spaces: back to "Train 2".</summary>
+        public bool RenameLine(int trainId, string name)
+        {
+            TrainState train = GetTrain(trainId);
+            if (train == null) return false;
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            foreach (char c in name ?? "")
+                if (IsLineNameLetter(c) && !(char.IsWhiteSpace(c) && (sb.Length == 0 || sb[sb.Length - 1] == ' ')))
+                    sb.Append(char.IsWhiteSpace(c) ? ' ' : c);
+            if (sb.Length > LineNameLength) sb.Length = LineNameLength;
+            string clean = sb.ToString().TrimEnd();
+            if (clean.Length == 0) clean = DefaultLineName(train);
+            if (clean == train.name) return false;
+            train.name = clean;
+            EventBus.Publish(new FleetChanged(train.id));
+            return true;
+        }
 
         /// <summary>A train this close to new doesn't need a rest.</summary>
         private const double FreshEnough = 0.995d;
@@ -73,32 +97,17 @@ namespace TrainIdle.Game
         /// How long a train rests when it arrives with this condition. Being twice as worn takes four times as long, so a
         /// line that wears the locomotive down pays for it.
         /// </summary>
-        public double GetRestSeconds(TrainStats stats, double condition, bool withAutoRepair)
+        public double GetRestSeconds(TrainStats stats, double condition)
         {
             if (condition >= FreshEnough) return 0d;
             double worn = (1d - condition) / (1d - RestReferenceCondition);
-            double seconds = stats.RestSeconds * worn * worn;
-            if (withAutoRepair) seconds *= balance != null ? Mathf.Clamp01(balance.autoRepairRestTime) : 0.5d;
-            return seconds;
+            return stats.RestSeconds * worn * worn;
         }
-
-        private bool UsesAutoRepair(TrainState train) => autoRepairUnlocked && train.autoRepair;
 
         private void StartRest(TrainState train, TrainStats stats)
         {
-            double full = GetRestSeconds(stats, train.condition, false);
-            if (full <= 0d) return;
-            double seconds = full;
-            if (UsesAutoRepair(train))
-            {
-                double shorter = GetRestSeconds(stats, train.condition, true);
-                BigNumber fee = ValueOfTime(train, full - shorter) * new BigNumber(balance != null ? Math.Max(0f, balance.autoRepairPrice) : 0.4d);
-                if (wallet.TrySpend(fee)) // no money: a normal rest
-                {
-                    seconds = shorter;
-                    train.lifetimeMaintenanceSpent += fee;
-                }
-            }
+            double seconds = GetRestSeconds(stats, train.condition);
+            if (seconds <= 0d) return;
             train.restTotal = train.restRemaining = seconds;
             train.restFrom = train.condition;
             train.restHurried = false;
@@ -154,17 +163,6 @@ namespace TrainIdle.Game
             train.lifetimeMaintenanceSpent += cost;
             EndRest(train);
             reason = null;
-            EventBus.Publish(new FleetChanged(train.id));
-            return true;
-        }
-
-        /// <summary>Turns Auto-Repair on/off for a train. Fails while it is still locked.</summary>
-        public bool SetAutoRepair(int trainId, bool enabled)
-        {
-            TrainState train = GetTrain(trainId);
-            if (train == null) return false;
-            if (enabled && !autoRepairUnlocked) return false;
-            train.autoRepair = enabled;
             EventBus.Publish(new FleetChanged(train.id));
             return true;
         }
@@ -257,14 +255,13 @@ namespace TrainIdle.Game
             int calls = line.StopCount;
             if (calls < 2) return default;
             int legs = line.mode == RouteMode.Loop ? calls : 2 * (calls - 1);
-            bool autoRepair = UsesAutoRepair(train);
             double wear = GetBaseWearPerUnit(stats) * GetSpeedWear(drive);
             bool slow = IsTooSlow(drive);
             float luxury = stats.LuxuryLineBonus > 0f ? GetLineLuxury(line) : 0f;
             double fares = FareShare(slow ? 1d : 0d);
             double loss = balance != null ? Mathf.Clamp01(balance.speedLossPerConditionLost) : 0.5d;
 
-            double condition = 1d, lowest = 1d, seconds = 0d, rest = 0d, saved = 0d;
+            double condition = 1d, lowest = 1d, seconds = 0d, rest = 0d;
             BigNumber pay = BigNumber.Zero, fullPay = BigNumber.Zero;
             int at = 0, dir = 1;
             for (int i = 0; i < legs; i++)
@@ -288,10 +285,9 @@ namespace TrainIdle.Game
                 double stop = GetStopSeconds(stats);
                 if (IsEndOfLine(line, next))
                 {
-                    double sleep = GetRestSeconds(stats, condition, autoRepair);
+                    double sleep = GetRestSeconds(stats, condition);
                     if (sleep > 0d)
                     {
-                        if (autoRepair) saved += GetRestSeconds(stats, condition, false) - sleep;
                         rest += sleep;
                         stop = Math.Max(stop, sleep);
                         condition = 1d;
@@ -305,10 +301,8 @@ namespace TrainIdle.Game
             int stations = CountStations(line);
             double bonus = GetStationBonus(stations);
             BigNumber perMinute = pay * new BigNumber((1d + bonus) * 60d / seconds) + new BigNumber(stats.PassiveIncomePerSecond * stats.MoneyMultiplier * 60d);
-            double price = balance != null ? Math.Max(0f, balance.autoRepairPrice) : 0.4d;
-            BigNumber repair = perMinute * new BigNumber(price * saved / seconds);
             double busyLoss = fullPay.IsZero ? 0d : Math.Max(0d, 1d - pay.ToDouble() / fullPay.ToDouble());
-            return new LineEstimate(perMinute, repair, seconds, rest, legs, lowest, lowest <= stats.ConditionFloor + 1e-6, stations, bonus, busyLoss);
+            return new LineEstimate(perMinute, seconds, rest, legs, lowest, lowest <= stats.ConditionFloor + 1e-6, stations, bonus, busyLoss);
         }
 
         /// <summary>
@@ -320,28 +314,26 @@ namespace TrainIdle.Game
             TrainState copy = new TrainState
             {
                 id = -1, sketchOf = train.sketchOf != 0 ? train.sketchOf : train.id, name = train.name, locomotiveId = train.locomotiveId, locomotiveLevel = train.locomotiveLevel,
-                speedLever = train.speedLever, autoRepair = train.autoRepair, autoStoreMaterialsAtStop = true, route = LineOf(train) ?? new RouteData()
+                speedLever = train.speedLever, autoStoreMaterialsAtStop = true, route = LineOf(train) ?? new RouteData()
             };
             foreach (WagonState w in train.wagons) copy.wagons.Add(new WagonState { defId = w.defId, level = w.level });
             return copy;
         }
 
         /// <summary>The train as it would be with this locomotive in front: wagons that don't fit are left out.</summary>
-        public TrainState SketchWithLocomotive(TrainState train, LocomotiveDef loco)
+        /// <param name="spare">The one it would be; null = a new one.</param>
+        public TrainState SketchWithLocomotive(TrainState train, LocomotiveDef loco, SpareLocomotive spare = null)
         {
             TrainState copy = Sketch(train);
             List<int> drop = GetWagonsDroppedByLocomotive(train, loco);
             for (int k = drop.Count - 1; k >= 0; k--) copy.wagons.RemoveAt(drop[k]);
             copy.locomotiveId = loco.Id;
-            copy.locomotiveLevel = GetLevelAfterSwap(train, loco);
+            copy.locomotiveLevel = GetLevelOnTrain(train, loco, spare);
             return copy;
         }
 
         /// <summary>Money per minute over a full round of the line, rests included.</summary>
         public BigNumber EstimateIncomePerMinute(TrainState train) => EstimateLine(train).IncomePerMinute;
-
-        /// <summary>What Auto-Repair charges per minute.</summary>
-        public BigNumber EstimateMaintenanceCostPerMinute(TrainState train) => EstimateLine(train).RepairPerMinute;
 
         /// <summary>Trips between two stations per minute, rests included; 0 without a route.</summary>
         public double EstimateTripsPerMinute(TrainState train)

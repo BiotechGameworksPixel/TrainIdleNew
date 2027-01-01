@@ -22,7 +22,6 @@ namespace TrainIdle.EditorTools
         private static readonly (Type type, string field, string child)[] Links =
         {
             (typeof(BottomStripWorldView), "payoutToastText", "PayoutToast"),
-            (typeof(MiniMapWidgetView), "topTabLabel", "TopModeTab"),
             (typeof(MiniMapWidgetView), "zoomTitleLabel", "ZoomBadge"),
             (typeof(MiniMapWidgetView), "closeUpInfoText", "TelemetryText"),
             (typeof(MapStationPinView), "cityNameLabel", "CityName"),

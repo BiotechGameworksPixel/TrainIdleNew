@@ -364,7 +364,7 @@ namespace TrainIdle.Game.UI
         {
             lv.Kind = SkyLayers.KindOf(lv.Layer);
             lv.ThrowsShadow = SkyLayers.ThrowsShadow(lv.Layer);
-            foreach (Material m in lv.Lit.Values) if (m != null) SkyView.Describe(m, lv.Layer, lv.Kind);
+            foreach (Material m in lv.Lit.Values) if (m != null) SkyView.Describe(m, lv.Layer, lv.Kind, sky != null ? sky.Def : null);
             if (lv.Root != null && lv != trackView && lv.Root.gameObject.activeSelf == (lit && lv.Kind == ParallaxLightKind.Sky))
                 lv.Root.gameObject.SetActive(!(lit && lv.Kind == ParallaxLightKind.Sky));
         }

@@ -398,7 +398,8 @@ namespace TrainIdle.Tests
             Assert.IsNotNull(screen);
             Assert.IsNotNull(screen.GetComponent<UnityEngine.UI.Image>().sprite);
             UnityEditor.SerializedObject view = new UnityEditor.SerializedObject(console.GetComponent<ControlPanelView>());
-            Assert.IsNotNull(view.FindProperty("speedText").objectReferenceValue);
+            Assert.AreEqual(3, view.FindProperty("speedDigits").arraySize);
+            Assert.AreEqual(10, view.FindProperty("digitSprites").arraySize);
             Assert.IsNotNull(view.FindProperty("speedTip").objectReferenceValue);
             foreach (string name in new[] { "BrakeReset", "SpeedReset" })
             {

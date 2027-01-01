@@ -270,7 +270,6 @@ namespace TrainIdle.EditorTools
             slot.obsoletes = new List<string>();
             slot.grantsResearchSlots = 0;
             slot.grantsTrainLines = 0;
-            slot.unlocksAutoRepair = false;
             if (spec.Tier == 0 || source.moneyCost <= 0d)
             {
                 TechSlot basis = brake ?? source;

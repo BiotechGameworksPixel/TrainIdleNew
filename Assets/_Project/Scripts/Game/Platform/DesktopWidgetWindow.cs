@@ -76,6 +76,7 @@ namespace TrainIdle.Game
         private bool leftWasDown;
         private Action<Hotkey> hotkeyCapture;
         private bool captureWaitRelease;
+        private float captureEndedAt = -1f;
         private bool windowRevealed;
         private int settledFrames;
         private int framesUntilReveal = LongestRevealFrames;
@@ -99,11 +100,13 @@ namespace TrainIdle.Game
         /// <summary>A fullscreen app is in front and quiet mode is on: no messages, no sound, low frame rate.</summary>
         public bool IsQuiet => (fullscreenApp && WidgetSettingsStore.Current.quietWhenFullscreen) || InQuietHours;
 
-        /// <summary>Settings ▸ Notifications ▸ Quiet hours is on and it's that time of day now.</summary>
+        /// <summary>Quiet hours are on and it's that time of day now.</summary>
         public bool InQuietHours => WidgetSettingsStore.Current.InQuietHours(DateTime.Now);
         public bool FullscreenAppInFront => fullscreenApp;
         public bool OnBattery => SystemInfo.batteryStatus == BatteryStatus.Discharging;
         public bool IsCapturingHotkey => hotkeyCapture != null;
+        /// <summary>Also for a moment after it: the keys that ended it are still going down.</summary>
+        public bool HotkeyCaptureBusy => hotkeyCapture != null || Time.unscaledTime - captureEndedAt < 0.2f;
 
         public bool IsOverlayActive => isOverlayActive;
         public bool IsHidden => hidden;
@@ -341,7 +344,7 @@ namespace TrainIdle.Game
             return 0;
         }
 
-        /// <summary>Next / previous monitor (Settings ▸ Window ▸ Monitor).</summary>
+        /// <summary>Next / previous monitor (Settings ▸ Display ▸ Monitor).</summary>
         public void CycleMonitor(int dir)
         {
             monitors = adapter.GetMonitors();
@@ -621,8 +624,8 @@ namespace TrainIdle.Game
         }
 
         /// <summary>
-        /// Waits for the next key combination (Settings ▸ Hotkeys ▸ Change) and hands it to <paramref name="done"/>;
-        /// Esc cancels (null). Works even while another app has focus.
+        /// Waits for the next key combination (Settings ▸ Controls) and hands it to <paramref name="done"/>;
+        /// Esc cancels (null), Delete alone hands over an empty one. Works even while another app has focus.
         /// </summary>
         public void BeginHotkeyCapture(Action<Hotkey> done)
         {
@@ -634,6 +637,7 @@ namespace TrainIdle.Game
         {
             Action<Hotkey> cb = hotkeyCapture;
             hotkeyCapture = null;
+            captureEndedAt = Time.unscaledTime;
             cb?.Invoke(null);
         }
 
@@ -644,31 +648,35 @@ namespace TrainIdle.Game
             for (char c = '0'; c <= '9'; c++) keys.Add(c.ToString());
             for (int f = 1; f <= 12; f++) keys.Add("F" + f);
 
-            bool escape, ctrl, alt, shift;
+            bool escape, delete, ctrl, alt, shift;
             string pressed = null;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             escape = Win32Desktop.IsKeyDown(0x1B);
+            delete = Win32Desktop.IsKeyDown(0x2E);
             ctrl = Win32Desktop.IsKeyDown(VK_CONTROL); alt = Win32Desktop.IsKeyDown(VK_MENU); shift = Win32Desktop.IsKeyDown(VK_SHIFT);
             foreach (string k in keys) if (Win32Desktop.IsKeyDown(new Hotkey(k).VirtualKey)) { pressed = k; break; }
 #else
             if (kb == null) return;
             escape = kb.escapeKey.isPressed;
+            delete = kb.deleteKey.isPressed;
             ctrl = kb.ctrlKey.isPressed; alt = kb.altKey.isPressed; shift = kb.shiftKey.isPressed;
             foreach (string k in keys) { Key key = ToInputKey(k); if (key != Key.None && kb[key].isPressed) { pressed = k; break; } }
 #endif
             // Don't take the click / key that started the capture.
             if (captureWaitRelease)
             {
-                if (pressed == null && !escape) captureWaitRelease = false;
+                if (pressed == null && !escape && !delete) captureWaitRelease = false;
                 return;
             }
             if (escape) { CancelHotkeyCapture(); return; }
-            if (pressed == null) return;
-            if (!ctrl && !alt && !shift && pressed[0] != 'F') return; // a bare letter would fire while typing
+            bool empty = delete && pressed == null && !ctrl && !alt && !shift;
+            if (pressed == null && !empty) return;
+            if (!empty && !ctrl && !alt && !shift && pressed[0] != 'F') return; // a bare letter would fire while typing
             Action<Hotkey> cb = hotkeyCapture;
             hotkeyCapture = null;
+            captureEndedAt = Time.unscaledTime;
             foreach (string id in new List<string>(hotkeyHeld.Keys)) hotkeyHeld[id] = true; // don't fire it right away
-            cb?.Invoke(new Hotkey(pressed, ctrl, alt, shift));
+            cb?.Invoke(empty ? new Hotkey("") : new Hotkey(pressed, ctrl, alt, shift));
         }
 
         // ================================================================== Pointer, idle, frame rate

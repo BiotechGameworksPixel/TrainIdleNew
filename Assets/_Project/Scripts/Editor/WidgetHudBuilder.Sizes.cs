@@ -27,7 +27,7 @@ namespace TrainIdle.EditorTools
             if (panel == null || body == null) return;
             window.sizeDelta = P(spec.Size.x, spec.Size.y);
             bool tabs = window.Find("Tabs") != null;
-            body.offsetMin = P(BodyLeft, BodyBottom);
+            body.offsetMin = P(BodyLeft, BodyBottom + (window.Find(FleetBottomName) != null ? FleetBottomHeight + 4f : 0f));
             body.offsetMax = P(-BodyRight, tabs ? -(TabsTop + TabHeight + 3f) : -BodyTop);
 
             if (spec.Stacked && body.TryGetComponent(out HorizontalLayoutGroup sideBySide))
@@ -50,18 +50,34 @@ namespace TrainIdle.EditorTools
             // The two buttons under the cargo hold have two lines of text.
             if (panel is InventoryPanel && body.Find("LeftColumn/Footer") is Transform footer) LayoutHeight(footer.gameObject, P(23f));
             if (panel is SettingsPanel && body.Find("LeftColumn") is RectTransform pages) MakePageMenu(pages);
-            panel.ConfigureHeight(body, new Vector2(P(LeastHeight), P(spec.RightSide ? MostHeightRight : MostHeight)), U);
+            if (panel is SettingsPanel && body.Find("RightColumn") is RectTransform options) JoinRows(options, SettingsRowPrefab());
+            if (panel is FleetPanel && body.Find("LeftColumn") is RectTransform about) UseRows(about, FleetRowPrefab());
+            if (panel is QuestsPanel && body.Find("LeftColumn") is RectTransform contracts) UseRows(contracts, ContractRowPrefab());
+            // The Shop always has room for its two rows: it doesn't jump from tab to tab.
+            panel.ConfigureHeight(body, new Vector2(P(panel is ShopPanel ? spec.Size.y : LeastHeight), P(spec.RightSide ? MostHeightRight : MostHeight)), U);
         }
 
         /// <summary>The pages of the Settings as one closed menu: no heading (the window says it) and no gaps, so all of them fit without scrolling.</summary>
         private static void MakePageMenu(RectTransform column)
         {
-            Transform header = column.Find("Header"), content = column.Find("List/Viewport/Content");
+            Transform header = column.Find("Header");
             if (header != null) header.gameObject.SetActive(false);
+            JoinRows(column, SettingsTabPrefab());
+        }
+
+        /// <summary>No gaps: each row lies over the border of the one before, so one line of a pixel parts them.</summary>
+        private static void JoinRows(RectTransform column, UiListRow prefab)
+        {
+            Transform content = column.Find("List/Viewport/Content");
             if (content != null && content.TryGetComponent(out HorizontalOrVerticalLayoutGroup rows)) rows.spacing = P(-1f); // neighbours share an edge
+            UseRows(column, prefab);
+        }
+
+        private static void UseRows(RectTransform column, UiListRow prefab)
+        {
             if (!column.TryGetComponent(out PanelColumn list)) return;
             SerializedObject so = new SerializedObject(list);
-            so.FindProperty("rowPrefab").objectReferenceValue = SettingsTabPrefab();
+            so.FindProperty("rowPrefab").objectReferenceValue = prefab;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

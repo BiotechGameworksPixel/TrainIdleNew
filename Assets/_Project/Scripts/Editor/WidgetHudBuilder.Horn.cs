@@ -59,13 +59,9 @@ namespace TrainIdle.EditorTools
             if (!theme.hornButton.IsSet || panel.Find("HornButton") != null) return false;
             Vector2 topLeft = new Vector2(0f, 1f);
             Image face = MakeImage("HornButton", panel, theme.hornButton.normal, false, raycast: true);
-            Place(face.rectTransform, topLeft, topLeft, topLeft, P(4f, -16.4f), P(36f, 10f));
+            Place(face.rectTransform, topLeft, topLeft, topLeft, P(4f, -3f), P(36f, 10f));
             Button button = face.gameObject.AddComponent<Button>();
             SwapSprites(button, face, theme.hornButton);
-            Text word = MakeText("Label", face.rectTransform, "Horn", Normal, theme.textLight, TextAnchor.MiddleCenter, Ink.Edge);
-            Stretch(word.rectTransform, P(14f, 1f), P(-1f, 0f));
-            word.OneLine(cut: false);
-            AddNudge(face.gameObject, button, word.rectTransform);
             UiTooltipTarget tip = face.gameObject.AddComponent<UiTooltipTarget>();
             tip.Text = "Horn (H). Blow it at a station: unloading and loading goes faster.";
             AudioSource speaker = face.gameObject.AddComponent<AudioSource>();
@@ -92,7 +88,7 @@ namespace TrainIdle.EditorTools
             }
             if (sign == null)
             {
-                Image plate = MakeImage("StopSign", root.transform, theme.namePlate, true);
+                Image plate = MakeImage("StopSign", root.transform, theme.namePlateQuiet, true);
                 Transform banner = root.transform.Find("BreakdownBanner");
                 Vector2 at = new Vector2(410f, banner is RectTransform b ? b.anchoredPosition.y : 158f); // over the first wagon: the whistle's steam stays free
                 Place(plate.rectTransform, Vector2.zero, Vector2.zero, new Vector2(0.5f, 0.5f), at, P(76f, 17f));

@@ -90,14 +90,14 @@ namespace TrainIdle.Game.UI
         public Material NewLayerMaterial(ParallaxLayerDef layer, ParallaxLightKind kind)
         {
             Material m = new Material(def.litShader) { name = "Lit " + layer.name, hideFlags = HideFlags.HideAndDontSave };
-            Describe(m, layer, kind);
+            Describe(m, layer, kind, def);
             return m;
         }
 
         /// <summary>Tells the material what kind of layer it draws (also after the layer was edited).</summary>
-        public static void Describe(Material m, ParallaxLayerDef layer, ParallaxLightKind kind)
+        public static void Describe(Material m, ParallaxLayerDef layer, ParallaxLightKind kind, SkyDef def)
         {
-            m.SetVector(LayerId, new Vector4(kind == ParallaxLightKind.Cloud ? 2f : kind == ParallaxLightKind.Thing ? (SkyLayers.HasWindows(layer) ? 1f : 0.75f) : 0f, SkyLayers.FarOf(layer), layer.isGround && kind == ParallaxLightKind.Land ? 1f : 0f, SkyLayers.SwayOf(layer)));
+            m.SetVector(LayerId, new Vector4(kind == ParallaxLightKind.Cloud ? 2f : kind == ParallaxLightKind.Thing ? (SkyLayers.HasWindows(layer) ? 1f : 0.75f) : 0f, SkyLayers.FarOf(layer), layer.isGround && kind == ParallaxLightKind.Land ? 1f : 0f, SkyLayers.SwayOf(layer) * (def != null ? def.treeSway : 1f)));
         }
 
         public static void Move(Material m, float shift) => m.SetFloat(ShiftId, shift);

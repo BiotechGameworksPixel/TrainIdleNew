@@ -79,7 +79,7 @@ namespace TrainIdle.Data
         [Min(1)] public int maxTrains = 4;
 
         [Header("Manager / Conductor (Phase 6)")]
-        [Tooltip("XP sources and the level table (train lines, research slots, Auto-Repair, …). Data/ManagerLevels.asset.")]
+        [Tooltip("XP sources and the level table (train lines, research slots, …). Data/ManagerLevels.asset.")]
         public ManagerLevelsDef managerLevels;
 
         [Header("Fleet attention flags (Phase 6)")]
@@ -167,12 +167,6 @@ namespace TrainIdle.Data
         [Min(0f)] public float restMinutes = 20f;
         [Tooltip("Price for ending a rest at once: this share of what the train would earn in the time saved.")]
         [Min(0f)] public float finishRestPrice = 0.8f;
-        [Tooltip("With Auto-Repair a rest takes this share of its normal time.")]
-        [Range(0f, 1f)] public float autoRepairRestTime = 0.5f;
-        [Tooltip("What Auto-Repair charges per rest: this share of what the train earns in the time saved.")]
-        [Range(0f, 1f)] public float autoRepairPrice = 0.4f;
-        [Tooltip("Auto-Repair from the start instead of as a Manager level reward (for testing).")]
-        public bool autoRepairUnlockedAtStart = false;
 
         [Header("Lines")]
         [Tooltip("The most a line can earn extra for connecting many stations (0.6 = +60%).")]
@@ -207,8 +201,8 @@ namespace TrainIdle.Data
         [Tooltip("Wear rate multiplier after a Check-Up (0.5 = half wear).")]
         [Range(0.05f, 1f)] public float overhaulWearMultiplier = 0.50f;
 
-        [Header("Cargo, Overloading & Encounters")]
-        [Tooltip("Extra cargo weight ratio allowed above normal capacity for items from travel events (0.10 = +10% overload; anything beyond this throws out equal-weight deliveries).")]
+        [Header("Cargo, Overloading & Salvage")]
+        [Tooltip("Extra cargo weight ratio allowed above normal capacity for finds (0.10 = +10% overload; anything beyond this throws out equal-weight deliveries).")]
         [Range(0f, 0.25f)] public float overloadBufferRatio = 0.10f;
         [Tooltip("Bonus delivery payout multiplier when a destination station explicitly demands that resource.")]
         [Range(1f, 2f)] public float demandedDeliveryBonus = 1.25f;
@@ -216,11 +210,7 @@ namespace TrainIdle.Data
         [Range(0f, 1f)] public float crowdsFillTrains = 0.5f;
         [Tooltip("Several Dining Salons on one train: the best one counts fully, each further one this much of the one before (0.5 = 100%, 50%, 25% …; 1 = they all count fully). Also for the First class standing order. The wagon's text says 'half as much'.")]
         [Range(0f, 1f)] public float furtherSalonFactor = 0.5f;
-        [Tooltip("Seconds of active train travel between random travel event prompts.")]
-        [Min(8f)] public float travelEventIntervalSeconds = 28f;
-        [Tooltip("Seconds a travel event prompt stays open before safely auto-resolving Choice B.")]
-        [Min(8f)] public float travelEventExpirySeconds = 35f;
-        [Tooltip("Seconds of travel (per running train, live or offline) per passive salvage roll: +1 upgrade material into Universal Storage. The main source of materials, next to travel events and contracts.")]
+        [Tooltip("Seconds of travel (per running train, live or offline) per passive salvage roll: +1 upgrade material into Universal Storage. The main source of materials, next to contracts.")]
         [FormerlySerializedAs("offlineSecondsPerSalvageRoll")]
         [Min(10f)] public float salvageTravelSecondsPerRoll = 60f;
 

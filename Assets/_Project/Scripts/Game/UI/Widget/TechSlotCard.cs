@@ -117,7 +117,7 @@ namespace TrainIdle.Game.UI
         {
             bool silhouette = state == TechSlotState.Silhouette;
             if (title != null) title.text = silhouette ? "???" : titleText;
-            if (status != null) status.text = silhouette ? "" : statusText ?? "";
+            if (status != null) status.SetPictured(silhouette ? "" : statusText);
 
             if (icon != null)
             {

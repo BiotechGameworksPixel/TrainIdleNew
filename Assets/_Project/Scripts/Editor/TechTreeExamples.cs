@@ -766,7 +766,6 @@ namespace TrainIdle.EditorTools
             u.requiredModelLevel = n.requiredLocomotiveLevel;
             if (n.requiredWelfare > 0)
                 u.requirements.Add(new TechRequirement { type = TechRequirementType.WelfareLevel, intValue = n.requiredWelfare });
-            u.unlocksAutoRepair = n.unlocksAutoRepair;
         }
 
         private static void ReadLegacyTrees()

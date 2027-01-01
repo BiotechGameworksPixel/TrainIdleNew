@@ -13,7 +13,7 @@ namespace TrainIdle.EditorTools
 {
     /// <summary>
     /// Is there more than one good answer? Searches the best fleet a player could own in a tier (everything at its level
-    /// cap, towns at Lv.10, Auto-Repair on, no research upgrades) and counts how many different lines, locomotives and
+    /// cap, towns at Lv.10, no research upgrades) and counts how many different lines, locomotives and
     /// wagons it uses. One line or one locomotive means the route puzzle is solved once.
     /// Each train carries one kind of passenger wagon and one kind of cargo wagon.
     /// Menu: TrainIdle ▸ Balance ▸ Fleet Variety Check.
@@ -78,7 +78,6 @@ namespace TrainIdle.EditorTools
             DevelopmentManager towns = new DevelopmentManager();
             foreach (StationDef s in network.Stations) towns.RecordCargoDelivery(s, 1e7);
             FleetManager fleet = new FleetManager(db, balance, network, new Wallet(), towns, null);
-            fleet.UnlockAutoRepair();
 
             List<string> ids = network.Stations.Select(s => s.Id).ToList();
             List<Option> options = Options(db, balance, fleet, network, ids, tier);
@@ -176,7 +175,7 @@ namespace TrainIdle.EditorTools
                 foreach (WagonDef p in Fits(WagonCategory.Passenger, loco.PassengerSlots))
                     foreach (WagonDef c in Fits(WagonCategory.Cargo, loco.CargoSlots))
                     {
-                        TrainState t = new TrainState { id = -1, name = "probe", locomotiveId = loco.Id, locomotiveLevel = fleet.GetUpgradeLimit(loco), autoRepair = true, autoStoreMaterialsAtStop = true };
+                        TrainState t = new TrainState { id = -1, name = "probe", locomotiveId = loco.Id, locomotiveLevel = fleet.GetUpgradeLimit(loco), autoStoreMaterialsAtStop = true };
                         for (int i = 0; p != null && i < loco.PassengerSlots; i++) t.wagons.Add(new WagonState { defId = p.Id, level = fleet.GetUpgradeLimit(p) });
                         for (int i = 0; c != null && i < loco.CargoSlots; i++) t.wagons.Add(new WagonState { defId = c.Id, level = fleet.GetUpgradeLimit(c) });
                         if (t.wagons.Count == 0) continue;
@@ -190,7 +189,7 @@ namespace TrainIdle.EditorTools
                             Dictionary<string, TownTraffic> traffic = fleet.GetTraffic(t, line);
                             Option o = new Option
                             {
-                                Loco = loco, Passenger = p, Cargo = c, Line = line, Rest = e.NetPerMinute.ToDouble(),
+                                Loco = loco, Passenger = p, Cargo = c, Line = line, Rest = e.IncomePerMinute.ToDouble(),
                                 PassengerPay = new double[ids.Count], FreightPay = new double[ids.Count],
                                 PassengerPoints = new double[ids.Count], FreightPoints = new double[ids.Count],
                                 Route = string.Join(line.mode == RouteMode.Loop ? " > " : " - ", line.stops.Select(s => network.Name(s).Split(' ')[0])) + (line.mode == RouteMode.Loop ? " (loop)" : "")
@@ -201,9 +200,9 @@ namespace TrainIdle.EditorTools
                                 o.PassengerPoints[i] = traffic[stop].Passengers;
                                 o.FreightPoints[i] = traffic[stop].Freight;
                                 none[stop] = new TownTraffic { Freight = Blocked };
-                                if (p != null) o.PassengerPay[i] = fleet.EstimateLine(t, line, none).NetPerMinute.ToDouble() - o.Rest;
+                                if (p != null) o.PassengerPay[i] = fleet.EstimateLine(t, line, none).IncomePerMinute.ToDouble() - o.Rest;
                                 none[stop] = new TownTraffic { Passengers = Blocked };
-                                if (c != null) o.FreightPay[i] = fleet.EstimateLine(t, line, none).NetPerMinute.ToDouble() - o.Rest;
+                                if (c != null) o.FreightPay[i] = fleet.EstimateLine(t, line, none).IncomePerMinute.ToDouble() - o.Rest;
                                 none[stop] = new TownTraffic { Passengers = Blocked, Freight = Blocked };
                             }
                             o.Alone = Total(new List<Option> { o }, fleet, ids.Count);

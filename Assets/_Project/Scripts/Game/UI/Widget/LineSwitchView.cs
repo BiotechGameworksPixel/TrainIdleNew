@@ -13,7 +13,7 @@ namespace TrainIdle.Game.UI
     {
         [SerializeField] private Button previousLine;
         [SerializeField] private Button nextLine;
-        [Tooltip("\"Train 2  ·  2/3\"; the number shows with more than one line.")]
+        [Tooltip("The train's name, nothing else.")]
         [SerializeField] private TMP_Text label;
 
         private string note;
@@ -57,9 +57,8 @@ namespace TrainIdle.Game.UI
             if (fleet == null || fleet.Trains.Count == 0) return;
             TrainState train = fleet.GetSelectedTrain();
             if (train == null) return;
-            int count = fleet.Trains.Count, at = 1;
-            for (int i = 0; i < count; i++) if (fleet.Trains[i] == train) at = i + 1;
-            string text = !string.IsNullOrEmpty(note) ? note : count > 1 ? $"{train.name}  ·  {at}/{count}" : train.name;
+            int count = fleet.Trains.Count;
+            string text = !string.IsNullOrEmpty(note) ? note : train.name;
             if (label != null && label.text != text) label.text = text;
             if (previousLine != null && previousLine.interactable != count > 1) previousLine.interactable = count > 1;
             if (nextLine != null && nextLine.interactable != count > 1) nextLine.interactable = count > 1;

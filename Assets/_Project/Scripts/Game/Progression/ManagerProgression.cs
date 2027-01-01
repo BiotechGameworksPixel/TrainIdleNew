@@ -26,7 +26,7 @@ namespace TrainIdle.Game
     /// <summary>
     /// Phase 6 — the Manager (Conductor) level. XP comes from trips, deliveries, contracts, research, new train lines
     /// and welfare growth (amounts in <see cref="ManagerLevelsDef"/>); each level grants what the table says
-    /// (train lines, research slots, research speed, Auto-Repair, money). Works live and offline (it listens to the
+    /// (train lines, research slots, research speed, money). Works live and offline (it listens to the
     /// same events the simulation publishes). Saves that predate Phase 6 get their XP rebuilt from what they already did.
     /// </summary>
     public sealed class ManagerProgression : ISaveable, IDisposable
@@ -152,7 +152,6 @@ namespace TrainIdle.Game
                 ManagerLevel l = table.Get(rewardedLevel);
                 if (l == null) continue;
                 if (payMoney && l.moneyReward > 0d) wallet?.Add(new BigNumber(l.moneyReward));
-                if (l.unlocksAutoRepair) fleet?.UnlockAutoRepair();
                 if (payMoney)
                 {
                     EventBus.Publish(new ManagerLevelUp(rewardedLevel, table.TitleAt(rewardedLevel), table.DescribeRewards(rewardedLevel)));
@@ -295,8 +294,6 @@ namespace TrainIdle.Game
             if (snap.sourceKeys != null)
                 for (int i = 0; i < snap.sourceKeys.Count && i < snap.sourceXp.Count; i++)
                     xpBySource[snap.sourceKeys[i]] = snap.sourceXp[i];
-            // Re-apply one-off unlocks (Auto-Repair) for the levels already reached.
-            if (HasLevelTable && table.AutoRepairAt(Level)) fleet?.UnlockAutoRepair();
             // Levels added to the table later: grant them quietly.
             GrantLevelRewards(payMoney: false);
         }

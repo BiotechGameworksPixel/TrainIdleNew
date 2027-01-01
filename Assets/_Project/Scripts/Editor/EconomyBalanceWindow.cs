@@ -28,7 +28,6 @@ namespace TrainIdle.EditorTools
         private ObjectField wagon2Field;
         private ObjectField wagon3Field;
         private ObjectField trackField;
-        private Toggle autoRepairToggle;
 
         private VisualElement tableContainer;
         private Label simSummaryLabel;
@@ -97,15 +96,12 @@ namespace TrainIdle.EditorTools
             wagon3Field = MakeObjectField<WagonDef>("Wagon Slot 3 (Optional)", null);
             trackField = MakeObjectField<TrackDef>("Benchmark Track", defaultTrack);
 
-            autoRepairToggle = new Toggle("Auto-Repair (shorter rests)") { value = true };
-
             configBox.Add(balanceField);
             configBox.Add(locoField);
             configBox.Add(wagon1Field);
             configBox.Add(wagon2Field);
             configBox.Add(wagon3Field);
             configBox.Add(trackField);
-            configBox.Add(autoRepairToggle);
 
             // Action buttons row
             VisualElement btnRow = new VisualElement
@@ -181,8 +177,6 @@ namespace TrainIdle.EditorTools
             public float MaxSpeed;
             public double LegSeconds;
             public double GrossPerMin;
-            public double WearPerMin;
-            public double NetPerMin;
             public double PaybackMinutes;
         }
 
@@ -221,16 +215,13 @@ namespace TrainIdle.EditorTools
                 FleetManager evaluator = new FleetManager(null, bal, null, new Wallet());
                 TravelProfile profile = evaluator.MakeProfile(track.Length, stats.MaxSpeed * loco.LegSpeed(track.Length), stats.Acceleration);
                 double arrivesAt = Mathf.Max(stats.ConditionFloor, 1f - (float)(track.Length * evaluator.GetBaseWearPerUnit(stats)));
-                double fullRest = evaluator.GetRestSeconds(stats, arrivesAt, false);
-                double rest = autoRepairToggle.value ? evaluator.GetRestSeconds(stats, arrivesAt, true) : fullRest;
+                double rest = evaluator.GetRestSeconds(stats, arrivesAt);
                 double legCycleTime = profile.TotalTime + System.Math.Max(evaluator.GetStopSeconds(stats), rest);
 
                 double legPayout = evaluator.CalculateTripIncome(stats, track.Length, track.StationB, track.Scenic).ToDouble();
                 double tripsPerMin = legCycleTime > 1e-6 ? 60d / legCycleTime : 0d;
                 double grossMin = legPayout * tripsPerMin + stats.PassiveIncomePerSecond * stats.MoneyMultiplier * 60d;
 
-                double wearCostMin = grossMin * bal.autoRepairPrice * (fullRest - rest) / legCycleTime;
-                double netMin = grossMin - wearCostMin;
 
                 double nextStepCost = 0d;
                 if (lv < cap)
@@ -243,7 +234,7 @@ namespace TrainIdle.EditorTools
                     }
                 }
 
-                double payback = (lv < cap && netMin > 1e-6) ? nextStepCost / netMin : 0d;
+                double payback = (lv < cap && grossMin > 1e-6) ? nextStepCost / grossMin : 0d;
 
                 rows.Add(new CurveRow
                 {
@@ -253,8 +244,6 @@ namespace TrainIdle.EditorTools
                     MaxSpeed = stats.MaxSpeed,
                     LegSeconds = legCycleTime,
                     GrossPerMin = grossMin,
-                    WearPerMin = wearCostMin,
-                    NetPerMin = netMin,
                     PaybackMinutes = payback
                 });
 
@@ -286,7 +275,7 @@ namespace TrainIdle.EditorTools
             }
 
             tableContainer.Add(MakeTableRow(isHeader: true,
-                "Level", "Invested", "Next Lv Cost", "Speed", "Leg+Dock", "Gross/m", "Wear/m", "Net/m", "Payback"));
+                "Level", "Invested", "Next Lv Cost", "Speed", "Leg+Dock", "Income/m", "Payback"));
 
             for (int i = 0; i < rows.Count; i++)
             {
@@ -299,8 +288,6 @@ namespace TrainIdle.EditorTools
                     $"{r.MaxSpeed:F1} u/s",
                     $"{r.LegSeconds:F1}s",
                     $"+${r.GrossPerMin:F1}",
-                    $"-${r.WearPerMin:F1}",
-                    $"+${r.NetPerMin:F1}",
                     isWall ? "—" : $"{r.PaybackMinutes:F2} min"));
             }
         }
@@ -372,8 +359,6 @@ namespace TrainIdle.EditorTools
 
             fleet.EnsureStarterFleet(grantStartingMoney: true);
             TrainState train = fleet.Trains[0];
-            if (autoRepairToggle.value) fleet.UnlockAutoRepair();
-            fleet.SetAutoRepair(train.id, autoRepairToggle.value);
 
             const double dt = 2.0d;
             const double maxSimSeconds = 4d * 3600d;
@@ -465,7 +450,7 @@ namespace TrainIdle.EditorTools
 
             CultureInfo inv = CultureInfo.InvariantCulture;
             StringBuilder sb = new StringBuilder();
-            sb.AppendLine("Level,InvestedTotal,NextLevelCost,MaxSpeed,LegAndDockSec,GrossPerMin,WearPerMin,NetPerMin,PaybackMin");
+            sb.AppendLine("Level,InvestedTotal,NextLevelCost,MaxSpeed,LegAndDockSec,GrossPerMin,PaybackMin");
             foreach (CurveRow r in rows)
             {
                 sb.AppendLine(string.Join(",",
@@ -475,8 +460,6 @@ namespace TrainIdle.EditorTools
                     r.MaxSpeed.ToString("F2", inv),
                     r.LegSeconds.ToString("F2", inv),
                     r.GrossPerMin.ToString("F2", inv),
-                    r.WearPerMin.ToString("F2", inv),
-                    r.NetPerMin.ToString("F2", inv),
                     r.PaybackMinutes.ToString("F2", inv)));
             }
 

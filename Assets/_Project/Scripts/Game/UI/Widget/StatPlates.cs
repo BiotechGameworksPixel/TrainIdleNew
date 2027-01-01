@@ -23,6 +23,8 @@ namespace TrainIdle.Game.UI
         [Tooltip("How far a plate goes over and under the capitals, in art pixels.")]
         [SerializeField, Min(0f)] private float over = 2f;
 
+        private int fromLine, toLine = int.MaxValue;
+
         private static readonly VertexHelper Quads = new VertexHelper();
         private Mesh plates;
         private bool dirty;
@@ -33,6 +35,18 @@ namespace TrainIdle.Game.UI
         public int LookCount => looks != null ? looks.Length : 0;
         /// <summary>How many groups show now.</summary>
         public int Shown { get; private set; }
+
+        /// <summary>
+        /// Plates only behind some of the text's lines (a wrapped sentence is one line), <paramref name="to"/> not included:
+        /// another object with another plate has the rest.
+        /// </summary>
+        public void Only(int from, int to = int.MaxValue)
+        {
+            if (from == fromLine && to == toLine) return;
+            fromLine = from;
+            toLine = to;
+            dirty = true;
+        }
 
         public void Configure(TMP_Text of, UiStat[] kinds, Sprite plate, float unitsPerArtPixel)
         {
@@ -132,12 +146,24 @@ namespace TrainIdle.Game.UI
             float side = Stat.Side * text.fontSize, up = over * artPixel;
             Rect box = default;
             bool open = false, under = false;
+            int line = -1;
             for (int first = 0; first < info.lineCount;)
             {
                 // A sentence that goes on in the next line belongs together.
                 int last = first;
                 while (last + 1 < info.lineCount && info.characterInfo[info.lineInfo[last].lastCharacterIndex].character != '\n') last++;
                 bool stats = HasStat(info, first, last);
+                line++;
+                if (stats && (line < fromLine || line >= toLine))
+                {
+                    // On the other object's plate. The lower one starts a pixel later, for a gap.
+                    if (open) AddGroup(box);
+                    open = false;
+                    under = true;
+                    first = last + 1;
+                    continue;
+                }
+                if (!stats) under = false;
                 int start = stats ? PlateStart(info, first, last) : -1; // after a word in front, or where the line starts
                 if (stats && open && start >= 0 && text.horizontalAlignment == HorizontalAlignmentOptions.Left
                     && Mathf.Abs(info.characterInfo[start].origin - side - box.xMin) > side)
@@ -150,10 +176,18 @@ namespace TrainIdle.Game.UI
                 if (!stats && open) { AddGroup(box); open = false; }
                 for (int l = first; stats && l <= last; l++)
                 {
-                    TMP_LineInfo line = info.lineInfo[l];
-                    if (line.visibleCharacterCount == 0) continue;
-                    TMP_CharacterInfo a = info.characterInfo[Mathf.Max(line.firstVisibleCharacterIndex, start)], b = info.characterInfo[line.lastVisibleCharacterIndex];
+                    TMP_LineInfo row = info.lineInfo[l];
+                    if (row.visibleCharacterCount == 0) continue;
+                    TMP_CharacterInfo a = info.characterInfo[Mathf.Max(row.firstVisibleCharacterIndex, start)], b = info.characterInfo[row.lastVisibleCharacterIndex];
                     Rect r = Rect.MinMaxRect(a.origin - side, a.baseLine - up, b.xAdvance + side, a.baseLine + cap + up);
+                    for (int i = row.firstVisibleCharacterIndex; i <= row.lastVisibleCharacterIndex; i++)
+                    {
+                        // A picture in the line is higher than the letters: one art pixel of plate stays around it.
+                        TMP_CharacterInfo c = info.characterInfo[i];
+                        if (c.elementType != TMP_TextElementType.Sprite) continue;
+                        r.yMax = Mathf.Max(r.yMax, c.topLeft.y + artPixel);
+                        r.yMin = Mathf.Min(r.yMin, c.bottomLeft.y - artPixel);
+                    }
                     if (under) { r.yMax -= artPixel; under = false; }
                     box = open ? Rect.MinMaxRect(Mathf.Min(box.xMin, r.xMin), r.yMin, Mathf.Max(box.xMax, r.xMax), box.yMax) : r;
                     open = true;

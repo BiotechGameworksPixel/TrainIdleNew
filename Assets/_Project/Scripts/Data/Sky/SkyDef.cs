@@ -122,7 +122,7 @@ namespace TrainIdle.Data
     public class SkyDef : ScriptableObject
     {
         [Header("The day")]
-        [Tooltip("Real minutes a day in the game takes (the player can change it in Settings ▸ Look).")]
+        [Tooltip("Real minutes a day in the game takes.")]
         [Min(1f)] public float dayMinutes = 30f;
         [Tooltip("How much of the time each part of the day gets, compared to the others: the golden hour can last longer than it does outside.")]
         [Min(0.1f)] public float dawnShare = 14f, dayShare = 34f, eveningShare = 28f, nightShare = 24f;
@@ -178,7 +178,9 @@ namespace TrainIdle.Data
         [Tooltip("How many more of the background's own clouds come up in cloudy weather, rain, storm and snow. 0 = always the same number.")]
         [Range(0f, 1.5f)] public float moreClouds = 1f;
         [Tooltip("Real minutes one kind of weather lasts.")]
-        [Min(1f)] public float weatherMinutes = 9f;
+        [Min(1f)] public float weatherMinutes = 25f;
+        [Tooltip("How far trees, bushes and grass bend in the wind. 0 = they stand still.")]
+        [Range(0f, 1f)] public float treeSway = 0.3f;
         [Tooltip("Seconds the change from one weather to the next takes.")]
         [Min(1f)] public float changeSeconds = 70f;
         public List<WeatherDef> weathers = new List<WeatherDef>();

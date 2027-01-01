@@ -1,0 +1,863 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 372b69b2f08738041879d4cac5d4ea8e, type: 3}
+  m_Name: Tech_Builds
+  m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.TechTreeDef
+  id: tech_builds
+  displayName: Builds
+  description: What your railway is good at. Every rank costs a build point.
+  icon: {fileID: 0}
+  tab: 3
+  tabOrder: 3
+  lanes:
+  - id: freight
+    title: Freight Baron
+    column: 0
+    width: 1
+    tint: {r: 0.85, g: 0.65, b: 0.4, a: 1}
+    description: Heavy trains with one kind of goods. Fares pay less.
+  - id: city
+    title: City Lines
+    column: 1
+    width: 1
+    tint: {r: 0.5, g: 0.75, b: 1, a: 1}
+    description: Quick, full trains between busy towns. Freight and long rides pay
+      less.
+  - id: tour
+    title: Grand Tour
+    column: 2
+    width: 1
+    tint: {r: 0.9, g: 0.6, b: 0.75, a: 1}
+    description: Long, comfortable rides for rich guests. Freight pays less.
+  - id: valley
+    title: Special Carrier
+    column: 3
+    width: 1
+    tint: {r: 0.6, g: 0.85, b: 0.55, a: 1}
+    description: Liquids, valuables and fragile goods. Few towns want them, but they pay well. Other trains are slower.
+  tiers:
+  - tier: 0
+    label: Rank 1
+    set: {fileID: 0}
+  - tier: 1
+    label: Rank 2
+    set: {fileID: 0}
+  - tier: 2
+    label: Rank 3
+    set: {fileID: 0}
+  - tier: 3
+    label: Rank 4
+    set: {fileID: 0}
+  - tier: 4
+    label: Rank 5
+    set: {fileID: 0}
+  eras: []
+  slots:
+  - id: build_freight_1
+    kind: 2
+    item: {fileID: 0}
+    displayName: Freight Office
+    description: Agents who fill your flatbeds.
+    icon: {fileID: 21300000, guid: 68b63aac2f7085645886fb417bca0bad, type: 3}
+    laneId: freight
+    tier: 0
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites: []
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 3
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects:
+    - stat: 17
+      op: 1
+      value: 1.8
+      roles: 01000000
+      kinds: 060000000d0000000c000000
+    - stat: 17
+      op: 1
+      value: 1.1
+      roles: 
+      kinds: 060000000d0000000c000000
+    - stat: 16
+      op: 1
+      value: 0.97
+      roles: 
+      kinds: 
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: build_freight_2
+    kind: 2
+    item: {fileID: 0}
+    displayName: Loading Cranes
+    description: Heavy Haulers take more on.
+    icon: {fileID: 21300000, guid: d695d190d6323d842a474e74f7d711de, type: 3}
+    laneId: freight
+    tier: 1
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - build_freight_1
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 3
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects:
+    - stat: 5
+      op: 1
+      value: 1.08
+      roles: 01000000
+      kinds: 
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: build_freight_3
+    kind: 2
+    item: {fileID: 0}
+    displayName: Bulk Contracts
+    description: Whole trains of one kind of goods, agreed for years.
+    icon: {fileID: 21300000, guid: d695d190d6323d842a474e74f7d711de, type: 3}
+    laneId: freight
+    tier: 2
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - build_freight_2
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 3
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects:
+    - stat: 17
+      op: 1
+      value: 1.2
+      roles: 
+      kinds: 060000000d0000000c000000
+    - stat: 16
+      op: 1
+      value: 0.92
+      roles: 
+      kinds: 
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: build_freight_4
+    kind: 2
+    item: {fileID: 0}
+    displayName: Company Sidings
+    description: Towns pay more for the freight they ask for.
+    icon: {fileID: 21300000, guid: d695d190d6323d842a474e74f7d711de, type: 3}
+    laneId: freight
+    tier: 3
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - build_freight_3
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 3
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects:
+    - stat: 18
+      op: 1
+      value: 1.25
+      roles: 
+      kinds: 
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: build_freight_5
+    kind: 2
+    item: {fileID: 0}
+    displayName: Freight Baron
+    description: Nobody moves more.
+    icon: {fileID: 21300000, guid: d695d190d6323d842a474e74f7d711de, type: 3}
+    laneId: freight
+    tier: 4
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - build_freight_4
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 3
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects:
+    - stat: 17
+      op: 1
+      value: 1.2
+      roles: 
+      kinds: 060000000d0000000c000000
+    - stat: 13
+      op: 0
+      value: 1
+      roles: 01000000
+      kinds: 
+    - stat: 16
+      op: 1
+      value: 0.85
+      roles: 
+      kinds: 
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: build_city_1
+    kind: 2
+    item: {fileID: 0}
+    displayName: Season Tickets
+    description: Regulars fill your coaches.
+    icon: {fileID: 21300000, guid: 5c7c943a38d7dd1448131f28095bc6d9, type: 3}
+    laneId: city
+    tier: 0
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites: []
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 3
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects:
+    - stat: 16
+      op: 1
+      value: 1.65
+      roles: 0200000004000000
+      kinds: 0e000000
+    - stat: 16
+      op: 1
+      value: 1.1
+      roles: 
+      kinds: 0e00000001000000
+    - stat: 17
+      op: 1
+      value: 0.97
+      roles: 
+      kinds: 
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: build_city_2
+    kind: 2
+    item: {fileID: 0}
+    displayName: Clear Signals
+    description: Express and Rapid Transit locomotives run faster.
+    icon: {fileID: 21300000, guid: d695d190d6323d842a474e74f7d711de, type: 3}
+    laneId: city
+    tier: 1
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - build_city_1
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 3
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects:
+    - stat: 0
+      op: 1
+      value: 1.06
+      roles: 0200000004000000
+      kinds: 
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: build_city_3
+    kind: 2
+    item: {fileID: 0}
+    displayName: Rush Hour Timetable
+    description: A full train every time.
+    icon: {fileID: 21300000, guid: 288b629e598c25b4ab8b938216a34ac3, type: 3}
+    laneId: city
+    tier: 2
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - build_city_2
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 3
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects:
+    - stat: 16
+      op: 1
+      value: 1.2
+      roles: 
+      kinds: 0e00000001000000
+    - stat: 17
+      op: 1
+      value: 0.92
+      roles: 
+      kinds: 
+    - stat: 16
+      op: 1
+      value: 0.92
+      roles: 
+      kinds: 030000000200000005000000
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: build_city_4
+    kind: 2
+    item: {fileID: 0}
+    displayName: City Contracts
+    description: Towns pay more for the service they ask for, and quick trains pull
+      away faster.
+    icon: {fileID: 21300000, guid: d695d190d6323d842a474e74f7d711de, type: 3}
+    laneId: city
+    tier: 3
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - build_city_3
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 3
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects:
+    - stat: 18
+      op: 1
+      value: 1.25
+      roles: 
+      kinds: 
+    - stat: 1
+      op: 1
+      value: 1.15
+      roles: 0200000004000000
+      kinds: 
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: build_city_5
+    kind: 2
+    item: {fileID: 0}
+    displayName: Metropolis
+    description: The whole city rides with you.
+    icon: {fileID: 21300000, guid: 288b629e598c25b4ab8b938216a34ac3, type: 3}
+    laneId: city
+    tier: 4
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - build_city_4
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 3
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects:
+    - stat: 16
+      op: 1
+      value: 1.2
+      roles: 
+      kinds: 0e00000001000000
+    - stat: 12
+      op: 0
+      value: 1
+      roles: 0200000004000000
+      kinds: 
+    - stat: 17
+      op: 1
+      value: 0.85
+      roles: 
+      kinds: 
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: build_tour_1
+    kind: 2
+    item: {fileID: 0}
+    displayName: Travel Agency
+    description: Guests who book the better seats.
+    icon: {fileID: 21300000, guid: b14fc04c3952be24dadc103a2804e89e, type: 3}
+    laneId: tour
+    tier: 0
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites: []
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 3
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects:
+    - stat: 16
+      op: 1
+      value: 1.6
+      roles: 0300000007000000
+      kinds: 03000000040000000500000002000000
+    - stat: 16
+      op: 1
+      value: 1.1
+      roles: 
+      kinds: 03000000040000000500000002000000
+    - stat: 17
+      op: 1
+      value: 0.97
+      roles: 
+      kinds: 
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: build_tour_2
+    kind: 2
+    item: {fileID: 0}
+    displayName: Smooth Ride
+    description: Long Runner and Fullride trains are more comfortable.
+    icon: {fileID: 21300000, guid: d695d190d6323d842a474e74f7d711de, type: 3}
+    laneId: tour
+    tier: 1
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - build_tour_1
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 3
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects:
+    - stat: 4
+      op: 1
+      value: 1.08
+      roles: 0300000007000000
+      kinds: 
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: build_tour_3
+    kind: 2
+    item: {fileID: 0}
+    displayName: Grand Hotel Partners
+    description: The journey is part of the holiday.
+    icon: {fileID: 21300000, guid: d695d190d6323d842a474e74f7d711de, type: 3}
+    laneId: tour
+    tier: 2
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - build_tour_2
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 3
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects:
+    - stat: 16
+      op: 1
+      value: 1.05
+      roles: 
+      kinds: 03000000040000000500000002000000
+    - stat: 17
+      op: 1
+      value: 0.92
+      roles: 
+      kinds: 
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: build_tour_4
+    kind: 2
+    item: {fileID: 0}
+    displayName: Famous Routes
+    description: Towns pay more for the service they ask for.
+    icon: {fileID: 21300000, guid: d695d190d6323d842a474e74f7d711de, type: 3}
+    laneId: tour
+    tier: 3
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - build_tour_3
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 3
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects:
+    - stat: 18
+      op: 1
+      value: 1.25
+      roles: 
+      kinds: 
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: build_tour_5
+    kind: 2
+    item: {fileID: 0}
+    displayName: Grand Tour
+    description: People come from far away just to ride.
+    icon: {fileID: 21300000, guid: d695d190d6323d842a474e74f7d711de, type: 3}
+    laneId: tour
+    tier: 4
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - build_tour_4
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 3
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects:
+    - stat: 16
+      op: 1
+      value: 1.05
+      roles: 
+      kinds: 03000000040000000500000002000000
+    - stat: 12
+      op: 0
+      value: 1
+      roles: 0300000007000000
+      kinds: 
+    - stat: 17
+      op: 1
+      value: 0.85
+      roles: 
+      kinds: 
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: build_valley_1
+    kind: 2
+    item: {fileID: 0}
+    displayName: Courier Office
+    description: A few towns pay well for special freight. Most on long trips.
+    icon: {fileID: 21300000, guid: 68b63aac2f7085645886fb417bca0bad, type: 3}
+    laneId: valley
+    tier: 0
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites: []
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 3
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects:
+    - stat: 18
+      op: 1
+      value: 1.9
+      roles: 
+      kinds: 07000000080000000b000000
+    - stat: 17
+      op: 1
+      value: 1.3
+      roles: 0500000006000000
+      kinds: 07000000080000000b000000
+    - stat: 17
+      op: 1
+      value: 1.1
+      roles: 
+      kinds: 07000000080000000b000000
+    - stat: 0
+      op: 1
+      value: 0.98
+      roles: 
+      kinds: 
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: build_valley_2
+    kind: 2
+    item: {fileID: 0}
+    displayName: Direct Trains
+    description: Self Sustaining and Shortstack trains are faster and rest less.
+    icon: {fileID: 21300000, guid: 68b63aac2f7085645886fb417bca0bad, type: 3}
+    laneId: valley
+    tier: 1
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - build_valley_1
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 3
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects:
+    - stat: 18
+      op: 1
+      value: 1.2
+      roles: 
+      kinds: 07000000080000000b000000
+    - stat: 0
+      op: 1
+      value: 1.08
+      roles: 0500000006000000
+      kinds: 
+    - stat: 15
+      op: 1
+      value: 0.7
+      roles: 0500000006000000
+      kinds: 
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: build_valley_3
+    kind: 2
+    item: {fileID: 0}
+    displayName: Armored Escort
+    description: Special freight pays more.
+    icon: {fileID: 21300000, guid: 68b63aac2f7085645886fb417bca0bad, type: 3}
+    laneId: valley
+    tier: 2
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - build_valley_2
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 3
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects:
+    - stat: 6
+      op: 1
+      value: 1.3
+      roles: 05000000
+      kinds: 
+    - stat: 17
+      op: 1
+      value: 1.2
+      roles: 
+      kinds: 07000000080000000b000000
+    - stat: 0
+      op: 1
+      value: 0.95
+      roles: 
+      kinds: 
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: build_valley_4
+    kind: 2
+    item: {fileID: 0}
+    displayName: Priority Cargo
+    description: Towns pay more for what they ask for. Your special trains wear less.
+    icon: {fileID: 21300000, guid: 288b629e598c25b4ab8b938216a34ac3, type: 3}
+    laneId: valley
+    tier: 3
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - build_valley_3
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 3
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects:
+    - stat: 18
+      op: 1
+      value: 1.25
+      roles: 
+      kinds: 
+    - stat: 9
+      op: 1
+      value: 0.85
+      roles: 0500000006000000
+      kinds: 
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  - id: build_valley_5
+    kind: 2
+    item: {fileID: 0}
+    displayName: Special Carrier
+    description: Nobody else is trusted with it.
+    icon: {fileID: 21300000, guid: 288b629e598c25b4ab8b938216a34ac3, type: 3}
+    laneId: valley
+    tier: 4
+    subColumn: 0
+    researchedAtStart: 0
+    prerequisites:
+    - build_valley_4
+    anyOfPrerequisites: []
+    exclusiveGroup: 
+    requirements: []
+    reveal: 3
+    moneyCost: 0
+    materials: []
+    researchSeconds: 0
+    upgrades: []
+    grantsResearchSlots: 0
+    grantsTrainLines: 0
+    grantsBuildPoints: 0
+    fleetEffects:
+    - stat: 17
+      op: 1
+      value: 1.2
+      roles: 
+      kinds: 07000000080000000b000000
+    - stat: 13
+      op: 0
+      value: 1
+      roles: 0500000006000000
+      kinds: 
+    - stat: 10
+      op: 1
+      value: 1.25
+      roles: 
+      kinds: 
+    - stat: 0
+      op: 1
+      value: 0.95
+      roles: 
+      kinds: 
+    unlocksAutoRepair: 0
+    obsoletes: []
+    legacyNodeIds: []
+    designerNotes: 
+  legacySet: {fileID: 0}
+  legacyNodes: []

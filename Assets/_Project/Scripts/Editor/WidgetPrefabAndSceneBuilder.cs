@@ -351,16 +351,6 @@ namespace TrainIdle.EditorTools
             root.anchoredPosition = Vector2.zero;
             root.sizeDelta = new Vector2(0f, 305f);
 
-            UnityEngine.UI.Button tabBtn = UiBuilder.CreateButton("TopModeTab", root, "▲  MANAGE  ▲", 12,
-                new Color(0.48f, 0.46f, 0.52f), new Color(0.96f, 0.96f, 0.98f),
-                null, out TMPro.TextMeshProUGUI tabLbl, bgSprite: sprites.UiButton9Slice, sliced: true);
-            RectTransform tabRt = tabBtn.GetComponent<RectTransform>();
-            tabRt.anchorMin = new Vector2(0.5f, 1f);
-            tabRt.anchorMax = new Vector2(0.5f, 1f);
-            tabRt.pivot = new Vector2(0.5f, 1f);
-            tabRt.anchoredPosition = Vector2.zero;
-            tabRt.sizeDelta = new Vector2(160f, 30f);
-
             UnityEngine.UI.Image frame = UiBuilder.CreatePanel("DeviceFrame", root, new Color(0.46f, 0.44f, 0.50f),
                 new Vector2(0f, 0f), new Vector2(1f, 1f), Vector2.zero, Vector2.zero,
                 sprite: sprites.UiDeviceFrame9Slice, sliced: true);
@@ -482,7 +472,7 @@ namespace TrainIdle.EditorTools
 
             MiniMapWidgetView view = go.AddComponent<MiniMapWidgetView>();
             view.ConfigureSceneReferences(
-                pinPf, sprites.UiWhitePixel, tabBtn, tabLbl, frame, screen, titleBadge, zoomLbl,
+                pinPf, sprites.UiWhitePixel, frame, screen, titleBadge, zoomLbl,
                 plusBtn, minusBtn, globalRt.gameObject, pineBtn, regionRt, regionBg,
                 tracksRt, highlightsRt, stationsRt, preplacedPins, markerImg.rectTransform, markerImg,
                 closeRt.gameObject, closeTxt, closeBarFill);

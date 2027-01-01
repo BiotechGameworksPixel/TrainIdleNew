@@ -20,7 +20,9 @@ namespace TrainIdle.Game.UI
         /// <summary>The big orange button: a panel's main action (falls back to green where it doesn't fit).</summary>
         Main,
         /// <summary>Yellow: costs money (buy, upgrade, research, finish a rest).</summary>
-        Buy
+        Buy,
+        /// <summary>Light, with an eye instead of its word: shows what stands beside it (a train on the strip). Without the eye it is a blue button with the word.</summary>
+        View
     }
 
     /// <summary>
@@ -47,6 +49,12 @@ namespace TrainIdle.Game.UI
         [SerializeField] private UiStates main;
         [SerializeField] private UiStates buy;
         [SerializeField] private Sprite offSprite;
+        [Tooltip("The light button with a picture. Only on the buttons of a list row.")]
+        [SerializeField] private UiStates view;
+        [Tooltip("The eye on the light button: shown instead of the label. A child of the label, so it moves with the pressed face.")]
+        [SerializeField] private Image viewSign;
+        [Tooltip("The picture is there in every style, not only on the light button (the wrench on a part's card).")]
+        [SerializeField] private bool alwaysPicture;
 
         [Header("Label colours")]
         [SerializeField] private Color labelColor = Color.white;
@@ -65,10 +73,13 @@ namespace TrainIdle.Game.UI
         public Button Button => button;
         public TMP_Text Label => label;
 
-        /// <summary>Width of the label on one line (UI units).</summary>
+        /// <summary>Width of the picture the button shows instead of a label, in art pixels. 0 = it shows a label.</summary>
+        public float PictureWidth => viewSign != null && viewSign.gameObject.activeSelf && viewSign.sprite != null ? viewSign.sprite.rect.width : 0f;
+
         /// <summary>The label is one sign ("✗"), not a word.</summary>
         public bool IsSign => label != null && label.text != null && label.text.Length == 1;
 
+        /// <summary>Width of the label on one line (UI units).</summary>
         public float LabelWidth => label == null || string.IsNullOrEmpty(label.text) ? 0f : label.preferredWidth;
 
         public void Configure(Button btn, Image bg, TMP_Text text, UiPressNudge pressNudge, Material labelFont, Material offLabelFont,
@@ -81,14 +92,26 @@ namespace TrainIdle.Game.UI
             buy = yellow; buyLabelColor = textBuy; buyLabelLook = buyLabelFont;
         }
 
+        public void ConfigureView(UiStates light, Image eye)
+        {
+            view = light; viewSign = eye;
+        }
+
+        /// <summary>A picture instead of the label, whatever the style.</summary>
+        public void ConfigurePicture(Image picture)
+        {
+            viewSign = picture; alwaysPicture = true;
+        }
+
         /// <summary>Shows the button with a label, style and click action. An empty label hides it.</summary>
         public UiButton Set(string text, Action click, bool interactable = true, UiButtonStyle style = UiButtonStyle.Primary)
         {
             bool show = !string.IsNullOrEmpty(text);
             if (gameObject.activeSelf != show) gameObject.SetActive(show);
             if (!show) return this;
-
-            if (label != null && label.text != text) label.text = text;
+            bool picture = viewSign != null && (alwaysPicture || (style == UiButtonStyle.View && view.IsSet));
+            if (viewSign != null && viewSign.gameObject.activeSelf != picture) viewSign.gameObject.SetActive(picture);
+            if (label != null) label.SetPictured(picture ? "" : text, faded: !interactable);
             onClick = click;
             WireOnce();
             look = LookFor(style);
@@ -154,6 +177,7 @@ namespace TrainIdle.Game.UI
                 case UiButtonStyle.Accent: s = accent; break;
                 case UiButtonStyle.Main: s = main; break;
                 case UiButtonStyle.Buy: s = buy; break;
+                case UiButtonStyle.View: s = view.IsSet && viewSign != null ? view : accent; break;
                 default: s = primary; break;
             }
             return s.IsSet ? s : primary;

@@ -4,6 +4,8 @@
 
 A build is the direction the player takes the railway, like a class in an RPG. There are four paths. Each has its own locomotives, wagons and towns, a bonus that grows with commitment, and a price: something the other paths do better.
 
+> Planned, not in the game: builds open tier by tier (two in Tier 2, three in Tiers 3 and 4, all in a new Tier 5), columns with one to five subtiers, shared upgrades, 5 train lines. See `docs/GDD.md` 4.6.
+
 ## The four paths
 
 | Path (id) | Plays like | Locomotive types | Wagon types | Towns that ask for it | What you give up |

@@ -149,7 +149,6 @@ MonoBehaviour:
         op: 1
         value: 1.04
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: t0_express_valves
       displayName: Express Valves
       description: Faster, but wears harder and sits lower when worn.
@@ -182,7 +181,6 @@ MonoBehaviour:
         op: 0
         value: -0.05
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: t0_sturdy_boiler
       displayName: Sturdy Boiler
       description: Less wear and a higher condition floor.
@@ -211,7 +209,6 @@ MonoBehaviour:
         op: 0
         value: 0.05
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: t0_heavy_coupling
       displayName: Heavy Coupling
       description: One more cargo slot, slightly slower.
@@ -238,12 +235,10 @@ MonoBehaviour:
         op: 1
         value: 0.95
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -287,12 +282,10 @@ MonoBehaviour:
         op: 1
         value: 0.93
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -348,7 +341,6 @@ MonoBehaviour:
         op: 1
         value: 1.05
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: t1_express
       displayName: Express Drivers
       description: 'Express role: much faster, one fewer cargo slot.'
@@ -377,7 +369,6 @@ MonoBehaviour:
         op: 0
         value: -1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: t1_heavy
       displayName: Heavy Hauler Frame
       description: 'Heavy Hauler role: two more cargo slots, slower.'
@@ -406,7 +397,6 @@ MonoBehaviour:
         op: 1
         value: 0.92
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: t1_rapid
       displayName: Rapid Transit Brakes
       description: 'Rapid Transit role: much quicker acceleration and braking.'
@@ -431,12 +421,10 @@ MonoBehaviour:
         op: 1
         value: 1.5
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 1
     grantsBuildPoints: 1
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds:
     - t0_capstone
@@ -495,7 +483,6 @@ MonoBehaviour:
         op: 1
         value: 1.06
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: iron_comet_coupling
       displayName: Extra Coupling
       description: +1 passenger slot. Excludes Revenue Tuning.
@@ -520,7 +507,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: iron_comet_revenue
       displayName: Revenue Tuning
       description: +8% income for trains with this locomotive. Excludes Extra Coupling.
@@ -545,7 +531,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: iron_comet_frame
       displayName: Overhauled Frame
       description: Condition floor +5%, -10% wear. Needs a Iron Comet at Lv.4.
@@ -574,12 +559,10 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -637,7 +620,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: iron_ox_coupling
       displayName: Extra Coupling
       description: +1 cargo slot. Excludes Revenue Tuning.
@@ -662,7 +644,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: iron_ox_revenue
       displayName: Revenue Tuning
       description: +8% income for trains with this locomotive. Excludes Extra Coupling.
@@ -687,7 +668,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: iron_ox_frame
       displayName: Overhauled Frame
       description: Condition floor +5%, -10% wear. Needs a Iron Ox at Lv.4.
@@ -716,12 +696,10 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -760,7 +738,6 @@ MonoBehaviour:
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -819,7 +796,6 @@ MonoBehaviour:
         op: 1
         value: 1.05
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_duke_coupling
       displayName: Extra Coupling
       description: +1 passenger slot. Excludes Revenue Tuning.
@@ -844,7 +820,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_duke_revenue
       displayName: Revenue Tuning
       description: +8% income for trains with this locomotive. Excludes Extra Coupling.
@@ -869,7 +844,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_duke_frame
       displayName: Overhauled Frame
       description: Condition floor +5%, -10% wear. Needs a Steel Duke at Lv.5.
@@ -898,7 +872,6 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_duke_comfort_rider
       displayName: Comfort Rider
       description: Made for luxurious passengers.
@@ -922,7 +895,6 @@ MonoBehaviour:
         op: 1
         value: 1.4
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_duke_eco_loco
       displayName: Eco Loco
       description: Cheap to build and to upgrade. No other advantage.
@@ -946,12 +918,10 @@ MonoBehaviour:
         op: 1
         value: 0.6
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 1
     grantsBuildPoints: 1
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -1010,7 +980,6 @@ MonoBehaviour:
         op: 1
         value: 1.05
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_arrow_comfort_rider
       displayName: Comfort Rider
       description: Made for luxurious passengers.
@@ -1034,7 +1003,6 @@ MonoBehaviour:
         op: 1
         value: 1.4
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_arrow_eco_loco
       displayName: Eco Loco
       description: Cheap to build and to upgrade. No other advantage.
@@ -1058,12 +1026,10 @@ MonoBehaviour:
         op: 1
         value: 0.6
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -1128,7 +1094,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_titan_coupling
       displayName: Extra Coupling
       description: +1 cargo slot. Excludes Revenue Tuning.
@@ -1153,7 +1118,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_titan_revenue
       displayName: Revenue Tuning
       description: +8% income for trains with this locomotive. Excludes Extra Coupling.
@@ -1178,7 +1142,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_titan_frame
       displayName: Overhauled Frame
       description: Condition floor +5%, -10% wear. Needs a Steel Titan at Lv.5.
@@ -1207,7 +1170,6 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_titan_comfort_rider
       displayName: Comfort Rider
       description: Made for luxurious passengers.
@@ -1231,7 +1193,6 @@ MonoBehaviour:
         op: 1
         value: 1.4
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_titan_eco_loco
       displayName: Eco Loco
       description: Cheap to build and to upgrade. No other advantage.
@@ -1255,12 +1216,10 @@ MonoBehaviour:
         op: 1
         value: 0.6
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -1323,7 +1282,6 @@ MonoBehaviour:
         op: 1
         value: 1.05
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_pacer_comfort_rider
       displayName: Comfort Rider
       description: Made for luxurious passengers.
@@ -1347,7 +1305,6 @@ MonoBehaviour:
         op: 1
         value: 1.4
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_pacer_eco_loco
       displayName: Eco Loco
       description: Cheap to build and to upgrade. No other advantage.
@@ -1371,12 +1328,10 @@ MonoBehaviour:
         op: 1
         value: 0.6
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -1435,7 +1390,6 @@ MonoBehaviour:
         op: 1
         value: 1.15
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_sprinter_coupling
       displayName: Extra Coupling
       description: +1 passenger slot. Excludes Revenue Tuning.
@@ -1460,7 +1414,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_sprinter_revenue
       displayName: Revenue Tuning
       description: +8% income for trains with this locomotive. Excludes Extra Coupling.
@@ -1485,7 +1438,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_sprinter_frame
       displayName: Overhauled Frame
       description: Condition floor +5%, -10% wear. Needs a Steel Sprinter at Lv.5.
@@ -1514,7 +1466,6 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_sprinter_comfort_rider
       displayName: Comfort Rider
       description: Made for luxurious passengers.
@@ -1538,7 +1489,6 @@ MonoBehaviour:
         op: 1
         value: 1.4
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_sprinter_eco_loco
       displayName: Eco Loco
       description: Cheap to build and to upgrade. No other advantage.
@@ -1562,12 +1512,10 @@ MonoBehaviour:
         op: 1
         value: 0.6
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -1606,7 +1554,6 @@ MonoBehaviour:
     grantsTrainLines: 0
     grantsBuildPoints: 1
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -1657,7 +1604,6 @@ MonoBehaviour:
         op: 1
         value: 1.05
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: dw_dynamic_brakes
       displayName: Dynamic Brakes
       description: Less wear from braking.
@@ -1682,7 +1628,6 @@ MonoBehaviour:
         op: 1
         value: 0.8
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: dw_twin_engine
       displayName: Twin Engines
       description: 'More pulling power: +1 passenger and +1 cargo slot.'
@@ -1711,7 +1656,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_workhorse_comfort_rider
       displayName: Comfort Rider
       description: Made for luxurious passengers.
@@ -1735,7 +1679,6 @@ MonoBehaviour:
         op: 1
         value: 1.4
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_workhorse_eco_loco
       displayName: Eco Loco
       description: Cheap to build and to upgrade. No other advantage.
@@ -1759,12 +1702,10 @@ MonoBehaviour:
         op: 1
         value: 0.6
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -1822,7 +1763,6 @@ MonoBehaviour:
         op: 1
         value: 1.06
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_bullet_coupling
       displayName: Extra Coupling
       description: +1 passenger slot. Excludes Revenue Tuning.
@@ -1847,7 +1787,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_bullet_revenue
       displayName: Revenue Tuning
       description: +8% income for trains with this locomotive. Excludes Extra Coupling.
@@ -1872,7 +1811,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_bullet_frame
       displayName: Overhauled Frame
       description: Condition floor +5%, -10% wear. Needs a Diesel Bullet at Lv.6.
@@ -1901,7 +1839,6 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_bullet_comfort_rider
       displayName: Comfort Rider
       description: Made for luxurious passengers.
@@ -1925,7 +1862,6 @@ MonoBehaviour:
         op: 1
         value: 1.4
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_bullet_eco_loco
       displayName: Eco Loco
       description: Cheap to build and to upgrade. No other advantage.
@@ -1949,12 +1885,10 @@ MonoBehaviour:
         op: 1
         value: 0.6
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -2019,7 +1953,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_mule_coupling
       displayName: Extra Coupling
       description: +1 cargo slot. Excludes Revenue Tuning.
@@ -2044,7 +1977,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_mule_revenue
       displayName: Revenue Tuning
       description: +8% income for trains with this locomotive. Excludes Extra Coupling.
@@ -2069,7 +2001,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_mule_frame
       displayName: Overhauled Frame
       description: Condition floor +5%, -10% wear. Needs a Diesel Mule at Lv.6.
@@ -2098,7 +2029,6 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_mule_comfort_rider
       displayName: Comfort Rider
       description: Made for luxurious passengers.
@@ -2122,7 +2052,6 @@ MonoBehaviour:
         op: 1
         value: 1.4
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_mule_eco_loco
       displayName: Eco Loco
       description: Cheap to build and to upgrade. No other advantage.
@@ -2146,12 +2075,10 @@ MonoBehaviour:
         op: 1
         value: 0.6
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -2217,7 +2144,6 @@ MonoBehaviour:
         op: 1
         value: 1.05
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_ranger_coupling
       displayName: Extra Coupling
       description: +1 passenger slot. Excludes Revenue Tuning.
@@ -2242,7 +2168,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_ranger_revenue
       displayName: Revenue Tuning
       description: +8% income for trains with this locomotive. Excludes Extra Coupling.
@@ -2267,7 +2192,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_ranger_frame
       displayName: Overhauled Frame
       description: Condition floor +5%, -10% wear. Needs a Diesel Ranger at Lv.6.
@@ -2296,7 +2220,6 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_ranger_comfort_rider
       displayName: Comfort Rider
       description: Made for luxurious passengers.
@@ -2320,7 +2243,6 @@ MonoBehaviour:
         op: 1
         value: 1.4
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_ranger_eco_loco
       displayName: Eco Loco
       description: Cheap to build and to upgrade. No other advantage.
@@ -2344,12 +2266,10 @@ MonoBehaviour:
         op: 1
         value: 0.6
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -2414,7 +2334,6 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: eco_shunter_coupling
       displayName: Extra Coupling
       description: +1 passenger slot. Excludes Revenue Tuning.
@@ -2439,7 +2358,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: eco_shunter_revenue
       displayName: Revenue Tuning
       description: +8% income for trains with this locomotive. Excludes Extra Coupling.
@@ -2464,7 +2382,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: eco_shunter_frame
       displayName: Overhauled Frame
       description: Condition floor +5%, -10% wear. Needs a Eco Shunter at Lv.6.
@@ -2493,7 +2410,6 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: eco_shunter_comfort_rider
       displayName: Comfort Rider
       description: Made for luxurious passengers.
@@ -2517,7 +2433,6 @@ MonoBehaviour:
         op: 1
         value: 1.4
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: eco_shunter_eco_loco
       displayName: Eco Loco
       description: Cheap to build and to upgrade. No other advantage.
@@ -2541,12 +2456,10 @@ MonoBehaviour:
         op: 1
         value: 0.6
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -2599,7 +2512,6 @@ MonoBehaviour:
     grantsTrainLines: 0
     grantsBuildPoints: 2
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -2664,7 +2576,6 @@ MonoBehaviour:
         op: 1
         value: 1.06
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_express_coupling
       displayName: Extra Coupling
       description: +1 passenger slot. Excludes Revenue Tuning.
@@ -2689,7 +2600,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_express_revenue
       displayName: Revenue Tuning
       description: +8% income for trains with this locomotive. Excludes Extra Coupling.
@@ -2714,7 +2624,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_express_frame
       displayName: Overhauled Frame
       description: Condition floor +5%, -10% wear. Needs a Electric Express at Lv.7.
@@ -2743,7 +2652,6 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_express_comfort_rider
       displayName: Comfort Rider
       description: Made for luxurious passengers.
@@ -2767,7 +2675,6 @@ MonoBehaviour:
         op: 1
         value: 1.4
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_express_eco_loco
       displayName: Eco Loco
       description: Cheap to build and to upgrade. No other advantage.
@@ -2791,12 +2698,10 @@ MonoBehaviour:
         op: 1
         value: 0.6
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes:
     - iron_comet
     legacyNodeIds: []
@@ -2862,7 +2767,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_freighter_coupling
       displayName: Extra Coupling
       description: +1 cargo slot. Excludes Revenue Tuning.
@@ -2887,7 +2791,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_freighter_revenue
       displayName: Revenue Tuning
       description: +8% income for trains with this locomotive. Excludes Extra Coupling.
@@ -2912,7 +2815,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_freighter_frame
       displayName: Overhauled Frame
       description: Condition floor +5%, -10% wear. Needs a Electric Freighter at
@@ -2942,7 +2844,6 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_freighter_comfort_rider
       displayName: Comfort Rider
       description: Made for luxurious passengers.
@@ -2966,7 +2867,6 @@ MonoBehaviour:
         op: 1
         value: 1.4
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_freighter_eco_loco
       displayName: Eco Loco
       description: Cheap to build and to upgrade. No other advantage.
@@ -2990,12 +2890,10 @@ MonoBehaviour:
         op: 1
         value: 0.6
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -3054,7 +2952,6 @@ MonoBehaviour:
         op: 1
         value: 1.15
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: metro_sprinter_coupling
       displayName: Extra Coupling
       description: +1 passenger slot. Excludes Revenue Tuning.
@@ -3079,7 +2976,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: metro_sprinter_revenue
       displayName: Revenue Tuning
       description: +8% income for trains with this locomotive. Excludes Extra Coupling.
@@ -3104,7 +3000,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: metro_sprinter_frame
       displayName: Overhauled Frame
       description: Condition floor +5%, -10% wear. Needs a Metro Sprinter at Lv.7.
@@ -3133,7 +3028,6 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: metro_sprinter_eco_loco
       displayName: Eco Loco
       description: Cheap to build and to upgrade. No other advantage.
@@ -3157,12 +3051,10 @@ MonoBehaviour:
         op: 1
         value: 0.6
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -3227,7 +3119,6 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: solar_runner_coupling
       displayName: Extra Coupling
       description: +1 passenger slot. Excludes Revenue Tuning.
@@ -3252,7 +3143,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: solar_runner_revenue
       displayName: Revenue Tuning
       description: +8% income for trains with this locomotive. Excludes Extra Coupling.
@@ -3277,7 +3167,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: solar_runner_frame
       displayName: Overhauled Frame
       description: Condition floor +5%, -10% wear. Needs a Solar Runner at Lv.7.
@@ -3306,7 +3195,6 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: solar_runner_comfort_rider
       displayName: Comfort Rider
       description: Made for luxurious passengers.
@@ -3330,7 +3218,6 @@ MonoBehaviour:
         op: 1
         value: 1.4
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: solar_runner_eco_loco
       displayName: Eco Loco
       description: Cheap to build and to upgrade. No other advantage.
@@ -3354,12 +3241,10 @@ MonoBehaviour:
         op: 1
         value: 0.6
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -3424,7 +3309,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: iron_terrier_coupling
       displayName: Extra Coupling
       description: +1 cargo slot. Excludes Revenue Tuning.
@@ -3449,7 +3333,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: iron_terrier_revenue
       displayName: Revenue Tuning
       description: +8% income for trains with this locomotive. Excludes Extra Coupling.
@@ -3474,7 +3357,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: iron_terrier_frame
       displayName: Overhauled Frame
       description: Condition floor +5%, -10% wear. Needs a Iron Terrier at Lv.4.
@@ -3503,12 +3385,10 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -3566,7 +3446,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_terrier_coupling
       displayName: Extra Coupling
       description: +1 cargo slot. Excludes Revenue Tuning.
@@ -3591,7 +3470,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_terrier_revenue
       displayName: Revenue Tuning
       description: +8% income for trains with this locomotive. Excludes Extra Coupling.
@@ -3616,7 +3494,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_terrier_frame
       displayName: Overhauled Frame
       description: Condition floor +5%, -10% wear. Needs a Steel Terrier at Lv.5.
@@ -3645,7 +3522,6 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_terrier_comfort_rider
       displayName: Comfort Rider
       description: Made for luxurious passengers.
@@ -3669,7 +3545,6 @@ MonoBehaviour:
         op: 1
         value: 1.4
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_terrier_eco_loco
       displayName: Eco Loco
       description: Cheap to build and to upgrade. No other advantage.
@@ -3693,12 +3568,10 @@ MonoBehaviour:
         op: 1
         value: 0.6
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -3757,7 +3630,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_terrier_coupling
       displayName: Extra Coupling
       description: +1 cargo slot. Excludes Revenue Tuning.
@@ -3782,7 +3654,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_terrier_revenue
       displayName: Revenue Tuning
       description: +8% income for trains with this locomotive. Excludes Extra Coupling.
@@ -3807,7 +3678,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_terrier_frame
       displayName: Overhauled Frame
       description: Condition floor +5%, -10% wear. Needs a Electric Terrier at Lv.7.
@@ -3836,7 +3706,6 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_terrier_comfort_rider
       displayName: Comfort Rider
       description: Made for luxurious passengers.
@@ -3860,7 +3729,6 @@ MonoBehaviour:
         op: 1
         value: 1.4
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_terrier_eco_loco
       displayName: Eco Loco
       description: Cheap to build and to upgrade. No other advantage.
@@ -3884,12 +3752,10 @@ MonoBehaviour:
         op: 1
         value: 0.6
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -3947,7 +3813,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_grandee_coupling
       displayName: Extra Coupling
       description: +1 passenger slot. Excludes Revenue Tuning.
@@ -3972,7 +3837,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_grandee_revenue
       displayName: Revenue Tuning
       description: +8% income for trains with this locomotive. Excludes Extra Coupling.
@@ -3997,7 +3861,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_grandee_frame
       displayName: Overhauled Frame
       description: Condition floor +5%, -10% wear. Needs a Steel Grandee at Lv.5.
@@ -4026,7 +3889,6 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_grandee_comfort_rider
       displayName: Comfort Rider
       description: Made for luxurious passengers.
@@ -4050,7 +3912,6 @@ MonoBehaviour:
         op: 1
         value: 1.4
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_grandee_eco_loco
       displayName: Eco Loco
       description: Cheap to build and to upgrade. No other advantage.
@@ -4074,12 +3935,10 @@ MonoBehaviour:
         op: 1
         value: 0.6
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -4144,7 +4003,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_grandee_coupling
       displayName: Extra Coupling
       description: +1 passenger slot. Excludes Revenue Tuning.
@@ -4169,7 +4027,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_grandee_revenue
       displayName: Revenue Tuning
       description: +8% income for trains with this locomotive. Excludes Extra Coupling.
@@ -4194,7 +4051,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_grandee_frame
       displayName: Overhauled Frame
       description: Condition floor +5%, -10% wear. Needs a Diesel Grandee at Lv.6.
@@ -4223,7 +4079,6 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_grandee_comfort_rider
       displayName: Comfort Rider
       description: Made for luxurious passengers.
@@ -4247,7 +4102,6 @@ MonoBehaviour:
         op: 1
         value: 1.4
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_grandee_eco_loco
       displayName: Eco Loco
       description: Cheap to build and to upgrade. No other advantage.
@@ -4271,12 +4125,10 @@ MonoBehaviour:
         op: 1
         value: 0.6
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -4334,7 +4186,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_grandee_coupling
       displayName: Extra Coupling
       description: +1 passenger slot. Excludes Revenue Tuning.
@@ -4359,7 +4210,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_grandee_revenue
       displayName: Revenue Tuning
       description: +8% income for trains with this locomotive. Excludes Extra Coupling.
@@ -4384,7 +4234,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_grandee_frame
       displayName: Overhauled Frame
       description: Condition floor +5%, -10% wear. Needs a Electric Grandee at Lv.7.
@@ -4413,7 +4262,6 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_grandee_comfort_rider
       displayName: Comfort Rider
       description: Made for luxurious passengers.
@@ -4437,7 +4285,6 @@ MonoBehaviour:
         op: 1
         value: 1.4
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_grandee_eco_loco
       displayName: Eco Loco
       description: Cheap to build and to upgrade. No other advantage.
@@ -4461,12 +4308,10 @@ MonoBehaviour:
         op: 1
         value: 0.6
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -4531,7 +4376,6 @@ MonoBehaviour:
         op: 1
         value: 1.05
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_voyager_coupling
       displayName: Extra Coupling
       description: +1 passenger slot. Excludes Revenue Tuning.
@@ -4556,7 +4400,6 @@ MonoBehaviour:
         op: 0
         value: 1
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_voyager_revenue
       displayName: Revenue Tuning
       description: +8% income for trains with this locomotive. Excludes Extra Coupling.
@@ -4581,7 +4424,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_voyager_frame
       displayName: Overhauled Frame
       description: Condition floor +5%, -10% wear. Needs a Electric Voyager at Lv.7.
@@ -4610,7 +4452,6 @@ MonoBehaviour:
         op: 1
         value: 0.9
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_voyager_comfort_rider
       displayName: Comfort Rider
       description: Made for luxurious passengers.
@@ -4634,7 +4475,6 @@ MonoBehaviour:
         op: 1
         value: 1.4
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_voyager_eco_loco
       displayName: Eco Loco
       description: Cheap to build and to upgrade. No other advantage.
@@ -4658,12 +4498,10 @@ MonoBehaviour:
         op: 1
         value: 0.6
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 

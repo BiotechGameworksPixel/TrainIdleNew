@@ -20,7 +20,7 @@ namespace TrainIdle.Tests
 
         [Test]
         public void Windows_HaveATour_WhoseFixedPartsExist(
-            [Values("Profile", "Shop", "Quests", "Settings", "Inventory", "Route", "Fleet", "Research", "Map")] string name)
+            [Values("Profile", "Shop", "Quests", "Inventory", "Route", "Fleet", "Research", "Map")] string name)
         {
             root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(WidgetHudBuilder.PanelPrefabPath(name)));
             WidgetPanel panel = root.GetComponent<WidgetPanel>();

@@ -149,7 +149,6 @@ namespace TrainIdle.Tests
                 Bal.wornThreshold = 0.5f;
                 Bal.speedLossPerConditionLost = 0.5f;
                 Bal.restMinutes = 0f; // these tests look at wear alone; resting is in LineTests
-                Bal.autoRepairUnlockedAtStart = true;
                 Bal.overhaulSpeedBonus = 0.20f;
                 Bal.overhaulWearMultiplier = 0.50f;
                 Bal.scenicComfortBonus = 0.40f;
@@ -253,28 +252,6 @@ namespace TrainIdle.Tests
             // Tuned is faster (+20% speed => arrived earlier) AND lost half wear per unit!
             Assert.AreEqual(0.80f, normal.Fleet.Trains[0].condition, 1e-4f);
             Assert.AreEqual(0.90f, tuned.Fleet.Trains[0].condition, 1e-4f);
-        }
-
-        [Test]
-        public void Maintenance_AutoRepairLockedUntilUnlocked_AndUnlockIsSaved()
-        {
-            Rig rig = new Rig(wearRate: 0.003f);
-            rig.Bal.autoRepairUnlockedAtStart = false;
-            FleetManager fleet = new FleetManager(rig.Db, rig.Bal, rig.Net, rig.Wallet, rig.Dev);
-            fleet.EnsureStarterFleet();
-            TrainState train = fleet.Trains[0];
-
-            Assert.IsFalse(fleet.AutoRepairUnlocked);
-            Assert.IsFalse(fleet.SetAutoRepair(train.id, enabled: true));
-            Assert.IsFalse(train.autoRepair);
-
-            fleet.UnlockAutoRepair();
-            Assert.IsTrue(train.autoRepair, "unlocking switches it on");
-
-            FleetManager restored = new FleetManager(rig.Db, rig.Bal, rig.Net, rig.Wallet, rig.Dev);
-            restored.Restore(fleet.Capture());
-            Assert.IsTrue(restored.AutoRepairUnlocked);
-            Assert.IsTrue(restored.Trains[0].autoRepair);
         }
 
         [Test]

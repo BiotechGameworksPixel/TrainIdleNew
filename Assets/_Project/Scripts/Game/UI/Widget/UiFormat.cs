@@ -135,8 +135,11 @@ namespace TrainIdle.Game.UI
             return $"{At(train.stopIndex)} → {At(train.nextStopIndex)} • {Duration(ctx.Fleet.GetSecondsToNextStop(train))}";
         }
 
-        /// <summary>A train's speed as the console and the map show it: "17.6".</summary>
-        public static string Speed(double speed) => $"{speed:F1}";
+        /// <summary>A train's speed in words: "18 km/h".</summary>
+        public static string Speed(double speed) => $"{WholeSpeed(speed)} km/h";
+
+        /// <summary>The number on the console's speed meter, without decimals.</summary>
+        public static int WholeSpeed(double speed) => (int)System.Math.Round(System.Math.Max(0d, speed), System.MidpointRounding.AwayFromZero);
 
         /// <summary>What the speed lever's place means: "Train 1 drives at 150%: ...".</summary>
         public static string SpeedAdvice(FleetManager fleet, TrainState train)

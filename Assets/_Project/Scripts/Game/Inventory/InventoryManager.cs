@@ -44,7 +44,7 @@ namespace TrainIdle.Game
     /// <summary>
     /// Manages global Universal Storage (accessible when trains are docked at stations),
     /// per-train cargo hold weight &amp; +5–10% overload calculations, delivery jettison on excess
-    /// finds from travel events, and material spending for crafting/upgrades/quests.
+    /// finds, and material spending for crafting/upgrades/quests.
     /// </summary>
     public sealed class InventoryManager : ISaveable
     {
@@ -241,7 +241,7 @@ namespace TrainIdle.Game
             GetTrainTotalWeight(train) > Mathf.Max(0f, normalCapacity) + 1e-3f;
 
         /// <summary>
-        /// Loads what a travel event gives into a train's cargo hold.
+        /// Loads a find into a train's cargo hold.
         /// Allows total weight up to <c>normalCapacity * (1 + overloadBufferRatio)</c>.
         /// Beyond that limit, each find throws out carried <see cref="ResourceCategory.Delivery"/> items
         /// equal in weight to the excess. If packed with materials alone, excess cannot fit.

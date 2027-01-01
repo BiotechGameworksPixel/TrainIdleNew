@@ -27,7 +27,7 @@ namespace TrainIdle.Game
     /// <summary>How much the scenery behind the train moves (desktop companions shouldn't distract).</summary>
     public enum BackgroundMotion { Full, Calm, Still }
 
-    /// <summary>What time it is in the strip (Settings ▸ Look).</summary>
+    /// <summary>What time it is in the strip (Settings ▸ Scenery).</summary>
     public enum DayCycle
     {
         /// <summary>A day goes by every half hour (or as long as the player likes).</summary>
@@ -42,7 +42,7 @@ namespace TrainIdle.Game
     /// <summary>How much weather there is.</summary>
     public enum WeatherLevel { All, Gentle, Off }
 
-    /// <summary>What a message is about, so each kind can be switched off on its own (Settings ▸ Notifications).</summary>
+    /// <summary>What a message is about, so each kind can be switched off on its own (decisions: Settings ▸ Game).</summary>
     public enum NotifyKind
     {
         /// <summary>Feedback on something you just clicked (always shown).</summary>
@@ -133,13 +133,13 @@ namespace TrainIdle.Game
     }
 
     /// <summary>
-    /// Player settings for the desktop widget: window, size &amp; position, look, notifications, performance,
-    /// audio, game and hotkeys. Saved as JSON next to the save file (settings.json), separate from game progress.
+    /// Player settings for the desktop widget. The Settings window shows the ones players really change; the rest keep the
+    /// defaults below (<see cref="DropOldChoices"/>). Saved as JSON next to the save file (settings.json), separate from game progress.
     /// </summary>
     [Serializable]
     public sealed class WidgetSettings
     {
-        public const int CurrentVersion = 4;
+        public const int CurrentVersion = 5;
         public int version = CurrentVersion;
 
         // ---- Window
@@ -309,10 +309,40 @@ namespace TrainIdle.Game
             crispPixels = false;
         }
 
+        /// <summary>
+        /// Files from before version 5: the Settings window had many more options. Those it no longer has go back to normal,
+        /// so nobody is stuck with a choice they can't change any more.
+        /// </summary>
+        private void DropOldChoices()
+        {
+            if (version >= 5) return;
+            WidgetSettings d = new WidgetSettings();
+            showInTaskbar = d.showInTaskbar; trayIcon = d.trayIcon; minimizeToTray = d.minimizeToTray;
+            startHiddenOnLogin = d.startHiddenOnLogin; showWindowControls = d.showWindowControls; quietWhenFullscreen = d.quietWhenFullscreen;
+            allowMultiplePanels = d.allowMultiplePanels; rememberPanelPositions = d.rememberPanelPositions; snapPanels = d.snapPanels;
+            closePanelsOnClickOutside = d.closePanelsOnClickOutside; escClosesPanels = d.escClosesPanels;
+            scaleBasis = d.scaleBasis; widthPercent = d.widthPercent; alignment = d.alignment;
+            fadeWhenIdle = d.fadeWhenIdle; idleOpacityPercent = d.idleOpacityPercent; idleDelaySeconds = d.idleDelaySeconds;
+            backgroundMotion = d.backgroundMotion; dayMinutes = d.dayMinutes; weatherDensity = d.weatherDensity;
+            toastSeconds = d.toastSeconds; windowsNotificationsWhenHidden = d.windowsNotificationsWhenHidden; flashTaskbarOnAttention = d.flashTaskbarOnAttention;
+            notifyArrivals = d.notifyArrivals; notifyResearch = d.notifyResearch; notifyLevelUps = d.notifyLevelUps; notifyContracts = d.notifyContracts;
+            notifyAttention = d.notifyAttention; notifyWorld = d.notifyWorld; notifyWelcomeBack = d.notifyWelcomeBack;
+            quietHours = d.quietHours; quietFrom = d.quietFrom; quietTo = d.quietTo;
+            activeFps = d.activeFps; idleFps = d.idleFps; batterySaver = d.batterySaver;
+            musicVolume = d.musicVolume; effectsVolume = d.effectsVolume; muteWhenHidden = d.muteWhenHidden; muteWhenFullscreen = d.muteWhenFullscreen;
+            numberFormat = d.numberFormat; autosaveSeconds = d.autosaveSeconds;
+            hotkeyClosePanels = d.hotkeyClosePanels;
+            if (!globalHotkeys) // was one switch for all: now each one can be left without keys
+            { hotkeyShowHide = new Hotkey(""); hotkeyCorner = new Hotkey(""); hotkeyLock = new Hotkey(""); hotkeyAlwaysOnTop = new Hotkey(""); }
+            globalHotkeys = true;
+            keyBindings?.RemoveAll(k => k != null && k.action == "panel.Train"); // T opened the Fleet manager, like F
+        }
+
         /// <summary>Keeps every value in its allowed range (hand-edited or old files).</summary>
         public void Sanitize()
         {
             UpgradeUiSize();
+            DropOldChoices();
             uiSizePercent = Mathf.Clamp(uiSizePercent, UiSizeSteps[0], UiSizeSteps[UiSizeSteps.Length - 1]);
             widthPercent = Mathf.Clamp(widthPercent, 50, 100);
             liftPixels = Mathf.Clamp(liftPixels, 0, 400);

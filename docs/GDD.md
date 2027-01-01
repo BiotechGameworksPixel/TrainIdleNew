@@ -5,7 +5,7 @@
 - **Core Fantasy:** You play the conductor and manager of a growing railway network. You start with a single starter train (1 Locomotive, 1 Passenger Wagon, 1 Cargo Wagon) and expand into managing multiple trains, upgrading each independently, maintaining their condition, delivering goods, transporting passengers, and developing towns and regions.
 - **Desktop Widget Format:**
   - Sits along the bottom strip of the player's Windows desktop (`WS_POPUP`, `WS_EX_TOPMOST`, DWM alpha click-through above the widget) so trains chug along the bottom of the screen while the player works or plays other games.
-  - Press `F11` (or use Settings ▸ Window) to switch between the transparent desktop widget and a normal window with a full sky.
+  - Press `F11` (or use Settings ▸ Display) to switch between the transparent desktop widget and a normal window with a full sky.
 
 ---
 
@@ -22,29 +22,29 @@
 
 ## 3. UI & Map States
 The widget sits along the bottom of the desktop, left to right:
-1. **Left rail:** Contracts (the star; badge for claimable contracts / events), Shop (wagons for the selected train, locomotives that start new lines), Profile (the conductor's cap: money, all your train lines, Manager level, region), Settings. Small buttons above it hide the widget, lock it and keep it on top.
+1. **Left rail:** Contracts (the star; a red exclamation mark for claimable contracts / events), Shop (wagons for the selected train, locomotives that start new lines), Profile (the conductor's cap: money, all your train lines, Manager level, region), Settings. Small buttons above it hide the widget, lock it and keep it on top.
 2. **Bottom train strip:** the current train with parallax, stations, day and night and weather.
    - **Towns:** open country between stations. A town comes into the picture from the side as the train gets near, and leaves on the other side after it. Houses are always solid: they never fade, appear or vanish in view (a level gained while the town is in view shows on the next visit). A new town (Lv.0) is a few houses at its station; every town level adds houses and spreads them further out, until a Lv.10 town fills the whole strip. Stations carry no name sign (names are on the map).
-   - **Day, night and weather:** a day takes 30 minutes (or follows the PC's clock with the real moon), with golden hour, full moon and 8 moon phases. It can also stay at day, golden hour or night, or be off. Weather is clear, fair, cloudy, windy, rain, storm, snow (more in real winter and cold regions) and fog. Only for the eye, it never changes income. Can be calmed or switched off in Settings ▸ Look. At night the lit windows live *(2026-12-30)*: now and then one dims for a while, a house light goes out, someone passes a window of a house or station, or walks through a passenger wagon from window to window. Every window has its own timing; Reduce motion keeps them still.
-   - **Sky:** fills the strip between the button columns, up to just under their top. The player can make it higher, up to the top of the windows (Settings ▸ Look ▸ Sky height, normal 10%). On the desktop, clicks go through the high part of the sky to what lies behind it.
+   - **Day, night and weather:** a day takes 30 minutes (or follows the PC's clock with the real moon), with golden hour, full moon and 8 moon phases. It can also stay at day, golden hour or night, or be off. Weather is clear, fair, cloudy, windy, rain, storm, snow (more in real winter and cold regions) and fog. Only for the eye, it never changes income. Can be calmed or switched off in Settings ▸ Scenery. At night the lit windows live *(2026-12-30)*: now and then one dims for a while, a house light goes out, someone passes a window of a house or station, or walks through a passenger wagon from window to window. Every window has its own timing; Reduce motion keeps them still.
+   - **Sky:** fills the strip between the button columns, up to just under their top. The player can make it higher, up to the top of the windows (Settings ▸ Scenery ▸ Sky height, normal 10%). On the desktop, clicks go through the high part of the sky to what lies behind it.
    - **Camera:** the mouse wheel over the strip zooms the scene; sun and moon keep their place on the screen. Dragging looks around, and everything shifts by its distance, clouds, balloons and birds too. A click on the train opens the Fleet manager.
-3. **Right rail:** **Map** (the big map, where routes are planned and towns opened), **Fleet manager** (everything about the line on the strip; badge "2/3" or "!N" lines needing attention), **Inventory** (cargo hold + Universal Storage), **Research** (the tech tree window, see §4.5). A click on the train or T opens the Fleet manager too.
-4. **Console:** drives the selected train. Knob on top = wear ("Worn 43%"; while a lever is moved it shows the speed or brake instead), the **horn** button, left lever = brake, right lever = speed (section 5), each with a small button that puts it back. The small screen at the bottom is the **speedometer** *(2026-12-30)*: how fast the train is going right now, the same number as on the map's closest zoom. It follows the levers and the wear, and is 0.0 while the train stands. The corner map doesn't have it.
-5. **Map device:** money and income tab on top (opens Profile), +/− zoom, and a route icon that opens the big Map window; so does a click on a station. It follows the selected train. Below it are the **line arrows and a plate** with the name of the line (or of the town under the mouse). The arrow at its edge puts the map away, and the train strip gets wider.
-   - **Corner map** *(2026-12-29)*: the small button beside the money tab leaves only the map device in a corner of the screen, for when the full widget is too much. A hood over the map shows the wear slider; money, income, the map and the line arrows stay. Rails, levers, horn and train strip are away, the trains keep working. The same button brings everything back. Right or left corner: Settings ▸ Window.
+3. **Right rail:** **Map** (the big map, where routes are planned and towns opened), **Fleet manager** (everything about the line on the strip; a red exclamation mark when a line needs attention), **Inventory** (cargo hold + Universal Storage), **Research** (the tech tree window, see §4.5). A click on the train or T opens the Fleet manager too.
+4. **Console:** drives the selected train. From the top: the **horn** button, the levers with their round buttons, the wear, the speed. The knob under the round buttons = wear ("Worn 43%"; while a lever is moved it shows the speed or brake instead), left lever = brake, right lever = speed (section 5), each with a small button that puts it back. The horn button has only its picture, no word. The screen at the bottom is the **speed meter** *(2026-12-30, bigger since 2027-01-01)*: how fast the train is going right now, in large digits with **km/h** beside them, without decimals. It follows the levers and the wear, and is 0 while the train stands. The corner map doesn't have it.
+5. **Map device:** +/− zoom; a click on a station opens the big Map window, and so do the Map button on the right rail and M. The money tab on top and the map icon on the screen are gone *(2027-01-01)*: the money is in the Profile. It follows the selected train. Below it are the **line arrows and a plate** with the name of the line (or of the town under the mouse). The arrow at its edge puts the map away, and the train strip gets wider.
+   - **Corner map** *(2026-12-29)*: the small button on the map's upper rim leaves only the map device in a corner of the screen, for when the full widget is too much. A hood over the map shows the wear slider; the map and the line arrows stay. Rails, levers, horn and train strip are away, the trains keep working. The same button brings everything back. Right or left corner: Settings ▸ Display.
    - **Zoom** is smooth, from the whole world (Pine Valley with its open towns and their neighbours, and the later regions under a haze, named but without stations) to twice the map's own size. The wheel zooms, dragging moves the map, and after a while it goes back to the train. One more + at the closest shows the train's name, status and money per minute.
 
-**Windows** open above the strip: Map, Fleet manager, Inventory, Shop, Research, Contracts, Profile, Settings, and Welcome back. Each has its own size *(2026-12-30)*: Profile (three tabs) and Contracts are narrow with one column, the Shop and the Map are wide, Research is the widest. The height follows what is inside, up to a limit; longer lists scroll. When a window changes its height, its title stays where it is. Each also stands on its own board *(2026-12-31)*: Profile green with brass, Shop under a striped awning, Contracts cork, Settings steel, Inventory a crate, Fleet manager locomotive red with a gold line, Map parchment, Research blueprint blue. Welcome back keeps the plain one. In the Settings, the open tab is the one with the lighter inside. They can be dragged by their header, snap to each other and remember their place. Several can be open at once, or one at a time, as set in Settings ▸ Panels. Esc closes the top one. The small **i** button starts a tour of the window: a frame goes around one button or number at a time, and a small plate beside it says what it is for. Prev and Next go through the steps, the X or Esc ends it. The window works as usual meanwhile and trains keep running. The tour changes tabs and scrolls lists by itself; when something isn't there yet for a new player, it points at the place where it will be. Holding the mouse on something shows a tooltip.
+**Windows** open above the strip: Map, Fleet manager, Inventory, Shop, Research, Contracts, Profile, Settings, and Welcome back. Each has its own size *(2026-12-30)*: Profile (three tabs) and Contracts are narrow with one column, the Shop and the Map are wide, Research is the widest. The height follows what is inside, up to a limit; longer lists scroll. When a window changes its height, its title stays where it is. Each also stands on its own board *(2026-12-31)*: Profile green with brass, Shop under a striped awning, Contracts cork, Settings steel, Inventory a crate, Fleet manager locomotive red with a gold line, Map parchment, Research blueprint blue. Welcome back keeps the plain one. In the Settings, the open tab is the one with the lighter inside. They can be dragged by their header, snap to each other and remember their place. Several can be open at once. Esc closes the top one. The small **i** button (every window but the Settings) starts a tour of the window: a frame goes around one button or number at a time, and a small plate beside it says what it is for. Prev and Next go through the steps, the X or Esc ends it. The window works as usual meanwhile and trains keep running. The tour changes tabs and scrolls lists by itself; when something isn't there yet for a new player, it points at the place where it will be. Holding the mouse on something shows a tooltip.
 
 **What windows say** *(2026-12-31)*: as little as possible. **Money per minute** is the main number, and a window shows only what helps to decide something. Where a number comes from is in the tooltip. What the player can see anyway (a status, a done requirement, an obvious setting) isn't written, and a wagon has no description: its seats or cargo, one word (Comfort, Crowds, Careful, Bulk) and its effect say it all. Sums from 10 up have no cents.
 
-**Stat boxes** *(2026-12-31)*: stats that belong together stand in one cream box, one stat per line, so they differ from normal text. "Takes" and "Pays" stand in front of the box as plain brown-red text, and the box holds only the materials, money and XP; in the narrow Research column the word stands above the box. The text has a colour. Green: money coming in and bonuses. Red: losses, drawbacks, and what you have of a material you are short of. Scrap Steel is blue-gray and Brass Gears are bronze in every window, XP is a brighter blue. Blue: speed. Plum: seats, cargo and wagon slots. Brown: costs. Dark: tier, one-word qualities, counts and times. Names (except those materials), status texts, tooltips and messages have no box.
+**Stat boxes** *(2026-12-31)*: stats that belong together stand in one cream box, one stat per line, so they differ from normal text. In the Shop, what a locomotive or wagon can do (speed, wagons, seats, cargo, quality, what a special wagon does) stands in a greenish box, and what it changes and takes in the cream one *(2027-01-01)*. "Takes" and "Pays" stand in front of the box as plain brown-red text, and the box holds only the materials, money and XP; in the narrow Research column the word stands above the box. The text has a colour. Green: money coming in and bonuses. Red: losses, drawbacks, and what you have of a material you are short of. Scrap Steel is blue-gray and Brass Gears are bronze in every window, XP is a brighter blue. Blue: speed. Plum: seats, cargo and wagon slots. Brown: costs. Dark: one-word qualities, counts and times. Names (except those materials), status texts, tooltips and messages have no box. A small picture stands in front of every amount of Scrap Steel and Brass Gears in all windows: a scrap piece, a gear *(2027-01-01)*. Money has none, its $ is enough. The upgrades in the Research column show only the picture and the number of the materials, because the names don't fit there. Messages and tooltips have no pictures.
 
 **Big Map window**: the map, and on its narrow right side what one run of the line's route brings (there and back, or once around the loop): **time per run**, **money per run** and **efficiency** (money per minute, stops and rests included). The route itself is outlined on the map. Holding the mouse on a town shows its card with what it wants. Clicking a locked neighbour opens it for its price.
 
 **Route window** *(2026-12-31, beside the map)*: opens with **New route**, a click on a town, or **Edit route** (starts with the stops the line has). Click the towns on the map in the order the train should visit them; towns on the way are filled in along the shortest track, greyed out: the train drives through them *(2026-12-30)*. Clicking a grey town in the list makes it a stop, clicking it again undoes that; the ends of the line always stop. The same goes for the way back of a loop. Choose Ping-Pong or Loop, then Apply, Clear or Cancel; closing the window cancels too. Meanwhile the map's side shows the numbers of the plan and how much more or less that is than now.
 
-**Keys** (can be changed, game in front): M Map, F or T Fleet manager, I Inventory, B Shop, R Research, Q Contracts, P Profile, O Settings, H horn. Fixed: F11 widget / window. From any app: Ctrl+Alt+W show / hide, Ctrl+Alt+C corner map, Ctrl+Alt+L lock, Ctrl+Alt+T always on top.
+**Keys** (can be changed, game in front): M Map, F Fleet manager, I Inventory, B Shop, R Research, Q Contracts, P Profile, O Settings, H horn. Fixed: F11 widget / window. From any app: Ctrl+Alt+W show / hide, Ctrl+Alt+C corner map, Ctrl+Alt+L lock, Ctrl+Alt+T always on top.
 
 Every visual comes from a named sprite slot in `UiTheme`, so art can be swapped without code.
 
@@ -56,9 +56,9 @@ Every visual comes from a named sprite slot in `UiTheme`, so art can be swapped 
 - Determines base speed, acceleration, wagon slot capacity, **Condition Floor** (see §5), and biome compatibility (e.g., cold/hot regions require specific locomotives).
 - **Research (see §4.5):** every locomotive and wagon model is a box in the HOI4-style Research window. Researching it unlocks crafting; its own upgrades (e.g. Express Valves vs Sturdy Boiler vs Heavy Coupling) live inside the box.
 - **New locomotive = new train line:** crafting a locomotive starts its own train, with no wagons and no route yet. Running several lines is a core part of the game; it keeps later, slower tiers busy.
-- **Shop window:** one tab per kind of thing (Locomotives, Passenger, Cargo, Special). Each model is a card with its picture, tier, room (seats, cargo or wagons) and one word on what it is good at, what it changes in money per minute or why it can't be bought yet, the materials it takes, and a yellow buy button with the price. The tooltip says what a locomotive is good at and what a swap does. Models that can be researched next show a blue Research button.
-- **Button colours:** yellow costs money (wagons, locomotives, level upgrades, research, finishing a rest, a Check-Up), and is grey while it can't be paid or something is missing. Orange is a window's main action, green claims, blue opens another place, red sells, cancels or resets.
-- **Swap & retire:** at the line limit, a newer locomotive can be *swapped* in front of an existing line (Shop ▸ Swap): the new one takes over **67% of the old one's level** (rounded down, up to its own cap), the old one is traded in for 50% of its build money and of the levels that were lost, the route and every wagon that still fits are kept, the rest are sold. A whole line can also be *retired* (Fleet manager) for 50% of everything invested.
+- **Shop window:** one tab per kind of thing (Locomotives, Passenger, Cargo, Special). Each model is a card with its picture, its tier in bold (Tier 0 dark, 1 green, 2 blue, 3 purple, 4 rust orange), room (seats, cargo or wagons) and one word on what it is good at, what it changes in money per minute or why it can't be bought yet, the materials it takes, and a yellow buy button with the price. The tooltip says what a locomotive is good at and what a swap does. Models that can be researched next show a blue Research button. *(2027-01-01)* The cards stand in two rows and go on to the right; the window keeps its height on every tab. Materials show as picture and number, their names are in the tooltip.
+- **Button colours:** yellow costs money (wagons, locomotives, level upgrades, research, finishing a rest, a Check-Up), and is grey while it can't be paid or something is missing. Orange is a window's main action, green claims, blue opens another place, red sells, cancels or resets. The light one with an eye shows a line's train on the strip (Profile).
+- **Swap & retire:** a newer locomotive can be *swapped* in front of an existing line (Shop ▸ Swap): the new one takes over **67% of the old one's level** (rounded down, up to its own cap), the route and every wagon that still fits are kept. The old locomotive and the wagons that don't fit go to the Inventory (2027-01-01, before that they were sold). A whole line can also be *retired* (Fleet manager) for 50% of everything invested.
 - **Slots per category:** each locomotive has passenger slots and cargo slots (e.g. Red Tank 3 + 1, Iron Mare 3 + 2).
 - **26 locomotives in five tiers:** Tier 0 Red Tank Engine, Endurance Switcher; Tier 1 Iron Mare, Iron Ox, Iron Comet, Iron Terrier; Tier 2 Steel Duke, Steel Titan, Steel Arrow, Steel Pacer, Steel Sprinter, Steel Terrier, Steel Grandee; Tier 3 Diesel Workhorse, Diesel Mule, Diesel Bullet, Diesel Ranger, Eco Shunter, Diesel Grandee; Tier 4 Electric Express, Electric Freighter, Metro Sprinter, Solar Runner, Electric Voyager, Electric Terrier, Electric Grandee.
 - **Tier rule:** a locomotive can pull wagons of its own tier or older (older wagons stay capped at their old set limit), never newer. So the new tier's locomotive must come first.
@@ -105,12 +105,11 @@ Every visual comes from a named sprite slot in `UiTheme`, so art can be swapped 
 ### 4.3 Cargo Wagons
 - **Primary Purpose:** Build Town Development & Region Welfare to unlock new routes/regions, while providing steady base delivery income.
 - **Shared Weight Capacity:** Cargo max weight is shared between:
-  - **Special Resources (`UpgradeMaterial`):** Upgrade and crafting materials (`Scrap Steel`, `Brass Gears`) gathered by running trains (passive salvage), from random events, and quests.
+  - **Special Resources (`UpgradeMaterial`):** Upgrade and crafting materials (`Scrap Steel`, `Brass Gears`) gathered by running trains (passive salvage) and from quests. They go straight to Universal Storage.
   - **Deliveries (`Delivery`):** Commercial freight (`General Crates`, `Resin Lumber`) automatically restocked to fill remaining normal capacity when docked at a station.
 - **Overloading (`+5–10%` Buffer & Jettison):**
   - While docked, the train auto-loads deliveries up to `100%` normal capacity.
-  - While travelling, picking up items from the ground can overload the cargo hold up to `+10%` (`110%` max weight).
-  - Beyond `+10%`, each additional item from a travel event throws out carried `Deliveries` equal in weight to the excess.
+  - Nothing is picked up on the way any more, and loading from storage (Load 1) never goes past `100%`. A train is only overloaded when it loses room, for example by selling a wagon.
 - **Care:** every cargo wagon has a Care value. It counts in towns that want careful handling and hardly in towns that want bulk (section 6, Town traits).
 - **Cargo Wagon Types:**
   - **Heavy Flatbed:** Higher weight capacity, each one slows the train 5%.
@@ -148,6 +147,141 @@ Every visual comes from a named sprite slot in `UiTheme`, so art can be swapped 
 - **Obsolete:** a newer model can retire an old one from crafting; running trains keep going.
 - **Per model:** level cap (from its set, or its own override) and which wagon kinds a locomotive can pull (the Express ones refuse flatbeds, fullbacks, combis and tankers; the Metro Sprinter pulls only standard, coach and Max Capacity wagons; Long wagons need a Fullride).
 
+### 4.6 Planned: mastering a tier, subtiers, long researches (Sarp, 2027-01-01)
+
+> **NOT in the game.** Nobody builds this until Sarp says so. Until then sections 4.1 to 4.5 and 6 describe the game as it is. Anyone who adds a locomotive, a wagon, an upgrade or a train line should know where it is heading. Third calculation, never played: `docs/plans/tier_climb/` (the second one is in `second_calculation/`).
+
+**What Sarp wants**
+- The player moves up bit by bit. The first new train of a tier is the hardest, the last ones much easier. Income over time looks like stairs, with a quiet road before each next tier.
+- **The tier is the milestone.** Once a tier is fully unlocked, progress speeds up by a nice margin, and the other lines get the same tier quickly: a breakpoint with a domino effect.
+- Few but big upgrades, each about 5 to 15%: one or two for locomotives and for wagons in the first tiers, then two or three, then three for both.
+- **Never one or the other.** The player sees all upgrades, picks the order and can get them all in the end.
+- **Fleet buff:** the whole railway gets a buff that follows its lowest tier. Three lines in Tier 3 and one in Tier 2 give the Tier 2 buff. It starts once every line is in Tier 1.
+- **Roads open by using them, not by paying:** contracts for the towns, and trains that stop there.
+- **Builds open tier by tier:** two in Tier 2, three in Tier 3, three in Tier 4 (not the same ones), all of them in Tier 5. Not every tier has every locomotive and wagon.
+- **Subtiers:** every column has its own number of them and its own connections. Upgrades carry over from subtier to subtier, like a technology for that tier's trains, and some are shared by several columns.
+- **Important researches take hours and run overnight, later ones longer.** From some conductor level on, researches can be queued.
+- Coming back means finished researches and a big sum of money.
+- The game can't be finished in a week, and nobody can rush through. Few train lines, each one a big step (5 are okay for now).
+
+**Proposed rules (ours, calculated; Sarp hasn't confirmed them)**
+- **Six tiers, 0 to 5.** Sarp counts from t0, so "t5" is read as a new tier after the electric one. If that is too much art, its subtiers can become the end of Tier 4.
+- **New tier:** the first locomotive earns x1.55, its wagons x1.3. Each further subtier: locomotive +15%, wagons +12%.
+- **Mastery:** one train has the last subtier of its locomotive and wagons, and all but one of the upgrades of both are researched, whichever the player picked first. Then all trains of this tier earn **+35%**, the next train line opens, and the other lines go **straight to the last subtier** for 30%, 25%, 20% and 15% of what the first train cost with all its subtiers. They need no research of their own.
+- **Before the mastery** a second train can be bought at the full price. It neither helps nor hurts much.
+- **Upgrades per tier**, for locomotives and for wagons each: 1 to 2 in Tier 1, 2 to 3 in Tiers 2 and 3, 3 in Tiers 4 and 5. First guess: +6, +10 and +15%. All of them are visible and the player picks the order.
+- **Fleet buff:** size still open (first guess +15% per tier). It can only rise when a train moves up, so going ahead with one train never costs it. Only lines with a train count. The mastery bonus stays beside it: the first finished train gives the mastery, the last one the fleet buff.
+- **Road to the next tier:** no paid road projects any more. One big research opens the tier after the mastery. Tracks and sectors open by use: finished contracts of the towns next to them and stops of trains there, both counted while away too. The money prices of sectors go away. What was spent there goes into the other researches, which get bigger. Goals per road are open. Contracts: `docs/plans/town_orders.md`.
+- **Train lines:** 1 in Tier 0, then one with each mastery of Tiers 1 to 4: 5 in all. What happens to older saves with more lines is open.
+- **Research times:** in units per tier of 5 min, 50 min, 4 h, 9 h and 12 h (Tiers 1 to 5). (Upgrades and road: times of the third calculation, to be set anew.) A subtier takes 1 unit, the upgrades 0.15, 0.4, 0.7, 1.1, then 0.3, 1.2 and 2.4, the road 0.8, 1.2, 1.7 and 2.3. So the longest take 2 h in Tier 2, 9.6 h in Tier 3, 22 h in Tier 4 and 29 h in Tier 5.
+- **Research slots:** 1, then 2 from Tier 2 on. **Queue** from conductor levels: one place at level 4, two at 7, three at 10. The XP table has to be stretched so that these arrive in Tiers 2, 3 and 4. Today one project can wait from the start; that goes. Know-how (4.5) would no longer be needed.
+- **No workshop.** The idea of building one locomotive at a time overnight is dropped: the researches set the pace, and several trains at once after a night are the domino Sarp wants.
+- **Prices:** a tier's first locomotive costs $16K, $2.1M, $283M, $11B and $297B (Tiers 1 to 5), its wagons half of it, a further subtier 40% for the locomotive and 20% for the wagons. A finished line earns $17.6K, $236K, $3.2M, $42M and $730M a minute. All other money in the game (towns, contracts, events, Check-Up) has to be scaled to that.
+- **Steel and gears:** a tier should take about half of what its trains bring. At today's rate that is about 50, 650, 2,200, 5,500 and 5,200 for a tier's first locomotive. Or trains bring less and the prices stay small.
+
+> **Not calculated yet:** the fleet buff, fewer upgrades and roads opened by use came after the third calculation. The prices and times above, the numbers below and the graph page still have 14 upgrades per tier and four paid road projects.
+
+**What the calculation says** (day on which a tier opens; the player looks every 20, 10, 15 and 5 minutes)
+
+  | Game open | Tier 2 | Tier 3 | Tier 4 | Tier 5 | Everything maxed |
+  |---|---|---|---|---|---|
+  | 9 h a day | after 2 h | 2 | 5 | 11 | 17 |
+  | 3 h a day | after 2 h | 4 | 8 | 17 | 25 |
+  | 1.5 h a day | 2 | 6 | 12 | 22 | 31 |
+  | day and night | after 2 h | after 17 h | 3 | 8 | 13 |
+
+- With endless money the researches alone take 10 days. Going straight for the next tier without a mastery reaches Tier 5 on day 87 instead of 11.
+- In Tier 4 the first train costs 32 hours of income, the others 4.5, 2.3, 1.3 and 1 hour. They raise the income by 63, 39, 28 and 25%.
+- With 9 open hours a day every morning brings at least one finished research, and 10 to 13 hours of income. Without the queue the game takes 3 days longer.
+- **Weak spot:** in Tier 4 (for some builds also in Tier 5) there is one whole open day with nothing new. Level-ups, contracts, sectors and events have to fill it; the model leaves them out.
+
+**Builds per tier**
+
+  | Tier | Open | Leaves out (drives the Standard locomotive with its own older wagons, or the player switches) |
+  |---|---|---|
+  | 1 | Standard, and single samples of the builds | |
+  | 2 | City Lines, Freight Baron | Special Carrier, Grand Tour |
+  | 3 | Freight Baron, Special Carrier, Grand Tour | City Lines |
+  | 4 | City Lines, Special Carrier, Grand Tour | Freight Baron |
+  | 5 | all four | |
+
+- City Lines has a single locomotive in today's Tier 3 and Freight Baron one in Tier 4, so they lose least there. The left-out models become the first subtier of the build's next tier, or a picture for a later subtier (Steel Pacer, Steel Grandee, Diesel Bullet).
+- Each build leads one tier by 22 to 27%: City 2, Freight 3, Special Carrier 4, Grand Tour 5. In the tier it leaves out it is 16 to 22% below the average. With 9 hours a day the four need 16 to 18 days. Switching builds in between is not calculated.
+
+**Subtiers per column** (locomotives with the model of the first subtier; "new" needs a picture, 8 in all)
+
+  | Column | Build | Tier 1 | Tier 2 | Tier 3 | Tier 4 | Tier 5 |
+  |---|---|---|---|---|---|---|
+  | Standard | everyone | 3 (Iron Mare) | 2 (Steel Duke) | 2 (Diesel Workhorse) | 2 (new) | 2 (new) |
+  | Express | City Lines | 1 (Iron Comet) | 4 (Steel Arrow) | - | 2 (Electric Express) | 3 (new) |
+  | Rapid Transit | City Lines | - | 2 (Steel Sprinter) | - | 3 (Metro Sprinter) | 3 (new) |
+  | Heavy Hauler | Freight Baron | 1 (Iron Ox) | 3 (Steel Titan) | 4 (Diesel Mule) | - | 4 (Electric Freighter) |
+  | Self Sustaining | Special Carrier | - | - | 3 (Eco Shunter) | 2 (Solar Runner) | 3 (new) |
+  | Shortstack | Special Carrier | 1 (Iron Terrier) | - | 2 (Steel Terrier) | 4 (Electric Terrier) | 2 (new) |
+  | Long Runner | Grand Tour | - | - | 3 (Diesel Ranger) | 3 (Electric Voyager) | 3 (new) |
+  | Fullride | Grand Tour | - | - | 2 (Diesel Grandee) | 2 (Electric Grandee) | 5 (new) |
+
+  | Wagon column | Build | Tier 1 | Tier 2 | Tier 3 | Tier 4 | Tier 5 |
+  |---|---|---|---|---|---|---|
+  | Coach | everyone | 3 | 2 | 2 | 2 | 2 |
+  | Boxcar | everyone | 3 | 2 | 2 | 2 | 2 |
+  | Max Capacity | City Lines | 1 | 4 | - | 3 | 3 |
+  | Flatbed | Freight Baron | 1 | 3 | 2 | - | 4 |
+  | Fullback | Freight Baron | 1 | 2 | 4 | - | 2 |
+  | Versatile | Freight Baron | 1 | - | 2 | - | 3 |
+  | Tanker | Special Carrier | 1 | - | 2 | 2 | 2 |
+  | Vault | Special Carrier | - | - | 3 | 1 | 3 |
+  | Careful Van | Special Carrier | 1 | - | 2 | 4 | 2 |
+  | Sleeper | Grand Tour | 1 | - | 3 | 2 | 2 |
+  | Dining | Grand Tour | - | - | 1 | 3 | 2 |
+  | Tourist | Grand Tour | 1 | - | 2 | 2 | 3 |
+  | Luxury | Grand Tour | 1 | - | 2 | 1 | 5 |
+
+- **Connections** (besides the order inside a column): T2 Rapid Transit I needs Express II; T3 Shortstack I needs Self Sustaining I; T3 Fullride I needs Long Runner II; T4 Rapid Transit I needs Express I; T4 Self Sustaining I needs Shortstack II; T4 Fullride I needs Long Runner I; T5 Express II needs Rapid Transit I; T5 Shortstack I needs Self Sustaining II; T5 Long Runner II needs Fullride II; T1 Express I needs Standard I; T1 Heavy Hauler I needs Standard II; T1 Shortstack I needs Standard III.
+- **Locomotives that wait for a wagon:** T2 Heavy Hauler III needs Flatbed II; T2 Express IV needs Max Capacity III; T3 Heavy Hauler II needs Fullback I; T3 Self Sustaining III needs Vault II; T4 Shortstack III needs Careful Van II; T4 Long Runner II needs Dining I; T5 Fullride III needs Luxury II; T5 Heavy Hauler IV needs Flatbed III.
+- Source: `docs/plans/tier_climb/tree.py`, which also checks that it fits the number model.
+
+**Shared upgrades**
+- An upgrade belongs to a tier, not to a model. Researched once, it counts for all subtiers of every column that has it, on all trains. It doesn't carry over to the next tier.
+- With up to three per column: one for the **whole tier**, one **shared** with other columns and one **of its own**. Tier 1 starts with the first one or two. The tables list candidates for the shared one; the names are suggestions, and the real effects (speed, pay, wear) still have to be chosen.
+
+  | Locomotive column | Shared upgrades |
+  |---|---|
+  | Standard | Strong Couplings, Light Rods, Better Cooling |
+  | Heavy Hauler | Strong Couplings, Big Tender, Strong Brakes |
+  | Express | Light Rods, Smooth Springs, Strong Brakes |
+  | Rapid Transit | Light Rods, Quick Doors, Better Cooling |
+  | Long Runner | Big Tender, Smooth Springs, Better Cooling |
+  | Fullride | Strong Couplings, Smooth Springs, Strong Brakes |
+  | Shortstack | Strong Couplings, Quick Doors, Strong Brakes |
+  | Self Sustaining | Big Tender, Quick Doors, Better Cooling |
+
+  | Wagon column | Shared upgrades |
+  |---|---|
+  | Coach | Wide Doors, Soft Seats, Better Bearings |
+  | Max Capacity | Wide Doors, Light Bodies, Better Bearings |
+  | Luxury | Soft Seats, Fine Fittings, Steady Frames |
+  | Sleeper | Soft Seats, Quiet Ride, Steady Frames |
+  | Dining | Fine Fittings, Quiet Ride, Steady Frames |
+  | Tourist | Soft Seats, Fine Fittings, Steady Frames |
+  | Boxcar | Wide Doors, Heavy Axles, Better Bearings |
+  | Flatbed | Heavy Axles, Strong Straps, Better Bearings |
+  | Fullback | Light Bodies, Heavy Axles, Better Bearings |
+  | Versatile | Light Bodies, Strong Straps, Better Bearings |
+  | Careful Van | Quiet Ride, Strong Straps, Steady Frames |
+  | Tanker | Heavy Axles, Strong Straps, Steady Frames |
+  | Vault | Wide Doors, Strong Straps, Steady Frames |
+
+- They replace today's upgrades inside each box, also the ones that exclude each other (layout, sub-type, Town Specialist). Ids of researched upgrades are in saves, so old ones need a translation. New enum values only at the end.
+
+**Locomotive types should differ more** (Sarp, 2027-01-01: a Heavy Hauler's passengers ride badly, a passenger locomotive pulls more passenger wagons and makes them better)
+- Today slots and speed differ, but 13 of 26 locomotives also have a flat bonus on everything they pull (`MoneyMultiplier`, Steel Titan x4.1). So the Titan earns about twice as much as the Steel Duke even on a passenger line.
+- Direction (ours, not balanced yet): no flat bonus. Each type gets its bonus only on its own wagons (`PassengerPay`, `CargoPay`, `Comfort`, `CargoWeightCapacity` already work on locomotives) and a clear weakness on the others. Comparison and first values: `docs/plans/tier_climb/loco_types.py`.
+
+**Ideas from the fun research that are still open (ours):** one new thing to do per tier, experimental and kept apart in `docs/plans/tier_ideas_experimental.md` until Sarp decides. Left out on purpose: a train book (Sarp: the research bar is enough), a reset that starts over, more currencies, rewards that expire, random loot.
+
+**Open:** name, look and towns of Tier 5, pictures for the further subtiers (or the same picture with a mark), what happens to locomotive and wagon levels, older saves, and a real playtest of all these numbers.
+
 ## 5. Maintenance & Wear
 - Trains lose **Condition** per kilometer travelled, scaled by wagon count and locomotive role.
 - **Wear alone never stops a train** (only driving at full speed for too long does, see Driving by hand). Wear slows it down, and at the end of the line it rests (below):
@@ -155,9 +289,8 @@ Every visual comes from a named sprite slot in `UiTheme`, so art can be swapped 
   - Condition can't drop below the locomotive's **Condition Floor** stat (between **40% and 60%** depending on the locomotive; research can change it). At the floor the train keeps running at its slowest speed (30% slower at a 40% floor, 20% slower at a 60% floor).
   - Sturdy locomotives (e.g. Self Sustaining) get a high floor; fast or fragile ones (e.g. Express) get a low floor.
   - In later tiers, where trips take tens of minutes, a worn train visibly costs time on every delivery and adds latency to the whole line. That makes maintenance a choice about efficiency, not a chore.
-- **Resting at the end of the line** *(decided 2026-12-25)*: at the ends of its line (both ends of a Ping-Pong, the first stop of a Loop) a worn train docks and rests until it is at `100%` again. Twice as worn = four times as long, so a long line rests longer but not more often. Every locomotive has its own **Rest Minutes** (the time for one worn down to 40%): long runners and self-sustaining ones rest briefly, express ones long.
+- **Resting at the end of the line** *(decided 2026-12-25)*: at the ends of its line (both ends of a Ping-Pong, the first stop of a Loop) a worn train docks and rests until it is at `100%` again. Twice as worn = four times as long, so a long line rests longer but not more often. Every locomotive has its own **Rest Minutes** (the time for one worn down to 40%): long runners and self-sustaining ones rest briefly, express ones long. On 2027-01-01 all of them were cut to 70%, which makes up for the Auto-Repair that was taken out, so lines earn about the same.
   - **Resting is free, it only costs time.** Paying ends a rest at once, for 80% of what the train would earn in that time.
-  - **Auto-Repair** (Manager Lv.4): a crew works on the resting train, so rests take half as long for a small fee.
   - **Check-Up:** no repair; for 30 min of driving the train is 12% faster and wears half as fast. Costs 5 min of the line's income.
 - **Driving by hand** *(decided 2026-12-28; replaces "trains never break down")*: two levers on the console, for the selected line.
   - **Speed** (right, kept per line): middle = normal, up to 150%, down to 50%. Wear per distance = speed^1.5, so 150% wears 1.8 times as fast and rests grow with the square of that. Short lines earn more a bit faster, long lines are best at normal speed.
@@ -184,19 +317,21 @@ Every visual comes from a named sprite slot in `UiTheme`, so art can be swapped 
   - **Pine Valley needs** 100 / 700 / 5,000 / 100,000 / 1,800,000 delivered cargo for Welfare 1 to 5.
 - **Manager (Conductor) Level** (Phase 6, `Data/ManagerLevels.asset`):
   - **XP from:** every paid trip, every delivery, contracts, research (models count more in later tiers), crafting a new train line, town level-ups and region Welfare level-ups. Works offline too. A Brake Van on the train adds to the XP of its trips.
-  - **15 levels with titles** (Trainee Conductor → Railway Tycoon), at 0 / 40 / 110 / 220 / 450 / 900 / 1,600 / 2,600 / 4,000 / 6,000 / 9,000 / 13,000 / 18,000 / 24,000 / 40,000 XP. Each level has fixed rewards from one table: **+1 train line** (start with 1, 9 at the top; research adds one more), **+1 research slot**, **research speed**, **Auto-Repair (Lv.4)** and money bonuses.
+  - **15 levels with titles** (Trainee Conductor → Railway Tycoon), at 0 / 40 / 110 / 220 / 450 / 900 / 1,600 / 2,600 / 4,000 / 6,000 / 9,000 / 13,000 / 18,000 / 24,000 / 40,000 XP. Each level has fixed rewards from one table: **+1 train line** (start with 1, 9 at the top; research adds one more), **+1 research slot**, **research speed** and money bonuses.
   - Research boxes can require a Manager level. Region expansion gating comes with the world map.
 - **Fleet manager** (right rail, F, T or a click on the train) *(2026-12-31, replaces the Train window and the Train lines window)*: everything about the one line on the strip. It follows the line arrows.
-  - **Left, the line:** where the train is, money per minute and condition, then what the line needs with a button that helps, and its **bonuses**: one sum for each thing that is better (green) or worse (red). The tooltip lists where they come from. Below that the rest (Finish, only while it rests), Check-Up, Auto-Repair and Retire line. When another line needs something urgent, an orange button names it and goes there.
-  - **Right, the parts:** one box for the locomotive and one for each wagon: picture, level, speed or room, what the next level brings in money per minute and the materials it takes. Researched upgrades and bonuses for that kind of wagon are in the tooltip. Buttons: Up, Tech (shows the model in the tech tree) and Sell for wagons. Shop and Tech Tree are at the bottom.
+  - **Name of the line** *(2027-01-01)*: the pencil beside it opens a field (up to 18 letters). Enter or a click elsewhere keeps the new name, Esc the old one, and an empty field brings "Train 2" back. Every text that mentions the line uses the name: Profile, console, map, Shop, Inventory and messages.
+  - **Left, the line:** where the train is, money per minute and condition, then what the line needs ("Needs you", bold and red), and its **bonuses**: one sum for each thing that is better (green) or worse (red). The tooltip lists where they come from. Below that the rest (Finish, only while it rests) and Check-Up with its price; what it does comes up over the button. The texts stand on the window, without boxes *(2027-01-01)*.
+  - **Bottom** *(2027-01-01)*: Retire in the middle, which asks "Are you sure?" before it sells the train, and Shop and Tech Tree at the right end.
+  - **Right, the parts:** one box for the locomotive and one for each wagon: picture, level in the top right corner (dark at 0, blue once leveled up, gold at the highest level; the Inventory's spares use the same colours), speed or room, what the next level brings in money per minute and the materials it takes. Researched upgrades and bonuses for that kind of wagon are in the tooltip. Buttons: Up, a wrench (shows the model in the tech tree) and Take off for wagons, which puts the wagon in the Inventory.
 - **Profile** (left rail), three tabs:
-  - **Lines:** money, income, how many train lines are in use, and every train line with its income per minute and **needs-attention flags**: *no route*, *overloaded*, *materials in hold* (store them), *running hot* (breaks down soon), *too slow* (pays less), *broken down* (starts again by itself), and the hints *free wagon slot* and *line too long* (the train reaches its Condition Floor on the way). Open shows the line in the Fleet manager, a second button helps with what is wrong or shows the train on the strip. The button at the bottom starts a new line; without a free one the list says what brings the next.
+  - **Lines:** money, income, how many train lines are in use, and every train line with its income per minute and a red exclamation mark on its top right corner, like on an app's icon, when it needs the player *(2027-01-01)*. What is wrong stands in the Fleet manager under "Needs you": *no route*, *overloaded*, *materials in hold* (store them), *running hot* (breaks down soon), *too slow* (pays less), *broken down* (starts again by itself), and the hints *free wagon slot* and *line too long* (the train reaches its Condition Floor on the way). Every line has the same two buttons *(2027-01-01)*: Fleet opens it in the Fleet manager, and the light one with an eye shows its train on the strip (pressed in on the line that is showing). The button at the bottom starts a new line; without a free one the list says what brings the next.
   - **Manager:** level, XP and the rewards of the next three levels.
   - **Region:** Welfare, the freight it still needs, and bonuses of new stations.
-  - Lines that need attention also get a pulsing badge on the map and a "!" count on the Fleet manager's rail button.
-- **Contracts:** 23 goals with a reward; they also give Manager XP, and one opens a station. Claim them in the Contracts window, where travel events are answered too.
+  - Lines that need attention also get a pulsing red exclamation mark on the map, and one (no count) on the Fleet manager's rail button.
+- **Contracts:** 23 goals with a reward; they also give Manager XP, and one opens a station. Claim them in the Contracts window, which shows nothing else. What a contract pays stands at the right end of its row, at most two lines high: money and XP, and beside them the materials as picture and number (the tooltip has their names). A finished one has its Claim! button there.
 - **Inventory & Universal Storage:**
-  - The Inventory window has two tabs. **Trains and Wagons** lists every locomotive and wagon the player owns on all trains. Buttons filter it (All, Locomotives, Passenger, Cargo, Special) and one sort button goes through Train, Tier, Level and Name. The arrow button on its left turns the order around. **Materials** shows the train's cargo hold and Universal Storage.
+  - The Inventory window has two tabs. **Trains and Wagons** lists only spares: locomotives and wagons that are on no train. *Use* puts one on the train on the strip, and a locomotive that is replaced comes back here. *Sell* pays 50% of the build money, for a locomotive also of the levels paid for on it. A spare keeps its level and its wear, so switching is no free repair, and its levels count only once for a newer locomotive. A locomotive bought without a free train line goes here too, and the Shop starts a new line with a spare for free once there is one. Buttons filter the list (All, Locomotives, Passenger, Cargo, Special) and one sort button goes through Tier, Level and Name. The arrow button on its left turns the order around. **Materials** shows the train's cargo hold and Universal Storage.
   - Each train has its own onboard storage limited by its cargo wagons.
   - At station stops, the player can move excess upgrade materials into **Universal Storage** so they are safe and available for crafting/upgrades across all cities. **Auto-store** does it at every stop by itself.
 - **Current scope:** the game launches development with **one region (Pine Valley)**. The world map and further regions come later (see §9).
@@ -248,11 +383,11 @@ Every visual comes from a named sprite slot in `UiTheme`, so art can be swapped 
 - Stations are **5–10 min apart** at base speed; longer tracks take up to **~20 min**.
 - Example: a ping-pong line visiting 5 stations takes **about 1 hour one way**.
 - Faster trains (upgrades, Express locomotives) shorten these times. Wear-slowdown lengthens them, which is why maintenance matters.
-- Trips are long, so travel events and the parallax view fill the time between stations.
+- Trips are long, so random decisions (section 7) and the parallax view fill the time between stations.
 - The curve is slightly exponential, offset by the player running **more train lines** as they progress, so total progress speeds up even as each tier costs more.
 - Idle (AFK/offline) play should always make progress. Active play (events, contracts, ending rests early) should be faster but never required.
 - **Time away** (game closed or PC asleep): the trains do 100% of their work for the first 2 h, then less and less: 50% at 8 h, nothing more after 24 h. The curve is on GameBalance ▸ Away Rewards. Coming back opens a **Welcome back** window: money, trips, materials, towns, research, contracts.
-- **Passive salvage:** every train with a route slowly collects upgrade materials, also while it stops or rests (live and offline, currently 1 per 25 s of travel) straight into Universal Storage. Travel events and contracts give more. (Clickable trackside pickups were removed on 2026-12-28.)
+- **Passive salvage:** every train with a route slowly collects upgrade materials, also while it stops or rests (live and offline, currently 1 per 25 s of travel) straight into Universal Storage. Contracts give more. (Clickable trackside pickups were removed on 2026-12-28, travel events on 2027-01-01: the random decisions of section 7 took their place.)
 
 ---
 
@@ -268,7 +403,7 @@ Now and then something happens on the railway and a small pop-up asks the player
 
 - **When:** the first one 10 minutes into a new game, then 20 to 35 minutes of open time after each answer. Only one waits at a time, and the last 10 don't come up again. Some need a Manager level, a number of lines or a kind of wagon.
 - **Effects** are for the whole railway, mostly 20 to 60 minutes: pay, seats, comfort, cargo room, speed, wear, stops, rests, town growth. An answer can also give or cost money (measured in minutes of income), give upgrade materials, or repair or wear the trains at once. Wagon slots and prices never change.
-- **No pressure:** the window opens by itself and folds away after a minute without use. An orange **Decide!** button stays on the train strip until the player answers. Not answering costs nothing and trains never stop for it. In corner mode, over a fullscreen app, or with the widget hidden or locked it doesn't open by itself; there is a message and the button. Settings ▸ Notifications ▸ "Decisions pop up" turns the pop-up off.
+- **No pressure:** the window opens by itself and folds away after a minute without use. An orange **Decide!** button stays on the train strip until the player answers. Not answering costs nothing and trains never stop for it. In corner mode, over a fullscreen app, or with the widget hidden or locked it doesn't open by itself; there is a message and the button. Settings ▸ Game ▸ "Decisions pop up" turns the pop-up off.
 - **What is going on** shows as small chips beside the button: picture and time left. Under the mouse a chip grows to the side and shows the event's name and a bar; after a second a tooltip shows the effects.
 - **Time away:** effects keep running with the trains and end at the same moment as in the open game. New decisions only come up while the game is open.
 
@@ -278,13 +413,12 @@ Now and then something happens on the railway and a small pop-up asks the player
 - **Paid premium game on Steam (PC / Windows).** No ads, no in-app purchases.
 - **Steam features for launch** (not built yet)**:** Achievements, Steam Cloud saves, Rich Presence (e.g. "Running 3 trains in Pine Valley").
 - **Settings in the game:**
-  - **Window:** widget or window, corner map and which corner, monitor, always on top, lock, tray icon, taskbar button, Start with Windows, hide or stay quiet while a fullscreen app runs.
-  - **Panels, Size and position:** how windows open, snap and close; UI size (every step is as big as it says, up to what fits on the screen; Crisp pixels keeps to perfectly sharp sizes only), width, alignment, distance from the taskbar. The widget keeps to the free area of the screen, wherever the taskbar is, and leaves the last 2 pixels free where the taskbar hides automatically, so it still slides out. At start there is no logo or empty window: the game loads invisibly and appears when it is in place and drawn (after 20 seconds at the latest, if loading gets stuck).
-  - **Look:** opacity, fading when idle, scene zoom, sky height, less motion, day and night, day length, weather.
-  - **Notifications, Performance:** which messages come up, quiet hours; frame rate in use and idle, battery saver.
-  - **Audio, Game:** volume for master, music and effects, mute; number format, autosave.
-  - **Hotkeys, Controls:** keys that work from any app, and keys for the windows and the horn.
-  - **Saves:** 3 save slots, each with dated backups.
+  - Four tabs since 2027-01-01, only what a player really uses; everything else has one fixed, sensible value.
+  - **Game:** volume, mute in the background, pop-up messages, whether decisions pop up, Start with Windows; save now, older saves, start over, reset all settings, quit.
+  - **Display:** widget or window, monitor (only with more than one), UI size (every step is as big as it says, up to what fits on the screen; Crisp pixels keeps to perfectly sharp sizes only), lift from the taskbar, opacity, always on top, hide during fullscreen apps, corner map (off, left, right), put the windows back in place. The widget keeps to the free area of the screen, wherever the taskbar is, and leaves the last 2 pixels free where the taskbar hides automatically, so it still slides out. At start there is no logo or empty window: the game loads invisibly and appears when it is in place and drawn (after 20 seconds at the latest, if loading gets stuck).
+  - **Scenery:** sky height, day and night, weather, reduce motion. The scene is zoomed with the mouse wheel over the strip.
+  - **Controls:** all keys on one page, the action on the left and its keys as key caps on the right. Click the keys and press the new one: Esc keeps the old key, Delete leaves the action without one. If the key is taken the row says by what, and pressing it again swaps the two. A round arrow brings one key back, a button brings all of them back.
+  - **Saves:** one game that saves by itself, with dated older saves. Starting over keeps the old game among the older saves.
 
 ---
 

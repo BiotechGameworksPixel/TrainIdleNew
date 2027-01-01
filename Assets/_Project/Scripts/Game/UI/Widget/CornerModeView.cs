@@ -5,7 +5,7 @@ namespace TrainIdle.Game.UI
 {
     /// <summary>
     /// Corner mode: the widget is only the console's map, in a corner of the screen, with the wear slider on a hood over it.
-    /// This is the button beside the money plate that switches it on and off, and the hood that only shows while it is on.
+    /// This is the button over the map that switches it on and off, and the hood that only shows while it is on.
     /// The rest of the widget is put away by <see cref="WidgetHudController"/>. Lives on PF_MiniMapDevice; the choice is kept
     /// in settings.json (cornerMode).
     /// </summary>

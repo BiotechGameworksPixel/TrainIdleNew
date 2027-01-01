@@ -137,7 +137,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: t0_benches
       displayName: Commuter Benches
       description: Lots more seats, a bit less comfort.
@@ -164,7 +163,6 @@ MonoBehaviour:
         op: 1
         value: 0.92
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: t0_velvet
       displayName: Velvet Upholstery
       description: More comfort for luxury-loving towns.
@@ -187,7 +185,6 @@ MonoBehaviour:
         op: 1
         value: 1.15
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: t0_ticket_office
       displayName: Ticket Office
       description: +5% income for trains with Tier 0 passenger wagons.
@@ -210,12 +207,10 @@ MonoBehaviour:
         op: 1
         value: 1.05
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -242,7 +237,6 @@ MonoBehaviour:
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -300,7 +294,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: t1_sleepers
       displayName: Sleeper Berths
       description: Much more comfort.
@@ -325,7 +318,6 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: t1_dining
       displayName: Dining Salon Service
       description: +8% income for trains with Tier 1 passenger wagons.
@@ -350,12 +342,10 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds:
     - t0_capstone
@@ -414,7 +404,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: iron_parlor_comfort
       displayName: Comfort Fit-out
       description: +12% comfort. Excludes Ticket Deals.
@@ -439,7 +428,6 @@ MonoBehaviour:
         op: 1
         value: 1.12
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: iron_parlor_tickets
       displayName: Town Specialist
       description: 'Built for what towns ask for: their standing orders pay more.'
@@ -464,12 +452,10 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -520,7 +506,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: night_sleeper_comfort
       displayName: Comfort Fit-out
       description: +12% comfort. Excludes Ticket Deals.
@@ -545,7 +530,6 @@ MonoBehaviour:
         op: 1
         value: 1.12
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: night_sleeper_tickets
       displayName: Town Specialist
       description: 'Built for what towns ask for: their standing orders pay more.'
@@ -570,12 +554,10 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -633,7 +615,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_commuter_comfort
       displayName: Comfort Fit-out
       description: +12% comfort. Excludes Ticket Deals.
@@ -658,7 +639,6 @@ MonoBehaviour:
         op: 1
         value: 1.12
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_commuter_tickets
       displayName: Town Specialist
       description: 'Built for what towns ask for: their standing orders pay more.'
@@ -683,12 +663,10 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -747,7 +725,6 @@ MonoBehaviour:
         op: 1
         value: 1.04
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: dc_wine_cellar
       displayName: Wine Cellar
       description: More comfort in the Dining Car. Needs one at Lv.5.
@@ -772,12 +749,10 @@ MonoBehaviour:
         op: 1
         value: 1.2
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -842,7 +817,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_sleeper_comfort
       displayName: Comfort Fit-out
       description: +12% comfort. Excludes Ticket Deals.
@@ -867,7 +841,6 @@ MonoBehaviour:
         op: 1
         value: 1.12
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_sleeper_tickets
       displayName: Town Specialist
       description: 'Built for what towns ask for: their standing orders pay more.'
@@ -892,12 +865,10 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -971,7 +942,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: observation_car_comfort
       displayName: Comfort Fit-out
       description: +12% comfort. Excludes Ticket Deals.
@@ -996,7 +966,6 @@ MonoBehaviour:
         op: 1
         value: 1.12
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: observation_car_tickets
       displayName: Town Specialist
       description: 'Built for what towns ask for: their standing orders pay more.'
@@ -1021,12 +990,10 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -1077,7 +1044,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_coach_comfort
       displayName: Comfort Fit-out
       description: +12% comfort. Excludes Ticket Deals.
@@ -1102,7 +1068,6 @@ MonoBehaviour:
         op: 1
         value: 1.12
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_coach_tickets
       displayName: Town Specialist
       description: 'Built for what towns ask for: their standing orders pay more.'
@@ -1127,12 +1092,10 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -1190,7 +1153,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: grand_parlor_comfort
       displayName: Comfort Fit-out
       description: +12% comfort. Excludes Ticket Deals.
@@ -1215,7 +1177,6 @@ MonoBehaviour:
         op: 1
         value: 1.12
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: grand_parlor_tickets
       displayName: Town Specialist
       description: 'Built for what towns ask for: their standing orders pay more.'
@@ -1240,12 +1201,10 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -1303,7 +1262,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_sleeper_comfort
       displayName: Comfort Fit-out
       description: +12% comfort. Excludes Ticket Deals.
@@ -1328,7 +1286,6 @@ MonoBehaviour:
         op: 1
         value: 1.12
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_sleeper_tickets
       displayName: Town Specialist
       description: 'Built for what towns ask for: their standing orders pay more.'
@@ -1353,12 +1310,10 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -1416,7 +1371,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: panorama_dome_comfort
       displayName: Comfort Fit-out
       description: +12% comfort. Excludes Ticket Deals.
@@ -1441,7 +1395,6 @@ MonoBehaviour:
         op: 1
         value: 1.12
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: panorama_dome_tickets
       displayName: Town Specialist
       description: 'Built for what towns ask for: their standing orders pay more.'
@@ -1466,12 +1419,10 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -1522,7 +1473,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_commuter_comfort
       displayName: Comfort Fit-out
       description: +12% comfort. Excludes Ticket Deals.
@@ -1547,7 +1497,6 @@ MonoBehaviour:
         op: 1
         value: 1.12
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_commuter_tickets
       displayName: Town Specialist
       description: 'Built for what towns ask for: their standing orders pay more.'
@@ -1572,12 +1521,10 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -1643,7 +1590,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: royal_dining_comfort
       displayName: Comfort Fit-out
       description: +12% comfort. Excludes Ticket Deals.
@@ -1668,7 +1614,6 @@ MonoBehaviour:
         op: 1
         value: 1.12
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: royal_dining_tickets
       displayName: Town Specialist
       description: 'Built for what towns ask for: their standing orders pay more.'
@@ -1693,12 +1638,10 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -1756,7 +1699,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: skyline_tourist_comfort
       displayName: Comfort Fit-out
       description: +12% comfort. Excludes Ticket Deals.
@@ -1781,7 +1723,6 @@ MonoBehaviour:
         op: 1
         value: 1.12
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: skyline_tourist_tickets
       displayName: Town Specialist
       description: 'Built for what towns ask for: their standing orders pay more.'
@@ -1806,12 +1747,10 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -1869,7 +1808,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: picnic_coach_comfort
       displayName: Comfort Fit-out
       description: +12% comfort. Excludes Ticket Deals.
@@ -1894,7 +1832,6 @@ MonoBehaviour:
         op: 1
         value: 1.12
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: picnic_coach_tickets
       displayName: Town Specialist
       description: 'Built for what towns ask for: their standing orders pay more.'
@@ -1919,12 +1856,10 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -1982,7 +1917,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: iron_highcap_t1_sleepers
       displayName: Sleeper Berths
       description: Much more comfort.
@@ -2007,7 +1941,6 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: iron_highcap_t1_dining
       displayName: Dining Salon Service
       description: +8% income for trains with Tier 1 passenger wagons.
@@ -2032,12 +1965,10 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds:
     - t0_capstone
@@ -2103,7 +2034,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_highcap_comfort
       displayName: Comfort Fit-out
       description: +12% comfort. Excludes Ticket Deals.
@@ -2128,7 +2058,6 @@ MonoBehaviour:
         op: 1
         value: 1.12
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_highcap_tickets
       displayName: Town Specialist
       description: 'Built for what towns ask for: their standing orders pay more.'
@@ -2153,12 +2082,10 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -2223,7 +2150,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_highcap_comfort
       displayName: Comfort Fit-out
       description: +12% comfort. Excludes Ticket Deals.
@@ -2248,7 +2174,6 @@ MonoBehaviour:
         op: 1
         value: 1.12
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_highcap_tickets
       displayName: Town Specialist
       description: 'Built for what towns ask for: their standing orders pay more.'
@@ -2273,12 +2198,10 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -2336,7 +2259,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_highcap_comfort
       displayName: Comfort Fit-out
       description: +12% comfort. Excludes Ticket Deals.
@@ -2361,7 +2283,6 @@ MonoBehaviour:
         op: 1
         value: 1.12
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_highcap_tickets
       displayName: Town Specialist
       description: 'Built for what towns ask for: their standing orders pay more.'
@@ -2386,12 +2307,10 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -2463,7 +2382,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_long_sleeper_comfort
       displayName: Comfort Fit-out
       description: +12% comfort. Excludes Ticket Deals.
@@ -2488,7 +2406,6 @@ MonoBehaviour:
         op: 1
         value: 1.12
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: steel_long_sleeper_tickets
       displayName: Town Specialist
       description: 'Built for what towns ask for: their standing orders pay more.'
@@ -2513,12 +2430,10 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -2584,7 +2499,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_long_sleeper_comfort
       displayName: Comfort Fit-out
       description: +12% comfort. Excludes Ticket Deals.
@@ -2609,7 +2523,6 @@ MonoBehaviour:
         op: 1
         value: 1.12
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: electric_long_sleeper_tickets
       displayName: Town Specialist
       description: 'Built for what towns ask for: their standing orders pay more.'
@@ -2634,12 +2547,10 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 
@@ -2704,7 +2615,6 @@ MonoBehaviour:
         op: 1
         value: 1.08
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_long_parlor_comfort
       displayName: Comfort Fit-out
       description: +12% comfort. Excludes Ticket Deals.
@@ -2729,7 +2639,6 @@ MonoBehaviour:
         op: 1
         value: 1.12
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     - id: diesel_long_parlor_tickets
       displayName: Town Specialist
       description: 'Built for what towns ask for: their standing orders pay more.'
@@ -2754,12 +2663,10 @@ MonoBehaviour:
         op: 1
         value: 1.25
         appliesToResource: {fileID: 0}
-      unlocksAutoRepair: 0
     grantsResearchSlots: 0
     grantsTrainLines: 0
     grantsBuildPoints: 0
     fleetEffects: []
-    unlocksAutoRepair: 0
     obsoletes: []
     legacyNodeIds: []
     designerNotes: 

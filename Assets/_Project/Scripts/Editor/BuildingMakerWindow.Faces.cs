@@ -264,7 +264,7 @@ namespace TrainIdle.EditorTools
         }
 
         /// <summary>Outlines the marked faces of a house in the street.</summary>
-        private void DrawHouseFaces(BuildingPlan plan, Rect h, BuildingKitDef k)
+        private void DrawHouseFaces(BuildingPlan plan, bool flip, Rect h, BuildingKitDef k)
         {
             if (Event.current.type != EventType.Repaint) return;
             foreach (BuildingPiece piece in plan.pieces)
@@ -274,7 +274,7 @@ namespace TrainIdle.EditorTools
                 faceAreas.Clear();
                 BuildingGenerator.AddFaces(faceAreas, part, piece.x, piece.y, piece.width, piece.flip);
                 foreach (BuildingGenerator.Area a in faceAreas)
-                    Styles.Outline(new Rect(h.x + a.X * zoom, h.yMax - (a.Y + a.H) * zoom, a.W * zoom, a.H * zoom), FaceColour(a.Face), 1f);
+                    Styles.Outline(new Rect(h.x + (flip ? plan.width - a.X - a.W : a.X) * zoom, h.yMax - (a.Y + a.H) * zoom, a.W * zoom, a.H * zoom), FaceColour(a.Face), 1f);
             }
         }
     }

@@ -1,29 +1,36 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace TrainIdle.Game
 {
     /// <summary>
     /// Rebindable in-game shortcuts (Settings ▸ Controls), adapted from WidgetKit. They work while the game has focus;
-    /// the global hotkeys (Settings ▸ Hotkeys) are separate and work from any app.
+    /// the <see cref="GlobalHotkeys"/> on the same page work from any app.
     /// Register once (<see cref="Register"/>), poll with <see cref="WasPressed"/>. Choices live in
     /// <see cref="WidgetSettings.keyBindings"/>; an action without an entry uses its default key.
-    /// Esc, F1 (debug menu), F11 (widget ↔ window) and the modifier keys can't be bound. Binding a key that another
-    /// action uses swaps the two.
+    /// Esc, Delete (empties an action while rebinding), F1 (debug menu), F11 (widget ↔ window) and the modifier keys can't
+    /// be bound. A key that another action has is asked about first; pressing it again swaps the two.
     /// </summary>
     public static class KeyBindings
     {
         private static readonly Dictionary<string, Key> defaults = new Dictionary<string, Key>();
         private static readonly Dictionary<string, string> names = new Dictionary<string, string>();
         private static readonly List<string> order = new List<string>();
-        private static Action<bool> captureDone;
+        private static Action captureChanged;
+        private static Key askedAbout;
+        private static int captureEndedFrame = -1;
 
         /// <summary>Actions in the order they were registered (the Controls list).</summary>
         public static IReadOnlyList<string> Actions => order;
 
-        /// <summary>The action waiting for a new key (Settings ▸ Controls ▸ Change), or null.</summary>
+        /// <summary>The action waiting for a new key (Settings ▸ Controls), or null.</summary>
         public static string CapturingAction { get; private set; }
+
+        /// <summary>Why the last key wasn't taken, while still waiting. Null = nothing to say.</summary>
+        public static string CaptureMessage { get; private set; }
 
         public static void Register(string action, Key defaultKey, string displayName = null)
         {
@@ -39,7 +46,9 @@ namespace TrainIdle.Game
 
         /// <summary>Keys with fixed jobs.</summary>
         public static bool IsReserved(Key key) =>
-            key == Key.None || key == Key.Escape || key == Key.F1 || key == Key.F11 ||
+            key == Key.None || key == Key.Escape || key == Key.Delete || key == Key.F1 || key == Key.F11 || IsModifier(key);
+
+        private static bool IsModifier(Key key) =>
             key == Key.LeftShift || key == Key.RightShift || key == Key.LeftCtrl || key == Key.RightCtrl ||
             key == Key.LeftAlt || key == Key.RightAlt || key == Key.LeftMeta || key == Key.RightMeta;
 
@@ -53,19 +62,28 @@ namespace TrainIdle.Game
             return DefaultKey(action);
         }
 
-        /// <summary>True on the frame the action's key went down (not while rebinding, capturing a hotkey or typing).</summary>
+        /// <summary>True on the frame the action's key went down (not while rebinding or typing, nor as part of Ctrl / Alt / Shift + key).</summary>
         public static bool WasPressed(string action)
         {
-            if (CapturingAction != null) return false;
+            if (CapturingAction != null || captureEndedFrame == Time.frameCount || UI.LineNameField.IsTyping) return false;
             DesktopWidgetWindow w = DesktopWidgetWindow.Instance;
-            if (w != null && w.IsCapturingHotkey) return false;
+            if (w != null && w.HotkeyCaptureBusy) return false;
             Keyboard kb = Keyboard.current;
             Key key = Get(action);
             if (kb == null || key == Key.None) return false;
             UnityEngine.EventSystems.EventSystem es = UnityEngine.EventSystems.EventSystem.current;
             if (es != null && es.currentSelectedGameObject != null &&
                 es.currentSelectedGameObject.GetComponent<UnityEngine.UI.InputField>() != null) return false;
-            return kb[key].wasPressedThisFrame;
+            return kb[key].wasPressedThisFrame && !kb.ctrlKey.isPressed && !kb.altKey.isPressed && !kb.shiftKey.isPressed;
+        }
+
+        /// <summary>The other action with this key, or null.</summary>
+        public static string UsedBy(WidgetSettings settings, Key key, string except)
+        {
+            if (key == Key.None) return null;
+            foreach (string other in order)
+                if (other != except && Get(settings, other) == key) return other;
+            return null;
         }
 
         /// <summary>Binds <paramref name="key"/> (Key.None = no key); an action already using it gets this action's old key.</summary>
@@ -87,65 +105,106 @@ namespace TrainIdle.Game
             return ok;
         }
 
-        public static void ResetAll() => WidgetSettingsStore.Edit(s => s.keyBindings.Clear());
-
-        public static void Reset(string action) => WidgetSettingsStore.Edit(s => s.keyBindings.RemoveAll(e => e != null && e.action == action));
-
         private static void Write(WidgetSettings settings, string action, Key key)
         {
             if (settings.keyBindings == null) settings.keyBindings = new List<KeyBindingEntry>();
-            KeyBindingEntry e = settings.keyBindings.Find(x => x != null && x.action == action);
-            if (e == null) settings.keyBindings.Add(e = new KeyBindingEntry { action = action });
-            e.key = key.ToString();
+            settings.keyBindings.RemoveAll(x => x != null && x.action == action);
+            if (key != DefaultKey(action)) settings.keyBindings.Add(new KeyBindingEntry { action = action, key = key.ToString() });
         }
 
-        // ------------------------------------------------------------------ Rebinding (Settings ▸ Controls ▸ Change)
+        // ------------------------------------------------------------------ Rebinding (Settings ▸ Controls)
 
-        /// <summary>The next key pressed becomes <paramref name="action"/>'s key; Esc cancels. <paramref name="done"/> gets true when bound.</summary>
-        public static void BeginCapture(string action, Action<bool> done)
+        /// <summary>The next key pressed becomes <paramref name="action"/>'s key; Esc cancels, Delete leaves it without one. <paramref name="changed"/> is called when something about it changed, also the end.</summary>
+        public static void BeginCapture(string action, Action changed)
         {
             CancelCapture();
             CapturingAction = action;
-            captureDone = done;
+            captureChanged = changed;
+            CaptureMessage = null;
+            askedAbout = Key.None;
         }
 
         public static void CancelCapture()
         {
-            if (CapturingAction == null) return;
-            Action<bool> d = captureDone;
-            CapturingAction = null;
-            captureDone = null;
-            d?.Invoke(false);
+            if (CapturingAction != null) EndCapture();
         }
 
-        /// <summary>Call once per frame (the HUD does): finishes a rebind when a key is pressed.</summary>
+        private static void EndCapture()
+        {
+            Action changed = captureChanged;
+            CapturingAction = null;
+            captureChanged = null;
+            CaptureMessage = null;
+            captureEndedFrame = Time.frameCount;
+            changed?.Invoke();
+        }
+
+        /// <summary>Call once per frame (the HUD does): hands the key that goes down to the action that waits.</summary>
         public static void Tick()
         {
             if (CapturingAction == null) return;
             Keyboard kb = Keyboard.current;
             if (kb == null) return;
-            if (kb.escapeKey.wasPressedThisFrame) { CancelCapture(); return; }
             foreach (UnityEngine.InputSystem.Controls.KeyControl k in kb.allKeys)
             {
-                if (k == null || !k.wasPressedThisFrame || IsReserved(k.keyCode)) continue;
-                string action = CapturingAction;
-                Action<bool> d = captureDone;
-                CapturingAction = null;
-                captureDone = null;
-                bool ok = Set(action, k.keyCode);
-                d?.Invoke(ok);
+                if (k == null || !k.wasPressedThisFrame || IsModifier(k.keyCode)) continue;
+                CapturePress(k.keyCode);
                 return;
             }
         }
 
-        /// <summary>Short label: "1", "Space", "F2", "I", "—" for none.</summary>
+        /// <summary>A key went down while an action waits for one.</summary>
+        public static void CapturePress(Key key)
+        {
+            if (CapturingAction == null || key == Key.None || IsModifier(key)) return;
+            if (key == Key.Escape) { EndCapture(); return; }
+            if (key == Key.Delete) { Set(CapturingAction, Key.None); EndCapture(); return; }
+            if (key == Key.F11) { Say("F11 switches between widget and window.", Key.None); return; }
+            if (IsReserved(key)) { Say($"{Label(key)} can't be used.", Key.None); return; }
+            GlobalHotkeys.Entry global = GlobalHotkeys.UsedAlone(WidgetSettingsStore.Current, key.ToString());
+            if (global != null) { Say($"{Label(key)} is taken: {global.Name}.", Key.None); return; }
+            string other = UsedBy(WidgetSettingsStore.Current, key, CapturingAction);
+            if (other != null && askedAbout != key) { Say($"{Label(key)} is taken: {DisplayName(other)}. Press it again to swap.", key); return; }
+            Set(CapturingAction, key);
+            EndCapture();
+        }
+
+        private static void Say(string message, Key asked)
+        {
+            CaptureMessage = message;
+            askedAbout = asked;
+            captureChanged?.Invoke();
+        }
+
+        // ------------------------------------------------------------------ Names
+
+        /// <summary>What stands on the key: "1", "Space", "F2", "Page Up", "Ş" on a Turkish keyboard, "—" for none.</summary>
         public static string Label(Key key)
         {
             if (key == Key.None) return "—";
             string s = key.ToString();
             if (s.StartsWith("Digit")) return s.Substring(5);
-            if (s.StartsWith("Numpad") && s.Length == 7 && char.IsDigit(s[6])) return "Num " + s[6];
-            return s;
+            if (s.StartsWith("Numpad")) return "Num " + Spaced(s.Substring(6));
+            Keyboard kb = Keyboard.current;
+            string printed = kb != null && !IsReserved(key) ? kb[key].displayName : null;
+            if (printed != null && printed.Length == 1 && CanShow(printed[0]))
+                return printed[0] >= 'a' && printed[0] <= 'z' ? printed.ToUpperInvariant() : printed;
+            return Spaced(s);
+        }
+
+        /// <summary>Signs the pixel fonts have.</summary>
+        private static bool CanShow(char c) => (c > ' ' && c <= '~') || "ÇĞİÖŞÜçğıöşü".IndexOf(c) >= 0;
+
+        /// <summary>"PageUp" → "Page Up".</summary>
+        private static string Spaced(string s)
+        {
+            StringBuilder b = new StringBuilder(s.Length + 2);
+            for (int i = 0; i < s.Length; i++)
+            {
+                if (i > 0 && char.IsUpper(s[i]) && char.IsLower(s[i - 1])) b.Append(' ');
+                b.Append(s[i]);
+            }
+            return b.ToString();
         }
     }
 }

@@ -55,9 +55,9 @@ namespace TrainIdle.EditorTools
                 case WidgetPanelId.Profile: return new[]
                 {
                     S("Money", Left + "Header + " + Left + "Info", "What you have, what all trains earn per minute, and how many lines you can have.", tab: "Lines"),
-                    S("Your lines", "@shown | @needs | @line", "Open shows the line in the Fleet manager. Show puts its train on the strip.", Left + "List", tab: "Lines"),
-                    S("Needs", "@needs/ButtonB", "This line has a problem. The button helps with it.",
-                        Left + "List", "A line with a problem gets a button that helps.", "Lines"),
+                    S("Your lines", "@shown | @needs | @line", "Fleet opens the line in the Fleet manager. The eye puts its train on the strip.", Left + "List", tab: "Lines"),
+                    S("Needs", "@needs/ButtonB", "The red mark: this line needs you. Fleet says why.",
+                        Left + "List", "A line that needs you gets a red mark. Fleet says why.", "Lines"),
                     S("New line", Left + "Footer", "A new locomotive starts a new line.", tab: "Lines"),
                     S("Level", "Body/ManagerColumn/Header + Body/ManagerColumn/Info", "Almost everything you do gives XP.", tab: "Manager"),
                     S("Next levels", "@level", "What they bring.", "Body/ManagerColumn/List", tab: "Manager"),
@@ -68,9 +68,9 @@ namespace TrainIdle.EditorTools
                 case WidgetPanelId.Shop: return new[]
                 {
                     S("A locomotive", "@card | @swap | @research", "It pulls wagons up to its own tier. Hold the mouse on it to read what it is good at.", Left + "List", tab: "Locomotives"),
-                    S("Price", "@card/BuyButton | @swap/BuyButton", "Buys it and starts a new line. The materials come from your storage.",
+                    S("Price", "@card/BuyButton | @swap/BuyButton", "Buys it and starts a new line. Without a free line it goes to the Inventory.",
                         Left + "List", "The yellow button buys a locomotive and starts a new line.", "Locomotives"),
-                    S("Swap", "@swap/OtherButton", "Puts it in front of the train on the strip instead of the old one.",
+                    S("Swap", "@swap/OtherButton", "Puts it in front of the train on the strip. The old one goes to the Inventory.",
                         Left + "List", "Swap puts another locomotive in front of the train on the strip.", "Locomotives"),
                     S("Research", "@research/BuyButton", "You have to research this one first.",
                         Left + "List", "A blue button means that you have to research it first.", "Locomotives"),
@@ -82,18 +82,13 @@ namespace TrainIdle.EditorTools
                 };
                 case WidgetPanelId.Quests: return new[]
                 {
-                    S("Contracts", "@contract", "What to do and what it pays. Press Claim! when it is done.", Left + "List", "Contracts show up here. Press Claim! when one is done."),
-                    S("Travel events", Right + "Header + " + Right + "Info", "Small things on the way. If you don't answer in time, the second answer counts."),
-                };
-                case WidgetPanelId.Settings: return new[]
-                {
-                    S("Pages", Left + "List", "Every change counts at once.", tab: "Window"),
-                    S("Options", Right + "List", "Hold the mouse on one to read more about it.", tab: "Window"),
+                    S("Contracts", "@contract", "What to do and what it pays.", Left + "List", "Contracts show up here."),
+                    S("Reward", "@contract/ButtonA", "Press Claim! when a contract is done.", Left + "List"),
                 };
                 case WidgetPanelId.Inventory: return new[]
                 {
                     S("Filter and sort", "Body/TrainsColumn/Filters + Body/TrainsColumn/Sorting", "Pick what you see and in which order. The arrow turns it around.", tab: "Trains and Wagons"),
-                    S("Open train", "@stock/ButtonA", "Goes to its train in the Fleet manager.", "Body/TrainsColumn/List", tab: "Trains and Wagons"),
+                    S("Use and Sell", "@stock/ButtonA + @stock/ButtonB", "Use puts it on the train on the strip. An old locomotive comes back here.", "Body/TrainsColumn/List", "What you take off a train comes here. You can use it again or sell it.", tab: "Trains and Wagons"),
                     S("On the train", Left + "Header + " + Left + "Bar", "What the train on the strip carries. Past the mark it is overloaded.", tab: "Materials"),
                     S("Store", Left + "Footer", "Puts the materials in storage at the next stop. Auto-store does it at every stop.", tab: "Materials"),
                     S("Storage", Right + "Header + " + Right + "List", "Building and upgrading take their materials from here.", tab: "Materials"),
@@ -106,16 +101,17 @@ namespace TrainIdle.EditorTools
                 };
                 case WidgetPanelId.Fleet: return new[]
                 {
-                    S("This line", Left + "Header + " + Left + "Info", "Everything here is about the train on the strip."),
+                    S("This line", Left + "Header + " + Left + "Info", "Everything here is about the train on the strip. The pencil changes its name."),
                     S("Condition", Left + "Bar", "A worn train is slower. It rests at the end of its line until it is fresh."),
-                    S("Needs you", "@needs", "This line has a problem. The button helps with it.",
-                        Left + "List", "A problem of this line comes first in this list, with a button that helps."),
+                    S("Needs you", "@needs", "This line has a problem.",
+                        Left + "List", "A problem of this line comes first in this list, in red."),
                     S("Bonuses", "@bonuses", "Green helps, red hurts. Hold the mouse on it to see where it comes from.", Left + "List", "What helps or hurts this line shows up here."),
                     S("Rest", "@rest", "The horn makes a rest shorter. Finish ends it for money.", Left + "List", "While the train rests you can end the rest here for money."),
-                    S("Retire line", "@retire", "Sells the whole train. You can't undo it.", Left + "List"),
+                    S("Check-Up", "@checkup", "Hold the mouse on the price to see what it does.", Left + "List"),
                     S("Parts", "@loco", "Every part of the train has its own level. Hold the mouse on it to see its upgrades.", Right + "List"),
-                    S("Up and Tech", "@loco/UpButton + @loco/TechButton", "Up buys the next level. Tech has upgrades for every copy you own.", Right + "List"),
-                    S("Shop", Right + "Footer/FooterButton_0", "More wagons for this train."),
+                    S("Up and wrench", "@loco/UpButton + @loco/TechButton", "Up buys the next level. The wrench has upgrades for every copy you own.", Right + "List"),
+                    S("Shop", "Bottom/ShopButton", "More wagons for this train."),
+                    S("Retire", "Bottom/RetireButton", "Sells the whole train. You can't undo it."),
                 };
                 case WidgetPanelId.Research: return new[]
                 {

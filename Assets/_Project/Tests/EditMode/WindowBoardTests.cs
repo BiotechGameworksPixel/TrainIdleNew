@@ -29,6 +29,29 @@ namespace TrainIdle.Tests
         }
 
         [Test]
+        public void SettingsRows_ShareOneLineOfAPixel()
+        {
+            Transform content = Frame("Settings").transform.Find("Body/RightColumn/List/Viewport/Content");
+            Assert.AreEqual(-2.5f, content.GetComponent<VerticalLayoutGroup>().spacing, 0.001f); // one art pixel
+            SerializedObject column = new SerializedObject(content.GetComponentInParent<TrainIdle.Game.UI.PanelColumn>(true));
+            Component row = (Component)column.FindProperty("rowPrefab").objectReferenceValue;
+            Assert.AreEqual("SettingsRow", row.GetComponent<Image>().sprite.name);
+        }
+
+        [Test]
+        public void SettingsTabsAndRows_HaveDifferentFonts()
+        {
+            Object FontOfTitle(string prefab)
+            {
+                GameObject go = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Prefabs/UI/Widget/{prefab}.prefab");
+                SerializedObject row = new SerializedObject(go.GetComponent<TrainIdle.Game.UI.UiListRow>());
+                return new SerializedObject(row.FindProperty("title").objectReferenceValue).FindProperty("m_fontAsset").objectReferenceValue;
+            }
+            Assert.IsNotNull(FontOfTitle("PF_SettingsRow"));
+            Assert.AreNotEqual(FontOfTitle("PF_SettingsTab"), FontOfTitle("PF_SettingsRow"));
+        }
+
+        [Test]
         public void Boards_HaveTheBordersOfTheKitsWindow()
         {
             Sprite kit = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Art/UINew/UIBase.png");

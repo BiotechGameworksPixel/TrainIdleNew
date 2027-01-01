@@ -21,13 +21,13 @@ MonoBehaviour:
     elsewhere: Body/LeftColumn/List
     textElsewhere: 
   - title: Price
-    text: Buys it and starts a new line. The materials come from your storage.
+    text: Buys it and starts a new line. Without a free line it goes to the Inventory.
     target: '@card/BuyButton | @swap/BuyButton'
     tab: Locomotives
     elsewhere: Body/LeftColumn/List
     textElsewhere: The yellow button buys a locomotive and starts a new line.
   - title: Swap
-    text: Puts it in front of the train on the strip instead of the old one.
+    text: Puts it in front of the train on the strip. The old one goes to the Inventory.
     target: '@swap/OtherButton'
     tab: Locomotives
     elsewhere: Body/LeftColumn/List

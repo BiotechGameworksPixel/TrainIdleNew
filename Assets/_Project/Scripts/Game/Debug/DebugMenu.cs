@@ -15,7 +15,7 @@ namespace TrainIdle.Game
     /// F1 debug menu (Editor and Development builds only). Tabs:
     /// Game (time speed, fast-forward, welcome-back test), Money (money, materials), Trains (arrive / leave now, wear,
     /// levels, free locomotives), World (town levels, region welfare, new-line bonus, locks), Progress (manager XP,
-    /// research, contracts), Events (travel events, parallax events, station birds, notifications),
+    /// research, contracts), Events (random occurrences, parallax events, station birds, notifications),
     /// Save (save, reload, backup / restore, wipe and start fresh, open folder, reset settings) and View (menu size,
     /// stats HUD, station height, widget mode) and Sky (hours, moon, weather, a tour through everything, what comes next).
     /// Creates itself; nothing to place in the scene.
@@ -527,11 +527,6 @@ namespace TrainIdle.Game
 
         private void EventsTab(GameContext ctx)
         {
-            H("Travel events", header);
-            List<TravelEventDef> evs = ctx.Definitions.All<TravelEventDef>().ToList();
-            if (evs.Count == 0) GUILayout.Label("No travel events defined.", small);
-            Grid(evs, e => e.DisplayName, e => { ctx.Encounters.ForceSpawnTravelEvent(e); Say($"Travel event: {e.DisplayName}"); }, 2);
-
             H("Random occurrences (decisions)", header);
             Grid(ctx.Definitions.All<OccurrenceDef>().ToList(), o => $"{o.DisplayName} [{o.Kind}]", o => { ctx.Occurrences.Show(o); Say($"Decision: {o.DisplayName}"); }, 2);
 
@@ -568,7 +563,7 @@ namespace TrainIdle.Game
         {
             SaveSystem files = ctx.Saves.Files;
             List<SaveBackup> backups = files.Backups();
-            H($"Save file (slot {SaveSlots.Game.Current})", header);
+            H($"Save file (folder slot{SaveSlots.Game.Current})", header);
             GUILayout.Label(files.FilePath, small);
             GUILayout.Label($"Last save: {(ctx.Saves.LastSaveUtc.HasValue ? ctx.Saves.LastSaveUtc.Value.ToLocalTime().ToString("HH:mm:ss") : "never")} · {backups.Count} backups{(backups.Count > 0 ? $", newest {backups[0].Time:dd MMM HH:mm}" : "")}", small);
             GUILayout.BeginHorizontal();
@@ -593,7 +588,7 @@ namespace TrainIdle.Game
             }
             GUI.enabled = true;
             GUILayout.EndHorizontal();
-            GUILayout.Label("All backups and slots: Settings ▸ Saves.", small);
+            GUILayout.Label("More backups: Settings ▸ Game ▸ Older saves.", small);
 
             H("Reset", header);
             GUILayout.BeginHorizontal();
@@ -627,7 +622,7 @@ namespace TrainIdle.Game
             bool hud = GUILayout.Toggle(showHud, " Stats bar (FPS, speed, money, income) — stays on when the menu is closed");
             if (hud != showHud) { showHud = hud; PlayerPrefs.SetInt(PrefHud, hud ? 1 : 0); }
 
-            H("Scene zoom (also in Settings ▸ Look)", header);
+            H("Scene zoom (also the mouse wheel over the strip)", header);
             WidgetSettings ws = WidgetSettingsStore.Current;
             GUILayout.BeginHorizontal();
             foreach (int pct in WidgetSettings.SceneZoomSteps)
@@ -706,7 +701,7 @@ namespace TrainIdle.Game
             Pick(3, new[] { ("Comes at once", 0f), ("Comes in 10 s", 10f), ($"Like in the game ({def.changeSeconds:0} s)", def.changeSeconds) },
                 x => Mathf.Approximately(SkyTest.ChangeSeconds, x), (label, x) => SkyTest.ChangeSeconds = x);
             GUILayout.BeginHorizontal();
-            if (B("Lightning")) { SkyTest.Lightning = true; Say(ws.reduceMotion ? "Reduce motion is on (Settings ▸ Look): no lightning" : "Lightning"); }
+            if (B("Lightning")) { SkyTest.Lightning = true; Say(ws.reduceMotion ? "Reduce motion is on (Settings ▸ Scenery): no lightning" : "Lightning"); }
             if (B("Rain, then a rainbow")) { SkyTest.Mix = null; ownMix = false; SkyTest.Rainbow = -1f; if (Dark(skyView.Hour)) SkyTest.Hour = 10f; SkyTest.Weather = WeatherKind.Rain; clearAt = Time.unscaledTime + 8f; Say("Rain for 8 seconds, then the sun comes out"); }
             if (B("Clear up")) { SkyTest.Mix = null; ownMix = false; SkyTest.Weather = WeatherKind.Clear; Say("Snow melts and puddles dry"); }
             GUILayout.EndHorizontal();
@@ -748,7 +743,7 @@ namespace TrainIdle.Game
             Pick(6, new[] { ("Train's", 0f), ("Temperate", (float)Biome.Temperate), ("Cold", (float)Biome.Cold), ("Hot", (float)Biome.Hot), ("Mountain", (float)Biome.Mountain), ("Coastal", (float)Biome.Coastal) },
                 x => (float)(SkyTest.Climate ?? Biome.None) == x, (label, x) => { SkyTest.Climate = x > 0f ? (Biome)x : (Biome?)null; SkyTest.Weather = null; SkyTest.Mix = null; ownMix = false; Say("Climate: " + label); });
 
-            H("The player's settings (Settings ▸ Look, saved)", header);
+            H("The player's settings (Settings ▸ Scenery, saved)", header);
             List<(string, float)> days = new List<(string, float)>();
             foreach (DayCycle d in Enum.GetValues(typeof(DayCycle))) days.Add((UI.SettingsPanel.DayText(d), (float)d));
             Pick(6, days, x => ws.dayCycle == (DayCycle)x, (label, x) => { WidgetSettingsStore.Edit(st => st.dayCycle = (DayCycle)x); SkyTest.Hour = SkyTest.Moon = -1f; SkyTest.Speed = 0f; Say("Day and night: " + label); });

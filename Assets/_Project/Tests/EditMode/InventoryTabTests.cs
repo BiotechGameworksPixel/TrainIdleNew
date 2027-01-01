@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace TrainIdle.Tests
 {
-    /// <summary>The Inventory's list of owned locomotives and wagons, and the tabs in its window.</summary>
+    /// <summary>The Inventory's list of spare locomotives and wagons, and the tabs in its window.</summary>
     public class InventoryTabTests
     {
         private static void SetField(object target, string name, object value)
@@ -38,18 +38,17 @@ namespace TrainIdle.Tests
 
         private static List<StockItem> Stock()
         {
-            TrainState one = new TrainState { id = 1 }, two = new TrainState { id = 2 };
             WagonDef coach = Def<WagonDef>("Coach", 0), box = Def<WagonDef>("Box", 1), van = Def<WagonDef>("Van", 0);
             SetField(coach, "category", WagonCategory.Passenger);
             SetField(box, "category", WagonCategory.Cargo);
             SetField(van, "category", WagonCategory.Special);
             return new List<StockItem>
             {
-                new StockItem(one, 0, -1, Def<LocomotiveDef>("Mare", 1), null, 3),
-                new StockItem(one, 0, 0, null, coach, 5),
-                new StockItem(one, 0, 1, null, box, 1),
-                new StockItem(two, 1, -1, Def<LocomotiveDef>("Arrow", 2), null, 0),
-                new StockItem(two, 1, 0, null, van, 2),
+                new StockItem(new SpareLocomotive { level = 3 }, Def<LocomotiveDef>("Mare", 1), 0),
+                new StockItem(new SpareLocomotive { level = 0 }, Def<LocomotiveDef>("Arrow", 2), 1),
+                new StockItem(new WagonState { level = 5 }, coach, 2),
+                new StockItem(new WagonState { level = 1 }, box, 3),
+                new StockItem(new WagonState { level = 2 }, van, 4),
             };
         }
 
@@ -59,21 +58,19 @@ namespace TrainIdle.Tests
         [Test]
         public void Filters_ShowTheirKind()
         {
-            Assert.AreEqual("Mare Coach Box Arrow Van", Names(StockFilter.All, StockSort.Train, false));
-            Assert.AreEqual("Mare Arrow", Names(StockFilter.Locomotives, StockSort.Train, false));
-            Assert.AreEqual("Coach", Names(StockFilter.Passenger, StockSort.Train, false));
-            Assert.AreEqual("Box", Names(StockFilter.Cargo, StockSort.Train, false));
-            Assert.AreEqual("Van", Names(StockFilter.Special, StockSort.Train, false));
+            Assert.AreEqual("Coach Van Mare Box Arrow", Names(StockFilter.All, StockSort.Tier, false));
+            Assert.AreEqual("Mare Arrow", Names(StockFilter.Locomotives, StockSort.Tier, false));
+            Assert.AreEqual("Coach", Names(StockFilter.Passenger, StockSort.Tier, false));
+            Assert.AreEqual("Box", Names(StockFilter.Cargo, StockSort.Tier, false));
+            Assert.AreEqual("Van", Names(StockFilter.Special, StockSort.Tier, false));
         }
 
         [Test]
-        public void Sorting_WorksBothWays_AndKeepsTrainOrderForEqualOnes()
+        public void Sorting_WorksBothWays_AndKeepsTheOrderOfEqualOnes()
         {
             Assert.AreEqual("Arrow Mare Box Coach Van", Names(StockFilter.All, StockSort.Tier, true));
-            Assert.AreEqual("Coach Van Mare Box Arrow", Names(StockFilter.All, StockSort.Tier, false));
             Assert.AreEqual("Coach Mare Van Box Arrow", Names(StockFilter.All, StockSort.Level, true));
             Assert.AreEqual("Arrow Box Coach Mare Van", Names(StockFilter.All, StockSort.Name, false));
-            Assert.AreEqual("Arrow Van Mare Coach Box", Names(StockFilter.All, StockSort.Train, true));
         }
 
         [Test]
@@ -98,7 +95,7 @@ namespace TrainIdle.Tests
                 Assert.AreEqual(panel.SortButton.transform.GetSiblingIndex() - 1, panel.OrderButton.transform.GetSiblingIndex());
 
                 panel.TurnOrder();
-                foreach (StockSort next in new[] { StockSort.Tier, StockSort.Level, StockSort.Name, StockSort.Train })
+                foreach (StockSort next in new[] { StockSort.Level, StockSort.Name, StockSort.Tier })
                 {
                     panel.NextSort();
                     Assert.AreEqual(next, panel.Sort);

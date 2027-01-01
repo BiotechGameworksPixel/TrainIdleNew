@@ -82,13 +82,13 @@ namespace TrainIdle.Game.UI
         [SerializeField, Min(0.1f)] private float lookReturnSpeed = 2.5f;
 
         [Header("Scene zoom")]
-        [Tooltip("How big the whole strip world (scenery, ground, track, train, stations) is drawn by default. Players can change it in Settings ▸ Look ▸ Scene zoom. 1 = art pixels at 1×.")]
+        [Tooltip("How big the whole strip world (scenery, ground, track, train, stations) is drawn by default. Players can change it with the mouse wheel over the strip. 1 = art pixels at 1×.")]
         [SerializeField, Range(1f, 3f)] private float defaultSceneZoom = 1.5f;
         [Tooltip("Optional: the container that gets zoomed. Empty = created at start from the strip's world children (everything except the bottom bar).")]
         [SerializeField] private RectTransform worldRoot;
 
         [Header("Sky height")]
-        [Tooltip("How high the sky reaches by default, in percent. Players can change it in Settings ▸ Look ▸ Sky height. 0 = only the strip, 100 = up to Highest Sky. 10 = just under the top of the button columns.")]
+        [Tooltip("How high the sky reaches by default, in percent. Players can change it in Settings ▸ Scenery ▸ Sky height. 0 = only the strip, 100 = up to Highest Sky. 10 = just under the top of the button columns.")]
         [SerializeField, Range(0, 100)] private int defaultSkyHeight = 10;
         [Tooltip("Top of the sky at 100% (UI units above the bottom of the widget): the top of most windows.")]
         [SerializeField, Min(200f)] private float highestSky = 750f;
@@ -475,7 +475,7 @@ namespace TrainIdle.Game.UI
         private void ShowToast(string text, Color color)
         {
             if (payoutToastText == null) return;
-            payoutToastText.text = text;
+            payoutToastText.SetPictured(text);
             payoutToastText.color = color;
             PlaceToast(0f);
             payoutToastText.gameObject.SetActive(true);
@@ -528,7 +528,7 @@ namespace TrainIdle.Game.UI
             scrollDistance += pixelSpeed * dt;
             lastPixelSpeed = pixelSpeed;
 
-            // Settings ▸ Look ▸ Scenery motion: the background can move slower or not at all (rails always move).
+            // WidgetSettings.backgroundMotion: the background can move slower or not at all (rails always move).
             float motion = WidgetLayoutMath.MotionFactor(WidgetSettingsStore.Current.backgroundMotion);
             sceneryScroll += pixelSpeed * dt * motion;
             sceneryTime += dt * motion;

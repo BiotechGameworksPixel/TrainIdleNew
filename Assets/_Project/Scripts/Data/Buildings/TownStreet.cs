@@ -18,6 +18,8 @@ namespace TrainIdle.Data
             /// <summary>Left edge in canvas pixels, from the middle of town (or the start of the band).</summary>
             public float X;
             public float Width, Height, YOffset, Shade;
+            /// <summary>Drawn mirrored, the whole house as one picture.</summary>
+            public bool Flip;
             /// <summary>0..1: how far the town must have grown for this house to stand (the middle of town first). Above 1: never.</summary>
             public float BuiltAt;
             /// <summary>Its pieces that move (smoke, flags), by number. Null when there are none.</summary>
@@ -214,13 +216,13 @@ namespace TrainIdle.Data
         private void Put(BuildingKitDef kit, ParallaxLayerDef layer, BuildingPlan plan, float pixels, float x, System.Random rng)
         {
             float w = plan.width * pixels;
+            bool flip = rng.NextDouble() < 0.5;
             rng.NextDouble(); // keeps every town's street as it was
-            rng.NextDouble();
             float y = (float)rng.NextDouble() * 2f - 1f, shade = (float)rng.NextDouble() * 2f - 1f;
             houses.Add(new House
             {
                 Plan = plan, X = x, Width = w, Height = plan.height * pixels,
-                YOffset = Mathf.Round(y * layer.yJitter), Shade = shade * layer.shadeJitter,
+                YOffset = Mathf.Round(y * layer.yJitter), Shade = shade * layer.shadeJitter, Flip = flip,
                 Moving = MovingPieces(kit, plan),
             });
         }
@@ -556,7 +558,7 @@ namespace TrainIdle.Data
             float y = layer.y + h.YOffset;
             results.Add(new ParallaxPlacement
             {
-                X = x, Y = y, Width = h.Width, Height = h.Height, Sprite = h.Sprite, Shade = h.Shade, AnimTime = time, CopyId = id, LayerX = h.X,
+                X = x, Y = y, Width = h.Width, Height = h.Height, Flip = h.Flip, Sprite = h.Sprite, Shade = h.Shade, AnimTime = time, CopyId = id, LayerX = h.X,
             });
             if (h.Moving == null) return;
             foreach (int i in h.Moving)
@@ -568,7 +570,8 @@ namespace TrainIdle.Data
                 Sprite s = f <= 0 || part.anim.frames[f - 1] == null ? part.sprite : part.anim.frames[f - 1];
                 results.Add(new ParallaxPlacement
                 {
-                    X = x + p.x * pixels, Y = y + p.y * pixels, Width = p.width * pixels, Height = p.height * pixels, Flip = p.flip,
+                    X = h.Flip ? x + h.Width - (p.x + p.width) * pixels : x + p.x * pixels, Y = y + p.y * pixels,
+                    Width = p.width * pixels, Height = p.height * pixels, Flip = p.flip != h.Flip,
                     Sprite = s, Shade = h.Shade, AnimTime = time, CopyId = id, LayerX = h.X,
                 });
             }

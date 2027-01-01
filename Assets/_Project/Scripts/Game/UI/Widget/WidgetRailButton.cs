@@ -1,4 +1,3 @@
-using TMPro;
 using TrainIdle.Data;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,13 +8,13 @@ namespace TrainIdle.Game.UI
     {
         /// <summary>Opens <see cref="WidgetRailButton.Panel"/> (None = inert free slot).</summary>
         OpenPanel,
-        /// <summary>Selects the next train line; the badge shows "2/3".</summary>
+        /// <summary>Selects the next train line.</summary>
         NextTrain
     }
 
     /// <summary>
     /// A square rail button (left rail or train rail) that opens one panel. Stays pressed in while its panel is open
-    /// and can show a badge (claimable contracts, alerts). A button with <see cref="WidgetPanelId.None"/> is an empty
+    /// and can show a red exclamation mark (claimable contracts, alerts). A button with <see cref="WidgetPanelId.None"/> is an empty
     /// slot for later features; <see cref="WidgetRailAction.NextTrain"/> switches the selected train instead.
     /// </summary>
     public sealed class WidgetRailButton : MonoBehaviour
@@ -27,9 +26,6 @@ namespace TrainIdle.Game.UI
         [SerializeField] private UiPressNudge nudge;
         [SerializeField] private UiStates sprites;
         [SerializeField] private GameObject badgeRoot;
-        [SerializeField] private TMP_Text badgeText;
-        [Tooltip("The badge gets wider for text longer than one or two characters.")]
-        [SerializeField] private float badgeWidth = 22f;
         [Tooltip("Optional small button on this rail button that cycles to the next train line. (The control panel has arrows for it.)")]
         [SerializeField] private Button cycleButton;
 
@@ -46,11 +42,10 @@ namespace TrainIdle.Game.UI
             if (cycleButton != null && cycleButton.gameObject.activeSelf != show) cycleButton.gameObject.SetActive(show);
         }
 
-        public void Configure(WidgetPanelId panelId, Button btn, Image bg, UiPressNudge pressNudge, UiStates states, GameObject badge, TMP_Text badgeLabel, float badgeSize)
+        public void Configure(WidgetPanelId panelId, Button btn, Image bg, UiPressNudge pressNudge, UiStates states, GameObject badge)
         {
-            badgeWidth = badgeSize;
             panel = panelId; button = btn; background = bg; nudge = pressNudge; sprites = states;
-            badgeRoot = badge; badgeText = badgeLabel;
+            badgeRoot = badge;
         }
 
         public void SetActive(bool active) => ShowPressed(active, button, background, nudge, sprites);
@@ -70,16 +65,10 @@ namespace TrainIdle.Game.UI
             if (nudge != null) nudge.SetStuck(on);
         }
 
-        /// <summary>Empty or null hides the badge.</summary>
-        public void SetBadge(string text)
+        /// <summary>The exclamation mark: something behind this button needs the player. It never shows a number.</summary>
+        public void ShowBadge(bool show)
         {
-            if (badgeRoot == null) return;
-            bool show = !string.IsNullOrEmpty(text);
-            if (badgeRoot.activeSelf != show) badgeRoot.SetActive(show);
-            if (!show || badgeText == null || badgeText.text == text) return;
-            badgeText.text = text;
-            RectTransform rt = (RectTransform)badgeRoot.transform;
-            rt.sizeDelta = new Vector2(text.Length > 2 ? badgeWidth * 1.4f : badgeWidth, rt.sizeDelta.y);
+            if (badgeRoot != null && badgeRoot.activeSelf != show) badgeRoot.SetActive(show);
         }
     }
 }

@@ -46,8 +46,6 @@ namespace TrainIdle.EditorTools
         private const float RailWidth = 29f, RailHeight = 105f;
         private const float ControlWidth = 44f, ControlHeight = 112f;
         private const float MapWidth = 183f, MapHeight = 128f;
-        /// <summary>How far the money plate stands out above the map device.</summary>
-        private const float MoneyPlateRise = 7f;
         private const float ConsoleWidth = RailWidth + ControlWidth + MapWidth;
         /// <summary>The strip runs on behind the console to the screen edge: the sky is higher than the console.</summary>
         private const float StripRight = 0f;
@@ -101,6 +99,7 @@ namespace TrainIdle.EditorTools
             ("tourClose.hover", ExtrasDir + "/TourClose_Hover.png", null),
             ("tourClose.pressed", ExtrasDir + "/TourClose_Pressed.png", null),
             ("namePlate", KitDir + "/GeneralComponents.png", "GeneralComponents_12"),
+            ("namePlateQuiet", KitDir + "/GeneralComponents.png", "GeneralComponents_15"),
 
             ("buttonNeutral.normal", KitDir + "/Buttons.png", "Buttons_0"),
             ("buttonNeutral.hover", KitDir + "/Buttons.png", "Buttons_1"),
@@ -114,6 +113,9 @@ namespace TrainIdle.EditorTools
             ("buttonBuy.normal", KitDir + "/Buttons.png", "Buttons_9"),
             ("buttonBuy.hover", KitDir + "/Buttons.png", "Buttons_10"),
             ("buttonBuy.pressed", KitDir + "/Buttons.png", "Buttons_11"),
+            ("buttonView.normal", KitDir + "/Buttons.png", "Buttons_12"),
+            ("buttonView.hover", KitDir + "/Buttons.png", "Buttons_13"),
+            ("buttonView.pressed", KitDir + "/Buttons.png", "Buttons_14"),
             ("buttonDanger.normal", ExtrasDir + "/ButtonsRed.png", "ButtonsRed_0"),
             ("buttonDanger.hover", ExtrasDir + "/ButtonsRed.png", "ButtonsRed_1"),
             ("buttonDanger.pressed", ExtrasDir + "/ButtonsRed.png", "ButtonsRed_2"),
@@ -166,11 +168,17 @@ namespace TrainIdle.EditorTools
             ("rowHighlight", ExtrasDir + "/RowHighlight.png", null),
             ("settingsTab", ExtrasDir + "/SettingsTab.png", null),
             ("settingsTabPressed", ExtrasDir + "/SettingsTabPressed.png", null),
+            ("settingsRow", ExtrasDir + "/SettingsRow.png", null),
+            ("settingsRowHighlight", ExtrasDir + "/SettingsRowHighlight.png", null),
+            ("keyCap.normal", ExtrasDir + "/KeyCap_Normal.png", null),
+            ("keyCap.hover", ExtrasDir + "/KeyCap_Hover.png", null),
+            ("keyCap.pressed", ExtrasDir + "/KeyCap_Pressed.png", null),
+            ("keyCapWaiting", ExtrasDir + "/KeyCap_Waiting.png", null),
             ("iconPlate", ExtrasDir + "/IconPlate.png", null),
             ("statGroup", ExtrasDir + "/StatGroup.png", null),
+            ("statGroupOwn", ExtrasDir + "/StatGroupGreen.png", null),
             ("outline", ExtrasDir + "/Outline.png", null),
             ("badge", ExtrasDir + "/Badge.png", null),
-            ("badgeSmall", ExtrasDir + "/BadgeSmall.png", null),
 
             // The kit's icon sheet follows the rails: left column = left rail, right column = right rail, top to bottom.
             ("iconQuests", KitDir + "/Icons.png", "Icons_0"),
@@ -192,6 +200,10 @@ namespace TrainIdle.EditorTools
             ("signFull", ExtrasDir + "/Sign_Full.png", null),
             ("signUp", ExtrasDir + "/Sign_Up.png", null),
             ("signDown", ExtrasDir + "/Sign_Down.png", null),
+            ("signView", ExtrasDir + "/Sign_View.png", null),
+            ("signEdit", ExtrasDir + "/Sign_Edit.png", null),
+            ("signWrench", ExtrasDir + "/Sign_Wrench.png", null),
+            ("nameField", ExtrasDir + "/NameField.png", null),
             ("consoleHood", ExtrasDir + "/ConsoleHood.png", null),
 
             ("consoleRail", KitDir + "/ConsolenMap.png", "ConsolenMap_Rail"),
@@ -270,6 +282,7 @@ namespace TrainIdle.EditorTools
             DressBottomStripPrefab();
             DressStationPrefab();
 
+            MakeStatIcons();
             UiListRow row = BuildRowPrefab();
             BuildLeftRailPrefab();
             BuildTrainRailPrefab();
@@ -368,13 +381,10 @@ namespace TrainIdle.EditorTools
             if (strip != null) PlaceStrip(strip);
 
             MiniMapWidgetView map = canvasRoot.GetComponentInChildren<MiniMapWidgetView>(true);
-            Button routeButton = null;
             if (map != null)
             {
                 Place((RectTransform)map.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f),
-                    Vector2.zero, P(MapWidth, MapHeight + MoneyPlateRise));
-                Transform rb = FindDeep(map.transform, "RouteIconButton");
-                routeButton = rb != null ? rb.GetComponent<Button>() : null;
+                    Vector2.zero, P(MapWidth, MapHeight));
                 // Pins placed in the scene: names hidden on the small screen, like in the game.
                 foreach (MapStationPinView pin in map.GetComponentsInChildren<MapStationPinView>(true))
                 {
@@ -440,10 +450,10 @@ namespace TrainIdle.EditorTools
             if (mapDrawer != null) regions.Add(mapDrawer.Rect);
 
             WidgetHudController controller = hud.gameObject.AddComponent<WidgetHudController>();
-            controller.Configure(backdrop != null ? backdrop.gameObject : null, strip, map, rails, routeButton, panels,
+            controller.Configure(backdrop != null ? backdrop.gameObject : null, strip, map, rails, panels,
                 toast.rectTransform, toastGroup, toastText, toastRest, regions, U);
 
-            // Scale / width / alignment / lift / opacity of the whole widget (Settings ▸ Size & position, Look).
+            // Scale / width / alignment / lift / opacity of the whole widget (Settings ▸ Display).
             UnityEngine.UI.CanvasScaler scaler = canvas.GetComponent<UnityEngine.UI.CanvasScaler>();
             if (scaler != null) scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ConstantPixelSize;
             WidgetLayoutController layout = canvas.GetComponent<WidgetLayoutController>();

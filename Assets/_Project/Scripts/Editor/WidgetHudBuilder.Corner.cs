@@ -71,9 +71,9 @@ namespace TrainIdle.EditorTools
             wear.ConfigureWear(knob.rectTransform, fill, worn);
             hood.gameObject.SetActive(false);
 
-            // Right of the money plate, at the same height.
+            // On the device's upper rim, just under the hood.
             Button key = MakeSquareButton("CornerButton", root, theme.signCorner, P(13f, 14f), P(9f, 9f));
-            Place((RectTransform)key.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), P(-4f, 0f), P(13f, 14f));
+            Place((RectTransform)key.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), P(-4f, -2f), P(13f, 14f));
             UiTooltipTarget tip = key.gameObject.AddComponent<UiTooltipTarget>();
             tip.Text = "Only the map, in the corner.";
             root.gameObject.AddComponent<CornerModeView>().Configure(key, key.transform.Find("Sign").GetComponent<Image>(),

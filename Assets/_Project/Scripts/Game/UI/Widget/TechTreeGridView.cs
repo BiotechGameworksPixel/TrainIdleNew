@@ -23,6 +23,9 @@ namespace TrainIdle.Game.UI
 
         [Header("Sprites")]
         [SerializeField] private Sprite eraFrameSprite;
+        [Tooltip("Plate behind the era names.")]
+        [SerializeField] private Sprite eraPlateSprite;
+        [Tooltip("Plate behind the lane titles, quieter than the era names.")]
         [SerializeField] private Sprite laneHeaderSprite;
         [Tooltip("UI units per art pixel of the kit: boxes, gaps and pipes are sized with it.")]
         [SerializeField, Min(0.5f)] private float artPixel = 2f;
@@ -77,11 +80,11 @@ namespace TrainIdle.Game.UI
         public bool IsBrief => targetZoom < textFromZoom;
 
         public void Configure(UnityEngine.UI.ScrollRect scrollRect, RectTransform contentRect, TechSlotCard card,
-            TMP_Text template, Sprite eraFrame, Sprite laneHeader, float unitsPerArtPixel)
+            TMP_Text template, Sprite eraFrame, Sprite eraPlate, Sprite laneHeader, float unitsPerArtPixel)
         {
             artPixel = unitsPerArtPixel;
             scroll = scrollRect; content = contentRect; cardPrefab = card; labelTemplate = template;
-            eraFrameSprite = eraFrame; laneHeaderSprite = laneHeader;
+            eraFrameSprite = eraFrame; eraPlateSprite = eraPlate; laneHeaderSprite = laneHeader;
         }
 
         public void ConfigureBoard(RectTransform patternRect, float repeat, Color plateText)
@@ -313,7 +316,7 @@ namespace TrainIdle.Game.UI
             foreach (TechEra era in layout.EraRects.Keys)
             {
                 Rect r = layout.EraTitleRect(era);
-                UnityEngine.UI.Image plate = MakeImage($"EraPlate_{era.id}", laneHeaderSprite, true, r);
+                UnityEngine.UI.Image plate = MakeImage($"EraPlate_{era.id}", eraPlateSprite, true, r);
                 plate.color = Color.Lerp(Color.white, Brighten(era.tint), laneTintStrength);
                 TMP_Text t = MakeLabel($"EraTitle_{era.id}", r, era.title, TextAnchor.MiddleCenter);
                 t.color = laneTitleColor;
@@ -367,7 +370,7 @@ namespace TrainIdle.Game.UI
                         break;
                     default:
                         if (s.kind == TechSlotKind.BuildRank) { status = state == TechSlotState.Available ? "1 build point" : ""; break; }
-                        status = $"${tech.GetSlotMoneyCost(s)} · {TechTreeManager.FormatSeconds(tech.GetSlotResearchSeconds(s))}";
+                        status = $"${tech.GetSlotMoneyCost(s)} · {Rough(tech.GetSlotResearchSeconds(s))}";
                         break;
                 }
                 card.Bind(state, s.Title, s.Icon, status, a != null ? a.Progress01 : 0f, selected == s);
@@ -473,5 +476,9 @@ namespace TrainIdle.Game.UI
             rt.anchoredPosition = new Vector2(r.x, -r.y);
             rt.sizeDelta = new Vector2(r.width, r.height);
         }
+
+        /// <summary>Time on a box: no seconds from ten minutes up, there is no room for them. The exact time is on the button beside the tree.</summary>
+        private static string Rough(float seconds) =>
+            seconds >= 600f && seconds < 3570f ? $"{Mathf.RoundToInt(seconds / 60f)}m" : TechTreeManager.FormatSeconds(seconds);
     }
 }

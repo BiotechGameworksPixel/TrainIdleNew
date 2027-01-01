@@ -491,7 +491,7 @@ namespace TrainIdle.Game.UI
             {
                 double others = ctx.Fleet.EstimateOtherLinesChange(train, plan);
                 text = UiFormat.Lines(
-                    now.IsValid && CanApply(ctx) ? $"Compared to now\n{Stat.Change(UiFormat.Change(now.NetPerMinute, shown.NetPerMinute))}" : null,
+                    now.IsValid && CanApply(ctx) ? $"Compared to now\n{Stat.Change(UiFormat.Change(now.IncomePerMinute, shown.IncomePerMinute))}" : null,
                     System.Math.Abs(others) >= 0.5d ? $"Other lines\n{Stat.Change($"{(others < 0d ? "-" : "+")}${new TrainIdle.Core.BigNumber(System.Math.Abs(others))}/min")}" : null,
                     shown.WornOut ? "Too long for this locomotive" : null);
             }

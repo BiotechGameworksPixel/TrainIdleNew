@@ -80,7 +80,9 @@ namespace TrainIdle.Tests
             foreach (string path in PixelFontMaker.PrefabPaths())
                 foreach (TMP_Text t in AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<TMP_Text>(true))
                 {
-                    if (titles.Contains(t.name)) Assert.AreSame(Theme.font, t.font, $"{path}: {t.name}");
+                    // The settings have the thin font, so they look different from the tabs beside them.
+                    bool setting = path.EndsWith("/PF_SettingsRow.prefab");
+                    if (titles.Contains(t.name)) Assert.AreSame(setting ? Theme.textFont : Theme.font, t.font, $"{path}: {t.name}");
                     else if (texts.Contains(t.name)) Assert.AreSame(Theme.textFont, t.font, $"{path}: {t.name}");
                     else continue;
                     found++;

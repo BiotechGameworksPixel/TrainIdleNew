@@ -5,8 +5,8 @@ using UnityEngine;
 namespace TrainIdle.Core
 {
     /// <summary>
-    /// The player's saved games: saves/slot1 … slot3 in the game's data folder, each with its own backups.
-    /// "current.txt" remembers which one is being played. The whole "saves" folder can be synced by Steam Cloud.
+    /// The player's saved game: saves/slot1 in the game's data folder, with its backups. The game had three slots to choose
+    /// from once. Their folders stay where they are, and "current.txt" still says which one is being played (useful for tests). The whole "saves" folder can be synced by Steam Cloud.
     /// </summary>
     public sealed class SaveSlots
     {

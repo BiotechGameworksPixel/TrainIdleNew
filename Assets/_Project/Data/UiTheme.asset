@@ -31,6 +31,7 @@ MonoBehaviour:
     hover: {fileID: -1328130656, guid: 06afcf6ff74d45f5b1654bd674532d5a, type: 3}
     pressed: {fileID: -1877071848, guid: 06afcf6ff74d45f5b1654bd674532d5a, type: 3}
   namePlate: {fileID: -215225177, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
+  namePlateQuiet: {fileID: 843127803, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
   tooltipPlate: {fileID: 21300000, guid: da3ecfbcb77e98c48a97e74407b9b589, type: 3}
   tourFrame: {fileID: 21300000, guid: e0e9869775d2fcb42bc3ea8b4e264b24, type: 3}
   tourPointer: {fileID: 21300000, guid: f089a0430d59cc24482c3d0a79955409, type: 3}
@@ -54,6 +55,10 @@ MonoBehaviour:
     normal: {fileID: -1952440917, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
     hover: {fileID: 144502798, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
     pressed: {fileID: -862641873, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+  buttonView:
+    normal: {fileID: 1639648136, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    hover: {fileID: -880995510, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
+    pressed: {fileID: -2142639546, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
   buttonDanger:
     normal: {fileID: 1793552866, guid: c62fbd9176895284b9ac91f01ee07ede, type: 3}
     hover: {fileID: -1272689208, guid: c62fbd9176895284b9ac91f01ee07ede, type: 3}
@@ -103,6 +108,17 @@ MonoBehaviour:
     hover: {fileID: 21300000, guid: 71e2203bb7eac46479cefe8d656e1949, type: 3}
     pressed: {fileID: 21300000, guid: e84983e48e33c014891add11b7a9fc6e, type: 3}
   speedDisplay: {fileID: 21300000, guid: 3986683c2382ab34fb867d2c177fbd44, type: 3}
+  speedDigits:
+  - {fileID: 21300000, guid: d0a371e302da33d4e9ea3064cbc354ff, type: 3}
+  - {fileID: 21300000, guid: d4cb2e103f5587f448625c7c7d8f3c8d, type: 3}
+  - {fileID: 21300000, guid: 2d005c4d36848b540a90192d9700b51b, type: 3}
+  - {fileID: 21300000, guid: 56127806a7896df4ca3a4f21ec77ce04, type: 3}
+  - {fileID: 21300000, guid: 9db1b08ee14727942a6cb8b86397d8dc, type: 3}
+  - {fileID: 21300000, guid: 8b93548d17644ac419e690f811c51276, type: 3}
+  - {fileID: 21300000, guid: 0b4cd3a42436a69498a3e88be223e3b7, type: 3}
+  - {fileID: 21300000, guid: 25f802d3fd51fc54ea0858f863b496bf, type: 3}
+  - {fileID: 21300000, guid: 7502f68bc3aee8c43820020c01bd217f, type: 3}
+  - {fileID: 21300000, guid: c31e2d0fd5ab1e9408ed9357ddb9549c, type: 3}
   barEmpty: {fileID: 301630552, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
   barFill: {fileID: -604364473, guid: d7e04e44fc5213445bbf3224eab71bb4, type: 3}
   barFillGood: {fileID: 21300000, guid: 7b84eab018623ae4a8f51e34ea905600, type: 3}
@@ -113,10 +129,16 @@ MonoBehaviour:
   rowHighlight: {fileID: 21300000, guid: c48e6386da6e53843b47f526c1dfdf29, type: 3}
   settingsTab: {fileID: 21300000, guid: 59cd33f74d8ab064c91addd05fc6a19d, type: 3}
   settingsTabPressed: {fileID: 21300000, guid: aadafedea6e6fa041899ce43b242b443, type: 3}
+  settingsRow: {fileID: 21300000, guid: 654dccff6067fd447909463054e1eae8, type: 3}
+  settingsRowHighlight: {fileID: 21300000, guid: a75f125bdb79b5a47bed665e881fe2d1, type: 3}
+  keyCap:
+    normal: {fileID: 21300000, guid: 1d4c04f2bd743354ba7427020cb8cd61, type: 3}
+    hover: {fileID: 21300000, guid: eaf054c13b40d524d8ee723537f02753, type: 3}
+    pressed: {fileID: 21300000, guid: 22ebf3310ebdf2a4b808873d9e301ceb, type: 3}
+  keyCapWaiting: {fileID: 21300000, guid: d8c8d65ef942285468d002db65511784, type: 3}
   iconPlate: {fileID: 21300000, guid: 6d6c9069f42a81b41aae01ab4e41686c, type: 3}
   outline: {fileID: 21300000, guid: 6e5a3087cce71184a8dd4f07eb5ff3c0, type: 3}
   badge: {fileID: 21300000, guid: bdbf80f48a771b9488bd4383752453de, type: 3}
-  badgeSmall: {fileID: 21300000, guid: c955c911341a84e4f92ae15641326b11, type: 3}
   iconProfile: {fileID: -609528951, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   iconShop: {fileID: -340637059, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
   iconQuests: {fileID: 1746611013, guid: 5e4e291da61a7f043bbb2ef35ea6e8a9, type: 3}
@@ -135,6 +157,10 @@ MonoBehaviour:
   signFull: {fileID: 21300000, guid: f999b7f81a1b6f54b8b40180db6a6ab4, type: 3}
   signUp: {fileID: 21300000, guid: df3737e6e42644a4ab6a1f6188bcbf92, type: 3}
   signDown: {fileID: 21300000, guid: dc76c128b1aa49beb5c94c8149d6f122, type: 3}
+  signView: {fileID: 21300000, guid: 5e49276b0745444f87e47a47ac9a6f2d, type: 3}
+  signEdit: {fileID: 21300000, guid: 9516ee22dad442188b548e275ea5e0c9, type: 3}
+  signWrench: {fileID: 21300000, guid: d2d19323696f4a62ae13a86401157d3a, type: 3}
+  nameField: {fileID: 21300000, guid: 40db1a971dfd41a9844df724c099e2b4, type: 3}
   consoleRail: {fileID: -358702981, guid: 1e06da1ab0029c24f83e9a55ed205eae, type: 3}
   consoleControl: {fileID: -498286824, guid: 1e06da1ab0029c24f83e9a55ed205eae, type: 3}
   consoleMap: {fileID: 828180288, guid: 1e06da1ab0029c24f83e9a55ed205eae, type: 3}
@@ -153,6 +179,8 @@ MonoBehaviour:
   stripBallast: {fileID: 21300000, guid: ce7a0f61494b67f43a04a65d1f3f8466, type: 3}
   skyStar: {fileID: 21300000, guid: fed36368c576985499a27e7bdff6e9d8, type: 3}
   statGroup: {fileID: 21300000, guid: 59371aef527349e5999b6bf8390e1549, type: 3}
+  statGroupOwn: {fileID: 21300000, guid: 22dadbe40ce44b89b9903c9bd5c097a0, type: 3}
+  statIcons: {fileID: 11400000, guid: d0ef064c99cb42d42ae155cf3405c657, type: 2}
   statGood:
     text: {r: 0.18431373, g: 0.36862746, b: 0.14117648, a: 1}
   statSpeed:
@@ -169,6 +197,12 @@ MonoBehaviour:
     text: {r: 0.08235294, g: 0.3764706, b: 0.627451, a: 1}
   statLead:
     text: {r: 0.41568628, g: 0.16470589, b: 0.07058824, a: 1}
+  tierText:
+  - {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
+  - {r: 0.17254902, g: 0.41568628, b: 0.11764706, a: 1}
+  - {r: 0.12156863, g: 0.30980393, b: 0.6392157, a: 1}
+  - {r: 0.47843137, g: 0.14117648, b: 0.5254902, a: 1}
+  - {r: 0.6117647, g: 0.21176471, b: 0.03137255, a: 1}
   font: {fileID: 11400000, guid: e86ee8200f9ed054dba7532925679ae0, type: 2}
   fontEdge: {fileID: 2100000, guid: 062e5a46b71ea794b977c4140d8c94fa, type: 2}
   fontOutline: {fileID: 2100000, guid: 3c7482ed70599a34e8dd4765c9175b12, type: 2}

@@ -52,6 +52,8 @@ namespace TrainIdle.Game.UI
         public void Enter(UiTooltipTarget t)
         {
             if (t == target) return;
+            // Unity tells the button first and then the row it is in: the button's own tooltip wins.
+            if (target != null && target.transform.IsChildOf(t.transform)) return;
             target = t;
             waited = 0f;
             Hide();
@@ -60,7 +62,10 @@ namespace TrainIdle.Game.UI
         public void Leave(UiTooltipTarget t)
         {
             if (t != target) return;
-            target = null;
+            // Back to what it lies in, if that has one. When the mouse leaves that too, its own call follows.
+            Transform around = t.transform.parent;
+            target = around != null && around.gameObject.activeInHierarchy ? around.GetComponentInParent<UiTooltipTarget>() : null;
+            waited = 0f;
             Hide();
         }
 

@@ -127,7 +127,7 @@ namespace TrainIdle.Tests
         }
 
         [Test]
-        public void ReplaceLocomotive_KeepsRouteAndWagons_TradesInTheOldOne()
+        public void ReplaceLocomotive_KeepsRouteAndWagons_AndTheOldOne()
         {
             Rig rig = new Rig();
             TrainState train = rig.Fleet.Trains[0];
@@ -143,7 +143,12 @@ namespace TrainIdle.Tests
             Assert.AreEqual(1d, train.condition, 1e-9, "…in perfect condition");
             CollectionAssert.AreEqual(route, train.route.stops, "route kept");
             Assert.AreEqual(3, train.wagons.Count, "all wagons still fit");
-            Assert.AreEqual(1000d - 1000d + 85d, rig.Wallet.Money.ToDouble(), 1e-6);
+            Assert.AreEqual(0d, rig.Wallet.Money.ToDouble(), 1e-6, "nothing is traded in");
+            SpareLocomotive old = rig.Fleet.SpareLocomotives.Single();
+            Assert.AreEqual("old", old.defId);
+            Assert.AreEqual(3, old.level);
+            Assert.AreEqual(0.6d, old.condition, 1e-9, "as worn as it was");
+            Assert.AreEqual(85d, rig.Fleet.GetSellValue(old).ToDouble(), 1e-6);
             Assert.AreEqual(1, rig.Fleet.Trains.Count, "no new line");
             Assert.IsNotNull(rig.Fleet.GetReplaceLocomotiveBlockReason(train, rig.New), "can't swap in the same model");
         }
@@ -162,14 +167,17 @@ namespace TrainIdle.Tests
             Assert.AreEqual(50d + 240d, rig.Fleet.GetLocomotiveTradeInValue(train).ToDouble(), 1e-6, "half of 100 craft + the two levels that are lost");
             Assert.IsTrue(rig.Fleet.TryReplaceLocomotive(train.id, rig.New, out string msg), msg);
             Assert.AreEqual(4, train.locomotiveLevel);
+            Assert.AreEqual(290d, rig.Fleet.GetSellValue(rig.Fleet.SpareLocomotives.Single()).ToDouble(), 1e-6);
+            Assert.IsTrue(rig.Fleet.TrySellSpare(rig.Fleet.SpareLocomotives.Single()));
             Assert.AreEqual(290d, rig.Wallet.Money.ToDouble(), 1e-6);
+            Assert.AreEqual(0, rig.Fleet.SpareLocomotives.Count);
 
             // The levels it took over were never paid for on this locomotive, so they are not paid back later either.
             Assert.AreEqual(500d, rig.Fleet.GetLocomotiveTradeInValue(train).ToDouble(), 1e-6, "only half of its 1000 craft price");
         }
 
         [Test]
-        public void ReplaceLocomotive_SellsWagonsThatNoLongerFit()
+        public void ReplaceLocomotive_KeepsWagonsThatNoLongerFit()
         {
             Rig rig = new Rig();
             TrainState train = rig.Fleet.Trains[0];
@@ -181,8 +189,79 @@ namespace TrainIdle.Tests
             Assert.IsTrue(rig.Fleet.TryReplaceLocomotive(train.id, rig.Express, out string msg), msg);
             Assert.AreEqual(1, train.wagons.Count);
             Assert.AreEqual("coach", train.wagons[0].defId);
-            // 1000 - 1000 + trade-in 50 + coach 20 + flatbed 30
-            Assert.AreEqual(100d, rig.Wallet.Money.ToDouble(), 1e-6);
+            Assert.AreEqual(0d, rig.Wallet.Money.ToDouble(), 1e-6);
+            CollectionAssert.AreEqual(new[] { "coach", "flat" }, rig.Fleet.SpareWagons.Select(w => w.defId));
+            foreach (WagonState w in rig.Fleet.SpareWagons.ToList()) Assert.IsTrue(rig.Fleet.TrySellSpare(w));
+            Assert.AreEqual(50d, rig.Wallet.Money.ToDouble(), 1e-6, "coach 20 + flatbed 30");
+        }
+
+        [Test]
+        public void Spares_SwitchBackAndForth_KeepTheirLevelAndWear_AndMakeNoFreeLevels()
+        {
+            Rig rig = new Rig();
+            rig.Bal.swapKeepsLevels = 0.67f;
+            TrainState train = rig.Fleet.Trains[0];
+            train.locomotiveLevel = 6;
+            train.condition = 0.7d;
+            rig.Wallet.Add(new BigNumber(3000d));
+            Assert.IsTrue(rig.Fleet.TryReplaceLocomotive(train.id, rig.New, out string r), r);
+            train.condition = 0.9d;
+
+            Assert.IsTrue(rig.Fleet.TryUseSpare(train.id, rig.Fleet.SpareLocomotives.Single(), out r), r);
+            Assert.AreEqual("old", train.locomotiveId);
+            Assert.AreEqual(6, train.locomotiveLevel);
+            Assert.AreEqual(0.7d, train.condition, 1e-9, "switching is no repair");
+            SpareLocomotive t1 = rig.Fleet.SpareLocomotives.Single();
+            Assert.AreEqual("new", t1.defId);
+            Assert.AreEqual(4, t1.level);
+            Assert.AreEqual(500d, rig.Fleet.GetSellValue(t1).ToDouble(), 1e-6);
+
+            Assert.AreEqual(0, rig.Fleet.GetLevelAfterSwap(train, rig.Express), "its levels already moved on once");
+            train.locomotiveLevel = 6 + 3;
+            Assert.AreEqual(2, rig.Fleet.GetLevelAfterSwap(train, rig.Express), "only the three new ones count");
+        }
+
+        [Test]
+        public void SpareWagon_ComesOffAndGoesOnAgain_WithItsLevel_AndIsSaved()
+        {
+            Rig rig = new Rig();
+            TrainState train = rig.Fleet.Trains[0];
+            train.wagons[0].level = 2;
+            Assert.IsTrue(rig.Fleet.TryTakeOffWagon(train.id, 0, out string r), r);
+            Assert.AreEqual(2, train.wagons.Count);
+            Assert.AreEqual(0d, rig.Wallet.Money.ToDouble(), 1e-9);
+
+            FleetManager loaded = new FleetManager(rig.Db, rig.Bal, RailNetwork.FromDatabase(rig.Db), rig.Wallet);
+            loaded.Restore(rig.Fleet.Capture());
+            WagonState spare = loaded.SpareWagons.Single();
+            Assert.AreEqual(2, spare.level);
+            loaded.Simulate(3600d);
+            Assert.AreEqual(1, loaded.SpareWagons.Count);
+            Assert.IsTrue(loaded.TryUseSpare(train.id, spare, out r), r);
+            Assert.AreEqual(0, loaded.SpareWagons.Count);
+            Assert.AreEqual(2, loaded.Trains[0].wagons[2].level);
+            loaded.Trains[0].wagons[0].level = 1;
+
+            loaded.Restore("{\"nextTrainId\":2,\"trains\":[]}");
+            Assert.AreEqual(0, loaded.SpareWagons.Count + loaded.SpareLocomotives.Count, "a save from before there were spares");
+        }
+
+        [Test]
+        public void BoughtWithoutAFreeLine_GoesToTheInventory_AndStartsALineLater()
+        {
+            Rig rig = new Rig();
+            rig.Bal.maxTrains = 1;
+            rig.Wallet.Add(new BigNumber(1000d));
+            Assert.IsFalse(rig.Fleet.TryCraftLocomotive(rig.New, "a", out _, out _));
+            Assert.IsTrue(rig.Fleet.TryBuySpare(rig.New, out string r), r);
+            Assert.AreEqual(0d, rig.Wallet.Money.ToDouble(), 1e-6);
+            SpareLocomotive spare = rig.Fleet.FindSpare(rig.New);
+            Assert.IsNotNull(spare);
+            Assert.IsFalse(rig.Fleet.TryStartLine(spare, "a", out _, out _), "no free line");
+            rig.Bal.maxTrains = 2;
+            Assert.IsTrue(rig.Fleet.TryStartLine(spare, "a", out r, out TrainState line), r);
+            Assert.AreEqual("new", line.locomotiveId);
+            Assert.AreEqual(0, rig.Fleet.SpareLocomotives.Count);
         }
 
         [Test]

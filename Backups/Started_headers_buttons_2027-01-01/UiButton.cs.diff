@@ -1,0 +1,74 @@
+9c9
+<     /// <summary>What a button is for; each one has its own colour in the kit.</summary>
+---
+>     /// <summary>What a button is for; each one has its own colour in the kit, and some a shape of their own.</summary>
+14c14
+<         /// <summary>Mauve: everyday buttons.</summary>
+---
+>         /// <summary>Light with dark text: everyday buttons.</summary>
+16c16
+<         /// <summary>Red: remove, sell, cancel.</summary>
+---
+>         /// <summary>Red with cut corners, like a stop sign: remove, sell, retire, cancel.</summary>
+18c18
+<         /// <summary>Blue: opens another place (research, a panel, a tab).</summary>
+---
+>         /// <summary>Blue and pointed like a signpost: opens another place (research, a window).</summary>
+25c25,29
+<         View
+---
+>         View,
+>         /// <summary>Flat like the tab of a folder: a page of the window. The open one (SetChosen) is light.</summary>
+>         Tab,
+>         /// <summary>Round ends: one of a few choices, or a switch. What is on (SetChosen) is green.</summary>
+>         Choice
+50a55,60
+>         [Tooltip("Pressed = the open tab.")]
+>         [SerializeField] private UiStates tab;
+>         [Tooltip("Pressed = switched on.")]
+>         [SerializeField] private UiStates choice;
+>         [Tooltip("The everyday look is light, so its label is dark.")]
+>         [SerializeField] private bool lightSecondary;
+62c72
+<         [Tooltip("On the yellow buy look.")]
+---
+>         [Tooltip("On the light looks: yellow, everyday and the open tab.")]
+64c74
+<         [Tooltip("Font of the label on the yellow buy look.")]
+---
+>         [Tooltip("Font of the label on the light looks.")]
+71c81
+<         private bool buying;
+---
+>         private UiButtonStyle lookStyle;
+94a105,110
+>         /// <summary>The looks with a shape of their own. <paramref name="everyday"/> is the light one.</summary>
+>         public void ConfigureRoles(UiStates everyday, UiStates open, UiStates page, UiStates pick)
+>         {
+>             secondary = everyday; accent = open; tab = page; choice = pick; lightSecondary = true;
+>         }
+> 
+118c134
+<             buying = style == UiButtonStyle.Buy && buy.IsSet;
+---
+>             lookStyle = style;
+136a153,155
+>         private bool DarkLabel => lookStyle == UiButtonStyle.Buy ? buy.IsSet : lookStyle == UiButtonStyle.Secondary ? lightSecondary
+>             : lookStyle == UiButtonStyle.Tab && tab.IsSet && chosen;
+> 
+155c174,175
+<                 Color c = off ? offLabelColor : buying ? buyLabelColor : labelColor;
+---
+>                 bool dark = DarkLabel;
+>                 Color c = off ? offLabelColor : dark ? buyLabelColor : labelColor;
+157c177
+<                 Material m = off ? offLabelLook : buying && buyLabelLook != null ? buyLabelLook : labelLook;
+---
+>                 Material m = off ? offLabelLook : dark && buyLabelLook != null ? buyLabelLook : labelLook;
+160c180
+<             if (nudge != null) nudge.SetStuck(chosen || off);
+---
+>             if (nudge != null) nudge.SetStuck(off || (chosen && !(lookStyle == UiButtonStyle.Tab && tab.IsSet)));
+180a201,202
+>                 case UiButtonStyle.Tab: s = tab.IsSet ? tab : accent; break;
+>                 case UiButtonStyle.Choice: s = choice.IsSet ? choice : secondary; break;

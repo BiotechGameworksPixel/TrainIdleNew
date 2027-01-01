@@ -19,12 +19,12 @@ MonoBehaviour:
     tab: Trains and Wagons
     elsewhere: 
     textElsewhere: 
-  - title: Open train
-    text: Goes to its train in the Fleet manager.
-    target: '@stock/ButtonA'
+  - title: Use and Sell
+    text: Use puts it on the train on the strip. An old locomotive comes back here.
+    target: '@stock/ButtonA + @stock/ButtonB'
     tab: Trains and Wagons
     elsewhere: Body/TrainsColumn/List
-    textElsewhere: 
+    textElsewhere: What you take off a train comes here. You can use it again or sell it.
   - title: On the train
     text: What the train on the strip carries. Past the mark it is overloaded.
     target: Body/LeftColumn/Header + Body/LeftColumn/Bar

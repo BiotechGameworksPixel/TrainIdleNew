@@ -1,0 +1,13 @@
+87c87
+<         [Tooltip("Everyday buttons.")]
+---
+>         [Tooltip("Everyday buttons: the light one, with a dark label.")]
+89c89
+<         [Tooltip("Opens something: research, other panels, the chosen tab.")]
+---
+>         [Tooltip("Opens another place, pointed like a signpost: research, other windows.")]
+90a91,94
+>         [Tooltip("Tab of a window. Pressed = the open one.")]
+>         public UiStates buttonTab;
+>         [Tooltip("Filters, choices and switches, with round ends. Pressed = switched on.")]
+>         public UiStates buttonChoice;

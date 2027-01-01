@@ -582,7 +582,6 @@ namespace TrainIdle.Game
             researchedSlots.Add(slot.id);
             modifierCache.Clear();
             fleetEffects = null;
-            if (slot.unlocksAutoRepair) fleet?.UnlockAutoRepair();
 
             EventBus.Publish(new ResearchChanged(slot.id, true, slot.Title));
             EventBus.Publish(new TechResearched(slot.id, 1));
@@ -595,7 +594,6 @@ namespace TrainIdle.Game
             int rank = GetUpgradeRank(up.id) + 1;
             ranks[up.id] = rank;
             modifierCache.Clear();
-            if (up.unlocksAutoRepair) fleet?.UnlockAutoRepair();
             EventBus.Publish(new ResearchChanged(up.id, true, up.displayName));
             EventBus.Publish(new TechResearched(up.id, rank));
             EventBus.Publish(new FleetChanged(0));
@@ -686,6 +684,8 @@ namespace TrainIdle.Game
                 foreach (WagonState w in t.wagons)
                     if (w.defId == model.Id) n++;
             }
+            foreach (SpareLocomotive s in fleet.SpareLocomotives) if (s.defId == model.Id) n++;
+            foreach (WagonState w in fleet.SpareWagons) if (w.defId == model.Id) n++;
             return n;
         }
 
@@ -699,6 +699,8 @@ namespace TrainIdle.Game
                 foreach (WagonState w in t.wagons)
                     if (w.defId == model.Id) best = Math.Max(best, w.level);
             }
+            foreach (SpareLocomotive s in fleet.SpareLocomotives) if (s.defId == model.Id) best = Math.Max(best, s.level);
+            foreach (WagonState w in fleet.SpareWagons) if (w.defId == model.Id) best = Math.Max(best, w.level);
             return best;
         }
 
@@ -811,18 +813,6 @@ namespace TrainIdle.Game
                     foreach (ActiveResearch a in snap.active)
                         if (a != null && !string.IsNullOrEmpty(a.id)) active.Add(a);
             }
-
-            // Re-apply one-off unlocks.
-            if (fleet == null || fleet.AutoRepairUnlocked) return;
-            foreach (TechTreeDef t in Trees)
-                foreach (TechSlot s in t.Slots)
-                {
-                    if (s == null) continue;
-                    bool unlock = s.unlocksAutoRepair && IsSlotResearched(s.id);
-                    foreach (TechUpgrade u in s.upgrades)
-                        if (u != null && u.unlocksAutoRepair && GetUpgradeRank(u.id) > 0) unlock = true;
-                    if (unlock) { fleet.UnlockAutoRepair(); return; }
-                }
         }
 
         /// <summary>Test / editor helper: forget the cached tree index after changing tree assets.</summary>

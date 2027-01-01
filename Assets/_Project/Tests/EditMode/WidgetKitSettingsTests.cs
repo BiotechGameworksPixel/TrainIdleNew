@@ -52,6 +52,7 @@ namespace TrainIdle.Tests.EditMode
             Assert.IsFalse(KeyBindings.Set(s, "test.a", Key.Escape));
             Assert.IsFalse(KeyBindings.Set(s, "test.a", Key.F1));
             Assert.IsFalse(KeyBindings.Set(s, "test.a", Key.LeftCtrl));
+            Assert.IsFalse(KeyBindings.Set(s, "test.a", Key.Delete), "empties an action while rebinding");
             Assert.IsTrue(KeyBindings.Set(s, "test.a", Key.None), "no key is allowed");
             Assert.AreEqual(Key.None, KeyBindings.Get(s, "test.a"));
             s.keyBindings.Add(new KeyBindingEntry { action = "test.b", key = "Escape" });

@@ -642,6 +642,11 @@ MonoBehaviour:
     hover: {fileID: -1472659768, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
     pressed: {fileID: 2073670802, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
   offSprite: {fileID: 21300000, guid: e0a133b165e79ce419b8d0100e7e96fc, type: 3}
+  view:
+    normal: {fileID: 0}
+    hover: {fileID: 0}
+    pressed: {fileID: 0}
+  viewSign: {fileID: 0}
   labelColor: {r: 1, g: 0.98039216, b: 0.9411765, a: 1}
   offLabelColor: {r: 0.37254903, g: 0.2901961, b: 0.28235295, a: 1}
   buyLabelColor: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
@@ -1889,6 +1894,11 @@ MonoBehaviour:
     hover: {fileID: -1472659768, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
     pressed: {fileID: 2073670802, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
   offSprite: {fileID: 21300000, guid: e0a133b165e79ce419b8d0100e7e96fc, type: 3}
+  view:
+    normal: {fileID: 0}
+    hover: {fileID: 0}
+    pressed: {fileID: 0}
+  viewSign: {fileID: 0}
   labelColor: {r: 1, g: 0.98039216, b: 0.9411765, a: 1}
   offLabelColor: {r: 0.37254903, g: 0.2901961, b: 0.28235295, a: 1}
   buyLabelColor: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
@@ -2096,6 +2106,11 @@ MonoBehaviour:
     hover: {fileID: -1472659768, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
     pressed: {fileID: 2073670802, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
   offSprite: {fileID: 21300000, guid: e0a133b165e79ce419b8d0100e7e96fc, type: 3}
+  view:
+    normal: {fileID: 0}
+    hover: {fileID: 0}
+    pressed: {fileID: 0}
+  viewSign: {fileID: 0}
   labelColor: {r: 1, g: 0.98039216, b: 0.9411765, a: 1}
   offLabelColor: {r: 0.37254903, g: 0.2901961, b: 0.28235295, a: 1}
   buyLabelColor: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
@@ -2392,6 +2407,11 @@ MonoBehaviour:
     hover: {fileID: -1472659768, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
     pressed: {fileID: 2073670802, guid: 44ee8d26647330d46980b1a1c894cc89, type: 3}
   offSprite: {fileID: 21300000, guid: e0a133b165e79ce419b8d0100e7e96fc, type: 3}
+  view:
+    normal: {fileID: 0}
+    hover: {fileID: 0}
+    pressed: {fileID: 0}
+  viewSign: {fileID: 0}
   labelColor: {r: 1, g: 0.98039216, b: 0.9411765, a: 1}
   offLabelColor: {r: 0.37254903, g: 0.2901961, b: 0.28235295, a: 1}
   buyLabelColor: {r: 0.18039216, g: 0.11764706, b: 0.16078432, a: 1}
@@ -3767,7 +3787,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RectMask2D
-  m_Padding: {x: 0, y: 0, z: 0, w: 0}
+  m_Padding: {x: 0, y: 0, z: -5, w: -7.5}
   m_Softness: {x: 0, y: 0}
 --- !u!1 &4965436150293257196
 GameObject:

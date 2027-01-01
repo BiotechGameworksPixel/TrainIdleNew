@@ -14,15 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
   steps:
   - title: Contracts
-    text: What to do and what it pays. Press Claim! when it is done.
+    text: What to do and what it pays.
     target: '@contract'
     tab: 
     elsewhere: Body/LeftColumn/List
-    textElsewhere: Contracts show up here. Press Claim! when one is done.
-  - title: Travel events
-    text: Small things on the way. If you don't answer in time, the second answer
-      counts.
-    target: Body/RightColumn/Header + Body/RightColumn/Info
+    textElsewhere: Contracts show up here.
+  - title: Reward
+    text: Press Claim! when a contract is done.
+    target: '@contract/ButtonA'
     tab: 
-    elsewhere: 
+    elsewhere: Body/LeftColumn/List
     textElsewhere: 

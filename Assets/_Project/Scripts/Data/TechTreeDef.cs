@@ -177,7 +177,6 @@ namespace TrainIdle.Data
         [Header("Effects (per rank)")]
         [Tooltip("Add values stack per rank; Multiply values compound per rank.")]
         public List<StatModifier> effects = new List<StatModifier>();
-        public bool unlocksAutoRepair;
 
         public double MoneyCostAtRank(int currentRank) =>
             Math.Max(0d, moneyCost * Math.Pow(Math.Max(1d, moneyGrowth), Math.Max(0, currentRank)));
@@ -241,7 +240,6 @@ namespace TrainIdle.Data
         [Min(0)] public int grantsBuildPoints;
         [Tooltip("Build Rank slots: what this rank does to the whole railway.")]
         public List<BuildEffect> fleetEffects = new List<BuildEffect>();
-        public bool unlocksAutoRepair;
         [Tooltip("Slot ids whose models can no longer be crafted once this is researched (owned ones keep running).")]
         public List<string> obsoletes = new List<string>();
 
@@ -615,6 +613,5 @@ namespace TrainIdle.Data
         public List<ResourceAmount> materials = new List<ResourceAmount>();
         public List<StatModifier> effects = new List<StatModifier>();
         public TrainSetDef unlocksSet;
-        public bool unlocksAutoRepair;
     }
 }

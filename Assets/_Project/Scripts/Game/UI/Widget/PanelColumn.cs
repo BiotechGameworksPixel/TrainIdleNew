@@ -87,7 +87,7 @@ namespace TrainIdle.Game.UI
         public void SetHeader(string text)
         {
             if (header == null) return;
-            header.text = text ?? "";
+            header.SetPictured(text);
             bool show = !string.IsNullOrEmpty(text);
             if (header.gameObject.activeSelf != show) header.gameObject.SetActive(show);
         }

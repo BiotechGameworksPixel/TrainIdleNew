@@ -147,17 +147,17 @@ namespace TrainIdle.Tests
         {
             Rig rig = new Rig(2);
             TrainState first = rig.Fleet.Trains[0];
-            double alone = rig.Fleet.EstimateLine(first).NetPerMinute.ToDouble();
+            double alone = rig.Fleet.EstimateLine(first).IncomePerMinute.ToDouble();
             Assert.AreEqual(0d, rig.Fleet.EstimateLine(first).BusyLoss, 1e-9);
 
             TrainState third = rig.Add(RouteMode.PingPong, "a", "b"); // 1.5 points of each at both towns
             LineEstimate busy = rig.Fleet.EstimateLine(first);
             Assert.AreEqual(1d - 1d / 1.25d, busy.BusyLoss, 1e-6);
-            Assert.AreEqual(alone / 1.25d, busy.NetPerMinute.ToDouble(), alone * 1e-6);
+            Assert.AreEqual(alone / 1.25d, busy.IncomePerMinute.ToDouble(), alone * 1e-6);
 
             RouteData away = Line(RouteMode.PingPong, "c", "d");
             double others = rig.Fleet.EstimateOtherLinesChange(third, away);
-            Assert.AreEqual(2d * (alone - busy.NetPerMinute.ToDouble()), others, alone * 1e-6, "both other lines get their full pay back");
+            Assert.AreEqual(2d * (alone - busy.IncomePerMinute.ToDouble()), others, alone * 1e-6, "both other lines get their full pay back");
             Assert.AreEqual(0d, rig.Fleet.EstimateLine(third, away).BusyLoss, 1e-9);
             Assert.AreEqual(0d, rig.Fleet.EstimateOtherLinesChange(third, FleetManager.LineOf(third)), alone * 1e-9, "staying changes nothing");
         }
@@ -173,7 +173,7 @@ namespace TrainIdle.Tests
             double before = t.lifetimeEarnings.ToDouble();
             rig.Fleet.Simulate(e.RoundSeconds * 40d);
             double perMinute = (t.lifetimeEarnings.ToDouble() - before) / (e.RoundSeconds * 40d / 60d);
-            Assert.AreEqual(perMinute, e.NetPerMinute.ToDouble(), perMinute * 0.02d);
+            Assert.AreEqual(perMinute, e.IncomePerMinute.ToDouble(), perMinute * 0.02d);
         }
 
         [Test]
@@ -181,10 +181,10 @@ namespace TrainIdle.Tests
         {
             Rig rig = new Rig(3);
             TrainState t = rig.Fleet.Trains[0];
-            double real = rig.Fleet.EstimateLine(t).NetPerMinute.ToDouble();
+            double real = rig.Fleet.EstimateLine(t).IncomePerMinute.ToDouble();
             TrainState sketch = FleetManager.Sketch(t);
-            Assert.AreEqual(real, rig.Fleet.EstimateLine(sketch).NetPerMinute.ToDouble(), real * 1e-9);
-            Assert.AreEqual(real, rig.Fleet.EstimateLine(FleetManager.Sketch(sketch)).NetPerMinute.ToDouble(), real * 1e-9, "a sketch of a sketch too");
+            Assert.AreEqual(real, rig.Fleet.EstimateLine(sketch).IncomePerMinute.ToDouble(), real * 1e-9);
+            Assert.AreEqual(real, rig.Fleet.EstimateLine(FleetManager.Sketch(sketch)).IncomePerMinute.ToDouble(), real * 1e-9, "a sketch of a sketch too");
         }
 
         [Test]

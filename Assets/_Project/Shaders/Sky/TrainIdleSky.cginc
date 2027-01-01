@@ -71,6 +71,11 @@ bool TI_MayBeGlass(float3 c) { return _GlassPaint.a > 0.5 ? TI_IsGlass(c) : c.g 
 // Windows painted yellow (houses, stations), 0 or 1. Lamplight has red minus blue above 0.42; cream walls stay below it, tinted
 // ones too (0.40 at most in the example kit; its palest lamplight has 0.44). Red above 0.81: the parlor cars' gold roofs have 0.80.
 float TI_IsYellowWindow(float3 c) { return step(0.81, c.r) * step(0.60, c.g) * step(c.b, 0.66) * step(0.42, c.r - c.b); }
+// The light of every window at night: a soft, warm cream. TI_ROOM_AIR: the same light on the walls and in the air around it.
+#define TI_ROOM_LIGHT float3(0.86, 0.72, 0.53)
+#define TI_ROOM_AIR float3(0.94, 0.71, 0.47)
+// Windows painted yellow take most of that colour and keep their painted light and dark.
+float3 TI_MellowWindow(float3 art) { return lerp(art * float3(0.96, 0.92, 0.90), TI_ROOM_LIGHT * (0.35 + 0.80 * TI_Lum(art)), 0.70); }
 // Balloons, birds and animals (kind 0.75) have no windows: their blue and yellow is only paint.
 bool TI_HasWindows(float kind) { return kind > 0.9 && kind < 1.5; }
 float TI_WindowsOn() { return smoothstep(0.18, 0.5, _TIAmbient.w + _TIWeather.x * 0.12); }
@@ -497,12 +502,12 @@ float4 TI_LightThing(float4 art, float3 paint, float4 open, float flip, float ki
     float yellow = TI_HasWindows(kind) ? TI_IsYellowWindow(paint) : 0.0;
     yellow *= smoothstep(0.10, 0.45, night);
     float3 room = float3(0.15, 0.12, 0.17); // a dark room behind the glass: what a window dims towards
-    lite = lerp(lite, lerp(room, art.rgb * float3(1.0, 0.94, 0.86), life.x), yellow);
+    lite = lerp(lite, lerp(room, TI_MellowWindow(art.rgb), life.x), yellow);
     float shine = yellow;
     if (glass > 0.0)
     {
         float on = TI_WindowsOn() * glass;
-        lite = lerp(lite, lerp(room, float3(1.0, 0.74, 0.36), life.x), on); // one colour: the reflections of the day are gone when it shines from inside
+        lite = lerp(lite, lerp(room, TI_ROOM_LIGHT, life.x), on); // one colour: the reflections of the day are gone when it shines from inside
         shine = max(shine, on);
     }
     lite = lerp(lite, float3(0.17, 0.10, 0.09), shine * life.y * _TILifePeople.w); // someone in front of the light

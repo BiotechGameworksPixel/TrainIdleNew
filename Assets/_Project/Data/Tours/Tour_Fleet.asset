@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TrainIdle.Data::TrainIdle.Data.UiTourDef
   steps:
   - title: This line
-    text: Everything here is about the train on the strip.
+    text: Everything here is about the train on the strip. The pencil changes its name.
     target: Body/LeftColumn/Header + Body/LeftColumn/Info
     tab: 
     elsewhere: 
@@ -26,12 +26,11 @@ MonoBehaviour:
     elsewhere: 
     textElsewhere: 
   - title: Needs you
-    text: This line has a problem. The button helps with it.
+    text: This line has a problem.
     target: '@needs'
     tab: 
     elsewhere: Body/LeftColumn/List
-    textElsewhere: A problem of this line comes first in this list, with a button
-      that helps.
+    textElsewhere: A problem of this line comes first in this list, in red.
   - title: Bonuses
     text: Green helps, red hurts. Hold the mouse on it to see where it comes from.
     target: '@bonuses'
@@ -44,9 +43,9 @@ MonoBehaviour:
     tab: 
     elsewhere: Body/LeftColumn/List
     textElsewhere: While the train rests you can end the rest here for money.
-  - title: Retire line
-    text: Sells the whole train. You can't undo it.
-    target: '@retire'
+  - title: Check-Up
+    text: Hold the mouse on the price to see what it does.
+    target: '@checkup'
     tab: 
     elsewhere: Body/LeftColumn/List
     textElsewhere: 
@@ -57,15 +56,21 @@ MonoBehaviour:
     tab: 
     elsewhere: Body/RightColumn/List
     textElsewhere: 
-  - title: Up and Tech
-    text: Up buys the next level. Tech has upgrades for every copy you own.
+  - title: Up and wrench
+    text: Up buys the next level. The wrench has upgrades for every copy you own.
     target: '@loco/UpButton + @loco/TechButton'
     tab: 
     elsewhere: Body/RightColumn/List
     textElsewhere: 
   - title: Shop
     text: More wagons for this train.
-    target: Body/RightColumn/Footer/FooterButton_0
+    target: Bottom/ShopButton
+    tab: 
+    elsewhere: 
+    textElsewhere: 
+  - title: Retire
+    text: Sells the whole train. You can't undo it.
+    target: Bottom/RetireButton
     tab: 
     elsewhere: 
     textElsewhere: 

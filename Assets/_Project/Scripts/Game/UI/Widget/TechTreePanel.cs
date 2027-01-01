@@ -241,7 +241,6 @@ namespace TrainIdle.Game.UI
                 if (slot.kind == TechSlotKind.BuildRank) info.Append(info.Length > 0 ? "\n" : "").Append(BuildEffects(slot.fleetEffects));
                 if (slot.grantsBuildPoints > 0) info.Append('\n').Append(Stat.Good($"+{slot.grantsBuildPoints} build point{(slot.grantsBuildPoints > 1 ? "s" : "")}"));
                 if (slot.grantsTrainLines > 0) info.Append('\n').Append(Stat.Good($"+{slot.grantsTrainLines} train line{(slot.grantsTrainLines > 1 ? "s" : "")}"));
-                if (slot.unlocksAutoRepair) info.Append("\nAuto-Repair: shorter rests");
             }
             else info.Append("Research the model before it first.");
             int ahead = tech.TiersAhead(slot);
@@ -353,12 +352,11 @@ namespace TrainIdle.Game.UI
                 StringBuilder sub = new StringBuilder();
                 if (!string.IsNullOrEmpty(u.line)) sub.Append("Pick one:\n");
                 sub.Append(Stat.Effects(u.effects));
-                if (u.unlocksAutoRepair) sub.Append(", Auto-Repair");
                 if (active != null && active.waiting) sub.Append("\nNext in line");
                 else if (active != null) sub.Append($"\n{TechTreeManager.FormatSeconds(active.remaining)} left");
                 else if (!known) { } // all of them would say the same
                 else if (lockReason != null) sub.Append($"\n{lockReason.TrimEnd('.')}");
-                else if (!maxed && u.materials.Count > 0) sub.Append('\n').Append(Stat.Under("Takes", FormatMaterials(u.materials)));
+                else if (!maxed && u.materials.Count > 0) sub.Append('\n').Append(Stat.Under("Takes", Stat.Materials(ctx, u.materials, names: false)));
 
                 string title = maxRank > 1 ? $"{u.displayName}  ({rank}/{maxRank})" : u.displayName;
                 UiListRow row = right.AddRow().SetKey("upgrade")

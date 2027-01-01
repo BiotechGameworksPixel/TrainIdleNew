@@ -64,6 +64,9 @@ namespace TrainIdle.Game
         public static bool IsUrgent(TrainAttention flags) =>
             (flags & (TrainAttention.NoRoute | TrainAttention.Overloaded | TrainAttention.HoldClogged | TrainAttention.RunningHot | TrainAttention.TooSlow)) != 0;
 
+        /// <summary>The player can do something about it. Not for a breakdown alone: the train starts again by itself.</summary>
+        public static bool NeedsPlayer(TrainAttention flags) => (flags & ~TrainAttention.BrokenDown) != 0;
+
         public static string Describe(TrainAttention flags)
         {
             if (flags == TrainAttention.None) return "";

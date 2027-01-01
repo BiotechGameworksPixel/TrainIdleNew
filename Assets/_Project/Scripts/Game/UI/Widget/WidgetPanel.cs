@@ -25,7 +25,7 @@ namespace TrainIdle.Game.UI
     /// <summary>
     /// Base for the pop-up panels (PF_Panel_*): a framed window with a title tab, a close button and
     /// two <see cref="PanelColumn"/>s. Panels are movable windows: drag the header (<see cref="PanelDragHandle"/>),
-    /// several can be open at once (Settings ▸ Panels), clicking one brings it to the front, Esc closes the top one.
+    /// several can be open at once, clicking one brings it to the front, Esc closes the top one.
     /// Open panels refresh a few times per second and whenever the HUD forwards a game event.
     /// Everything here is a normal object in the prefab: move, restyle or swap parts in the Editor; the code only
     /// fills in text and lists.

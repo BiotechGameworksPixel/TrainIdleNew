@@ -24,6 +24,8 @@ namespace TrainIdle.Game
         public int locomotiveLevel;
         /// <summary>Levels taken over from the locomotive before it: nobody paid for them, so they are never refunded.</summary>
         public int inheritedLevels;
+        /// <summary>Levels of this locomotive that already counted once for a newer one (see FleetManager.Spares.cs).</summary>
+        public int locomotiveHandedOn;
         public List<WagonState> wagons = new List<WagonState>();
         /// <summary>The stops it drives along right now: its line, or the way to the start of a new one (<see cref="toStart"/>).</summary>
         public RouteData route = new RouteData();
@@ -77,8 +79,6 @@ namespace TrainIdle.Game
         public double restFrom;
         /// <summary>The horn already shortened this rest.</summary>
         public bool restHurried;
-        /// <summary>Auto-Repair: shorter rests for a fee.</summary>
-        public bool autoRepair;
         public double overhaulDistanceRemaining;
         public BigNumber lifetimeMaintenanceSpent;
 
@@ -183,7 +183,7 @@ namespace TrainIdle.Game
         public TrainCreated(int trainId) { TrainId = trainId; }
     }
 
-    /// <summary>A line got a new locomotive (old one traded in; wagons that no longer fit were sold).</summary>
+    /// <summary>A line got a new locomotive (the old one and wagons that no longer fit are spares now).</summary>
     public readonly struct TrainLocomotiveReplaced
     {
         public readonly int TrainId;

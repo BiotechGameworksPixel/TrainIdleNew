@@ -6,46 +6,45 @@ namespace TrainIdle.Game
 {
     public enum StockFilter { All, Locomotives, Passenger, Cargo, Special }
 
-    public enum StockSort { Train, Tier, Level, Name }
+    public enum StockSort { Tier, Level, Name }
 
-    /// <summary>One locomotive or wagon the player owns, and the train it is on.</summary>
+    /// <summary>One locomotive or wagon the player owns that is on no train.</summary>
     public readonly struct StockItem
     {
-        public readonly TrainState Train;
-        /// <summary>Position of the train in the list of lines.</summary>
-        public readonly int Line;
-        /// <summary>Position in the train's wagons, -1 for the locomotive.</summary>
-        public readonly int WagonIndex;
+        public readonly SpareLocomotive SpareLocomotive;
+        public readonly WagonState SpareWagon;
         public readonly LocomotiveDef Locomotive;
         public readonly WagonDef Wagon;
-        public readonly int Level;
+        /// <summary>Position in the list before sorting: equal ones stay in this order.</summary>
+        public readonly int Index;
 
-        public StockItem(TrainState train, int line, int wagonIndex, LocomotiveDef locomotive, WagonDef wagon, int level)
+        public StockItem(SpareLocomotive spare, LocomotiveDef model, int index)
         {
-            Train = train; Line = line; WagonIndex = wagonIndex; Locomotive = locomotive; Wagon = wagon; Level = level;
+            SpareLocomotive = spare; Locomotive = model; SpareWagon = null; Wagon = null; Index = index;
+        }
+
+        public StockItem(WagonState spare, WagonDef model, int index)
+        {
+            SpareWagon = spare; Wagon = model; SpareLocomotive = null; Locomotive = null; Index = index;
         }
 
         public bool IsLocomotive => Locomotive != null;
+        public int Level => IsLocomotive ? SpareLocomotive.level : SpareWagon.level;
         public string Name => IsLocomotive ? Locomotive.DisplayName : Wagon.DisplayName;
         public TrainSetDef Set => IsLocomotive ? Locomotive.Set : Wagon.Set;
         public int Tier => Set != null ? Set.Tier : 0;
     }
 
-    /// <summary>The locomotives and wagons of all train lines in one list, for the Inventory's first tab.</summary>
+    /// <summary>The spare locomotives and wagons in one list, for the Inventory's first tab. What is on a train isn't in it.</summary>
     public static class OwnedStock
     {
         public static List<StockItem> Collect(FleetManager fleet)
         {
             List<StockItem> items = new List<StockItem>();
-            for (int line = 0; line < fleet.Trains.Count; line++)
-            {
-                TrainState train = fleet.Trains[line];
-                LocomotiveDef loco = fleet.GetLocomotive(train);
-                if (loco != null) items.Add(new StockItem(train, line, -1, loco, null, train.locomotiveLevel));
-                List<WagonDef> defs = fleet.GetWagonDefs(train);
-                for (int i = 0; i < train.wagons.Count; i++)
-                    if (i < defs.Count && defs[i] != null) items.Add(new StockItem(train, line, i, null, defs[i], train.wagons[i].level));
-            }
+            foreach (SpareLocomotive s in fleet.SpareLocomotives)
+                if (fleet.GetLocomotive(s) is LocomotiveDef loco) items.Add(new StockItem(s, loco, items.Count));
+            foreach (WagonState w in fleet.SpareWagons)
+                if (fleet.GetWagon(w) is WagonDef wagon) items.Add(new StockItem(w, wagon, items.Count));
             return items;
         }
 
@@ -68,7 +67,7 @@ namespace TrainIdle.Game
             return n;
         }
 
-        /// <summary>The items that pass the filter, in order. Equal ones stay in the order of the trains.</summary>
+        /// <summary>The items that pass the filter, in order.</summary>
         public static List<StockItem> Pick(List<StockItem> items, StockFilter filter, StockSort sort, bool descending)
         {
             List<StockItem> list = items.FindAll(i => Matches(i, filter));
@@ -77,14 +76,12 @@ namespace TrainIdle.Game
                 int c;
                 switch (sort)
                 {
-                    case StockSort.Tier: c = a.Tier.CompareTo(b.Tier); break;
                     case StockSort.Level: c = a.Level.CompareTo(b.Level); break;
                     case StockSort.Name: c = string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); break;
-                    default: c = a.Line.CompareTo(b.Line); break;
+                    default: c = a.Tier.CompareTo(b.Tier); break;
                 }
                 if (c != 0) return descending ? -c : c;
-                c = a.Line.CompareTo(b.Line);
-                return c != 0 ? c : a.WagonIndex.CompareTo(b.WagonIndex);
+                return a.Index.CompareTo(b.Index);
             });
             return list;
         }

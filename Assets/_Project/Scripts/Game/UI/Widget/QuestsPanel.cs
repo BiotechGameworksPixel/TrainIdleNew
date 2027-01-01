@@ -7,24 +7,17 @@ using UnityEngine;
 namespace TrainIdle.Game.UI
 {
     /// <summary>
-    /// Quests (left rail): active and claimable contracts on the left, the current travel event
-    /// with its two choices on the right.
+    /// Quests (left rail): active and claimable contracts.
     /// </summary>
     public sealed class QuestsPanel : WidgetPanel
     {
         public override WidgetPanelId Id => WidgetPanelId.Quests;
-        public override string Title => "Contracts and Events";
+        public override string Title => "Contracts";
 
         protected override void Refresh(GameContext ctx, TrainState train)
         {
-            RefreshContracts(ctx);
-            RefreshEvent(ctx, train);
-        }
-
-        private void RefreshContracts(GameContext ctx)
-        {
             if (left == null) return;
-            left.SetHeader("Contracts");
+            left.SetHeader(null); // the window's title says it
             left.ShowBar(false);
             if (ctx.Quests == null)
             {
@@ -51,19 +44,21 @@ namespace TrainIdle.Game.UI
                     if (o > 0) sb.Append('\n');
                     string line = ctx.Quests.FormatObjectiveLine(q, o);
                     ResourceDef what = q.Objectives[o].resource;
-                    sb.Append(what != null ? line.Replace(what.DisplayName, Stat.Tint(what, what.DisplayName)) : line);
+                    sb.Append(what != null ? line.Replace(what.DisplayName, Stat.Icon(what) + Stat.Tint(what, what.DisplayName)) : line);
                 }
-                sb.Append('\n').Append(Stat.After("Pays", Stat.Rewards(q)));
 
                 Sprite icon = q.Icon;
                 if (icon == null && q.Objectives.Count > 0 && q.Objectives[0].resource != null)
                     icon = q.Objectives[0].resource.Icon;
 
                 QuestDef quest = q;
-                left.AddRow().SetKey("contract")
+                UiListRow row = left.AddRow().SetKey("contract");
+                // Beside the button it is clear what the box is, and the title needs the room.
+                string pays = Stat.RewardsBeside(q, claimable ? null : "Pays", row.AsideFont, out float paysWidth);
+                row.SetAside(pays, paysWidth)
                     .SetIcon(icon)
                     .SetText(q.DisplayName, sb.ToString())
-                    .SetTooltip(q.Description)
+                    .SetTooltip(UiFormat.Lines(q.Description, $"Pays {QuestManager.FormatRewardShort(q)}"))
                     .SetBar(prog)
                     .SetButtonA(claimable ? "Claim!" : null, () =>
                     {
@@ -83,48 +78,6 @@ namespace TrainIdle.Game.UI
                     RefreshNow();
                 }, true, UiButtonStyle.Main);
             left.HideFootersFrom(ready > 1 ? 1 : 0);
-        }
-
-        private void RefreshEvent(GameContext ctx, TrainState train)
-        {
-            if (right == null) return;
-            right.SetHeader("Travel Event");
-            right.BeginRows();
-            right.EndRows();
-            right.ShowList(false);
-
-            ActiveTravelEvent ev = ctx.Encounters != null ? ctx.Encounters.CurrentEvent : default;
-            if (!ev.IsActive)
-            {
-                right.ShowBar(false);
-                right.SetInfo("Nothing right now.");
-                right.HideFootersFrom(0);
-                return;
-            }
-
-            TravelEventDef def = ev.Definition;
-            right.SetInfo($"{def.DisplayName}\n{def.Description}");
-            right.ShowBar(true);
-            if (right.Bar != null)
-            {
-                right.Bar.SetValue(ev.TotalSeconds > 0.01f ? ev.RemainingSeconds / ev.TotalSeconds : 0f);
-                right.Bar.SetMarker(0, -1f);
-                right.Bar.SetText($"{ev.RemainingSeconds:0}s left");
-            }
-
-            string costTag = def.ChoiceAMoneyCost > 0d && !def.ChoiceALabel.Contains("$") ? $" (-${def.ChoiceAMoneyCost:0})" : "";
-            bool canA = def.ChoiceAMoneyCost <= 0d || ctx.Wallet.CanAfford(new BigNumber(def.ChoiceAMoneyCost));
-            right.SetFooter(0, def.ChoiceALabel + costTag, () => Resolve(ctx, train, true), canA, UiButtonStyle.Main);
-            right.SetFooter(1, def.ChoiceBLabel, () => Resolve(ctx, train, false), true, UiButtonStyle.Secondary);
-            right.HideFootersFrom(2);
-        }
-
-        private void Resolve(GameContext ctx, TrainState train, bool chooseA)
-        {
-            if (ctx.Encounters == null) return;
-            ctx.Encounters.TryResolveTravelEvent(train.id, chooseA, out string summary);
-            Toast(summary);
-            RefreshNow();
         }
     }
 }

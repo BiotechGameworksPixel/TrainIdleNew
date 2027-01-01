@@ -83,11 +83,8 @@ MonoBehaviour:
   lateFreightLoss: 0.1
   spoiledFreightLoss: 0.9
   delicateCareNeed: 1
-  restMinutes: 20
+  restMinutes: 14
   finishRestPrice: 0.8
-  autoRepairRestTime: 0.5
-  autoRepairPrice: 0.4
-  autoRepairUnlockedAtStart: 0
   stationBonusMax: 0.6
   stationBonusStep: 0.35
   townServices: {fileID: 11400000, guid: 549e2a050b55cdc4e822a7c9de377b6b, type: 2}
@@ -103,8 +100,6 @@ MonoBehaviour:
   demandedDeliveryBonus: 1.25
   crowdsFillTrains: 0.5
   furtherSalonFactor: 0.5
-  travelEventIntervalSeconds: 150
-  travelEventExpirySeconds: 60
   salvageTravelSecondsPerRoll: 25
   previewUnlockAll: 0
   awayRewards:

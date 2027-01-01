@@ -11,10 +11,10 @@ namespace TrainIdle.Game.UI
     /// Fleet manager (train rail, T, F, or a click on the train): everything about the line the player is looking at. It
     /// follows the line arrows.
     /// - Left: the line: where the train is, what it earns, condition, what helps and hurts it (added up; the tooltip says
-    ///   where it comes from), the rest while it lasts, Check-Up, Auto-Repair, retiring the line. A button takes the player to
-    ///   another line that needs something.
+    ///   where it comes from), the rest while it lasts, Check-Up. No boxes: the texts stand on the window.
     /// - Right: a <see cref="TrainPartCard"/> for the locomotive and for each wagon: its level, the one number that matters and
     ///   what the next level brings. Upgrades and bonuses are in the card's tooltip.
+    /// - Bottom: Retire in the middle (asks first), Shop and Tech Tree at the right end.
     /// The list of all lines and the Manager are in the <see cref="ProfilePanel"/>.
     /// </summary>
     public sealed class FleetPanel : WidgetPanel
@@ -26,6 +26,29 @@ namespace TrainIdle.Game.UI
         [SerializeField] private TrainPartCard partPrefab;
         [Tooltip("The cards are made in here: the right column's list.")]
         [SerializeField] private RectTransform partsContent;
+
+        [Header("Name of the line")]
+        [SerializeField] private LineNameField lineName;
+
+        [Header("Bottom of the window")]
+        [SerializeField] private UiButton retireButton;
+        [Tooltip("What retiring brings, or why it can't be done.")]
+        [SerializeField] private UiTooltipTarget retireTip;
+        [SerializeField] private UiButton shopButton;
+        [SerializeField] private UiButton techTreeButton;
+
+        public UiButton RetireButton => retireButton;
+        public UiButton ShopButton => shopButton;
+        public UiButton TechTreeButton => techTreeButton;
+        public bool HasBottom => retireButton != null && shopButton != null && techTreeButton != null;
+
+        public void ConfigureBottom(UiButton retire, UiTooltipTarget tip, UiButton shop, UiButton techTree)
+        {
+            retireButton = retire; retireTip = tip; shopButton = shop; techTreeButton = techTree;
+        }
+
+        public LineNameField LineName => lineName;
+        public void ConfigureLineName(LineNameField field) => lineName = field;
 
         private readonly List<TrainPartCard> pool = new List<TrainPartCard>();
         private int usedCards;
@@ -54,6 +77,7 @@ namespace TrainIdle.Game.UI
             LineEstimate line = ctx.Fleet.EstimateLine(train);
             RefreshLine(ctx, train, line);
             RefreshParts(ctx, train, line);
+            RefreshBottom(ctx, train);
             if (!other || partsContent == null) return;
             partsContent.anchoredPosition = new Vector2(partsContent.anchoredPosition.x, 0f); // another line starts at its locomotive
             FitNow();
@@ -80,8 +104,9 @@ namespace TrainIdle.Game.UI
             int number = 0;
             for (int i = 0; i < fleet.Trains.Count; i++) if (fleet.Trains[i] == train) number = i + 1;
             left.SetHeader(fleet.Trains.Count > 1 ? $"{train.name} - {number}/{fleet.Trains.Count}" : train.name);
+            if (lineName != null) lineName.Show(train);
 
-            left.SetInfo($"{UiFormat.TrainStatus(ctx, train)}\n{Stat.Income(line.NetPerMinute)}");
+            left.SetInfo($"{UiFormat.TrainStatus(ctx, train)}\n{Stat.Income(line.IncomePerMinute)}");
 
             RefreshCondition(ctx, train);
 
@@ -92,14 +117,7 @@ namespace TrainIdle.Game.UI
             if (totals.Count > 0) left.AddRow().SetKey("bonuses").SetText("Bonuses", Plates(totals)).SetTooltip(string.Join("\n", buffs));
             RestRow(ctx, train);
             CheckUpRow(ctx, train);
-            AutoRepairRow(ctx, train, line);
-            RetireRow(ctx, train);
             left.EndRows();
-
-            TrainState needy = null;
-            foreach (TrainState t in fleet.Trains)
-                if (t != train && TrainAttentionRules.IsUrgent(TrainAttentionRules.Evaluate(ctx, t))) { needy = t; break; }
-            left.SetFooter(0, needy != null ? $"{needy.name} needs you" : null, () => { fleet.SelectTrain(needy.id); RefreshNow(); }, true, UiButtonStyle.Main);
         }
 
         private void RefreshCondition(GameContext ctx, TrainState train)
@@ -119,11 +137,7 @@ namespace TrainIdle.Game.UI
         {
             TrainAttention flags = TrainAttentionRules.Evaluate(ctx, train);
             if (flags == TrainAttention.None) return;
-            UiListRow row = left.AddRow().SetKey("needs")
-                .SetText("Needs you", TrainAttentionRules.Describe(flags))
-                .SetState(TrainAttentionRules.IsUrgent(flags));
-            if (LineFix.TryGet(Hud, ctx, train, flags, out string label, out Action fix))
-                row.SetButtonA(label, () => { fix(); RefreshNow(); }, true, UiButtonStyle.Accent);
+            left.AddRow().SetKey("needs").SetText("Needs you", TrainAttentionRules.Describe(flags)).SetAlert(true);
         }
 
         /// <summary>Only while the train rests: there is something to wait for, or to pay for.</summary>
@@ -142,58 +156,22 @@ namespace TrainIdle.Game.UI
                 .SetState(true);
         }
 
+        /// <summary>Only its name and the price: what it does comes up over the button.</summary>
         private void CheckUpRow(GameContext ctx, TrainState train)
         {
             GameBalance bal = ctx.Balance;
             double minutes = ctx.Fleet.GetOverhaulMinutesLeft(train);
             BigNumber cost = ctx.Fleet.GetOverhaulCost(train);
             bool hasLine = FleetManager.HasLine(train), running = bal != null && minutes > bal.overhaulMinutes * 0.5f;
+            string timeLeft = $"{Math.Ceiling(minutes):0} min left";
             left.AddRow().SetKey("checkup")
-                .SetText("Check-Up", minutes > 0d ? $"{System.Math.Ceiling(minutes):0} min left" : bal != null ? $"Faster and less wear for {bal.overhaulMinutes:0} min" : null)
-                .SetButtonA(running ? "Active" : $"${cost}", () =>
+                .SetText("Check-Up")
+                .SetButtonTip(UiFormat.Lines(bal != null ? $"Faster and less wear for {bal.overhaulMinutes:0} min" : null, minutes > 0d ? timeLeft : null))
+                .SetButtonA(running ? timeLeft : $"${cost}", () =>
                 {
                     Toast(ctx.Fleet.TryOverhaulTrain(train.id, out string r) ? "Check-up done! The train runs better for a while." : r);
                     RefreshNow();
                 }, hasLine && !running && ctx.Wallet.CanAfford(cost), UiButtonStyle.Buy);
-        }
-
-        private void AutoRepairRow(GameContext ctx, TrainState train, LineEstimate line)
-        {
-            bool unlocked = ctx.Fleet.AutoRepairUnlocked;
-            string text;
-            if (unlocked)
-            {
-                text = train.autoRepair && line.IsValid ? $"Shorter rests for ${line.RepairPerMinute}/min" : "Shorter rests for a small fee";
-            }
-            else
-            {
-                int level = ctx.Manager != null && ctx.Manager.HasLevelTable ? ctx.Manager.Table.FirstLevelWithAutoRepair() : 0;
-                text = level > 0 ? $"Comes with Manager Lv.{level}" : "Not unlocked yet";
-            }
-            left.AddRow().SetKey("autorepair")
-                .SetText("Auto-Repair", text)
-                .SetToggle(train.autoRepair, () =>
-                {
-                    ctx.Fleet.SetAutoRepair(train.id, !train.autoRepair);
-                    RefreshNow();
-                }, unlocked)
-                .SetState(false, !unlocked);
-        }
-
-        /// <summary>Two clicks: frees a line slot for a newer locomotive.</summary>
-        private void RetireRow(GameContext ctx, TrainState train)
-        {
-            string block = ctx.Fleet.GetRetireBlockReason(train);
-            string retire = "retire " + train.id;
-            left.AddRow().SetKey("retire")
-                .SetText("Retire line", block ?? $"Sells the whole train for ${ctx.Fleet.GetRetireValue(train)}")
-                .SetButtonA(IsAsking(retire) ? "Sure?" : "Retire", () =>
-                {
-                    if (!Sure(retire)) return;
-                    ctx.Fleet.TryRetireTrain(train.id, out string r);
-                    Toast(r);
-                    RefreshNow();
-                }, block == null, UiButtonStyle.Danger);
         }
 
         // ------------------------------------------------------------------ Right: the parts
@@ -216,10 +194,26 @@ namespace TrainIdle.Game.UI
             right.BeginRows(); // the cards are the list: only the column's hint
             right.EndRows(usedCards > 0 ? null : "No locomotive.");
 
-            bool freeSlot = train.wagons.Count < stats.WagonSlots;
-            right.SetFooter(0, freeSlot ? "Free slot! Shop" : "Shop",
-                () => Hud?.OpenShop(ShopPanel.TabForFreeSlot(ctx.Fleet, train)), true, freeSlot ? UiButtonStyle.Main : UiButtonStyle.Accent);
-            right.SetFooter(1, "Tech Tree", () => Hud?.OpenPanel(WidgetPanelId.Research), true, UiButtonStyle.Accent);
+        }
+
+        // ------------------------------------------------------------------ Bottom
+
+        private void RefreshBottom(GameContext ctx, TrainState train)
+        {
+            if (!HasBottom) return;
+            shopButton.Set("Shop", () => Hud?.OpenShop(ShopPanel.TabForFreeSlot(ctx.Fleet, train)), true, UiButtonStyle.Accent);
+            techTreeButton.Set("Tech Tree", () => Hud?.OpenPanel(WidgetPanelId.Research), true, UiButtonStyle.Accent);
+
+            // Two clicks: it can't be undone.
+            string block = ctx.Fleet.GetRetireBlockReason(train), retire = "retire " + train.id;
+            if (retireTip != null) retireTip.Text = block ?? $"Sells the whole train for ${ctx.Fleet.GetRetireValue(train)}";
+            retireButton.Set(IsAsking(retire) ? "Are you sure?" : "Retire", () =>
+            {
+                if (!Sure(retire)) return;
+                ctx.Fleet.TryRetireTrain(train.id, out string r);
+                Toast(r);
+                RefreshNow();
+            }, block == null, UiButtonStyle.Danger);
         }
 
         private TrainPartCard NextCard()
@@ -249,7 +243,8 @@ namespace TrainIdle.Game.UI
 
             NextCard().SetKey("loco")
                 .SetIcon(loco.Icon != null ? loco.Icon : loco.SideViewSprite)
-                .SetText($"{loco.DisplayName}  Lv.{level}/{cap}", UiFormat.Lines(Stat.Speed($"Speed {stats.MaxSpeed:0}"), next))
+                .SetLevel(level, cap)
+                .SetText(loco.DisplayName, UiFormat.Lines(Stat.Speed($"Speed {stats.MaxSpeed:0}"), next))
                 .SetTooltip(UiFormat.Lines(role, loco.Description, Upgrades(ctx, loco)))
                 .SetUp(atCap ? "Max" : $"Up ${cost}", () =>
                 {
@@ -257,7 +252,7 @@ namespace TrainIdle.Game.UI
                     RefreshNow();
                 }, !atCap && ctx.Wallet.CanAfford(cost))
                 .SetTech("Tech", () => Hud?.OpenResearchFor(loco))
-                .SetSell(null, null)
+                .SetTakeOff(null, null)
                 .PlaceButtons();
         }
 
@@ -276,10 +271,10 @@ namespace TrainIdle.Game.UI
             if (work >= 0f) does += $"\n{Stat.Plain($"{work * 100f:0}%")}";
             string next = atCap ? null : NextLevel(ctx, def.UpgradeCost, wagon.level, what, train, line, t => t.wagons[index].level++);
 
-            string sell = $"sell {train.id} {index}";
             NextCard().SetKey("wagon")
                 .SetIcon(def.Icon != null ? def.Icon : def.SideViewSprite)
-                .SetText($"{def.DisplayName}  Lv.{wagon.level}/{cap}", UiFormat.Lines(does, next))
+                .SetLevel(wagon.level, cap)
+                .SetText(def.DisplayName, UiFormat.Lines(does, next))
                 .SetTooltip(UiFormat.Lines(room.Length > 0 ? effects : null, Upgrades(ctx, def), string.Join("\n", TrainBuffs.OfWagon(ctx, train, def))))
                 .SetUp(atCap ? "Max" : $"Up ${cost}", () =>
                 {
@@ -287,10 +282,9 @@ namespace TrainIdle.Game.UI
                     RefreshNow();
                 }, !atCap && ctx.Wallet.CanAfford(cost))
                 .SetTech("Tech", () => Hud?.OpenResearchFor(def))
-                .SetSell(IsAsking(sell) ? "Sure?" : $"Sell ${ctx.Fleet.GetWagonSellRefund(def)}", () =>
+                .SetTakeOff("Take off", () =>
                 {
-                    if (!Sure(sell)) return;
-                    if (!ctx.Fleet.TrySellWagon(train.id, index, out string r)) Toast(r);
+                    Toast(ctx.Fleet.TryTakeOffWagon(train.id, index, out string r) ? $"{def.DisplayName} is in your Inventory." : r);
                     RefreshNow();
                 })
                 .PlaceButtons();
@@ -320,7 +314,7 @@ namespace TrainIdle.Game.UI
             {
                 TrainState next = FleetManager.Sketch(train);
                 raise(next);
-                string change = UiFormat.Change(now.NetPerMinute, ctx.Fleet.EstimateLine(next).NetPerMinute);
+                string change = UiFormat.Change(now.IncomePerMinute, ctx.Fleet.EstimateLine(next).IncomePerMinute);
                 if (change != UiFormat.NoChange) text = Stat.Change(change);
             }
             text = $"Next level: {text}";

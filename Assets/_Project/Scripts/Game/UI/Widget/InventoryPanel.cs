@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TrainIdle.Core;
 using TrainIdle.Data;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,14 +9,24 @@ namespace TrainIdle.Game.UI
     public enum InventoryTab { Trains, Materials }
 
     /// <summary>
-    /// Inventory (train rail), in two tabs. Trains and Wagons: every locomotive and wagon the player owns in one list, with
-    /// buttons to filter and sort it. Materials: the train's cargo hold with its weight / overload bar on the left, the
+    /// Inventory (train rail), in two tabs. Trains and Wagons: the locomotives and wagons that are on no train, with buttons to
+    /// filter and sort them, put them on the train on the strip, or sell them. Materials: the train's cargo hold with its weight / overload bar on the left, the
     /// station Universal Storage on the right.
     /// </summary>
     public sealed class InventoryPanel : WidgetPanel
     {
         public override WidgetPanelId Id => WidgetPanelId.Inventory;
         public override string Title => "Inventory";
+
+        [Tooltip("Colours of a spare's level: leveled up, highest level. Level 0 looks like the name.")]
+        [SerializeField] private Color levelUp = new Color32(0x1F, 0x4F, 0xA3, 0xFF);
+        [SerializeField] private Color levelMax = new Color32(0x94, 0x62, 0x00, 0xFF);
+
+        private string LevelText(int level, int cap)
+        {
+            string text = $"Lv.{level}/{cap}";
+            return level <= 0 ? text : $"<color=#{ColorUtility.ToHtmlStringRGB(level >= cap ? levelMax : levelUp)}>{text}</color>";
+        }
 
         [Header("Tabs")]
         [SerializeField] private UiButton[] tabButtons = new UiButton[0];
@@ -34,7 +45,7 @@ namespace TrainIdle.Game.UI
 
         private InventoryTab tab = InventoryTab.Trains;
         private StockFilter filter = StockFilter.All;
-        private StockSort sort = StockSort.Train;
+        private StockSort sort = StockSort.Tier;
         private bool descending;
         private bool orderWired;
 
@@ -57,7 +68,7 @@ namespace TrainIdle.Game.UI
             sortButton = sorting; orderButton = order; orderSign = sign; upSign = up; downSign = down;
         }
 
-        /// <summary>Train, Tier, Level, Name, and Train again. The arrow stays as it is.</summary>
+        /// <summary>Tier, Level, Name, and Tier again. The arrow stays as it is.</summary>
         public void NextSort()
         {
             sort = (StockSort)(((int)sort + 1) % System.Enum.GetValues(typeof(StockSort)).Length);
@@ -96,7 +107,7 @@ namespace TrainIdle.Game.UI
                 Show(trainsColumn, trains);
                 Show(left, !trains);
                 Show(right, !trains);
-                if (trains) { RefreshStock(ctx); return; }
+                if (trains) { RefreshStock(ctx, train); return; }
             }
             RefreshCargoHold(ctx, train);
             RefreshStorage(ctx, train);
@@ -115,10 +126,10 @@ namespace TrainIdle.Game.UI
 
         // ------------------------------------------------------------------ Trains and Wagons
 
-        private void RefreshStock(GameContext ctx)
+        private void RefreshStock(GameContext ctx, TrainState train)
         {
             List<StockItem> all = OwnedStock.Collect(ctx.Fleet);
-            trainsColumn.SetHeader(null); // the filter buttons have the numbers
+            trainsColumn.SetHeader($"Not in use  ·  for {train.name}");
             trainsColumn.SetInfo(null);
 
             for (int i = 0; i < filterButtons.Length; i++)
@@ -136,42 +147,57 @@ namespace TrainIdle.Game.UI
             if (orderSign != null && sign != null && orderSign.sprite != sign) orderSign.sprite = sign;
 
             trainsColumn.BeginRows();
-            foreach (StockItem item in OwnedStock.Pick(all, filter, sort, descending)) StockRow(ctx, item);
-            trainsColumn.EndRows("None yet. The Shop has some.");
+            foreach (StockItem item in OwnedStock.Pick(all, filter, sort, descending)) StockRow(ctx, train, item);
+            trainsColumn.EndRows("Nothing spare. What you take off a train comes here.");
         }
 
-        private void StockRow(GameContext ctx, StockItem item)
+        private void StockRow(GameContext ctx, TrainState train, StockItem item)
         {
             FleetManager fleet = ctx.Fleet;
-            int trainId = item.Train.id;
             Sprite icon;
             int cap;
-            string sub, details = null;
+            string details, block;
+            BigNumber price;
             if (item.IsLocomotive)
             {
                 LocomotiveDef l = item.Locomotive;
                 icon = l.Icon != null ? l.Icon : l.SideViewSprite;
-                cap = fleet.GetLocomotiveMaxLevel(item.Train);
-                sub = $"{item.Train.name} · Tier {item.Tier}";
-                details = l.Description;
+                cap = fleet.GetLocomotiveMaxLevel(l);
+                price = fleet.GetSellValue(item.SpareLocomotive);
+                block = fleet.GetUseSpareBlockReason(train, item.SpareLocomotive);
+                int left = block == null ? fleet.GetWagonsDroppedByLocomotive(train, l).Count : 0;
+                details = UiFormat.Lines(l.Description, left > 0 ? $"{left} wagon{(left > 1 ? "s" : "")} of {train.name} won't fit and would come here" : null);
             }
             else
             {
                 WagonDef w = item.Wagon;
                 icon = w.Icon != null ? w.Icon : w.SideViewSprite;
                 cap = fleet.GetWagonMaxLevel(w);
-                sub = $"{item.Train.name} · Tier {item.Tier}";
+                price = fleet.GetWagonSellRefund(w);
+                block = fleet.GetWagonFitBlockReason(train, w);
                 details = UiFormat.WagonEffects(w, item.Level);
             }
+            object self = item.IsLocomotive ? (object)item.SpareLocomotive : item.SpareWagon;
+            string sell = "sell " + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(self);
             trainsColumn.AddRow().SetKey("stock")
                 .SetIcon(icon)
-                .SetText($"{item.Name}  Lv.{item.Level}/{cap}", sub)
+                .SetText($"{item.Name}  {LevelText(item.Level, cap)}", UiFormat.Lines($"Tier {item.Tier}", ShopPanel.Short(block)))
                 .SetTooltip(details)
-                .SetButtonA("Open train", () =>
+                .SetButtonA("Use", () =>
                 {
-                    fleet.SelectTrain(trainId);
-                    Hud?.OpenPanel(WidgetPanelId.Fleet);
-                }, true, UiButtonStyle.Accent);
+                    string r;
+                    if (item.IsLocomotive) fleet.TryUseSpare(train.id, item.SpareLocomotive, out r);
+                    else if (fleet.TryUseSpare(train.id, item.SpareWagon, out r)) r = $"{item.Name} is on {train.name}.";
+                    Toast(r);
+                    RefreshNow();
+                }, block == null, UiButtonStyle.Main)
+                .SetButtonB(IsAsking(sell) ? "Sure?" : $"Sell ${price}", () =>
+                {
+                    if (!Sure(sell)) return;
+                    if (item.IsLocomotive) fleet.TrySellSpare(item.SpareLocomotive);
+                    else fleet.TrySellSpare(item.SpareWagon);
+                    RefreshNow();
+                }, true, UiButtonStyle.Danger);
         }
 
         // ------------------------------------------------------------------ Materials

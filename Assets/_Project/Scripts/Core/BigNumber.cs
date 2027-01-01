@@ -171,7 +171,7 @@ namespace TrainIdle.Core
 
         public override string ToString() => ToString(2);
 
-        /// <summary>How big numbers are written everywhere in the UI (Settings ▸ Game ▸ Number format).</summary>
+        /// <summary>How big numbers are written everywhere in the UI (WidgetSettings.numberFormat).</summary>
         public static NumberNotation Notation = NumberNotation.Suffixes;
 
         /// <summary>Formats as "1.23K", "4.5M", ... falling back to "1.23e45" past the suffix table.

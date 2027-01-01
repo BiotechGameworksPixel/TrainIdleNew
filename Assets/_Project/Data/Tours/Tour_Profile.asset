@@ -21,17 +21,17 @@ MonoBehaviour:
     elsewhere: 
     textElsewhere: 
   - title: Your lines
-    text: Open shows the line in the Fleet manager. Show puts its train on the strip.
+    text: Fleet opens the line in the Fleet manager. The eye puts its train on the strip.
     target: '@shown | @needs | @line'
     tab: Lines
     elsewhere: Body/LeftColumn/List
     textElsewhere: 
   - title: Needs
-    text: This line has a problem. The button helps with it.
+    text: 'The red mark: this line needs you. Fleet says why.'
     target: '@needs/ButtonB'
     tab: Lines
     elsewhere: Body/LeftColumn/List
-    textElsewhere: A line with a problem gets a button that helps.
+    textElsewhere: A line that needs you gets a red mark. Fleet says why.
   - title: New line
     text: A new locomotive starts a new line.
     target: Body/LeftColumn/Footer

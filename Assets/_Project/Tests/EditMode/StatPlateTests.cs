@@ -73,6 +73,7 @@ namespace TrainIdle.Tests
             {
                 go.transform.SetParent(canvas.transform, false);
                 StatPlates note = System.Array.Find(go.GetComponentsInChildren<StatPlates>(true), p => p.name == "NotePlates");
+                note.Text.rectTransform.sizeDelta = new Vector2(note.Text.rectTransform.sizeDelta.x, 200f); // a card has two lines, this needs more
                 int Groups(string text)
                 {
                     note.Text.SetStats(text);
@@ -89,6 +90,12 @@ namespace TrainIdle.Tests
                 Groups($"{Stat.Speed("Speed 5")}\n{Stat.After("Takes", Stat.Room("4 wagons"))}");
                 TMP_TextInfo info = note.Text.textInfo;
                 Assert.Greater(info.characterInfo[info.lineInfo[1].lastVisibleCharacterIndex].origin, info.characterInfo[info.lineInfo[1].firstVisibleCharacterIndex].xAdvance);
+                string two = $"{Stat.Speed("Speed 5")}\n{Stat.Room("4 wagons")}";
+                note.Only(1);
+                Assert.AreEqual(1, Groups(two), "the first line belongs to another plate");
+                note.Only(2);
+                Assert.AreEqual(0, Groups(two));
+                note.Only(0);
                 Assert.AreEqual(0, Groups("words"));
                 Assert.LessOrEqual(Groups(""), 0);
             }

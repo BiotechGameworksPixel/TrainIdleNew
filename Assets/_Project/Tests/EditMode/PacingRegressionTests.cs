@@ -61,8 +61,6 @@ namespace TrainIdle.Tests
         public void HandsOffTrain_NeverStops_AndKeepsEarningForSixHours()
         {
             TrainState train = ctx.Fleet.Trains[0];
-            Assert.IsFalse(train.autoRepair);
-
             Advance(5 * 3600d);
             int trips = train.tripsCompleted;
             double earned = ctx.Wallet.LifetimeEarned.ToDouble();
@@ -77,10 +75,9 @@ namespace TrainIdle.Tests
         public void ActivePlayer_ReachesTier0WallInTargetWindow()
         {
             TrainState train = ctx.Fleet.Trains[0];
-            ctx.Fleet.SetAutoRepair(train.id, true);
             ctx.Fleet.SetAutoStoreMaterials(train.id, true);
 
-            double wallAt = RunBot(train, maxSeconds: 2 * 3600d, active: true, spendEverySeconds: 5d);
+            double wallAt = RunBot(train, maxSeconds: 2 * 3600d, spendEverySeconds: 5d);
 
             // Target: Tier 0 is quick (a tutorial set). Without the tutorial short track it should take
             // a few deliveries: between ~10 and 60 minutes of active play.
@@ -91,9 +88,8 @@ namespace TrainIdle.Tests
         public void IdlePlayer_CheckingInEveryHalfHour_StillReachesTier0Wall()
         {
             TrainState train = ctx.Fleet.Trains[0];
-            ctx.Fleet.SetAutoRepair(train.id, true);
 
-            double wallAt = RunBot(train, maxSeconds: 4 * 3600d, active: false, spendEverySeconds: 1800d);
+            double wallAt = RunBot(train, maxSeconds: 4 * 3600d, spendEverySeconds: 1800d);
 
             // Passive salvage must supply the Lv.3+ materials, so idle players progress too (just slower).
             Assert.Greater(wallAt, 0d, "Idle player never reached the Tier 0 wall in 4 hours");
@@ -136,17 +132,12 @@ namespace TrainIdle.Tests
         private void Advance(double seconds) => ctx.Ticks.FastForward(seconds, (int)System.Math.Max(1d, seconds / 5d));
 
         /// <summary>Plays until the whole train is at its set wall. Returns the time it took, or -1.</summary>
-        private double RunBot(TrainState train, double maxSeconds, bool active, double spendEverySeconds)
+        private double RunBot(TrainState train, double maxSeconds, double spendEverySeconds)
         {
             const double step = 5d;
             for (double time = step; time <= maxSeconds; time += step)
             {
                 ctx.Ticks.FastForward(step, 50);
-
-                if (active)
-                {
-                    if (ctx.Encounters.CurrentEvent.IsActive) ctx.Encounters.TryResolveTravelEvent(train.id, true, out _);
-                }
 
                 if (time % spendEverySeconds < step)
                 {

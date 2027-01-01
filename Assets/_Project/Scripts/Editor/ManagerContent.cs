@@ -48,8 +48,6 @@ namespace TrainIdle.EditorTools
             if (balance != null && (balance.managerLevels == null || overwrite))
             {
                 balance.managerLevels = t;
-                // Auto-Repair now comes from Manager Lv.4 (answers Open Question 9), so it is no longer free from the start.
-                balance.autoRepairUnlockedAtStart = false;
                 EditorUtility.SetDirty(balance);
             }
             AssetDatabase.SaveAssets();
@@ -79,7 +77,7 @@ namespace TrainIdle.EditorTools
                 L(0, "Trainee Conductor"),
                 L(40, "Conductor", lines: 1),
                 L(110, null, slots: 1),
-                L(220, "Senior Conductor", lines: 1, autoRepair: true),
+                L(220, "Senior Conductor", lines: 1),
                 L(450, null, speed: 0.10f, money: 3000d),
                 L(900, "Dispatcher", lines: 1),
                 L(1600, null, slots: 1),
@@ -95,10 +93,10 @@ namespace TrainIdle.EditorTools
         }
 
         private static ManagerLevel L(long xp, string title, int lines = 0, int slots = 0, float speed = 0f,
-            bool autoRepair = false, double money = 0d, string note = null) => new ManagerLevel
+            double money = 0d, string note = null) => new ManagerLevel
         {
             totalXp = xp, title = title, trainLines = lines, researchSlots = slots, researchSpeedBonus = speed,
-            unlocksAutoRepair = autoRepair, moneyReward = money, note = note,
+            moneyReward = money, note = note,
         };
     }
 }

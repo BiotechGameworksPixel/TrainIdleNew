@@ -58,27 +58,90 @@ namespace TrainIdle.Game.UI
 
         public static string Xp(string what) => Mark(StatKind.Xp, what);
 
-        /// <summary>"3 Brass Gears" in the colour of that resource (ResourceDef ▸ Text Colour).</summary>
+        /// <summary>"3 Brass Gears" in the colour of that resource (ResourceDef ▸ Text Colour), its picture in front.</summary>
         public static string Of(ResourceDef resource, string what, StatKind otherwise = StatKind.Cost) =>
-            resource == null || !resource.HasTextColour || string.IsNullOrEmpty(what) ? Mark(otherwise, what)
-                : $"<nobr><link={(int)otherwise}#{ColorUtility.ToHtmlStringRGB(resource.TextColour)}>{what}</link></nobr>";
+            resource == null || string.IsNullOrEmpty(what) ? Mark(otherwise, what)
+                : !resource.HasTextColour ? Mark(otherwise, what).Insert("<nobr>".Length, Icon(resource).Length > 0 ? Icon(resource) : Icon(NoIcon))
+                : $"<nobr>{Icon(resource)}<link={(int)otherwise}#{ColorUtility.ToHtmlStringRGB(resource.TextColour)}>{what}</link></nobr>";
+
+        /// <summary>The sheet's empty cell, for a line without a picture under one with a picture.</summary>
+        public const string NoIcon = "empty";
+
+        /// <summary>
+        /// A small picture for a text: "money" or a resource id (UiTheme ▸ Stat Icons, the default sprite asset of all texts).
+        /// Nothing when the sheet has none of that name.
+        /// </summary>
+        public static string Icon(string name)
+        {
+            TMP_SpriteAsset icons = TMP_Settings.defaultSpriteAsset;
+            return icons == null || string.IsNullOrEmpty(name) || icons.GetSpriteIndexFromName(name) < 0 ? "" : $"<sprite name=\"{name}\">";
+        }
+
+        public static string Icon(ResourceDef resource) => resource != null ? Icon(resource.Id) : "";
+
+        private static readonly Regex Money = new Regex("(<sprite name=\"money\">)?(<nobr>)?((?:<link=[^>]*>)?[+-]?\\$)(?=\\d)", RegexOptions.CultureInvariant);
+
+        /// <summary>Whether a banknote stands in front of money. Off since 2027-01-01: the $ says it already.</summary>
+        public static readonly bool MoneyPicture = false;
+
+        /// <summary>The banknote, or nothing while <see cref="MoneyPicture"/> is off.</summary>
+        public static string Note => MoneyPicture ? Icon("money") : "";
+
+        /// <summary>The <see cref="Note"/> in front of every amount of money. Texts set with <see cref="SetStats"/> and buttons get it by themselves.</summary>
+        public static string Pictures(string text)
+        {
+            if (string.IsNullOrEmpty(text) || text.IndexOf('$') < 0) return text;
+            string note = Note;
+            return note.Length == 0 ? text : Money.Replace(text, m => m.Groups[1].Success ? m.Value : $"{m.Groups[2].Value}{note}{m.Groups[3].Value}");
+        }
+
+        /// <summary>The same for a text of one line (button, heading, plate): the picture may stand over its edges, so the letters stay where they are.</summary>
+        /// <param name="faded">For a button that can't be pressed.</param>
+        /// <param name="all">False when the text brings its pictures itself, where there is no room for one at every amount.</param>
+        public static void SetPictured(this TMP_Text t, string text, bool faded = false, bool all = true)
+        {
+            text = (all ? Pictures(text) : text) ?? "";
+            Vector4 room = t.margin;
+            room.y = room.w = 0f;
+            if (text.IndexOf("<sprite", System.StringComparison.Ordinal) >= 0 && t.font != null)
+            {
+                UnityEngine.TextCore.FaceInfo picture = TMP_Settings.defaultSpriteAsset.faceInfo, letters = t.font.faceInfo;
+                float one = letters.scale / letters.pointSize;
+                room.y = -Mathf.Max(0f, picture.ascentLine / picture.pointSize - letters.ascentLine * one) * t.fontSize;
+                room.w = -Mathf.Max(0f, letters.descentLine * one - picture.descentLine / picture.pointSize) * t.fontSize;
+                if (faded) text = text.Replace("\">", "\" color=#FFFFFF70>");
+            }
+            if (t.margin != room) t.margin = room;
+            if (t.text != text) t.text = text;
+        }
+
+        /// <summary>A material without a picture leaves its place empty beside one with a picture, not when it stands alone. Without the <see cref="Note"/>, money and XP start at the edge.</summary>
+        private static string Lined(string text)
+        {
+            if (text.IndexOf("<sprite", System.StringComparison.Ordinal) < 0) return text;
+            string[] lines = text.Split('\n');
+            string empty = Icon(NoIcon);
+            for (int from = 0; from < lines.Length;)
+            {
+                int to = from;
+                bool pictures = false;
+                for (; to < lines.Length && OnPlate(lines[to]) && (to == from || lines[to].IndexOf(PlateStart) <= 0); to++) // a word in front starts another plate
+                    pictures |= (Starts(lines[to], "<sprite") || Starts(lines[to], "<nobr><sprite")) && !Starts(lines[to], $"<nobr>{empty}");
+                if (to == from) { from++; continue; }
+                for (int i = from; empty.Length > 0 && i < to; i++)
+                    if (!pictures) lines[i] = lines[i].Replace(empty, "");
+                    else if (MoneyPicture && Starts(lines[i], "<nobr><link=")) lines[i] = lines[i].Insert(lines[i].IndexOf(PlateStart) + 1, empty);
+                from = to;
+            }
+            return string.Join("\n", lines);
+        }
+
+        private static bool OnPlate(string line) => HasMarks(line) && !(line.IndexOf(PlateStart) < 0 && line.StartsWith(LeadStart, System.StringComparison.Ordinal));
+        private static bool Starts(string line, string with) => string.CompareOrdinal(line, line.IndexOf(PlateStart) + 1, with, 0, with.Length) == 0;
 
         /// <summary>The same colour without a plate, for a name in a title or a sentence.</summary>
         public static string Tint(ResourceDef resource, string what) =>
             resource == null || !resource.HasTextColour || string.IsNullOrEmpty(what) ? what : $"<color=#{ColorUtility.ToHtmlStringRGB(resource.TextColour)}>{what}</color>";
-
-        /// <summary>What a contract pays, one line each: money, materials, XP.</summary>
-        public static string Rewards(QuestDef quest)
-        {
-            if (quest == null) return "";
-            List<string> lines = new List<string>();
-            if (quest.RewardMoney > 0d) lines.Add(Good($"${new BigNumber(quest.RewardMoney)}"));
-            if (quest.RewardResources != null)
-                foreach (ResourceAmount r in quest.RewardResources)
-                    if (r.resource != null && r.amount > 0L) lines.Add(Of(r.resource, $"{UiFormat.Count(r.amount)} {r.resource.DisplayName}", StatKind.Good));
-            if (quest.RewardXp > 0) lines.Add(Xp($"{quest.RewardXp} XP"));
-            return string.Join("\n", lines);
-        }
 
         /// <summary>"+$120/min": what a line earns.</summary>
         public static string Income(BigNumber perMinute) =>
@@ -136,7 +199,8 @@ namespace TrainIdle.Game.UI
             part => part.Length > 0 && (part[0] == '+' || part[0] == '$' || char.IsDigit(part[0])) ? Good(part) : part));
 
         /// <summary>"2 Scrap Steel" "9 Brass Gears (have 4)": each in its colour, and what you have is red when it's short.</summary>
-        public static string Materials(GameContext ctx, IReadOnlyList<ResourceAmount> list)
+        /// <param name="names">False in a narrow column: a material that has a picture shows only that and the number.</param>
+        public static string Materials(GameContext ctx, IReadOnlyList<ResourceAmount> list, bool names = true)
         {
             if (list == null) return "";
             StringBuilder sb = new StringBuilder();
@@ -145,7 +209,8 @@ namespace TrainIdle.Game.UI
                 if (m.resource == null || m.amount <= 0) continue;
                 if (sb.Length > 0) sb.Append('\n');
                 long have = ctx?.Inventory != null ? ctx.Inventory.GetAmount(m.resource) : m.amount;
-                string what = $"{UiFormat.Count(m.amount)} {m.resource.DisplayName}";
+                string what = UiFormat.Count(m.amount);
+                if (names || Icon(m.resource).Length == 0) what += $" {m.resource.DisplayName}";
                 sb.Append(Of(m.resource, what));
                 if (have < m.amount) sb.Append(' ').Append(Bad($"(have {UiFormat.Count(have)})"));
             }
@@ -162,6 +227,49 @@ namespace TrainIdle.Game.UI
 
         /// <summary>The same for a narrow column: the plate starts on the line under the word.</summary>
         public static string Under(string word, string stats) => string.IsNullOrEmpty(stats) ? "" : $"{Mark(StatKind.Lead, word)}\n{stats}";
+
+        /// <summary>
+        /// What a contract pays, for the right end of its row: money and XP in one column, materials (picture and number) in
+        /// the next, so it is never higher than two lines. Up to two rewards stand under each other.
+        /// </summary>
+        /// <param name="width">Room it takes, in font sizes.</param>
+        public static string RewardsBeside(QuestDef quest, string word, TMP_FontAsset font, out float width)
+        {
+            List<string> first = new List<string>(), second = new List<string>();
+            if (quest.RewardMoney > 0d) first.Add(Good($"${new BigNumber(quest.RewardMoney)}"));
+            if (quest.RewardResources != null)
+                foreach (ResourceAmount r in quest.RewardResources)
+                    if (r.resource != null && r.amount > 0L)
+                        second.Add(Of(r.resource, Icon(r.resource).Length > 0 ? UiFormat.Count(r.amount) : $"{UiFormat.Count(r.amount)} {r.resource.DisplayName}", StatKind.Good));
+            bool few = first.Count + second.Count + (quest.RewardXp > 0 ? 1 : 0) <= 2;
+            if (few) { first.AddRange(second); second.Clear(); }
+            if (quest.RewardXp > 0) first.Add(Xp($"{quest.RewardXp} XP"));
+            if (second.Count > first.Count) (first, second) = (second, first); // the plate starts where the first column does
+            if (first.Count == 0) { width = 0f; return ""; }
+
+            bool lead = !string.IsNullOrEmpty(word);
+            float plate = lead ? Width(font, word) + 1.5f * Side : Side, next = 0f, end = 0f; // as Indented puts it
+            foreach (string s in first) next = Mathf.Max(next, plate + WidthOf(font, s));
+            foreach (string s in second) end = Mathf.Max(end, WidthOf(font, s));
+            width = (second.Count > 0 ? next + ColumnGap + end : next) + Side;
+            for (int i = 0; i < second.Count; i++)
+                first[i] += $"<pos={(next + ColumnGap).ToString("0.###", CultureInfo.InvariantCulture)}em>{second[i]}";
+            string stats = string.Join("\n", first);
+            return lead ? After(word, stats) : stats;
+        }
+
+        /// <summary>Between two columns on one plate, in font sizes.</summary>
+        private const float ColumnGap = 0.75f;
+
+        /// <summary>Width of a stat with its picture, in font sizes.</summary>
+        private static float WidthOf(TMP_FontAsset font, string stat)
+        {
+            float w = Width(font, Tags.Replace(stat, ""));
+            TMP_SpriteAsset icons = TMP_Settings.defaultSpriteAsset;
+            if (icons != null && icons.spriteGlyphTable.Count > 0 && stat.Contains("<sprite"))
+                w += icons.spriteGlyphTable[0].metrics.horizontalAdvance / icons.faceInfo.pointSize;
+            return w;
+        }
 
         /// <summary>Width of a word in font sizes.</summary>
         private static float Width(TMP_FontAsset font, string word)
@@ -194,8 +302,11 @@ namespace TrainIdle.Game.UI
         }
 
         /// <summary>Sets a text that may have marks: with a plate its lines stand a little further apart.</summary>
-        public static void SetStats(this TMP_Text t, string text, bool roomOnTop = true)
+        /// <param name="pictures">Puts the banknote in front of money, while there is one. False where a picture stands beside the text already.</param>
+        public static void SetStats(this TMP_Text t, string text, bool roomOnTop = true, bool pictures = true)
         {
+            if (pictures) text = Pictures(text);
+            if (text != null && t.horizontalAlignment == HorizontalAlignmentOptions.Left) text = Lined(text);
             float room = HasMarks(text) ? LineRoom : 0f;
             if (!Mathf.Approximately(t.lineSpacing, room)) t.lineSpacing = room;
             int first = room > 0f && roomOnTop ? text.IndexOf("<link=", System.StringComparison.Ordinal) : -1, line = first >= 0 ? text.IndexOf('\n') : -1;

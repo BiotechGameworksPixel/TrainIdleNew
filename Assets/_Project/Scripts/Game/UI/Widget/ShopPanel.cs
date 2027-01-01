@@ -9,7 +9,7 @@ namespace TrainIdle.Game.UI
     public enum ShopTab { Locomotives, Passenger, Cargo, Special }
 
     /// <summary>
-    /// Shop (left rail): one tab per kind of thing, each a grid of <see cref="ShopCard"/>s. Locomotives start a new train line
+    /// Shop (left rail): one tab per kind of thing, each with two rows of <see cref="ShopCard"/>s that go on to the side. Locomotives start a new train line
     /// or are swapped in front of the selected train; wagons go to the selected train (set and tier rules apply). A card has
     /// what the player needs to choose, its tooltip what is special about the model.
     /// </summary>
@@ -31,8 +31,6 @@ namespace TrainIdle.Game.UI
         private readonly List<ShopCard> pool = new List<ShopCard>();
         private ShopTab tab = ShopTab.Locomotives;
         private int usedCards;
-        private GridLayoutGroup grid;
-        private float fullCard, artStep, cardHeight;
 
         public ShopTab Tab => tab;
         public bool HasTabs => cardPrefab != null && cardsContent != null && tabButtons.Length >= TabNames.Length;
@@ -54,9 +52,8 @@ namespace TrainIdle.Game.UI
             if (tab != which && cardScroll != null)
             {
                 cardScroll.StopMovement();
-                cardScroll.verticalNormalizedPosition = 1f;
+                cardScroll.horizontalNormalizedPosition = 0f;
             }
-            if (tab != which) cardHeight = 0f;
             tab = which;
             if (IsOpen) { RefreshNow(); FitNow(); }
         }
@@ -92,28 +89,9 @@ namespace TrainIdle.Game.UI
             for (int i = usedCards; i < pool.Count; i++)
                 if (pool[i].gameObject.activeSelf) pool[i].gameObject.SetActive(false);
 
-            FitCards();
-
             left.BeginRows(); // no rows here: only the column's hint
             left.EndRows(usedCards > 0 ? null : "Nothing here yet. Research opens more.");
             left.HideFootersFrom(0);
-        }
-
-        protected override void OnOpened() => cardHeight = 0f;
-
-        /// <summary>All cards of a tab are as high as the one with the longest note needs. They only grow while the tab is open.</summary>
-        private void FitCards()
-        {
-            if (usedCards == 0 || (grid == null && !cardsContent.TryGetComponent(out grid))) return;
-            if (fullCard <= 0f)
-            {
-                fullCard = grid.cellSize.y; // the prefab's
-                artStep = WidgetLayoutController.Current != null ? WidgetLayoutController.Current.ArtPixel : 2.5f;
-            }
-            float spare = fullCard;
-            for (int i = 0; i < usedCards; i++) spare = Mathf.Min(spare, pool[i].SpareHeight);
-            cardHeight = Mathf.Max(cardHeight, fullCard - Mathf.Floor(spare / artStep) * artStep);
-            if (!Mathf.Approximately(grid.cellSize.y, cardHeight)) grid.cellSize = new Vector2(grid.cellSize.x, cardHeight);
         }
 
         private ShopCard NextCard()
@@ -140,14 +118,14 @@ namespace TrainIdle.Game.UI
                 used = ctx.Fleet.CountWagons(train, tab == ShopTab.Cargo ? WagonCategory.Cargo : WagonCategory.Passenger);
                 slots = tab == ShopTab.Cargo ? stats.CargoSlots : stats.PassengerSlots;
             }
-            left.SetHeader($"For {train.name}  ·  {used}/{slots} slots");
+            left.SetHeader($"{used}/{slots} slots  ·  {train.name}"); // a long name is cut, not the count
 
             List<WagonDef> wagons = new List<WagonDef>();
             if (ctx.Definitions != null)
                 foreach (WagonDef w in ctx.Definitions.All<WagonDef>())
                     if (TabFor(w) == tab && ShowInShop(ctx, w)) wagons.Add(w);
             wagons.Sort((a, b) => Compare(a.Set, a.CraftMoney, b.Set, b.CraftMoney));
-            BigNumber now = ctx.Fleet.EstimateLine(train).NetPerMinute;
+            BigNumber now = ctx.Fleet.EstimateLine(train).IncomePerMinute;
 
             foreach (WagonDef def in wagons)
             {
@@ -163,13 +141,14 @@ namespace TrainIdle.Game.UI
                 string effects = UiFormat.WagonEffects(def, 0);
                 // A wagon says what it brings, or what is in the way. What is special about it: the tooltip, but a special wagon is nothing else.
                 bool special = def.Category == WagonCategory.Special;
-                string note = UiFormat.Lines(special ? Stat.Effects(def, 0) : null, unresearched ? null : Short(block) ?? (special && change == UiFormat.NoChange ? null : Stat.Change(change)),
-                    unresearched ? null : Cost(ctx, def.CraftMaterials));
-                string shortStats = UiFormat.Lines(Stat.Plain($"Tier {TierOf(def.Set)}"), Stat.Room(UiFormat.Room(def, def.Capacity)), Stat.Plain(UiFormat.Quality(def)));
+                string note = Note(unresearched ? null : Short(block) ?? (special && change == UiFormat.NoChange ? null : Stat.Change(change)),
+                    Cost(ctx, def.CraftMaterials));
+                string shortStats = special ? Stat.Effects(def, 0) : UiFormat.Lines(Stat.Room(UiFormat.Room(def, def.Capacity)), Stat.Plain(UiFormat.Quality(def)));
 
                 card
                     .SetIcon(def.Icon != null ? def.Icon : def.SideViewSprite)
-                    .SetText(def.DisplayName, shortStats, note, special ? null : effects)
+                    .SetTier(TierOf(def.Set))
+                    .SetText(def.DisplayName, shortStats, note, UiFormat.Lines(special ? null : effects, CostDetails(ctx, def.CraftMaterials)))
                     .SetBuy(unresearched ? "Research ▸" : $"${price}", () =>
                     {
                         if (unresearched) { Hud?.OpenResearchFor(wagon); return; }
@@ -194,17 +173,21 @@ namespace TrainIdle.Game.UI
                 foreach (LocomotiveDef l in ctx.Definitions.All<LocomotiveDef>())
                     if (ShowInShop(ctx, l)) locos.Add(l);
             locos.Sort((a, b) => Compare(a.Set, a.CraftMoney, b.Set, b.CraftMoney));
-            BigNumber now = ctx.Fleet.EstimateLine(train).NetPerMinute;
+            BigNumber now = ctx.Fleet.EstimateLine(train).IncomePerMinute;
 
             foreach (LocomotiveDef def in locos)
             {
                 LocomotiveDef loco = def;
                 bool unresearched = ctx.Tech != null && !ctx.Tech.IsItemUnlocked(def);
-                string block = ctx.Fleet.GetLocomotiveCraftBlockReason(def);
                 bool affordable = ctx.Fleet.CanAffordLocomotive(def, out _);
                 bool lineLimit = !unresearched && ctx.Fleet.Trains.Count >= ctx.Fleet.MaxTrains;
                 bool pullsThis = train.locomotiveId == def.Id;
-                string swapBlock = unresearched ? "locked" : ctx.Fleet.GetReplaceLocomotiveBlockReason(train, def);
+                // One in the Inventory is used first: it costs nothing. Without a free line a bought one goes there.
+                SpareLocomotive spare = ctx.Fleet.FindSpare(def);
+                bool startsSpare = spare != null && !lineLimit;
+                string buyBlock = startsSpare ? null : ctx.Fleet.GetBuildBlockReason(def);
+                string swapBlock = spare != null ? ctx.Fleet.GetUseSpareBlockReason(train, spare)
+                    : unresearched ? "locked" : ctx.Fleet.GetReplaceLocomotiveBlockReason(train, def);
 
                 int slots = def.UsesCategorySlots ? def.PassengerSlots + def.CargoSlots : def.WagonSlots;
 
@@ -213,36 +196,44 @@ namespace TrainIdle.Game.UI
                 {
                     int dropped = ctx.Fleet.GetWagonsDroppedByLocomotive(train, def).Count;
                     string change = FleetManager.HasLine(train) && train.wagons.Count > 0
-                        ? UiFormat.Change(now, ctx.Fleet.EstimateLine(ctx.Fleet.SketchWithLocomotive(train, def)).NetPerMinute) : null;
-                    if (change != null) swap = $"Swap: {Stat.Change(change)}";
-                    swapDetails = UiFormat.Lines($"Swap: pulls {train.name}, ${ctx.Fleet.GetLocomotiveTradeInValue(train)} back for the old one",
-                        dropped > 0 ? $"Swap sells {dropped} wagon{(dropped > 1 ? "s" : "")} that won't fit" : null);
+                        ? UiFormat.Change(now, ctx.Fleet.EstimateLine(ctx.Fleet.SketchWithLocomotive(train, def, spare)).IncomePerMinute) : null;
+                    if (change != null) swap = $"{(spare != null ? "Swap in spare" : "Swap")}: {Stat.Change(change)}";
+                    swapDetails = UiFormat.Lines($"Swap: pulls {train.name}, the old one goes to the Inventory",
+                        dropped > 0 ? $"So do {dropped} wagon{(dropped > 1 ? "s" : "")} that won't fit" : null);
                 }
 
-                string state = unresearched ? null : lineLimit ? "No free train line" : Short(block);
-                string note = UiFormat.Lines(state, pullsThis ? $"Pulls {train.name} now" : swap, unresearched ? null : Cost(ctx, def.CraftMaterials));
-                string details = UiFormat.Lines(def.Description, swapDetails);
+                string state = unresearched ? null : Short(buyBlock) ?? (pullsThis ? $"Pulls {train.name} now" : swap);
+                string note = Note(state, !startsSpare ? Cost(ctx, def.CraftMaterials) : swap != null && state == swap ? null : "In your Inventory");
+                string details = UiFormat.Lines(def.Description, swapDetails, lineLimit ? "No free train line: a bought one goes to the Inventory" : null,
+                    startsSpare ? null : CostDetails(ctx, def.CraftMaterials));
                 string swapKey = "swap " + def.Id;
 
                 NextCard().SetKey(unresearched ? "research" : pullsThis ? "card" : "swap")
                     .SetIcon(def.Icon != null ? def.Icon : def.SideViewSprite)
-                    .SetText(def.DisplayName, $"{Stat.Plain($"Tier {TierOf(def.Set)}")}\n{Stat.Speed($"Speed {def.BaseSpeed:0}")}\n{Stat.Room($"{slots} wagons")}", note, details)
-                    .SetBuy(unresearched ? "Research ▸" : $"${ctx.Fleet.GetBuildPrice(def)}", () =>
+                    .SetTier(TierOf(def.Set))
+                    .SetText(def.DisplayName, $"{Stat.Speed($"Speed {def.BaseSpeed:0}")}\n{Stat.Room($"{slots} wagons")}", note, details)
+                    .SetBuy(unresearched ? "Research ▸" : startsSpare ? "New line" : $"${ctx.Fleet.GetBuildPrice(def)}", () =>
                     {
                         if (unresearched) { Hud?.OpenResearchFor(loco); return; }
-                        bool ok = ctx.Fleet.TryCraftLocomotive(loco, buildAt != null ? buildAt.Id : null, out string r, out _);
+                        string at = buildAt != null ? buildAt.Id : null, r;
+                        bool ok = false;
+                        if (startsSpare) ok = ctx.Fleet.TryStartLine(spare, at, out r, out _);
+                        else if (lineLimit) ctx.Fleet.TryBuySpare(loco, out r);
+                        else ok = ctx.Fleet.TryCraftLocomotive(loco, at, out r, out _);
                         Toast(r);
                         if (ok) Hud?.OpenRoutePlanner(); // give the new line a route next
                         else RefreshNow();
-                    }, (block == null && affordable) || unresearched, unresearched ? UiButtonStyle.Accent : UiButtonStyle.Buy)
+                    }, (buyBlock == null && (affordable || startsSpare)) || unresearched, unresearched || startsSpare ? UiButtonStyle.Accent : UiButtonStyle.Buy)
                     .SetOther(unresearched || pullsThis ? null : IsAsking(swapKey) ? "Sure?" : "Swap", () =>
                     {
                         if (!Sure(swapKey)) return;
-                        ctx.Fleet.TryReplaceLocomotive(train.id, loco, out string r);
+                        string r;
+                        if (spare != null) ctx.Fleet.TryUseSpare(train.id, spare, out r);
+                        else ctx.Fleet.TryReplaceLocomotive(train.id, loco, out r);
                         Toast(r);
                         RefreshNow();
-                    }, swapBlock == null && affordable, IsAsking(swapKey) ? UiButtonStyle.Danger : UiButtonStyle.Secondary)
-                    .SetDimmed(unresearched || (block != null && swapBlock != null));
+                    }, swapBlock == null && (affordable || spare != null), IsAsking(swapKey) ? UiButtonStyle.Danger : UiButtonStyle.Secondary)
+                    .SetDimmed(unresearched || (buyBlock != null && swapBlock != null));
             }
         }
 
@@ -253,18 +244,45 @@ namespace TrainIdle.Game.UI
         {
             TrainState t = FleetManager.Sketch(train);
             t.wagons.Add(new WagonState { defId = wagon.Id });
-            return ctx.Fleet.EstimateLine(t).NetPerMinute;
+            return ctx.Fleet.EstimateLine(t).IncomePerMinute;
         }
 
-        /// <summary>"Takes 2 Scrap Steel, 1 Brass Gears (have 0)": the part of the price that isn't money, and what is short.</summary>
+        /// <summary>A card has room for two lines. A reason that needs both has them to itself.</summary>
+        private const int OneNoteLine = 30;
+
+        private static string Note(string first, string cost) =>
+            first != null && !Stat.HasMarks(first) && first.Length > OneNoteLine ? first : UiFormat.Lines(first, cost);
+
+        /// <summary>"Takes", then picture and number of each material on one line: the part of the price that isn't money. Red is what you don't have.</summary>
         private static string Cost(GameContext ctx, IReadOnlyList<ResourceAmount> list)
         {
-            string materials = Stat.Materials(ctx, list);
-            return materials.Length > 0 ? Stat.After("Takes", materials) : null;
+            if (list == null) return null;
+            List<string> parts = new List<string>();
+            foreach (ResourceAmount m in list)
+            {
+                if (m.resource == null || m.amount <= 0) continue;
+                string icon = Stat.Icon(m.resource), what = UiFormat.Count(m.amount);
+                if (icon.Length == 0) what += $" {m.resource.DisplayName}";
+                parts.Add(Have(ctx, m) < m.amount ? icon + Stat.Bad(what) : Stat.Of(m.resource, what));
+            }
+            return parts.Count > 0 ? Stat.After("Takes", string.Join("  ", parts)) : null;
         }
 
+        /// <summary>The same with names for the tooltip: "Takes 2 Scrap Steel, 1 Brass Gears (have 0)".</summary>
+        private static string CostDetails(GameContext ctx, IReadOnlyList<ResourceAmount> list)
+        {
+            if (list == null) return null;
+            List<string> parts = new List<string>();
+            foreach (ResourceAmount m in list)
+                if (m.resource != null && m.amount > 0)
+                    parts.Add($"{UiFormat.Count(m.amount)} {m.resource.DisplayName}{(Have(ctx, m) < m.amount ? $" (have {UiFormat.Count(Have(ctx, m))})" : "")}");
+            return parts.Count > 0 ? $"Takes {string.Join(", ", parts)}" : null;
+        }
+
+        private static long Have(GameContext ctx, ResourceAmount m) => ctx?.Inventory != null ? ctx.Inventory.GetAmount(m.resource) : m.amount;
+
         /// <summary>"Needs a Tier 1 locomotive (Iron Mare is Tier 0)." → "Needs a Tier 1 locomotive".</summary>
-        private static string Short(string reason)
+        public static string Short(string reason)
         {
             if (reason == null) return null;
             int more = reason.IndexOf(" (", System.StringComparison.Ordinal);

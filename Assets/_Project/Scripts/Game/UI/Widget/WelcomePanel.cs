@@ -55,8 +55,7 @@ namespace TrainIdle.Game.UI
             if (away.BrokeDown.Count > 0)
                 left.AddRow().SetText("Broke down", $"{string.Join(", ", away.BrokeDown)}: too fast for too long");
             if (away.Materials.Count > 0)
-                left.AddRow().SetIcon(away.Materials[0].resource.Icon)
-                    .SetText("Materials", string.Join("\n", away.Materials.Select(m => Stat.Of(m.resource, $"+{UiFormat.Count(m.amount)} {m.resource.DisplayName}", StatKind.Good))));
+                left.AddRow().SetText("Materials", string.Join("\n", away.Materials.Select(m => Stat.Of(m.resource, $"+{UiFormat.Count(m.amount)} {m.resource.DisplayName}", StatKind.Good))));
             if (away.ManagerLevelsGained > 0)
                 left.AddRow().SetText($"Manager Lv.{ctx.Manager.Level}", ctx.Manager.Title)
                     .SetButtonA("Look", () => { Hud?.GetPanel<ProfilePanel>()?.ShowTab(ProfileTab.Manager); Hud?.OpenPanel(WidgetPanelId.Profile); }, true, UiButtonStyle.Accent);

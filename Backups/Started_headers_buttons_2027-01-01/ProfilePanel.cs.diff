@@ -1,0 +1,4 @@
+57c57
+<                 tabButtons[i].Set(TabNames[i], () => ShowTab(t), true, open ? UiButtonStyle.Accent : UiButtonStyle.Secondary).SetChosen(open);
+---
+>                 tabButtons[i].Set(TabNames[i], () => ShowTab(t), true, UiButtonStyle.Tab).SetChosen(open);

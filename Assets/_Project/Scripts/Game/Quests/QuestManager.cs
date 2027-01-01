@@ -521,6 +521,9 @@ namespace TrainIdle.Game
                 for (int w = 0; w < t.wagons.Count; w++)
                     sum += Math.Max(0, t.wagons[w].level);
             }
+            // Spares keep their levels; the ones that moved on to a newer locomotive count there.
+            foreach (SpareLocomotive s in fleet.SpareLocomotives) sum += Math.Max(0, s.level - s.inheritedLevels);
+            foreach (WagonState w in fleet.SpareWagons) sum += Math.Max(0, w.level);
             return sum;
         }
 

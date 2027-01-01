@@ -97,7 +97,7 @@ namespace TrainIdle.Editor
                 };
                 if (passenger != null) for (int i = 0; i < loco.PassengerSlots; i++) t.wagons.Add(new WagonState { defId = passenger.Id, level = level });
                 if (cargo != null) for (int i = 0; i < loco.CargoSlots; i++) t.wagons.Add(new WagonState { defId = cargo.Id, level = level });
-                return fleet.EstimateLine(t).NetPerMinute.ToDouble();
+                return fleet.EstimateLine(t).IncomePerMinute.ToDouble();
             }
             WagonDef Pick(WagonCategory category, int slots) => slots <= 0 ? null : pool.Where(w => w.Category == category && loco.CanPull(w))
                 .OrderByDescending(w => category == WagonCategory.Passenger ? Pay(w, null) : Pay(null, w)).FirstOrDefault();

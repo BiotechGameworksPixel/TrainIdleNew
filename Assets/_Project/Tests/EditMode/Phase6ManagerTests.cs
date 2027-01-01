@@ -48,7 +48,7 @@ namespace TrainIdle.Tests
             {
                 new ManagerLevel { totalXp = 0, title = "Trainee" },
                 new ManagerLevel { totalXp = 10, title = "Conductor", trainLines = 1 },
-                new ManagerLevel { totalXp = 30, researchSlots = 1, unlocksAutoRepair = true, moneyReward = 100d, researchSpeedBonus = 0.5f },
+                new ManagerLevel { totalXp = 30, researchSlots = 1, moneyReward = 100d, researchSpeedBonus = 0.5f },
                 new ManagerLevel { totalXp = 1000, title = "Baron", trainLines = 2 },
             };
             return t;
@@ -108,7 +108,6 @@ namespace TrainIdle.Tests
                 Balance = ScriptableObject.CreateInstance<GameBalance>();
                 Balance.maxTrains = 4;
                 Balance.researchSlots = 2;
-                Balance.autoRepairUnlockedAtStart = false;
                 Balance.wearPerDistanceUnit = 0f;
                 Balance.managerLevels = useTable ? (table ?? Table()) : null;
 
@@ -182,19 +181,17 @@ namespace TrainIdle.Tests
         }
 
         [Test]
-        public void LevelRewards_Money_AutoRepair_ResearchSlotsAndSpeed()
+        public void LevelRewards_Money_ResearchSlotsAndSpeed()
         {
             using (Rig rig = new Rig())
             {
                 BigNumber before = rig.Wallet.Money;
-                Assert.IsFalse(rig.Fleet.AutoRepairUnlocked);
                 Assert.AreEqual(2, rig.Tech.ResearchSlotCount);
 
                 rig.Manager.AddXp(30d, "Test"); // jumps two levels at once
                 Assert.AreEqual(3, rig.Manager.Level);
                 Assert.AreEqual(2, rig.LevelUps.Count, "one event per level reached");
                 Assert.AreEqual((double)(before + new BigNumber(100d)), (double)rig.Wallet.Money, 1e-6);
-                Assert.IsTrue(rig.Fleet.AutoRepairUnlocked);
                 Assert.AreEqual(3, rig.Tech.ResearchSlotCount);
                 Assert.AreEqual(0.5f, rig.Manager.ResearchSpeedBonus, 1e-4);
             }

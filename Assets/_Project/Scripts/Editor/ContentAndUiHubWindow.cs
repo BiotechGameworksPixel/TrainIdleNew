@@ -216,7 +216,7 @@ namespace TrainIdle.EditorTools
             AddSidebarTab("Cities / Stations", HubSection.Cities);
             AddSidebarTab("Regions & Tracks", HubSection.RegionsAndTracks);
             AddSidebarTab("Sets, Tech & Resources", HubSection.SetsAndResources);
-            AddSidebarTab("Quests & Travel Events", HubSection.QuestsAndEvents);
+            AddSidebarTab("Quests", HubSection.QuestsAndEvents);
 
             VisualElement spacer = new VisualElement { style = { height = 10 } };
             sidebarContainer.Add(spacer);
@@ -330,17 +330,11 @@ namespace TrainIdle.EditorTools
                     VisualElement qeCreateRow = new VisualElement { style = { flexDirection = FlexDirection.Row, marginBottom = 6 } };
                     Button newQuestBtn = new Button(CreateNewQuest) { text = "+ Quest" };
                     newQuestBtn.style.flexGrow = 1;
-                    Button newEventBtn = new Button(CreateNewTravelEvent) { text = "+ Travel Event" };
-                    newEventBtn.style.flexGrow = 1;
-                    newEventBtn.style.marginLeft = 4;
                     qeCreateRow.Add(newQuestBtn);
-                    qeCreateRow.Add(newEventBtn);
                     listPaneContainer.Add(qeCreateRow);
 
                     listScroll.Add(CreateSectionHeader("CONTRACTS / QUESTS"));
                     PopulateAssetButtons<QuestDef>(listScroll, q => $"{q.DisplayName}  (${q.RewardMoney:0} • {q.RewardXp} XP)");
-                    listScroll.Add(CreateSectionHeader("RANDOM TRAVEL EVENTS"));
-                    PopulateAssetButtons<TravelEventDef>(listScroll, ev => $"{ev.DisplayName}  [w={ev.SelectionWeight:0.#}]");
                     break;
             }
 
@@ -776,31 +770,6 @@ namespace TrainIdle.EditorTools
                     objs.GetArrayElementAtIndex(0).FindPropertyRelative("amount").longValue = 30L;
                     so.FindProperty("rewardMoney").doubleValue = 75d;
                     so.FindProperty("rewardXp").intValue = 15;
-                });
-            SelectNewlyCreated(asset);
-        }
-
-        private void CreateNewTravelEvent()
-        {
-            PlaceholderPixelArtGenerator.SpriteBundle sprites = PlaceholderPixelArtGenerator.EnsureAllSprites(false);
-            ResourceDef defaultMat = FindFirstAsset<ResourceDef>();
-            TravelEventDef asset = CreateUniqueDefinition<TravelEventDef>(
-                "Assets/_Project/Data/Events", "Event_NewEncounter", "new_encounter", "New Trackside Encounter",
-                so =>
-                {
-                    so.FindProperty("icon").objectReferenceValue = sprites.WorldGroundSalvage;
-                    so.FindProperty("description").stringValue = "A trackside salvage opportunity appears beside the rails.";
-                    so.FindProperty("selectionWeight").floatValue = 1f;
-                    so.FindProperty("choiceALabel").stringValue = "Salvage Crate";
-                    if (defaultMat != null)
-                    {
-                        SerializedProperty rew = so.FindProperty("choiceACargoRewards");
-                        rew.arraySize = 1;
-                        rew.GetArrayElementAtIndex(0).FindPropertyRelative("resource").objectReferenceValue = defaultMat;
-                        rew.GetArrayElementAtIndex(0).FindPropertyRelative("amount").longValue = 1L;
-                    }
-                    so.FindProperty("choiceBLabel").stringValue = "Keep Rolling (+$8)";
-                    so.FindProperty("choiceBMoneyReward").doubleValue = 8d;
                 });
             SelectNewlyCreated(asset);
         }

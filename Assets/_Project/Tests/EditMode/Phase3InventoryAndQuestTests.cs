@@ -54,7 +54,6 @@ namespace TrainIdle.Tests
             public QuestDef QuestSupply;
             public QuestDef QuestSalvage;
             public QuestDef QuestTurnIn;
-            public TravelEventDef EventSiding;
 
             public Wallet Wallet;
             public DevelopmentManager Dev;
@@ -176,22 +175,11 @@ namespace TrainIdle.Tests
                 });
                 SetField(QuestTurnIn, "rewardMoney", 90d);
 
-                EventSiding = MakeDef<TravelEventDef>("ev_siding");
-                SetField(EventSiding, "choiceALabel", "Pry Steel");
-                SetField(EventSiding, "choiceAMoneyCost", 10d);
-                SetField(EventSiding, "choiceAConditionCost", 0.05f);
-                SetField(EventSiding, "choiceACargoRewards", new List<ResourceAmount>
-                {
-                    new ResourceAmount { resource = Steel, amount = 1L }
-                });
-                SetField(EventSiding, "choiceBLabel", "Keep Rolling");
-                SetField(EventSiding, "choiceBMoneyReward", 12d);
-
                 Db = ScriptableObject.CreateInstance<DefinitionDatabase>();
                 Db.SetDefinitions(new GameDefinition[]
                 {
                     Set, Crates, Lumber, Steel, Gears, Loco, Coach, Boxcar,
-                    Region, StA, StB, TrAB, QuestSupply, QuestSalvage, QuestTurnIn, EventSiding
+                    Region, StA, StB, TrAB, QuestSupply, QuestSalvage, QuestTurnIn
                 });
 
                 Bal = ScriptableObject.CreateInstance<GameBalance>();
@@ -212,7 +200,7 @@ namespace TrainIdle.Tests
                 Net = RailNetwork.FromDatabase(Db);
                 Fleet = new FleetManager(Db, Bal, Net, Wallet, Dev, Inv);
                 Quests = new QuestManager(Db, Wallet, Inv, Dev, Fleet);
-                Encounters = new EncounterManager(Db, Bal, Wallet, Inv, Fleet, seed: 42);
+                Encounters = new EncounterManager(Db, Bal, Inv, Fleet);
             }
 
             public void Dispose()
@@ -425,38 +413,15 @@ namespace TrainIdle.Tests
         }
 
         [Test]
-        public void Encounters_TravelEventChoicesAfkSafeExpiryAndOfflineSalvage()
+        public void Salvage_RunningTrainsFindMaterials_AlsoWhileAway()
         {
             using Phase3Rig rig = new Phase3Rig();
             rig.Fleet.EnsureStarterFleet(grantStartingMoney: true);
             TrainState train = rig.Fleet.Trains[0];
             rig.Fleet.Simulate(3d); // In transit
 
-            // 1. Something is aboard already
-            Assert.IsTrue(rig.Inv.TryAddPickupToTrain(train, 20f, 0.10f, rig.Gears, 2L, out _, out _, out _));
-            Assert.AreEqual(2L, InventoryManager.GetTrainCargoAmount(train, "gears"));
-
-            // 2. Travel Event Choice A (-$10, -5% condition, +1x Scrap Steel)
-            rig.Encounters.ForceSpawnTravelEvent(rig.EventSiding);
-            Assert.IsTrue(rig.Encounters.CurrentEvent.IsActive);
-            double condBefore = train.condition;
-            Assert.IsTrue(rig.Encounters.TryResolveTravelEvent(train.id, chooseOptionA: true, out _));
-            Assert.IsFalse(rig.Encounters.CurrentEvent.IsActive);
-            Assert.AreEqual(condBefore - 0.05d, train.condition, 1e-4d);
-            Assert.AreEqual(1L, InventoryManager.GetTrainCargoAmount(train, "steel"));
-
-            // 3. Travel Event AFK auto-expiry resolves Choice B safely (+$12, train never freezes!)
-            rig.Bal.travelEventExpirySeconds = 8f;
-            rig.Encounters.ForceSpawnTravelEvent(rig.EventSiding);
-            BigNumber moneyBeforeExpiry = rig.Wallet.Money;
-            for (int i = 0; i < 9; i++)
-                rig.Encounters.Simulate(1.0d); // 9s > 8s expiry
-
-            Assert.IsFalse(rig.Encounters.CurrentEvent.IsActive);
-            Assert.AreEqual(moneyBeforeExpiry.ToDouble() + 12d, rig.Wallet.Money.ToDouble(), 1e-4d);
-
-            // 4. Passive salvage: a running train collects materials into Universal Storage while travelling,
-            //    including during an offline fast-forward (coarse steps), which is summarised afterwards.
+            // A running train collects materials into Universal Storage while travelling,
+            // including during an offline fast-forward (coarse steps), which is summarised afterwards.
             long before = rig.Inv.GetAmount("steel") + rig.Inv.GetAmount("gears");
             rig.Encounters.Simulate(3600d);
             EventBus.Publish(new GameEvents.OfflineProgressApplied(3600d, 3600d));

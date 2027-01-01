@@ -6,14 +6,23 @@ using UnityEngine.UI;
 namespace TrainIdle.Game.UI
 {
     /// <summary>
-    /// One part of a train in the Fleet manager (PF_TrainPartCard): picture, name with level, what it does and what the next
-    /// level brings, and up to three buttons (Sell, Tech, Up). What makes it better is in the tooltip. Everything is an object in the prefab; the code
+    /// One part of a train in the Fleet manager (PF_TrainPartCard): picture, name, level in the top right corner, what it does and what the next
+    /// level brings, and up to three buttons (Take off, a wrench for its tech, Up). What makes it better is in the tooltip. Everything is an object in the prefab; the code
     /// fills it in, and the card is as high as its text needs.
     /// </summary>
     public sealed class TrainPartCard : MonoBehaviour, ILayoutElement, IUiTourTarget
     {
         [SerializeField] private Image icon;
         [SerializeField] private TMP_Text title;
+        [Tooltip("In the top right corner.")]
+        [SerializeField] private TMP_Text level;
+        [Tooltip("The level's colour: not leveled up yet, leveled up, highest level.")]
+        [SerializeField] private Color levelZero = new Color32(0x2E, 0x1E, 0x29, 0xFF);
+        [SerializeField] private Color levelUp = new Color32(0x1F, 0x4F, 0xA3, 0xFF);
+        [SerializeField] private Color levelMax = new Color32(0xFF, 0xC8, 0x3C, 0xFF);
+        [Tooltip("The font with a dark line around it, so gold reads on the light card. Only for the highest level.")]
+        [SerializeField] private Material levelMaxFont;
+        private Material levelFont; // the prefab's
         [SerializeField] private TMP_Text text;
         [Tooltip("At the right end.")]
         [SerializeField] private UiButton upButton;
@@ -39,6 +48,12 @@ namespace TrainIdle.Game.UI
         public UiButton TechButton => techButton;
         public UiButton SellButton => sellButton;
         public string Title => title != null ? title.text : "";
+        public string Level => level != null ? level.text : "";
+        public Color LevelColour => level != null ? level.color : default;
+        public void ConfigureLevel(TMP_Text label, Material highest)
+        {
+            level = label; levelMaxFont = highest;
+        }
         public string Text => text != null ? text.text : "";
 
         public void Configure(Image picture, TMP_Text titleText, TMP_Text infoText, UiButton up, UiButton tech, UiButton sell,
@@ -56,6 +71,19 @@ namespace TrainIdle.Game.UI
         public TrainPartCard SetTooltip(string details)
         {
             if (tooltip != null) tooltip.Text = details;
+            return this;
+        }
+
+        public TrainPartCard SetLevel(int of, int most)
+        {
+            if (level == null) return this;
+            level.text = $"Lv.{of}/{most}";
+            bool highest = of > 0 && of >= most;
+            Color colour = highest ? levelMax : of > 0 ? levelUp : levelZero;
+            if (level.color != colour) level.color = colour;
+            if (levelFont == null) levelFont = level.fontSharedMaterial;
+            Material font = highest && levelMaxFont != null ? levelMaxFont : levelFont;
+            if (level.fontSharedMaterial != font) level.fontSharedMaterial = font;
             return this;
         }
 
@@ -101,9 +129,9 @@ namespace TrainIdle.Game.UI
         }
 
         /// <summary>Null hides it.</summary>
-        public TrainPartCard SetSell(string label, Action onClick)
+        public TrainPartCard SetTakeOff(string label, Action onClick)
         {
-            if (sellButton != null) sellButton.Set(label, onClick, true, UiButtonStyle.Danger);
+            if (sellButton != null) sellButton.Set(label, onClick, true, UiButtonStyle.Secondary);
             return this;
         }
 
@@ -116,7 +144,8 @@ namespace TrainIdle.Game.UI
                 if (b == null || !b.gameObject.activeSelf) continue;
                 RectTransform rt = (RectTransform)b.transform;
                 float step = 4f * artPixel; // so a ticking price doesn't make it twitch
-                Vector2 size = new Vector2(Mathf.Max(leastButton, Mathf.Ceil((b.LabelWidth + 10f * artPixel) / step) * step), rt.sizeDelta.y);
+                Vector2 size = new Vector2(b.PictureWidth > 0f ? (b.PictureWidth + 10f) * artPixel
+                    : Mathf.Max(leastButton, Mathf.Ceil((b.LabelWidth + 10f * artPixel) / step) * step), rt.sizeDelta.y);
                 Vector2 pos = new Vector2(-taken, rt.anchoredPosition.y);
                 if (rt.sizeDelta != size) rt.sizeDelta = size;
                 if (rt.anchoredPosition != pos) rt.anchoredPosition = pos;

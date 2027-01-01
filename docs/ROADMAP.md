@@ -76,7 +76,7 @@ One train, routes (ping-pong and loop), movement with acceleration/braking, dock
 Income formulas, town development, upgrade levels and set cap, buy/sell wagons, wear and maintenance, balance simulator.
 
 ## Phase 3 – Resources, Cargo & Inventory ✅ Completed (exit criterion moved to P3.5)
-Shared cargo weight, auto-restock, +10% overload and jettison, trackside pickups, travel events, Universal Storage, list-based inventory UI, contracts.
+Shared cargo weight, auto-restock, +10% overload and jettison, trackside pickups, travel events (both removed since), Universal Storage, list-based inventory UI, contracts.
 
 ---
 
@@ -121,7 +121,7 @@ Scope: **Pine Valley only.** The world map and new regions are deferred (see "La
 - Route validation with clear UI feedback ("this train can't run here because…").
 - Unlock gates for stations/tracks inside the region (contracts, welfare, manager level).
 - Region suitability for passenger types (luxury vs capacity).
-- More Pine Valley content: extra stations/tracks to unlock as welfare grows, more contracts and travel events.
+- More Pine Valley content: extra stations/tracks to unlock as welfare grows, more contracts and random decisions.
 
 **Exit:** Pine Valley has a clear sequence of unlocks driven by welfare and rail level.
 
@@ -136,7 +136,7 @@ Scope: **Pine Valley only.** The world map and new regions are deferred (see "La
 - ✅ The horn shortens rests (2026-12-30): a click halves the rest that is left, once per rest. Tried in Play mode, at a stop and at a rest; the horn, line, driving and route tests pass. Not yet tried in a Windows build; tier times with a player who always blows it are not measured.
 - ✅ Corner map (2026-12-29): only the map device with the wear slider, in the right or left corner of the screen; button, tray menu, Settings and Ctrl+Alt+C. Not yet tried in a Windows build.
 - ✅ Shop tabs and cards (2026-12-29): Locomotives, Passenger, Cargo and Special, a card per model with short stats, yellow buy buttons.
-- ✅ Inventory tabs (2026-12-29): Trains and Wagons with filter and sort buttons, and Materials (cargo hold and Universal Storage). Since 2026-12-30 one sort button with an arrow button for the direction.
+- ✅ Inventory tabs (2026-12-29): Trains and Wagons with filter and sort buttons, and Materials (cargo hold and Universal Storage). Since 2026-12-30 one sort button with an arrow button for the direction. Since 2027-01-01 it lists only spares: replaced locomotives and wagons taken off a train are kept and can be used again or sold.
 - ✅ Console levers (2026-12-28): brake and speed for the selected line, breakdowns from full speed, bored passengers and spoiled freight when too slow (GDD, section 5).
 - Later: Shop ▸ Locomotives shows "Soon" until Phase 5; the free train-rail slot became Research in Phase 5b.
 
@@ -178,7 +178,7 @@ Original scope / still to do:
 - `ManagerLevelsDef` (`Data/ManagerLevels.asset`, assigned in GameBalance ▸ Manager Levels): XP per source and 15 levels (titles, +train lines, +research slots, research speed, Auto-Repair at Lv.4, money). Train lines start at 1; `GameBalance.maxTrains` is only the fallback without a table. Research milestones still add lines on top.
 - `ManagerProgression` (save key `manager`): listens to the simulation's events (live and offline), grants each level once, toasts level-ups. **Old saves rebuild their XP** from contracts, trips, extra lines, research and town levels (no money / toasts for rebuilt levels).
 - New tech requirement **Manager level**.
-- `TrainAttentionRules` + `FleetPanel` + Fleet rail badge (`!N`) + pulsing map badges. Profile and Contracts show the Manager level.
+- `TrainAttentionRules` + `FleetPanel` + Fleet rail badge + pulsing map badges (since 2027-01-01 all badges are one red exclamation mark, no counts). Profile and Contracts show the Manager level.
 - Tools: `TrainIdle ▸ Setup ▸ Ensure Manager Levels` / `Reset Manager Levels (overwrite)`; also run by Ensure Starter Content.
 - Open Question 9 answered: **Auto-Repair unlocks at Manager Lv.4** (`autoRepairUnlockedAtStart` is now off; saves that already had it keep it).
 - Rough pacing on paper (needs a playtest): Lv.2 (2nd line) ≈ 20–30 min, 3 lines ≈ 2–3 h, 4 lines ≈ 5–6 h.
@@ -271,6 +271,7 @@ Left to do:
 - Tier 0 takes 0.9 h against a target of 10 minutes (Tier 0 as a short tutorial is still open).
 - ✅ **Tiers 0 to 2 and a rhythm for every build (in the game since 2026-12-31):** short tutorial track, first build point in Tier 1, sectors opened one by one, one research slot at first, know-how, materials for research, late parts for every build, Special Carrier instead of Valley Builder. See `docs/BUILDS.md`. State before: `Backups/Before_Tiers0to2_2026-12-31_1710`.
 - Demo (Sarp, 2026-12-31): about 3 hours, ending at the peak of a build. Timings: `docs/plans/tiers_0_to_2/demo.py`, only for a demo copy.
+- **Planned, not in the game (Sarp, 2027-01-01):** one train masters a tier and the others follow quickly, subtiers that differ per column, builds that open tier by tier, researches for the night with a queue, a new Tier 5, weeks of playtime, 5 train lines. Rules: `docs/GDD.md` 4.6. Numbers and graphs: `docs/plans/tier_climb/`. Wait for Sarp's go.
 
 ## Random Decisions ✅ (2026-12-30, 493 tests pass)
 36 events in a pop-up with two answers, see `docs/GDD.md` section 7. Add more in `OccurrenceEvents.Table.cs`.
@@ -280,10 +281,13 @@ Left to do:
 - Own pictures for the events; they use icons of the UI kit.
 
 ## Scenery fixes ✅ (2026-12-30, 502 tests pass)
-Sun and moon stay put while zooming; clouds, balloons and birds shift when looking around; houses come and go only at the edges, always solid; sky up to the top of the button columns, or higher with Settings ▸ Look ▸ Sky height; blue balloons no longer glow like windows at night; Town tag in the Parallax Simulator.
+Sun and moon stay put while zooming; clouds, balloons and birds shift when looking around; houses come and go only at the edges, always solid; sky up to the top of the button columns, or higher with Settings ▸ Scenery ▸ Sky height; blue balloons no longer glow like windows at night; Town tag in the Parallax Simulator.
 
 Left to do:
 - Try the click-through of the high sky in a Windows build (it only matters there).
+
+## Calmer weather and mirrored houses ✅ (2027-01-01)
+Weather lasts 25 minutes instead of 9, close trees bend about a third as far, and about half of the town houses are mirrored as a whole.
 
 ## Town hills that fill up towards a town ✅ (2026-12-31)
 The houses on the TownHills get more towards a station and are only there now and then in the open; the hills themselves stay.
@@ -307,7 +311,19 @@ New mode Row (start, middle, end) for electric poles and fences: groups of 4-8 o
 
 ## Window boards and Settings tabs ✅ (2026-12-31)
 - Eight windows have their own board instead of one shared picture; Welcome back keeps the plain one.
-- The tabs in the Settings have Sarp's border; the open one is only lighter inside. All 11 show without scrolling.
+- The tabs in the Settings have Sarp's border; the open one is only lighter inside.
+- The settings stand right under each other, with one brown line of a pixel between them, in the thin font while the tabs keep the heavy one, and without a heading that repeats the tab (2027-01-01).
+- Sarp's small pictures stand in front of Scrap Steel and Brass Gears in every window; money has none (2027-01-01). Resin Lumber has no picture yet.
+
+## Simple Settings ✅ (2027-01-01)
+- 4 tabs instead of 11 (Game, Display, Scenery, Controls), one save instead of three, no tour in the Settings. The list of what stays is in the GDD, section 8.
+- All keys on one page with key caps; hotkeys can be changed and swapped there.
+
+## Shop in two rows ✅ (2027-01-01)
+Sarp: "make it look proper. have it like 2 slot height and others go to the side".
+- Two full rows of three cards; more go on to the right (wheel: one column per notch, drag, scrollbar below). The window has the same height on every tab.
+- Lower cards: materials as picture and number on one line (names in the tooltip, red = not enough), at most two lines under the picture. Slots or train lines stand beside the tabs.
+- Only looked at, no test run (Sarp's rule for UI changes). Still to come: the new headers and button types. State before: `Backups/Before_shop_two_rows_2027-01-01`.
 
 ## Phase 8 – UI, Audio & Polish (3–4 wks)
 - Final art pass: trains, wagons, stations, parallax layers.
@@ -326,7 +342,7 @@ The widget is the game's hook, so verify it early instead of at the end.
 - Done: widget / window modes, monitor choice + work-area tracking, DPI-aware scale with UI size and crisp snapping, width / alignment / lift, opacity + fade when idle, always on top, hide / show, lock (click-through), window buttons, tray icon + menu, taskbar button toggle, Start with Windows (+ start hidden), global hotkeys, idle frame rate, mute while hidden, Windows notifications while hidden, taskbar flash on attention, number format, autosave interval, backups, settings reset. Fullscreen apps: no auto-hide (player choice: always-on-top toggle + hide button).
 - Invisible start (2026-12-30): no Unity logo, window hidden until placed and drawn. Measured in a Windows build: hidden while loading, and shown after 20 s when loading was made to hang. Still to confirm by eye: how the game appears.
 - To test on Windows builds: transparency on several GPUs, taskbar on left/right/top (auto-hide at the bottom edge works, tried by Sarp on 2026-12-30), mixed-DPI monitors, tray after Explorer restart, Start with Windows from a Steam install path.
-- Later: per-channel audio once audio exists, rebindable hotkeys, macOS.
+- Later: per-channel audio once audio exists, macOS.
 
 **Steam integration**
 - Steamworks SDK, Achievements, Steam Cloud saves (with conflict handling), Rich Presence.
@@ -338,7 +354,7 @@ The widget is the game's hook, so verify it early instead of at the end.
 
 ## Phase 9 – Balance, Content & Launch (4+ wks)
 - Full balance pass against the pacing targets, including offline earnings.
-- Content fill: contracts, travel events, Pine Valley stations.
+- Content fill: contracts, random decisions, Pine Valley stations.
 - Decide the endgame (prestige vs. content updates) — Open Questions 1 and 6.
 - Steam store page, trailer, screenshots, pricing; optional demo for Steam Next Fest.
 - Closed playtest → beta → launch; crash reporting.
@@ -378,7 +394,7 @@ Estimates assume a solo or very small team. Add about 30% buffer.
 | 6 | Prestige layer | Decide in P9 |
 | 7 | Platform and monetization | **Decided:** paid premium on Steam, PC |
 | 8 | Tier pacing | **Decided (2026-12-28):** open hours: 10 min, 1 h, 3 h, 6 h, 8 h for Tiers 0–4 |
-| 9 | Which quest unlocks Auto-Repair? | **Decided (P6):** Manager Lv.4 unlocks it (tunable in ManagerLevels) |
+| 9 | Which quest unlocks Auto-Repair? | Was Manager Lv.4 (P6). **Auto-Repair was taken out on 2027-01-01:** trains already repair while they rest. Lv.4 gives $1,500 instead. |
 | 10 | Does the tutorial (Tier 0) need its own short track before the real 5–10 min legs? | **Decided:** yes, a short tutorial track (P8) |
 | 11 | Should repair costs scale with income so repairing stays a real decision later? | **Decided (2026-12-25):** repairs are gone; trains rest at the end of the line for free, paying ends a rest early |
 | 12 | New stations don't raise income per minute. Should new lines pay a premium? | **Decided:** a temporary bonus. Deliveries to a newly opened station pay +100%, fading to +0% over 3 h of game time (`NewLineBonus`, tunable in GameBalance). |

@@ -65,7 +65,7 @@ namespace TrainIdle.Game
                 Access.SetSectorRules(balance.sectorPrices, balance.sectorsNeedSlot, Tech.IsSlotResearched,
                     id => Tech.TryFindSlot(id, out _, out TechSlot s) ? s.Title : id);
             Tech.SetQuestLookup(Quests.IsCompleted);
-            Encounters = new EncounterManager(definitions, balance, Wallet, Inventory, Fleet);
+            Encounters = new EncounterManager(definitions, balance, Inventory, Fleet);
             Occurrences = new OccurrenceManager(definitions, balance, Wallet, Inventory, Fleet);
             Fleet.SetTemporaryEffects(Occurrences);
             Manager = new ManagerProgression(balance != null ? balance.managerLevels : null, definitions, Wallet, Fleet, Quests, Development);
@@ -79,7 +79,7 @@ namespace TrainIdle.Game
             Saves.Register(Development);
             Saves.Register(Inventory);
             Saves.Register(Fleet);
-            Saves.Register(Tech); // after Fleet: restoring re-applies tech unlocks (e.g. Auto-Repair) to the fleet
+            Saves.Register(Tech); // after Fleet
             Saves.Register(Quests);
             Saves.Register(Access);
             Saves.Register(NewLines);

@@ -1,0 +1,215 @@
+using System.Collections.Generic;
+using System.Text;
+using System.Text.RegularExpressions;
+using TrainIdle.Core;
+using TrainIdle.Data;
+using UnityEngine;
+
+namespace TrainIdle.Game.UI
+{
+    public enum ProfileTab { Lines, Manager, Region }
+
+    /// <summary>
+    /// Profile (left rail), in three tabs. Lines: the money and every train line with what it needs,
+    /// and the button for a new one. Manager: level, XP and what the next levels bring. Region: welfare progress, the next
+    /// unlock and the bonuses of new stations. One line in full is in the <see cref="FleetPanel"/>.
+    /// </summary>
+    public sealed class ProfilePanel : WidgetPanel
+    {
+        public override WidgetPanelId Id => WidgetPanelId.Profile;
+        public override string Title => "Profile";
+
+        [Header("Tabs")]
+        [Tooltip("Lines, Manager, Region.")]
+        [SerializeField] private UiButton[] tabButtons = new UiButton[0];
+        [SerializeField] private PanelColumn managerColumn;
+
+        private static readonly string[] TabNames = { "Lines", "Manager", "Region" };
+        private ProfileTab tab = ProfileTab.Lines;
+
+        public bool HasTabs => managerColumn != null && tabButtons.Length >= TabNames.Length;
+
+        public void ConfigureTabs(UiButton[] tabs, PanelColumn manager)
+        {
+            tabButtons = tabs; managerColumn = manager;
+        }
+
+        public override string TourTab
+        {
+            get => HasTabs ? TabNames[(int)tab] : null;
+            set { int i = System.Array.IndexOf(TabNames, value); if (i >= 0) ShowTab((ProfileTab)i); }
+        }
+
+        /// <summary>Goes to a tab; the window opens on it if it is closed.</summary>
+        public void ShowTab(ProfileTab which)
+        {
+            tab = which;
+            if (IsOpen) { RefreshNow(); FitNow(); }
+        }
+
+        protected override void Refresh(GameContext ctx, TrainState train)
+        {
+            if (!HasTabs) return;
+            for (int i = 0; i < TabNames.Length; i++)
+            {
+                ProfileTab t = (ProfileTab)i;
+                bool open = t == tab;
+                tabButtons[i].Set(TabNames[i], () => ShowTab(t), true, UiButtonStyle.Tab).SetChosen(open);
+            }
+            Show(left, tab == ProfileTab.Lines);
+            Show(managerColumn, tab == ProfileTab.Manager);
+            Show(right, tab == ProfileTab.Region);
+            if (tab == ProfileTab.Lines) RefreshLines(ctx, train);
+            else if (tab == ProfileTab.Manager) RefreshManager(ctx);
+            else RefreshRegion(ctx);
+        }
+
+        private static void Show(PanelColumn column, bool on)
+        {
+            if (column != null && column.gameObject.activeSelf != on) column.gameObject.SetActive(on);
+        }
+
+        // ------------------------------------------------------------------ Lines
+
+        private void RefreshLines(GameContext ctx, TrainState selected)
+        {
+            if (left == null) return;
+            FleetManager fleet = ctx.Fleet;
+            BigNumber income = fleet.EstimateFleetIncomePerMinute();
+
+            left.SetHeader($"${ctx.Wallet.Money}");
+            left.ShowBar(false);
+            left.SetInfo($"{Stat.Income(income)}\n{Stat.Plain($"{fleet.Trains.Count}/{fleet.MaxTrains} train lines")}");
+
+            left.BeginRows();
+            foreach (TrainState t in fleet.Trains)
+            {
+                TrainState line = t;
+                LocomotiveDef loco = fleet.GetLocomotive(t);
+                TrainAttention flags = TrainAttentionRules.Evaluate(ctx, t);
+                bool shown = t == selected;
+                LineEstimate e = fleet.EstimateLine(t);
+
+                StringBuilder sub = new StringBuilder();
+                if (e.IsValid) sub.Append(Stat.Income(e.IncomePerMinute)).Append('\n');
+                bool needs = TrainAttentionRules.NeedsPlayer(flags); // what it needs stands in the Fleet manager
+                if (!needs) sub.Append(Regex.Replace(UiFormat.TrainStatus(ctx, t), " (• .*)$", " <nobr>$1</nobr>")); // the time stays in one piece
+
+                left.AddRow()
+                    .SetIcon(loco != null ? (loco.Icon != null ? loco.Icon : loco.SideViewSprite) : null)
+                    .SetMark(needs)
+                    .SetText(t.name, sub.ToString().TrimEnd('\n'))
+                    .SetKey(needs ? "needs" : shown ? "shown" : "line")
+                    .SetButtonA("Show", () => { fleet.SelectTrain(line.id); RefreshNow(); }, true, UiButtonStyle.View, chosen: shown)
+                    .SetButtonB("Fleet", () => { fleet.SelectTrain(line.id); Hud?.OpenPanel(WidgetPanelId.Fleet); }, true, UiButtonStyle.Accent)
+                    .SetState(shown || TrainAttentionRules.IsUrgent(flags));
+            }
+            bool free = fleet.Trains.Count < fleet.MaxTrains;
+            string more = free ? null : MoreLines(ctx);
+            if (more != null) left.AddRow().SetKey("more").SetText("Next train line", more);
+            left.EndRows("No train lines.");
+            left.SetFooter(0, free ? "Start a new line" : "No free line", () => Hud?.OpenShop(ShopTab.Locomotives), free, UiButtonStyle.Main);
+            left.HideFootersFrom(1);
+        }
+
+        /// <summary>What brings the next line, read from the Manager's levels and the tech tree. Null when nothing does.</summary>
+        public static string MoreLines(GameContext ctx)
+        {
+            List<string> ways = new List<string>();
+            ManagerProgression m = ctx.Manager;
+            if (m != null && m.HasLevelTable)
+                for (int lv = m.Level + 1; lv <= m.MaxLevel; lv++)
+                    if (m.Table.Get(lv) is ManagerLevel l && l.trainLines > 0) { ways.Add($"Manager Lv.{lv}"); break; }
+            if (ctx.Tech != null)
+            {
+                TechSlot next = null;
+                foreach (TechTreeDef tree in ctx.Tech.Trees)
+                    foreach (TechSlot s in tree.Slots)
+                        if (s != null && s.grantsTrainLines > 0 && !ctx.Tech.IsSlotResearched(s.id) && ctx.Tech.IsKnown(tree, s)
+                            && (next == null || s.tier < next.tier)) next = s;
+                if (next != null) ways.Add(next.Title);
+            }
+            return ways.Count > 0 ? string.Join(" or ", ways) : null;
+        }
+
+        // ------------------------------------------------------------------ Manager
+
+        private void RefreshManager(GameContext ctx)
+        {
+            if (managerColumn == null) return;
+            ManagerProgression m = ctx.Manager;
+            if (m == null || !m.HasLevelTable)
+            {
+                managerColumn.SetHeader("Manager");
+                managerColumn.SetInfo("No Manager level table (GameBalance ▸ Manager Levels). Run TrainIdle ▸ Setup ▸ Ensure Manager Levels.");
+                managerColumn.BeginRows();
+                managerColumn.EndRows();
+                managerColumn.HideFootersFrom(0);
+                return;
+            }
+
+            ManagerLevelsDef table = m.Table;
+            managerColumn.SetHeader($"{m.Title}  Lv.{m.Level}");
+            m.GetLevelProgress(out double into, out double needed);
+            managerColumn.SetInfo(m.IsMaxLevel ? "Highest level" : Stat.Xp($"{UiFormat.Count(into)} / {UiFormat.Count(needed)} XP"));
+
+            managerColumn.BeginRows();
+            int shown = 0;
+            for (int lv = m.Level + 1; lv <= m.MaxLevel && shown < 3; lv++, shown++)
+            {
+                string rewards = table.DescribeRewards(lv);
+                managerColumn.AddRow().SetKey("level")
+                    .SetText($"Lv.{lv}", Stat.Gains(rewards))
+                    .SetState(shown == 0, shown > 0);
+            }
+            if (m.IsMaxLevel) managerColumn.AddRow().SetKey("level").SetText("Every reward is yours").SetState(true);
+
+            managerColumn.EndRows();
+            managerColumn.HideFootersFrom(0);
+        }
+
+        // ------------------------------------------------------------------ Region
+
+        private void RefreshRegion(GameContext ctx)
+        {
+            if (right == null) return;
+            RegionDef region = UiFormat.FirstRegion(ctx);
+            if (region == null)
+            {
+                right.SetHeader("Region");
+                right.SetInfo("No region.");
+                right.BeginRows();
+                right.EndRows();
+                right.HideFootersFrom(0);
+                return;
+            }
+
+            int welfare = ctx.Development.GetRegionWelfareLevel(region);
+            double delivered = ctx.Development.GetRegionCargo(region.Id);
+            double target = ctx.Development.GetRegionNextCargoTarget(region);
+            StationDef next = ctx.Access != null ? ctx.Access.GetNextWelfareUnlock(region) : null;
+
+            right.SetHeader($"{region.DisplayName}  Welfare {welfare}");
+            string freight = $"Freight {UiFormat.Count(delivered)} / {UiFormat.Count(target)}";
+            right.SetInfo(next != null ? $"Welfare {next.RequiredWelfareLevel} opens {next.DisplayName}\n{freight}" : freight);
+
+            right.BeginRows();
+            if (ctx.NewLines != null)
+            {
+                foreach (string id in ctx.NewLines.ActiveStations)
+                {
+                    StationDef st = ctx.Network.GetStation(id);
+                    double bonus = ctx.NewLines.GetBonus(id);
+                    right.AddRow().SetKey("newline")
+                        .SetIcon(st != null ? st.Icon : null)
+                        .SetText(ctx.Network.Name(id),
+                            $"{Stat.Good($"+{bonus * 100d:0}%")} New station, {UiFormat.Duration(ctx.NewLines.GetRemainingSeconds(id))} left")
+                        .SetBar((float)(ctx.NewLines.Peak > 0d ? bonus / ctx.NewLines.Peak : 0d))
+                        .SetState(true);
+                }
+            }
+            right.EndRows();
+            right.HideFootersFrom(0);
+        }
+    }
+}

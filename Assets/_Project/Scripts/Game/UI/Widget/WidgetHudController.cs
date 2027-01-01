@@ -25,9 +25,8 @@ namespace TrainIdle.Game.UI
 
         [Header("Rails & map")]
         [SerializeField] private List<WidgetRailButton> railButtons = new List<WidgetRailButton>();
-        [SerializeField] private UnityEngine.UI.Button mapRouteButton;
 
-        [Header("Panels (movable windows; Settings ▸ Panels decides if several can be open)")]
+        [Header("Panels (movable windows, several can be open)")]
         [SerializeField] private List<WidgetPanel> panels = new List<WidgetPanel>();
 
         [Header("Feedback toast")]
@@ -74,13 +73,13 @@ namespace TrainIdle.Game.UI
         public bool IsPanelOpen(WidgetPanelId id) { WidgetPanel p = GetPanel(id); return p != null && p.IsOpen; }
 
         public void Configure(GameObject backdrop, BottomStripWorldView strip, MiniMapWidgetView map,
-            List<WidgetRailButton> rails, UnityEngine.UI.Button routeButton, List<WidgetPanel> panelList,
+            List<WidgetRailButton> rails, List<WidgetPanel> panelList,
             RectTransform toast, CanvasGroup toastCanvasGroup, TMP_Text toastLabel, Vector2 toastRest,
             List<RectTransform> regions, float unitsPerArtPixel)
         {
             artPixel = unitsPerArtPixel;
             simulatedDesktopBackdrop = backdrop; bottomStrip = strip; miniMap = map;
-            railButtons = rails ?? new List<WidgetRailButton>(); mapRouteButton = routeButton;
+            railButtons = rails ?? new List<WidgetRailButton>();
             panels = panelList ?? new List<WidgetPanel>();
             toastRect = toast; toastGroup = toastCanvasGroup; toastText = toastLabel; toastRestPosition = toastRest;
             hitRegions = regions ?? new List<RectTransform>();
@@ -90,14 +89,13 @@ namespace TrainIdle.Game.UI
         public static readonly (WidgetPanelId id, Key key, string name)[] PanelShortcuts =
         {
             (WidgetPanelId.Profile, Key.P, "Profile"),
-            (WidgetPanelId.Train, Key.T, "Fleet manager (train)"),
             (WidgetPanelId.Fleet, Key.F, "Fleet manager"),
-            (WidgetPanelId.Map, Key.M, "Map and train lines"),
-            (WidgetPanelId.Inventory, Key.I, "Warehouse"),
-            (WidgetPanelId.Shop, Key.B, "Shop (buy)"),
+            (WidgetPanelId.Map, Key.M, "Map"),
+            (WidgetPanelId.Inventory, Key.I, "Inventory"),
+            (WidgetPanelId.Shop, Key.B, "Shop"),
             (WidgetPanelId.Research, Key.R, "Research"),
             (WidgetPanelId.Quests, Key.Q, "Contracts"),
-            (WidgetPanelId.Settings, Key.O, "Settings (options)"),
+            (WidgetPanelId.Settings, Key.O, "Settings"),
         };
 
         public static string ShortcutAction(WidgetPanelId id) => "panel." + id;
@@ -107,7 +105,7 @@ namespace TrainIdle.Game.UI
         {
             foreach ((WidgetPanelId id, Key key, string name) in PanelShortcuts)
                 KeyBindings.Register(ShortcutAction(id), key, name);
-            KeyBindings.Register(HornButtonView.Shortcut, HornButtonView.DefaultKey, "Blow the horn");
+            KeyBindings.Register(HornButtonView.Shortcut, HornButtonView.DefaultKey, "Horn");
         }
 
         private void Awake() => RegisterShortcuts();
@@ -164,17 +162,11 @@ namespace TrainIdle.Game.UI
                     rb.Button.onClick.AddListener(() => TogglePanel(id));
                 else
                     rb.Button.interactable = false;
-                rb.SetBadge(null);
-            }
-
-            if (mapRouteButton != null)
-            {
-                mapRouteButton.onClick.RemoveAllListeners();
-                mapRouteButton.onClick.AddListener(() => TogglePanel(WidgetPanelId.Map));
+                rb.ShowBadge(false);
             }
 
             if (miniMap != null)
-                miniMap.BindRuntimeCallbacks(() => TogglePanel(WidgetPanelId.Profile), OnStationPinClicked);
+                miniMap.BindRuntimeCallbacks(OnStationPinClicked);
 
             SetToastVisible(false);
             WidgetSettingsStore.Changed += OnSettingsChanged;
@@ -285,7 +277,6 @@ namespace TrainIdle.Game.UI
             EventBus.Subscribe<FleetChanged>(OnFleetChanged);
             EventBus.Subscribe<InventoryChanged>(OnInventoryChanged);
             EventBus.Subscribe<QuestsChanged>(OnQuestsChanged);
-            EventBus.Subscribe<TravelEventChanged>(OnTravelEventChanged);
             EventBus.Subscribe<TrainArrived>(OnTrainArrived);
             EventBus.Subscribe<TrainTrouble>(OnTrainTrouble);
             EventBus.Subscribe<AwayReportReady>(OnAwayReport);
@@ -304,7 +295,6 @@ namespace TrainIdle.Game.UI
             EventBus.Unsubscribe<FleetChanged>(OnFleetChanged);
             EventBus.Unsubscribe<InventoryChanged>(OnInventoryChanged);
             EventBus.Unsubscribe<QuestsChanged>(OnQuestsChanged);
-            EventBus.Unsubscribe<TravelEventChanged>(OnTravelEventChanged);
             EventBus.Unsubscribe<TrainArrived>(OnTrainArrived);
             EventBus.Unsubscribe<TrainTrouble>(OnTrainTrouble);
             EventBus.Unsubscribe<AwayReportReady>(OnAwayReport);
@@ -478,7 +468,7 @@ namespace TrainIdle.Game.UI
             PlaceToast();
         }
 
-        /// <summary>Saved spot (Settings ▸ Panels ▸ Remember positions) or the prefab's own; never exactly on top of another open panel.</summary>
+        /// <summary>Saved spot or the prefab's own; never exactly on top of another open panel.</summary>
         private void PlaceOnOpen(WidgetPanel panel, WidgetSettings s)
         {
             Vector2 pos = DefaultPosition(panel);
@@ -579,7 +569,7 @@ namespace TrainIdle.Game.UI
             WidgetSettingsStore.Edit(st => st.SetPanelLayout(key, a.x, a.y));
         }
 
-        /// <summary>Settings ▸ Panels ▸ Reset positions: every panel back to where the prefab puts it.</summary>
+        /// <summary>Settings ▸ Display ▸ Window positions: every panel back to where the prefab puts it.</summary>
         public void ResetPanelLayout()
         {
             WidgetSettingsStore.Edit(st => st.panelLayouts.Clear());
@@ -636,7 +626,7 @@ namespace TrainIdle.Game.UI
 
             DesktopWidgetWindow w = DesktopWidgetWindow.Instance;
             Keyboard kb = Keyboard.current;
-            if (!wasRebinding && kb != null && kb.escapeKey.wasPressedThisFrame && openPanels.Count > 0 && (w == null || !w.IsCapturingHotkey))
+            if (!wasRebinding && !LineNameField.IsTyping && kb != null && kb.escapeKey.wasPressedThisFrame && openPanels.Count > 0 && (w == null || !w.HotkeyCaptureBusy))
             {
                 if (tour != null && tour.IsShowing) tour.End();
                 else if (WidgetSettingsStore.Current.escClosesPanels) ClosePanel(TopPanel);
@@ -693,7 +683,7 @@ namespace TrainIdle.Game.UI
 
         /// <summary>
         /// A message above the strip (and in Windows notifications while hidden). Each <paramref name="kind"/> can be
-        /// switched off in Settings ▸ Notifications; quiet mode (fullscreen app) holds everything but feedback.
+        /// switched off in the settings (pop-up messages, decisions); quiet mode (fullscreen app) holds everything but feedback.
         /// </summary>
         public void ShowToast(string message, NotifyKind kind = NotifyKind.Feedback)
         {
@@ -810,25 +800,14 @@ namespace TrainIdle.Game.UI
                 if (openPanels[i] != null && openPanels[i] != dragging) KeepOnScreen(openPanels[i], false);
         }
 
-        /// <summary>Money tab on the map and the rail badges.</summary>
+        /// <summary>The rail badges.</summary>
         private void RefreshStatus()
         {
             GameContext ctx = GameContext.Current;
             if (ctx == null || ctx.Fleet == null || ctx.Fleet.Trains.Count == 0) return;
             TrainState train = ctx.Fleet.GetSelectedTrain();
             int trainCount = ctx.Fleet.Trains.Count;
-            int trainIndex = Mathf.Max(0, IndexOfTrain(ctx, train)) + 1;
 
-            if (miniMap != null)
-            {
-                BigNumber net = BigNumber.Zero;
-                foreach (TrainState t in ctx.Fleet.Trains) net += ctx.Fleet.EstimateLine(t).NetPerMinute;
-                miniMap.SetTabText(trainCount > 1
-                    ? $"{train.name} • ${ctx.Wallet.Money} +${net}/min"
-                    : $"${ctx.Wallet.Money}   +${net}/min");
-            }
-
-            ActiveTravelEvent ev = ctx.Encounters != null ? ctx.Encounters.CurrentEvent : default;
             int claimable = ctx.Quests != null ? ctx.Quests.CountClaimableQuests() : 0;
             if (lastClaimable >= 0 && claimable > lastClaimable)
                 ShowToast(claimable == 1 ? "A contract is ready to claim!" : $"{claimable} contracts are ready to claim!", NotifyKind.Contracts);
@@ -843,7 +822,7 @@ namespace TrainIdle.Game.UI
                 if (rb == null) continue;
                 if (rb.Action == WidgetRailAction.NextTrain)
                 {
-                    rb.SetBadge(trainCount > 1 ? $"{trainIndex}/{trainCount}" : null);
+                    rb.ShowBadge(false);
                     if (rb.Button != null) rb.Button.interactable = trainCount > 1;
                     continue;
                 }
@@ -851,23 +830,23 @@ namespace TrainIdle.Game.UI
                 switch (rb.Panel)
                 {
                     case WidgetPanelId.Quests:
-                        rb.SetBadge(ev.IsActive ? "!" : (claimable > 0 ? claimable.ToString() : null));
+                        rb.ShowBadge(claimable > 0);
                         break;
                     case WidgetPanelId.Inventory:
-                        rb.SetBadge(overloaded ? "!" : null);
+                        rb.ShowBadge(overloaded);
                         break;
                     case WidgetPanelId.Research:
-                        rb.SetBadge(ResearchIdle(ctx) ? "!" : null);
+                        rb.ShowBadge(ResearchIdle(ctx));
                         break;
                     case WidgetPanelId.Fleet:
                     {
                         int urgent = TrainAttentionRules.CountUrgent(ctx);
                         DesktopWidgetWindow.Instance?.ReportAttention(urgent);
-                        rb.SetBadge(urgent > 0 ? $"!{urgent}" : (trainCount > 1 ? $"{trainIndex}/{trainCount}" : null));
+                        rb.ShowBadge(urgent > 0);
                         break;
                     }
                     default:
-                        rb.SetBadge(null);
+                        rb.ShowBadge(false);
                         break;
                 }
             }
@@ -886,19 +865,11 @@ namespace TrainIdle.Game.UI
             return false;
         }
 
-        private static int IndexOfTrain(GameContext ctx, TrainState train)
-        {
-            for (int i = 0; i < ctx.Fleet.Trains.Count; i++)
-                if (ctx.Fleet.Trains[i] == train) return i;
-            return -1;
-        }
-
         // ---- Events ----
 
         private void OnFleetChanged(FleetChanged _) => RefreshOpenPanel();
         private void OnInventoryChanged(InventoryChanged _) => RefreshOpenPanel();
         private void OnQuestsChanged(QuestsChanged _) => RefreshOpenPanel();
-        private void OnTravelEventChanged(TravelEventChanged _) => RefreshOpenPanel();
         private void OnTrainArrived(TrainArrived _) => RefreshOpenPanel();
 
         /// <summary>Driven too fast or too slow for too long.</summary>
@@ -933,7 +904,7 @@ namespace TrainIdle.Game.UI
 
         private void OnSaveFailed(GameEvents.SaveFailed e) => ShowToast($"Couldn't save the game ({e.Reason}). Trying again soon.");
 
-        /// <summary>Opens the Welcome back window when there is something to tell (Settings ▸ Notifications ▸ Welcome back).</summary>
+        /// <summary>Opens the Welcome back window when there is something to tell (WidgetSettings.notifyWelcomeBack).</summary>
         private void ShowNews()
         {
             GameContext ctx = GameContext.Current;

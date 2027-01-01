@@ -32,6 +32,7 @@ namespace TrainIdle.EditorTools
             public BuildingPlan Plan;
             public Sprite Sprite;
             public float X; // art pixels
+            public bool Flip;
             public int Lot;
         }
 
@@ -464,7 +465,7 @@ namespace TrainIdle.EditorTools
                 street = TownStreet.ForTown(k, layer, 1f, town != null ? town.BuildingStyles : null, unchecked(ParallaxTown.At(0f, town).Seed * 31 + layer.seed));
                 float left = 0f;
                 foreach (TownStreet.House h in street.Houses) left = Mathf.Min(left, h.X);
-                foreach (TownStreet.House h in street.Houses) shown.Add(new Shown { Plan = h.Plan, Sprite = h.Sprite, X = h.X - left, Lot = -1 });
+                foreach (TownStreet.House h in street.Houses) shown.Add(new Shown { Plan = h.Plan, Sprite = h.Sprite, Flip = h.Flip, X = h.X - left, Lot = -1 });
                 shown.Sort((a, b) => a.X.CompareTo(b.X));
                 townMiddle = -left;
             }
@@ -519,9 +520,9 @@ namespace TrainIdle.EditorTools
                 Shown s = shown[i];
                 Rect h = new Rect(left - r.x + s.X * zoom, footY - s.Plan.height * zoom, s.Plan.width * zoom, s.Plan.height * zoom);
                 if (h.xMax < 0f || h.x > r.width) continue;
-                if (s.Sprite != null) Styles.Draw(h, s.Sprite, Color.white, false);
+                if (s.Sprite != null) Styles.Draw(h, s.Sprite, Color.white, s.Flip);
                 DrawAnimated(s, h);
-                if (showFaces) DrawHouseFaces(s.Plan, h, view == View.Town && town != null && town.BuildingKit != null ? town.BuildingKit : kit);
+                if (showFaces) DrawHouseFaces(s.Plan, s.Flip, h, view == View.Town && town != null && town.BuildingKit != null ? town.BuildingKit : kit);
                 Rect hit = new Rect(h.x, h.y, h.width, r.height - h.y);
                 if (hit.Contains(mouse)) over = i;
                 if (i == house) Styles.Outline(new Rect(h.x - 2f, h.y - 2f, h.width + 4f, h.height + 4f), Styles.Accent, 2f);
@@ -559,7 +560,7 @@ namespace TrainIdle.EditorTools
                 if (part == null || part.sprite == null || !part.IsAnimated) continue;
                 int f = part.anim.FrameAt((float)EditorApplication.timeSinceStartup, ParallaxBackgroundDef.Hash01(s.Plan.seed, p.x));
                 Sprite frame = f <= 0 || part.anim.frames[f - 1] == null ? part.sprite : part.anim.frames[f - 1];
-                Styles.Draw(new Rect(h.x + p.x * zoom, h.yMax - (p.y + p.height) * zoom, p.width * zoom, p.height * zoom), frame, BuildingBaker.Tint(k, part, p.colour), p.flip);
+                Styles.Draw(new Rect(h.x + (s.Flip ? s.Plan.width - p.x - p.width : p.x) * zoom, h.yMax - (p.y + p.height) * zoom, p.width * zoom, p.height * zoom), frame, BuildingBaker.Tint(k, part, p.colour), p.flip != s.Flip);
             }
         }
 
@@ -635,6 +636,7 @@ namespace TrainIdle.EditorTools
         /// <summary>Clicking a house picks the part under the mouse, so its settings show.</summary>
         private void PickPartAt(Shown s, float x, float y)
         {
+            if (s.Flip) x = s.Plan.width - 0.001f - x;
             for (int i = s.Plan.pieces.Count - 1; i >= 0; i--)
             {
                 BuildingPiece p = s.Plan.pieces[i];

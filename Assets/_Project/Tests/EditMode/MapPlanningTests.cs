@@ -83,12 +83,12 @@ namespace TrainIdle.Tests
             RouteEstimateView view = panel.transform.Find("Body/Side/Estimate").GetComponent<RouteEstimateView>();
             LineEstimate e = ctx.Fleet.EstimateLine(train);
             Assert.IsTrue(e.IsValid);
-            Assert.AreEqual(e.NetPerMinute.ToDouble() * e.RoundSeconds / 60d, RouteEstimateView.MoneyPerRun(e).ToDouble(), 0.01d);
+            Assert.AreEqual(e.IncomePerMinute.ToDouble() * e.RoundSeconds / 60d, RouteEstimateView.MoneyPerRun(e).ToDouble(), 0.01d);
             view.Show(e, RouteMode.PingPong);
             string Text(string part) => view.transform.Find(part + "/Value").GetComponent<TMPro.TMP_Text>().text;
             StringAssert.Contains(UiFormat.Duration(e.RoundSeconds), Text("RunTime"));
             StringAssert.Contains($"+${RouteEstimateView.MoneyPerRun(e)}", Text("RunMoney"));
-            StringAssert.Contains($"+${e.NetPerMinute}/min", Text("Efficiency"));
+            StringAssert.Contains($"+${e.IncomePerMinute}/min", Text("Efficiency"));
             view.Show(default, RouteMode.PingPong);
             StringAssert.Contains(">-</link>", Text("RunMoney"), "nothing to estimate");
         }

@@ -84,16 +84,16 @@ namespace TrainIdle.EditorTools
             new PanelSpec { Name = "Shop", Component = typeof(ShopPanel), Icon = t => t.iconShop, RightSide = false,
                 Left = new ColumnSpec(BarKind.None, 0), OneColumn = true, Size = ShopPanelSize },
             new PanelSpec { Name = "Quests", Component = typeof(QuestsPanel), Icon = t => t.iconQuests, RightSide = false,
-                Left = new ColumnSpec(BarKind.None, 1), Right = new ColumnSpec(BarKind.Progress, 2), Size = new Vector2(282f, 208f), Stacked = true },
+                Left = new ColumnSpec(BarKind.None, 1), OneColumn = true, Size = new Vector2(300f, 208f) },
             new PanelSpec { Name = "Settings", Component = typeof(SettingsPanel), Icon = t => t.iconSettings, RightSide = false,
                 Left = new ColumnSpec(BarKind.None, 0), Right = new ColumnSpec(BarKind.None, 0),
-                Size = new Vector2(384f, 244f), LeftWidth = 109f, RightListMost = 198f },
+                Size = new Vector2(360f, 244f), LeftWidth = 85f, RightListMost = 198f },
             new PanelSpec { Name = "Inventory", Component = typeof(InventoryPanel), Icon = t => t.iconInventory, RightSide = true,
                 Left = new ColumnSpec(BarKind.Cargo, 2), Right = new ColumnSpec(BarKind.None, 1), Size = InventoryPanelSize },
             new PanelSpec { Name = "Route", Component = typeof(RoutePanel), Icon = t => t.iconMap, RightSide = true,
                 Left = new ColumnSpec(BarKind.None, 3), OneColumn = true, Size = new Vector2(186f, 208f) },
             new PanelSpec { Name = "Fleet", Component = typeof(FleetPanel), Icon = t => t.iconLines, RightSide = true,
-                Left = new ColumnSpec(BarKind.Condition, 1), Right = new ColumnSpec(BarKind.None, 2),
+                Left = new ColumnSpec(BarKind.Condition, 0), Right = new ColumnSpec(BarKind.None, 0),
                 Size = new Vector2(430f, 230f), LeftWidth = 160f },
             new PanelSpec { Name = "Welcome", Component = typeof(WelcomePanel), Icon = t => t.iconProfile, RightSide = false,
                 Left = new ColumnSpec(BarKind.None, 1), OneColumn = true, Size = new Vector2(250f, 190f) },
@@ -115,7 +115,7 @@ namespace TrainIdle.EditorTools
             try
             {
                 RectTransform rt = (RectTransform)root.transform;
-                Place(rt, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), Vector2.zero, P(MapWidth, MapHeight + MoneyPlateRise));
+                Place(rt, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), Vector2.zero, P(MapWidth, MapHeight));
 
                 RectTransform device = rt.Find("DeviceFrame") as RectTransform;
                 RectTransform screen = device != null ? device.Find("MapScreen") as RectTransform : null;
@@ -144,7 +144,7 @@ namespace TrainIdle.EditorTools
                 Stretch(rim.rectTransform, Vector2.zero, Vector2.zero);
                 rim.transform.SetSiblingIndex(screen.GetSiblingIndex() + 1);
 
-                // Map icon and zoom buttons, over the rim.
+                // Zoom buttons, over the rim.
                 RectTransform buttons = device.Find("ScreenButtons") as RectTransform;
                 if (buttons == null) buttons = MakeRect("ScreenButtons", device);
                 buttons.anchorMin = Vector2.zero;
@@ -153,17 +153,9 @@ namespace TrainIdle.EditorTools
                 buttons.offsetMax = screen.offsetMax;
                 buttons.SetAsLastSibling();
 
-                Transform icon = FindDeep(device, "RouteIconButton");
-                Image iconImg = icon != null ? icon.GetComponent<Image>() : EnsureImage(buttons, "RouteIconButton", theme.iconMap, false, true);
-                iconImg.transform.SetParent(buttons, false);
-                iconImg.sprite = theme.iconMap;
-                iconImg.type = Image.Type.Simple;
-                iconImg.raycastTarget = true;
-                Place(iconImg.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), P(4f, -4f), P(18f, 18f));
-                Button iconBtn = iconImg.GetComponent<Button>();
-                if (iconBtn == null) iconBtn = iconImg.gameObject.AddComponent<Button>();
-                PlainButton(iconBtn, iconImg);
-                AddNudge(iconImg.gameObject, iconBtn, iconImg.rectTransform);
+                // Gone since 2027-01-01: the map icon on the screen and the money plate on top.
+                if (FindDeep(device, "RouteIconButton") is Transform icon) Object.DestroyImmediate(icon.gameObject);
+                if (rt.Find("TopModeTab") is Transform tab) Object.DestroyImmediate(tab.gameObject);
 
                 // Half on the rim, like keys of the device: the towns near the map's edge stay free.
                 DressZoomButton(FindDeep(device, "ZoomInButton"), buttons, theme.signPlus, P(4f, -6f));
@@ -189,22 +181,6 @@ namespace TrainIdle.EditorTools
                 }
                 LineSwitchView lines = EnsureLineSwitch(device);
 
-                // Money plate.
-                if (rt.Find("TopModeTab") is RectTransform tab)
-                {
-                    Place(tab, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), P(-1.5f, 0f), P(148f, 14f));
-                    tab.SetAsLastSibling();
-                    SetSprite(tab, theme.namePlate, true);
-                    Text money = tab.GetComponentInChildren<Text>(true);
-                    money.text = "$0   +$0/min";
-                    Style(money, Normal, theme.textOnPlate, TextAnchor.MiddleCenter, face: Face.Head);
-                    Stretch(money.rectTransform, P(2f, 2f), P(-1f, -1f));
-                    money.OneLine(cut: true);
-                    Button tabBtn = tab.GetComponent<Button>();
-                    PlainButton(tabBtn, tab.GetComponent<Image>());
-                    AddHoverRing(tab.gameObject);
-                }
-
                 AddCornerParts(rt);
                 DressMapLayers(screen);
                 foreach (MapStationPinView pin in root.GetComponentsInChildren<MapStationPinView>(true)) DressPin(pin);
@@ -214,7 +190,7 @@ namespace TrainIdle.EditorTools
                 if (view != null)
                 {
                     view.ConfigureLineSprites(theme.mapTrackLine, theme.mapRouteHighlight);
-                    view.ConfigureMarkers(theme.badgeSmall != null ? theme.badgeSmall : theme.badge, P(7f), P(7f, 7f), 1f);
+                    view.ConfigureMarkers(theme.badge, P(7f), P(7f, 12f), 1f);
                     view.ConfigureDevice(rim, badgeImg, title);
                     view.ConfigureLineSwitch(lines);
                     SerializedObject so = new SerializedObject(view);
@@ -473,6 +449,7 @@ namespace TrainIdle.EditorTools
 
             UiButton a = MakeButton("ButtonA", rt, "Action", big: false);
             Place((RectTransform)a.transform, rightLow, rightLow, rightLow, P(-3f, pad), P(41f, 14f));
+            AddViewSign(a);
             UiButton b = MakeButton("ButtonB", rt, "Other", big: false);
             Place((RectTransform)b.transform, rightLow, rightLow, rightLow, P(-45f, pad), P(41f, 14f));
 
@@ -493,6 +470,7 @@ namespace TrainIdle.EditorTools
             row.ConfigureSizes(U, P(height), P(20f), titleLine, P(3f), P(iconSlot), P(6f), P(20f), P(125f), P(16f));
             row.ConfigureButtons(P(36f), P(28f), P(72f));
             row.ConfigureTooltip(go.AddComponent<UiTooltipTarget>());
+            AddMark(row);
             // What an ordinary row shows: icon, texts, bar, one button.
             b.gameObject.SetActive(false);
             toggle.gameObject.SetActive(false);
@@ -546,7 +524,7 @@ namespace TrainIdle.EditorTools
             return rt;
         }
 
-        /// <summary>Square kit button (24 × 25 art pixels) with an 18 × 18 icon centred on its face, and a badge.</summary>
+        /// <summary>Square kit button (24 × 25 art pixels) with an 18 × 18 icon centred on its face, and an exclamation mark.</summary>
         private static WidgetRailButton MakeRailButton(string name, RectTransform parent, WidgetPanelId id, Sprite iconSprite, Vector2 pos)
         {
             Image bg = MakeImage(name, parent, theme.squareButton.normal, true, raycast: true);
@@ -559,15 +537,12 @@ namespace TrainIdle.EditorTools
             icon.preserveAspect = true;
             UiPressNudge nudge = AddNudge(bg.gameObject, btn, icon.rectTransform);
 
-            Image badge = MakeImage("Badge", bg.rectTransform, theme.badge, true);
-            Place(badge.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), P(1f, 1f), P(11f, 11f));
-            Text badgeText = MakeText("Label", badge.rectTransform, "!", Normal, theme.textLight, TextAnchor.MiddleCenter, face: Face.Head);
-            Stretch(badgeText.rectTransform, P(0f, 1f), P(0f, 1f));
-            badgeText.OneLine(cut: false);
+            Image badge = MakeImage("Badge", bg.rectTransform, theme.badge, false);
+            Place(badge.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), P(1f, 1f), P(7f, 16f));
             badge.gameObject.SetActive(false);
 
             WidgetRailButton rb = bg.gameObject.AddComponent<WidgetRailButton>();
-            rb.Configure(id, btn, bg, nudge, theme.squareButton, badge.gameObject, badgeText, P(11f));
+            rb.Configure(id, btn, bg, nudge, theme.squareButton, badge.gameObject);
             if (id == WidgetPanelId.None)
             {
                 // Free slot for a later feature: visible but inert.
@@ -612,7 +587,7 @@ namespace TrainIdle.EditorTools
         }
 
         /// <summary>Upper end of the two lever tracks, from the panel's top (art pixels).</summary>
-        private const float LeverTop = 32f;
+        private const float LeverTop = 14f;
 
         /// <summary>The slider on top: how worn out the train is, and the percent (or what a lever does) under it.</summary>
         private static void DressWear(ControlPanelView view, RectTransform panel)
@@ -620,7 +595,7 @@ namespace TrainIdle.EditorTools
             Vector2 topLeft = new Vector2(0f, 1f);
             Transform old = panel.Find("WearBar");
             Image bar = old != null ? old.GetComponent<Image>() : MakeImage("WearBar", panel, theme.barEmpty, true);
-            if (old == null) Place(bar.rectTransform, topLeft, topLeft, topLeft, P(4f, -3f), P(36f, 3f));
+            if (old == null) Place(bar.rectTransform, topLeft, topLeft, topLeft, P(4f, -81f), P(36f, 5f));
             bar.raycastTarget = true; // for the tooltip
             bar.raycastPadding = new Vector4(-4f, -4f, -4f, -4f) * U;
 
@@ -644,7 +619,7 @@ namespace TrainIdle.EditorTools
 
             Transform oldText = panel.Find("Readout");
             Text text = oldText != null ? oldText.GetComponent<Text>() : MakeText("Readout", panel, "Worn 50%", Normal, theme.textLight, TextAnchor.MiddleCenter, Ink.Edge);
-            if (oldText == null) Place(text.rectTransform, topLeft, topLeft, topLeft, P(1f, -8f), P(42f, 9f));
+            if (oldText == null) Place(text.rectTransform, topLeft, topLeft, topLeft, P(1f, -86f), P(42f, 9f));
             text.OneLine(cut: false);
 
             UiTooltipTarget tip = bar.GetComponent<UiTooltipTarget>();
@@ -661,7 +636,7 @@ namespace TrainIdle.EditorTools
                 if (panel.Find(name) is Transform old) return old.GetComponent<Button>();
                 Image img = MakeImage(name, panel, theme.leverReset.normal, false, raycast: true);
                 Vector2 topLeft = new Vector2(0f, 1f);
-                Place(img.rectTransform, topLeft, topLeft, new Vector2(0.5f, 1f), P(middle, -87f), P(12f, 15f));
+                Place(img.rectTransform, topLeft, topLeft, new Vector2(0.5f, 1f), P(middle, -66f), P(12f, 15f));
                 Button b = img.gameObject.AddComponent<Button>();
                 SwapSprites(b, img, theme.leverReset);
                 img.gameObject.AddComponent<UiTooltipTarget>().Text = help;
@@ -868,9 +843,10 @@ namespace TrainIdle.EditorTools
             if (panel is ShopPanel shop) AddShopTabs(rt, shop, left, BuildShopCardPrefab());
             if (panel is ProfilePanel profile) AddProfileTabs(rt, profile, rowPrefab);
             if (panel is RoutePanel route) AddRouteMode(left.transform, route);
-            if (panel is FleetPanel fleet) AddParts(fleet, right, BuildPartCardPrefab());
+            if (panel is FleetPanel fleet) { AddParts(fleet, right, BuildPartCardPrefab()); AddLineName(fleet, left); AddFleetBottom(fleet); }
             FinishPanel(rt, panel, title, close, left, right, handle);
             SizeWindow(rt, spec);
+            if (spec.Name == "Profile") RoomForMarks(rt);
             SavePrefab<RectTransform>(rt.gameObject, PanelPrefabPath(spec.Name));
         }
 
@@ -1247,7 +1223,7 @@ namespace TrainIdle.EditorTools
             template.gameObject.SetActive(false);
 
             TechTreeGridView view = grid.gameObject.AddComponent<TechTreeGridView>();
-            view.Configure(scroll, content, cardPrefab, template, theme.eraFrame, theme.namePlate, U);
+            view.Configure(scroll, content, cardPrefab, template, theme.eraFrame, theme.namePlate, theme.namePlateQuiet, U);
             DressTreeBoard(grid, view);
             AddTreeZoom(grid, view);
 
@@ -1316,6 +1292,7 @@ namespace TrainIdle.EditorTools
             Transform mapView = window.Find("Body/MapView");
             Vector2 bottom = new Vector2(0.5f, 0f);
             UiStepper region = MakeStepper("RegionArrows", mapView, 150f, plate: true);
+            SetSprite((RectTransform)region.transform.Find("Middle/Plate"), theme.namePlateQuiet, true);
             Place((RectTransform)region.transform, bottom, bottom, bottom, P(0f, 7f), P(150f, 17f));
             Transform card = mapView.Find("TownCard");
             if (card != null) region.transform.SetSiblingIndex(card.GetSiblingIndex()); // the card goes over it
@@ -1405,6 +1382,70 @@ namespace TrainIdle.EditorTools
                 big ? theme.buttonMain : default, theme.buttonOff, theme.textLight, theme.textOff,
                 theme.buttonBuy, theme.textOnBuy, InkMaterial(Ink.Plain, Face.Head));
             return ub;
+        }
+
+        /// <summary>The light look with an eye, for <see cref="UiButtonStyle.View"/>.</summary>
+        private static void AddViewSign(UiButton button) => AddViewSign(button, theme.signView);
+
+        private static void AddViewSign(UiButton button, Sprite sign)
+        {
+            Image eye = button.Label.transform.Find("ViewSign")?.GetComponent<Image>();
+            if (eye == null) eye = MakeImage("ViewSign", button.Label.rectTransform, sign, false);
+            Vector2 middle = new Vector2(0.5f, 0.5f);
+            Place(eye.rectTransform, middle, middle, middle, Vector2.zero, P(sign.rect.width, sign.rect.height));
+            eye.gameObject.SetActive(false);
+            button.ConfigureView(theme.buttonView, eye);
+        }
+
+        /// <summary>Gives the first button of the list rows the look with the eye, without a rebuild. The other row prefabs inherit it.</summary>
+        public static string AddViewButton()
+        {
+            theme = EnsureTheme();
+            EditPrefab(RowPrefabPath, root =>
+            {
+                AddViewSign(root.transform.Find("ButtonA").GetComponent<UiButton>());
+                return true;
+            });
+            AssetDatabase.SaveAssets();
+            return theme.signView != null && theme.buttonView.IsSet ? "done" : "sprites missing";
+        }
+
+        /// <summary>The red exclamation mark over the row's top right corner, like on an app's icon.</summary>
+        private static void AddMark(UiListRow row)
+        {
+            Image mark = (row.transform.Find("Mark") ?? row.transform.Find("Content/Mark"))?.GetComponent<Image>();
+            if (mark == null) mark = MakeImage("Mark", row.transform, theme.badge, false);
+            mark.transform.SetParent(row.transform, false); // over the buttons
+            mark.rectTransform.SetAsLastSibling();
+            Vector2 corner = new Vector2(1f, 1f);
+            Place(mark.rectTransform, corner, corner, corner, P(2f, 3f), P(theme.badge.rect.width, theme.badge.rect.height));
+            mark.gameObject.SetActive(false);
+            row.ConfigureMark(mark.gameObject);
+        }
+
+        /// <summary>The Profile's list doesn't cut off the part of a mark that stands over the edge of its row.</summary>
+        private static void RoomForMarks(Transform panel)
+        {
+            foreach (UnityEngine.UI.RectMask2D mask in panel.Find("Body/LeftColumn").GetComponentsInChildren<UnityEngine.UI.RectMask2D>(true))
+                mask.padding = new Vector4(0f, 0f, -2f, -3f) * U;
+        }
+
+        /// <summary>Gives the list rows their exclamation mark, without a rebuild. The other row prefabs inherit it.</summary>
+        public static string AddRowMark()
+        {
+            theme = EnsureTheme();
+            EditPrefab(RowPrefabPath, root =>
+            {
+                AddMark(root.GetComponent<UiListRow>());
+                return true;
+            });
+            EditPrefab(PanelPrefabPath("Profile"), root =>
+            {
+                RoomForMarks(root.transform);
+                return true;
+            });
+            AssetDatabase.SaveAssets();
+            return "done";
         }
 
         /// <summary>Square kit button with a small sign on it.</summary>

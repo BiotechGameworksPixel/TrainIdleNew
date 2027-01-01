@@ -354,7 +354,7 @@ namespace TrainIdle.EditorTools
 
             CreateOrUpdate<QuestDef>(
                 DataRoot + "/Quests/Quest_TracksideSalvage.asset",
-                "trackside_salvage", "Trackside Salvage", "Gather Scrap Steel. Running trains find some along the way; travel events and contracts give it too.",
+                "trackside_salvage", "Trackside Salvage", "Gather Scrap Steel. Running trains find some along the way; contracts give it too.",
                 overwriteExistingStats,
                 configureStats: so =>
                 {
@@ -484,120 +484,7 @@ namespace TrainIdle.EditorTools
             CreateOrUpdateTrack("Track_Oakridge_Ironvale", "track_oakridge_ironvale", oakridge, ironvale, 6000f, false, overwriteExistingStats);
             CreateOrUpdateTrack("Track_Watchtower_SummitLodge", "track_watchtower_summit", watchtower, summitLodge, 15400f, true, overwriteExistingStats, requiredRailLevel: 2);
 
-            // 9. Random Trackside Travel Events
-            CreateOrUpdate<TravelEventDef>(
-                DataRoot + "/Events/Event_AbandonedSiding.asset",
-                "abandoned_siding", "Abandoned Siding", "An overgrown spur track holds rusted boiler plates beside the ballast.",
-                overwriteExistingStats,
-                configureStats: so =>
-                {
-                    so.FindProperty("selectionWeight").floatValue = 1f;
-                    so.FindProperty("choiceALabel").stringValue = "Pry Loose Steel (-4% Cond)";
-                    so.FindProperty("choiceAMoneyCost").doubleValue = 0d;
-                    so.FindProperty("choiceAConditionCost").floatValue = 0.04f;
-                    so.FindProperty("choiceAMoneyReward").doubleValue = 0d;
-                    SerializedProperty aRew = so.FindProperty("choiceACargoRewards");
-                    aRew.arraySize = 1;
-                    SetResourceAmount(aRew.GetArrayElementAtIndex(0), steel, 2L);
-                    so.FindProperty("choiceAResultText").stringValue = "Pried loose Scrap Steel plates aboard!";
-
-                    so.FindProperty("choiceBLabel").stringValue = "Keep Rolling (+$80)";
-                    so.FindProperty("choiceBMoneyReward").doubleValue = 80d;
-                    so.FindProperty("choiceBCargoRewards").arraySize = 0;
-                    so.FindProperty("choiceBResultText").stringValue = "Kept rolling on schedule (+$80 bonus).";
-                },
-                configureVisualFallbacks: so => SetSpriteIfEmpty(so, "icon", sprites.ResScrapSteel));
-
-            CreateOrUpdate<TravelEventDef>(
-                DataRoot + "/Events/Event_SignalmanWorkshop.asset",
-                "signalman_workshop", "Trackside Signal Box", "A veteran signalman waves a lantern, offering spare brass valve cogs.",
-                overwriteExistingStats,
-                configureStats: so =>
-                {
-                    so.FindProperty("selectionWeight").floatValue = 1f;
-                    so.FindProperty("choiceALabel").stringValue = "Buy Cogs (-$150)";
-                    so.FindProperty("choiceAMoneyCost").doubleValue = 150d;
-                    so.FindProperty("choiceAConditionCost").floatValue = 0f;
-                    so.FindProperty("choiceAMoneyReward").doubleValue = 0d;
-                    SerializedProperty aRew = so.FindProperty("choiceACargoRewards");
-                    aRew.arraySize = 1;
-                    SetResourceAmount(aRew.GetArrayElementAtIndex(0), gears, 2L);
-                    so.FindProperty("choiceAResultText").stringValue = "Bought precision Brass Gears from the signalman!";
-
-                    so.FindProperty("choiceBLabel").stringValue = "Wave & Pass (+$60)";
-                    so.FindProperty("choiceBMoneyReward").doubleValue = 60d;
-                    so.FindProperty("choiceBCargoRewards").arraySize = 0;
-                    so.FindProperty("choiceBResultText").stringValue = "Exchanged line reports with the signalman (+$60).";
-                },
-                configureVisualFallbacks: so => SetSpriteIfEmpty(so, "icon", sprites.ResBrassGears));
-
-            CreateOrUpdate<TravelEventDef>(
-                DataRoot + "/Events/Event_StrandedTimberCart.asset",
-                "stranded_timber_cart", "Stranded Timber Cart", "A broken mule cart sits beside the rails with pine planks and iron fittings.",
-                overwriteExistingStats,
-                configureStats: so =>
-                {
-                    so.FindProperty("selectionWeight").floatValue = 1f;
-                    so.FindProperty("choiceALabel").stringValue = "Load Logs & Scrap";
-                    so.FindProperty("choiceAMoneyCost").doubleValue = 0d;
-                    so.FindProperty("choiceAConditionCost").floatValue = 0f;
-                    so.FindProperty("choiceAMoneyReward").doubleValue = 0d;
-                    SerializedProperty aRew = so.FindProperty("choiceACargoRewards");
-                    aRew.arraySize = 2;
-                    SetResourceAmount(aRew.GetArrayElementAtIndex(0), lumber, 2L);
-                    SetResourceAmount(aRew.GetArrayElementAtIndex(1), steel, 1L);
-                    so.FindProperty("choiceAResultText").stringValue = "Loaded Resin Lumber and Scrap Steel aboard!";
-
-                    so.FindProperty("choiceBLabel").stringValue = "Escort Fee (+$120)";
-                    so.FindProperty("choiceBMoneyReward").doubleValue = 120d;
-                    so.FindProperty("choiceBCargoRewards").arraySize = 0;
-                    so.FindProperty("choiceBResultText").stringValue = "Radioed the depot crew (+$120 fee).";
-                },
-                configureVisualFallbacks: so => SetSpriteIfEmpty(so, "icon", sprites.WorldGroundSalvage));
-
-            CreateOrUpdate<TravelEventDef>(
-                DataRoot + "/Events/Event_Rockslide.asset",
-                "rockslide_ahead", "Rockslide Ahead", "Loose rocks block the line, studded with old iron rail spikes.",
-                overwriteExistingStats,
-                configureStats: so =>
-                {
-                    so.FindProperty("selectionWeight").floatValue = 1f;
-                    so.FindProperty("choiceALabel").stringValue = "Clear It Ourselves (-6% Cond)";
-                    so.FindProperty("choiceAMoneyCost").doubleValue = 0d;
-                    so.FindProperty("choiceAConditionCost").floatValue = 0.06f;
-                    so.FindProperty("choiceAMoneyReward").doubleValue = 0d;
-                    SerializedProperty aRew = so.FindProperty("choiceACargoRewards");
-                    aRew.arraySize = 1;
-                    SetResourceAmount(aRew.GetArrayElementAtIndex(0), steel, 3L);
-                    so.FindProperty("choiceAResultText").stringValue = "Cleared the rocks and kept the iron spikes!";
-                    so.FindProperty("choiceBLabel").stringValue = "Wait for the Crew";
-                    so.FindProperty("choiceBMoneyReward").doubleValue = 0d;
-                    so.FindProperty("choiceBCargoRewards").arraySize = 0;
-                    so.FindProperty("choiceBResultText").stringValue = "Waited for the track crew to clear the line.";
-                },
-                configureVisualFallbacks: so => SetSpriteIfEmpty(so, "icon", sprites.ResScrapSteel));
-
-            CreateOrUpdate<TravelEventDef>(
-                DataRoot + "/Events/Event_StrandedHikers.asset",
-                "stranded_hikers", "Stranded Hikers", "A group of tired hikers waves from the trackside.",
-                overwriteExistingStats,
-                configureStats: so =>
-                {
-                    so.FindProperty("selectionWeight").floatValue = 1f;
-                    so.FindProperty("choiceALabel").stringValue = "Give Them a Lift (+$300)";
-                    so.FindProperty("choiceAMoneyCost").doubleValue = 0d;
-                    so.FindProperty("choiceAConditionCost").floatValue = 0.02f;
-                    so.FindProperty("choiceAMoneyReward").doubleValue = 300d;
-                    so.FindProperty("choiceACargoRewards").arraySize = 0;
-                    so.FindProperty("choiceAResultText").stringValue = "The hikers paid their fare (+$300).";
-                    so.FindProperty("choiceBLabel").stringValue = "Radio the Ranger (+$60)";
-                    so.FindProperty("choiceBMoneyReward").doubleValue = 60d;
-                    so.FindProperty("choiceBCargoRewards").arraySize = 0;
-                    so.FindProperty("choiceBResultText").stringValue = "The ranger thanked you with a tip (+$60).";
-                },
-                configureVisualFallbacks: so => SetSpriteIfEmpty(so, "icon", sprites.WorldGroundSalvage));
-
-            // 10. GameBalance
+            // 9. GameBalance
             bool isNewBalance = false;
             GameBalance balance = AssetDatabase.LoadAssetAtPath<GameBalance>(BalancePath);
             if (balance == null)
@@ -626,9 +513,6 @@ namespace TrainIdle.EditorTools
                 balance.wearPerDistanceUnit = 0.000011f;
                 balance.wornThreshold = 0.75f;
                 balance.speedLossPerConditionLost = 0.5f;
-                balance.autoRepairUnlockedAtStart = false; // Manager Lv.4
-                balance.travelEventIntervalSeconds = 150f;
-                balance.travelEventExpirySeconds = 60f;
                 balance.salvageTravelSecondsPerRoll = 60f;
                 balance.newLineBonusPeak = 1.0f;
                 balance.newLineBonusSeconds = 10800f;

@@ -22,8 +22,6 @@ namespace TrainIdle.EditorTools
         public float checkInMinutes = 20f;
         [Tooltip("Extra early check-ins (minutes between them) for the first hour, like a new player exploring.")]
         public float firstHourCheckInMinutes = 3f;
-        [Tooltip("Answers travel events when glancing.")]
-        public bool answersEvents = true;
         public int days = 7;
         [Tooltip("Build paths in the order the points are spent (\"tour\", \"tour\", \"city\"...). Empty = never spends a point, and then Tier 4 stays closed.")]
         public string[] build = { "freight", "freight", "freight", "freight", "freight" };
@@ -52,7 +50,7 @@ namespace TrainIdle.EditorTools
 
         public static PlaytestProfile WidgetWorker => new PlaytestProfile();
         public static PlaytestProfile Engaged => new PlaytestProfile { name = "Engaged", liveHoursPerDay = 12f, checkInMinutes = 6f, firstHourCheckInMinutes = 1f };
-        public static PlaytestProfile Casual => new PlaytestProfile { name = "Casual", liveHoursPerDay = 6f, checkInMinutes = 90f, firstHourCheckInMinutes = 10f, answersEvents = false };
+        public static PlaytestProfile Casual => new PlaytestProfile { name = "Casual", liveHoursPerDay = 6f, checkInMinutes = 90f, firstHourCheckInMinutes = 10f };
     }
 
     /// <summary>
@@ -356,22 +354,12 @@ namespace TrainIdle.EditorTools
             {
                 Report.CheckIns++;
                 int actions = 0;
-                if (p.answersEvents)
-                {
-                    TrainState first = ctx.Fleet.Trains.FirstOrDefault();
-                    if (first != null)
-                    {
-                        if (ctx.Encounters.CurrentEvent.IsActive && ctx.Encounters.TryResolveTravelEvent(first.id, true, out _)) actions++;
-                    }
-                }
-
                 foreach (QuestDef q in ctx.Quests.GetActiveAndClaimableQuests().ToList())
                     if (ctx.Quests.CanClaim(q) && ctx.Quests.TryClaim(q, out _)) actions++;
 
                 foreach (TrainState t in ctx.Fleet.Trains)
                 {
                     if (!t.autoStoreMaterialsAtStop) ctx.Fleet.SetAutoStoreMaterials(t.id, true);
-                    if (ctx.Fleet.AutoRepairUnlocked && !t.autoRepair) { ctx.Fleet.SetAutoRepair(t.id, true); actions++; }
                 }
 
                 actions += DoBuild();
@@ -578,6 +566,9 @@ namespace TrainIdle.EditorTools
                 if (best == null) return 0;
                 LocomotiveDef old = ctx.Fleet.GetLocomotive(line);
                 if (!ctx.Fleet.TryReplaceLocomotive(line.id, best, out _)) return 0;
+                // The bot doesn't keep spares.
+                foreach (SpareLocomotive s in ctx.Fleet.SpareLocomotives.ToList()) ctx.Fleet.TrySellSpare(s);
+                foreach (WagonState w in ctx.Fleet.SpareWagons.ToList()) ctx.Fleet.TrySellSpare(w);
                 Mark($"swap:{line.id}:{best.Id}", $"Swapped {old?.DisplayName} → {best.DisplayName} on {line.name}");
                 Mark($"loco:{best.Id}", $"First {best.DisplayName} built");
                 DoWagons(line);
@@ -640,7 +631,7 @@ namespace TrainIdle.EditorTools
                 TrainState c = new TrainState
                 {
                     id = 90000 + t.id, sketchOf = t.id, name = "probe", locomotiveId = t.locomotiveId, locomotiveLevel = t.locomotiveLevel,
-                    autoRepair = t.autoRepair, autoStoreMaterialsAtStop = true, route = route.Clone(),
+                    autoStoreMaterialsAtStop = true, route = route.Clone(),
                 };
                 foreach (WagonState w in wagons) c.wagons.Add(new WagonState { defId = w.defId, level = w.level });
                 return c;

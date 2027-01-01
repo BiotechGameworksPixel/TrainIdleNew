@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>TrainIdle tier climb</title>
+<meta name="claude:search" content="Calculated progression plan for a train idle game: mastering a tier on one train makes all others quick and cheap to follow, researches run overnight, builds open tier by tier, and the whole game takes weeks. Charts compare players, rushing, builds and research times. Also known as a pacing curve, staircase graph or balance simulation.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--soft:light-dark(#5c5c5c,#a8a8a8);--rule:light-dark(#dcdcdc,#3a3a3a);--sign:#12406e;
+--one:light-dark(#f47230,#e76624);--two:light-dark(#257de0,#338ced);--tour:light-dark(#f2a600,#d28e05);--valley:light-dark(#00b894,#00a888);--all:light-dark(#9a9a9a,#7d7d7d);--up:light-dark(#6a4ce2,#9887ef);--next:var(--ink);--pick:light-dark(#e8f0f9,#26313d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
+header,section,footer{padding:clamp(28px,4vw,52px) max(5vw,16px)}
+header>*,section>*,footer>*{max-width:1180px;margin-inline:auto}
+header{background:var(--sign);color:#fff;padding-bottom:0}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;margin-block:0 14px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:800;margin-block:0 8px;text-wrap:balance}
+p{margin-block:0 16px}p span{display:block;max-width:68ch}
+header img{display:block;width:198px;height:114px;image-rendering:pixelated;transform:translateY(3px);margin-left:max(0px,(100% - 1180px)/2)}
+section+section{border-top:1px solid var(--rule)}
+.map{padding-top:0;border-top:6px solid var(--ink)}
+svg{display:block;width:100%}svg text{font:14px Overpass,"Segoe UI",sans-serif;fill:var(--ink)}svg .b{font-weight:800}svg .s{fill:var(--soft);font-size:13px}
+small,.note{font-size:14px;color:var(--soft)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;margin-bottom:10px}.key i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.g{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:0 12px;align-items:center;font-size:15px;line-height:1.2}
+.g>div{position:relative;height:28px;background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 20%)}
+.g>div i{position:absolute;top:6px;height:16px;border-radius:3px}.g>div b{position:absolute;top:5px;font-size:13px;font-weight:600;white-space:nowrap;padding-inline:5px}
+#pairs{row-gap:0}#pairs>:nth-child(4n+1),#pairs>:nth-child(4n+2){margin-top:12px}.g .ax{height:24px;background:none}.ax em{position:absolute;font-style:normal;font-size:13px;color:var(--soft);top:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-bottom:1px solid var(--rule)}thead th{font-size:19px;font-weight:800;border-bottom:3px solid var(--ink)}tbody th{font-weight:600;color:var(--soft)}
+td b{display:block;font-size:22px;line-height:1.2}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.g{grid-template-columns:minmax(0,112px) minmax(0,1fr);font-size:14px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--rule)}.stack td,.stack th{display:flow-root;border:0;padding:3px 0}.stack td{padding-left:7em}.stack td::before{content:attr(data-l);float:left;width:6.5em;margin-left:-7em;color:var(--soft)}.stack tbody th{color:var(--ink);font-weight:800}td b{font-size:18px}}
+.bars>div{background:none!important;height:32px!important}.bars>div i{top:7px!important;height:18px!important}.bars>div b{top:7px!important;font-size:14px!important}
+.mix th small{display:block;font-weight:400}@media(min-width:601px){.mix td{width:21%}}.c{display:flex;gap:8px;align-items:center;font-weight:600;line-height:1.2;margin-bottom:6px}.c i{flex:none;width:22px;height:22px;border-radius:4px;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800}
+.t1{background:#cde2f7;color:#12304d}.t2{background:#7fb2e8;color:#0c2238}.t3{background:#2a6fb8;color:#fff}.t4{background:#12406e;color:#fff;box-shadow:0 0 0 1px light-dark(#12406e,#5d8fc2)}.mix td small{display:block;line-height:1.35}
+details{margin-top:14px}summary{cursor:pointer;min-height:32px}.wide{overflow-x:auto}.num th,.num td{padding:6px 14px 6px 0;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}.num thead th{font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:40px;align-items:end;padding-bottom:36px}.hero svg text{fill:#fff}.hero figure{margin:0}figcaption{font-size:14px;color:#cfdcea;margin-top:6px}
+.plot{position:relative}.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--soft);border-radius:4px;padding:6px 10px;font-size:14px;line-height:1.35;white-space:nowrap;display:none;z-index:2}
+.num{max-width:860px}.num td,.num th{white-space:normal}.mat td,.mat th{text-align:center;padding:7px 4px;white-space:nowrap}.mat tbody th,.mat thead th:first-child{text-align:left}.mat .on{font-weight:800}
+.dot{display:inline-block;width:15px;height:15px;border-radius:50%;vertical-align:-2px}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:20px}.pick h3{font-size:19px;margin-block:0 4px}.pick p{font-size:15px;margin-bottom:10px}
+h3{font-weight:800}.head{margin-top:28px}@media(max-width:760px){.hero,.pick{grid-template-columns:minmax(0,1fr)}.hero figure{max-width:250px}}
+#open{min-width:600px}#open .tag{white-space:nowrap}.tree{overflow-x:auto}.tree svg{min-width:900px}.gantt{overflow-x:auto}.gantt svg{min-width:900px}
+.tag{display:inline-block;padding:2px 9px;border-radius:12px;font-size:14px;font-weight:600;margin:2px 4px 2px 0;color:#fff}.tag.off{background:none;color:var(--soft);border:1px dashed var(--soft);font-weight:400}
+.num td.n{white-space:nowrap}.dots{letter-spacing:3px;font-size:12px}
+</style></head><body>
+<header><div class="hero"><div><h1>The first finished train pulls all the others up</h1>
+<p style="margin:0"><span>One train climbs a tier alone. When it has every subtier and the main upgrades, the tier is mastered: its trains earn 35% more and the other lines follow for a fraction of the price. Then comes the slow road to the next tier. This is the third calculation, with your answers in it. Nothing of it is in the game.</span></p></div>
+<figure><svg viewBox="50 20 345 196" role="img" aria-label="Sarp's drawing: three steep climbs with a flat stretch after each"><path d="M57 20V210H395" fill="none" stroke="#fff" stroke-width="2"/><path d="M61 208L97 175L160 164L189 113L263 95L294 42L387 36" fill="none" stroke="#f47230" stroke-width="4"/></svg><figcaption>Your drawing</figcaption></figure></div></header>
+
+<section><h2>About two and a half weeks of progression</h2>
+<p><span>Money per minute for a player who has the game open 9 hours a day. Every line across is ten times the one below. A circle is a mastered tier. The climb before it is one train, the jump after it is the rest of the railway.</span></p>
+<div class="plot" id="main"></div>
+<div class="wide head"><table class="num"><thead><tr><th>Player</th><th>Tier 2</th><th>Tier 3</th><th>Tier 4</th><th>Tier 5</th><th>Everything maxed</th></tr></thead><tbody id="players"></tbody></table></div>
+<p class="note" style="margin-top:12px"><span>Day on which each tier opens. Tier 1 opens after about 25 minutes for everyone. Closed time counts like in the game: full pay for 2 hours, half at 8 hours, nothing after 24.</span></p></section>
+
+<section><h2>Mastering a tier starts the domino</h2>
+<p><span>Tier 4, hour by hour. The first train needs <b id="w1"></b> days and hardly moves the income of five lines. Then every train after it goes straight to the last subtier.</span></p>
+<div class="plot" id="zoom"></div>
+<div class="two head"><div><h3>What each train costs in Tier 4</h3><div class="g bars" id="cost"></div><p class="note" style="margin-top:10px">In hours of the railway's income when it is bought. The first bar is the new tier and all its subtiers together.</p></div>
+<div><h3>What it adds to the whole income</h3><div class="g bars" id="adds"></div></div></div></section>
+
+<section><h2>Steps you feel, between 5 and 15%</h2>
+<p><span>Fourteen upgrades per tier, seven for the locomotives and seven for the wagons. The numbers are for the trains that get them. The first four of each seven and all subtiers belong to the mastery, the other three come after it. Everything in a tier together makes its trains about 13 times better.</span></p>
+<div class="g bars" id="steps"></div></section>
+
+<section><h2>Which build has trains in which tier</h2>
+<p><span>Two builds in Tier 2, three in Tier 3, another three in Tier 4 and all four in Tier 5. Every build leaves out one tier. There it drives the Standard locomotive with its own older wagons, or the player switches for a while. That tier has only two subtiers: less to research, but it pays less.</span></p>
+<div class="wide"><table class="num" style="max-width:none" id="open"></table></div>
+<p class="note" style="margin-top:12px"><span>You count from Tier 0, so your t5 is a new tier after the electric one. It needs its own trains and a name. If that is too much art, its steps can become the end of Tier 4.</span></p></section>
+
+<section><h2>Every column has its own number of subtiers</h2>
+<p><span>The locomotives. A box is a subtier. Arrows between columns show what else has to be researched first, and the small text names a wagon subtier that a box waits for.</span></p>
+<div class="key" id="bkey"></div><div class="tree"><svg id="tree" role="img" aria-label="Research tree of the locomotives: eight columns, five tiers, between one and five subtiers each, with connections"></svg></div>
+<h3 class="head">Wagons</h3><div class="wide"><table class="num mat" style="max-width:none" id="wag"></table></div>
+<p class="note" style="margin-top:12px"><span>Subtiers of each wagon column. The subtiers of a column can share one picture with a mark on it. Then 8 new locomotive pictures are needed. The other 23 kinds and three spare ones exist.</span></p></section>
+
+<section><h2>Long researches run through the night</h2>
+<p><span>Tier 4 for the player with 9 hours a day. Dark stretches are the time the game is closed. Before closing it, the player starts the longest researches, and the queue adds more.</span></p>
+<div class="key"><span><i style="background:var(--two)"></i>Upgrades</span><span><i style="background:var(--tour)"></i>Subtiers</span><span><i style="background:var(--one)"></i>Road to Tier 5</span></div>
+<div class="gantt"><svg id="jobs" role="img" aria-label="Researches in Tier 4 over six days in two slots, the long ones during the nights"></svg></div>
+<div class="wide head"><table class="num"><thead><tr><th></th><th>Shortest</th><th>A subtier</th><th>Longest</th><th>At once</th><th>In the queue</th></tr></thead><tbody id="times"></tbody></table></div>
+<p class="note" style="margin-top:12px"><span>The queue comes from conductor levels: one place at level 4, two at 7, three at 10. The levels have to be moved so they arrive in Tiers 2, 3 and 4. Without a queue this player needs <b id="nq"></b> days more.</span></p></section>
+
+<section><h2>Coming back is worth it</h2>
+<p><span>After a night away this player finds money and finished researches on <b id="nights"></b> mornings.</span></p>
+<div class="two"><div><h3>Finished researches per night</h3><div class="g bars" id="b1"></div></div><div><h3>Money waiting, in hours of income</h3><div class="g bars" id="b2"></div></div></div></section>
+
+<section><h2>Nobody can rush through</h2>
+<p><span>Day on which Tier 5 opens, by how the player goes about it. Skipping the mastery is the slowest way of all. Even with endless money, the researches up to the very end take <b id="rich"></b> days with the game open day and night.</span></p>
+<div class="two"><div><h3>9 hours a day</h3><div class="g bars" id="r1"></div></div><div><h3>Open day and night</h3><div class="g bars" id="r2"></div></div></div>
+<p class="note" style="margin-top:14px"><span>Buying a second train early, before the mastery, costs almost nothing. It is a matter of taste.</span></p></section>
+
+<section><h2>Every build leads once</h2>
+<p><span>Income of the finished railway of each tier, compared with the average of the four builds.</span></p>
+<div class="pick" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))" id="full"></div>
+<div class="wide head"><table class="num" style="max-width:900px"><thead><tr><th>Build</th><th>Tier 3 on day</th><th>Tier 4 on day</th><th>Tier 5 on day</th><th>Maxed on day</th><th>Leaves out</th></tr></thead><tbody id="btab"></tbody></table></div>
+<p class="note" style="margin-top:12px"><span>Player with 9 hours a day who stays with one build. Switching builds is not calculated yet.</span></p></section>
+
+<section><h2>What would change in the game</h2>
+<table class="stack"><thead><tr><th></th><th>Today</th><th>Plan</th></tr></thead><tbody id="rules"></tbody></table></section>
+
+<footer><p class="note"><span>This is a number model, not a playtest. The starting income, the money earned while away, and the steel and gears per train come from the game. All prices, times and bonuses are new and were set to give this shape. The model leaves out repairs, contracts, random events, towns and sectors, and the small level-ups of locomotives and wagons, which fill the quiet stretches. The longest one is a whole day of 9 hours with nothing new, in Tiers 4 and 5. The player looks at the game every 20 minutes. A real playtest can still move all of this.</span></p></footer>
+<script>{
+const D=/*DATA*/,$=i=>document.getElementById(i),cash=v=>'$'+(v>=1e9?+(v/1e9).toFixed(v<1e10?1:0)+'B':v>=1e6?+(v/1e6).toFixed(v<1e7?1:0)+'M':v>=1e3?+(v/1e3).toFixed(v<1e4?1:0)+'K':Math.round(v)),hm=m=>m<60?Math.round(m)+' min':+(m/60).toFixed(m<600?1:0)+' h',day=d=>d<1?Math.round(d*24)+' h':'day\u00a0'+(Math.floor(d)+1);
+const at=(c,m)=>{let r=c[0];for(const p of c){if(p[0]>m)break;r=p}return r[1]},R=['I','II','III','IV','V'];
+const BN={city:['City Lines','var(--two)'],freight:['Freight Baron','var(--one)'],valley:['Special Carrier','var(--valley)'],tour:['Grand Tour','var(--tour)'],'':['Everyone','var(--all)']},four=['city','freight','valley','tour'];
+function chart(id,S,o){const box=$(id);box.innerHTML='<svg role="img"></svg><div class="tip"></div>';const s=box.firstChild,tip=box.lastChild,W=box.clientWidth,n=W<680,H=n?340:o.h||440,l=58,r=10,t=44,b=40,[x0,x1]=o.x,X=m=>l+(m-x0)*(W-l-r)/(x1-x0),
+ f=o.log?v=>Math.log10(v):v=>v,Y=v=>H-b-(f(v)-f(o.lo))*(H-b-t)/(f(o.hi)-f(o.lo));s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.height=H+'px';s.setAttribute('aria-label',o.label);let h='';
+ (o.bands||[]).forEach((m,i)=>{const e=o.bands[i+1];if(e===undefined)return;if(i%2)h+=`<rect x="${X(m)}" y="0" width="${X(e)-X(m)}" height="${H-b}" fill="var(--pick)"/>`;if(i>1)h+=`<text class="b" x="${X(m)+6}" y="20">${n?'T':'Tier '}${i}</text>`});
+ o.ticks.forEach(v=>h+=`<path d="M${l} ${Y(v)}H${W-r}" stroke="var(--rule)"/><text class="s" x="0" y="${Y(v)+4}">${cash(v)}</text>`);
+ const d0=Math.ceil(x0/24),d1=Math.floor(x1/24),st=n?Math.ceil((d1-d0)/4):d1-d0>10?2:1;for(let d=d0;d<=d1;d+=st)h+=`<text class="s" text-anchor="middle" x="${X(d*24)}" y="${H-20}">${d+1}</text>`;h+=`<text class="s" x="${l}" y="${H-3}">Start of day</text>`;
+ S.forEach(q=>h+=`<path d="M${q.c.filter(p=>p[0]>=x0&&p[0]<=x1).map(p=>X(p[0]).toFixed(1)+' '+Y(Math.max(p[1],o.lo)).toFixed(1)).join('L')}" fill="none" stroke="${q.k}" stroke-width="${q.w||2.5}" stroke-linejoin="round"/>`);
+ (o.dots||[]).forEach(d=>h+=`<circle cx="${X(d[0])}" cy="${Y(d[1])}" r="6" fill="var(--bg)" stroke="var(--two)" stroke-width="3"/>`+(n&&!d[3]?'':`<text class="b" x="${X(d[0])-12}" y="${Y(d[1])-8}" text-anchor="end">${d[2]}</text>`));
+ s.innerHTML=h+'<path class="x" stroke="var(--soft)" visibility="hidden"/>';const x=s.querySelector('.x');
+ box.onpointermove=e=>{const px=e.clientX-box.getBoundingClientRect().left,m=Math.min(x1,Math.max(x0,x0+(px-l)*(x1-x0)/(W-l-r)));x.setAttribute('d',`M${X(m)} ${t}V${H-b}`);x.setAttribute('visibility','visible');
+  tip.innerHTML=`<b>Day ${Math.floor(m/24)+1}, hour ${Math.floor(m%24)}</b><br>${cash(at(S[0].c,m))} a minute`;tip.style.display='block';tip.style.top='50px';tip.style.left=Math.min(W-tip.offsetWidth,Math.max(0,px+(px>W/2?-tip.offsetWidth-14:14)))+'px'};
+ box.onpointerleave=()=>{tip.style.display='none';x.setAttribute('visibility','hidden')}}
+const bars=(id,Q,max)=>$(id).innerHTML=Q.map(r=>`<span>${r[0]}</span><div><i style="left:0;width:${Math.min(r[1]/max,1)*72}%;background:${r[2]}"></i><b style="left:${Math.min(r[1]/max,1)*72}%">${r[3]}</b></div>`).join('');
+$('players').innerHTML=[['widget','9 hours a day'],['evening','3 hours a day'],['busy','1.5 hours a day'],['always','Open day and night']].map((p,i)=>`<tr${i?'':' style="background:var(--pick)"'}><th>${p[1]}</th>${[1,2,3,4,5].map(t=>`<td>${day(D.players[p[0]].days[t])}</td>`).join('')}</tr>`).join('');
+const T4=D.trains[3],nth=['Second train','Third train','Fourth train','Fifth train, new line'];$('w1').textContent=(T4.span[0]/24).toFixed(1).replace('.0','');
+bars('cost',[['First train, complete',T4.first,'var(--one)',hm(T4.first)],...T4.rest.map((q,i)=>[nth[i],q[0],'var(--two)',hm(q[0])])],T4.first);
+bars('adds',T4.rest.map((q,i)=>[nth[i],q[1],'var(--two)','+'+q[1]+'%']),75);
+const pc=v=>'+'+Math.round((v-1)*100)+'%';
+bars('steps',[['New locomotive, new tier',55,'var(--one)',pc(D.big[0])],['Its wagons',30,'var(--one)',pc(D.big[1])],['Mastery, all trains of the tier',35,'var(--one)',pc(D.master)],['Locomotive subtier',15,'var(--tour)',pc(D.sub[0])],['Wagon subtier',12,'var(--tour)',pc(D.sub[1])],...D.up.map((u,i)=>[`Upgrade ${i+1}${i<D.core?'':', after the mastery'}`,(u-1)*100,i<D.core?'var(--two)':'var(--all)',pc(u)])],60);
+$('open').innerHTML='<thead><tr><th></th>'+four.map(b=>`<th>${BN[b][0]}</th>`).join('')+'</tr></thead><tbody>'+[1,2,3,4,5].map(t=>`<tr><th>Tier ${t}</th>`+four.map(b=>{const on=D.open[t].includes(b);return `<td>${t==1?'<span class="tag off">first samples</span>':on?`<span class="tag" style="background:${BN[b][1]};color:#111">${D.builds[b].nsub[t]} subtiers</span>`:'<span class="tag off">Standard, 2 subtiers</span>'}</td>`}).join('')+'</tr>').join('')+'</tbody>';
+$('bkey').innerHTML=['',...four].map(b=>`<span><i style="background:${BN[b][1]}"></i>${BN[b][0]}</span>`).join('');
+(()=>{const C=Object.keys(D.loco),W=1180,l=64,cw=(W-l)/C.length,g=27,X=c=>l+cw*(C.indexOf(c)+.5)-22;let y=46,Y0={},h=C.map(c=>`<text class="b" text-anchor="middle" x="${X(c)}" y="18">${c}</text>`).join('');
+ for(let t=1;t<6;t++){Y0[t]=y+26;const m=Math.max(...C.map(c=>(D.loco[c][1][t]||[0])[0]));if(t%2==0)h+=`<rect x="0" y="${y-6}" width="${W}" height="${m*g+32}" fill="var(--pick)"/>`;h+=`<text class="b" x="6" y="${y+30}">Tier ${t}</text>`;y+=m*g+38}
+ const P=(t,c,s)=>[X(c),Y0[t]+(s-1)*g];let L='',B='';
+ D.links.forEach(([a,b])=>{const p=P(...b),q=P(...a),d=p[0]<q[0]?1:-1;const k=q[0]-70*d;L+=`<path d="M${p[0]+9*d} ${p[1]}H${k}C${q[0]-35*d} ${p[1]} ${q[0]-45*d} ${q[1]} ${q[0]-14*d} ${q[1]}" fill="none" stroke="var(--soft)" stroke-width="2"/><path d="M${q[0]-9*d} ${q[1]}l${-8*d} -5v10z" fill="var(--soft)"/>`});
+ C.forEach(c=>{const[b,T]=D.loco[c];let last;for(let t=1;t<6;t++){if(!T[t])continue;const n=T[t][0],p=P(t,c,1);if(last)L+=`<path d="M${p[0]} ${last[1]}V${p[1]}" stroke="${BN[b][1]}" stroke-width="2" stroke-dasharray="2 5"/>`;last=P(t,c,n);L+=`<path d="M${p[0]} ${p[1]}V${last[1]}" stroke="${BN[b][1]}" stroke-width="3"/>`;B+=`<text class="s" text-anchor="middle" x="${p[0]}" y="${p[1]-14}" style="paint-order:stroke;stroke:${t%2?'var(--bg)':'var(--pick)'};stroke-width:5px;font-size:12px">${T[t][1]=='new'?'new picture':T[t][1]}</text>`;
+  for(let s=1;s<=n;s++){const q=P(t,c,s);B+=`<rect x="${q[0]-9}" y="${q[1]-9}" width="18" height="18" rx="4" fill="${BN[b][1]}"/><text text-anchor="middle" x="${q[0]}" y="${q[1]+4}" style="font-size:11px;font-weight:800;fill:#111">${R[s-1]}</text>`}}});
+ D.cross.forEach(([a,w])=>{const q=P(...a);B+=`<text class="s" x="${q[0]+13}" y="${q[1]+4}" style="font-size:12px;paint-order:stroke;stroke:${a[0]%2?'var(--bg)':'var(--pick)'};stroke-width:4px">${w}</text>`});
+ const s=$('tree');s.setAttribute('viewBox',`0 0 ${W} ${y}`);s.innerHTML=h+L+B})();
+$('wag').innerHTML='<thead><tr><th>Column</th><th>Build</th>'+[1,2,3,4,5].map(t=>`<th>Tier ${t}</th>`).join('')+'</tr></thead><tbody>'+Object.entries(D.wagon).map(([c,[b,T]])=>`<tr><th>${c}</th><td style="text-align:left"><i class="dot" style="background:${BN[b][1]}"></i> ${BN[b][0]}</td>${[1,2,3,4,5].map(t=>`<td>${T[t]||''}</td>`).join('')}</tr>`).join('')+'</tbody>';
+(()=>{const J=D.jobs,W=1180,a=Math.floor(Math.min(...J.map(j=>j[0]))/24)*24,z=Math.max(...J.map(j=>j[1])),X=h=>40+(h-a)*(W-44)/(z-a),lane=[0,0];let h='';
+ for(let d=a;d<z;d+=24)h+=`<rect x="${X(d+9)}" y="0" width="${X(Math.min(d+24,z))-X(Math.min(d+9,z))}" height="96" fill="var(--rule)" opacity=".7"/><text class="b" x="${X(d)+4}" y="116">Day ${d/24+1}</text>`;
+ h+='<text class="s" x="0" y="31">Slot 1</text><text class="s" x="0" y="73">Slot 2</text>';
+ J.slice().sort((p,q)=>p[0]-q[0]).forEach(j=>{const i=lane[0]<=j[0]+.02?0:1;lane[i]=j[1];const w=X(j[1])-X(j[0])-2;h+=`<rect x="${X(j[0])+1}" y="${8+i*42}" width="${Math.max(w,2)}" height="36" rx="4" fill="var(--${j[2]=='up'?'two':j[2]=='sub'?'tour':'one'})"><title>${hm((j[1]-j[0])*60)}</title></rect>`+(w>40?`<text text-anchor="middle" x="${X(j[0])+w/2+1}" y="${31+i*42}" style="fill:#111;font-size:13px;font-weight:600">${hm(Math.round(j[1]-j[0])*60)}</text>`:'')});
+ const s=$('jobs');s.setAttribute('viewBox',`0 0 ${W} 122`);s.innerHTML=h})();
+$('times').innerHTML=D.times.map((q,i)=>`<tr><th>Tier ${i+1}</th><td>${hm(q[0])}</td><td>${hm(q[1])}</td><td>${hm(q[2])}</td><td>${D.slots[i+1]}</td><td>${D.queue[i+1]||'none'}</td></tr>`).join('');
+$('nq').textContent=Math.round(D.noqueue.widget[5]-D.players.widget.days[5]);const bk=D.back[5];$('nights').textContent=`${bk[0]} of ${bk[1]}`;
+bars('b1',[2,3,4,5].map(t=>['Tier '+t,D.back[t-1][0],'var(--two)',D.back[t-1][0]]),4);bars('b2',[2,3,4,5].map(t=>['Tier '+t,D.back[t-1][1],'var(--valley)',Math.round(D.back[t-1][1])+' h']),16);
+$('rich').textContent=Math.round(D.rich[5]);
+const HN={focus:'Master a tier first',spread:'Second train early',short:'Skip the late upgrades',lead:'Only one train, ever',rush:'Straight to the next tier'};
+[['r1','widget'],['r2','always']].forEach(([i,p])=>bars(i,Object.keys(HN).map(h=>{const v=D.habits[p][h][4];return[HN[h],v,h=='focus'?'var(--two)':h=='rush'||h=='lead'?'var(--one)':'var(--all)','day '+(Math.floor(v)+1)]}),D.habits.widget.rush[4]));
+$('full').innerHTML=[2,3,4,5].map(t=>{const b=four.slice().sort((x,y)=>D.builds[y].full[t-1]-D.builds[x].full[t-1])[0];return `<div><h3>Tier ${t}: ${BN[b][0]}</h3><div class="g bars" id="fu${t}"></div></div>`}).join('');
+[2,3,4,5].forEach(t=>bars('fu'+t,four.map(k=>[BN[k][0],D.builds[k].full[t-1],BN[k][1],Math.round(D.builds[k].full[t-1]*100)+'%']),1.4));
+$('btab').innerHTML=four.map(k=>`<tr><th>${BN[k][0]}</th>${[2,3,4,5].map(i=>`<td>${day(D.builds[k].widget[i]).replace('day\u00a0','')}</td>`).join('')}<td>Tier ${[2,3,4,5].find(t=>!D.open[t].includes(k))}</td></tr>`).join('');
+$('rules').innerHTML=[['Length','Tier 4 after about ten open hours','Weeks: two with the game always open, four and a half with 1.5 hours a day'],['Inside a tier','One model per column','One to five subtiers per column'],['Other trains','Same price as the first','30%, 25%, 20% and 15% of the first one, once the tier is mastered'],['Mastery','Not there','+35% for all trains of the tier'],['Upgrades','Up to 6 for every single model','14 per tier, 5 to 15% each, shared by all trains of the tier'],['Research','8 minutes to 1.8 hours','Minutes in Tier 1, up to 29 hours in Tier 5'],['Queue','One project can wait','None at first, then up to three through conductor levels'],['Builds','All four from Tier 1','Two in Tier 2, three in Tiers 3 and 4, all in Tier 5'],['Train lines','4 after the first hour, 10 at the end','1 in Tier 0, 5 at the end, each comes with a mastery'],['Steel and gears','54 to 210 for a locomotive','Much more, because tiers last longer: about '+D.mats.slice(1).map(m=>(Math.round(m[1]/50)*50).toLocaleString('en')).join(' / ')+' for the first one in Tiers 2 to 5']].map(r=>`<tr><th>${r[0]}</th><td data-l="Today">${r[1]}</td><td data-l="Plan">${r[2]}</td></tr>`).join('');
+function draw(){const c=D.main.curve,e=D.main.tiers;
+ chart('main',[{c,k:'var(--two)',w:3.5}],{log:1,x:[0,e[6]],lo:200,hi:1e10,ticks:[1e3,1e4,1e5,1e6,1e7,1e8,1e9,1e10],bands:e,dots:D.main.mastered.map((m,i)=>[m,at(c,m),i>1?`Tier ${i+1} mastered`:'']),label:'Income per minute over two and a half weeks: a steep climb in every tier after it is mastered, with a flat stretch before the next tier'});
+ const z=D.zoom,m=z.marks.find(q=>q[1]=='master');chart('zoom',[{c:z.curve,k:'var(--two)',w:3.5}],{h:380,x:[z.curve[0][0],z.curve[z.curve.length-1][0]],lo:0,hi:2.6e8,ticks:[0,5e7,1e8,1.5e8,2e8,2.5e8],dots:[[m[0],at(z.curve,m[0]),'Tier 4 mastered',1]],label:'Income per minute in Tier 4: flat while the first train climbs, then three trains follow at once'})}
+draw();let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!=rw){rw=innerWidth;draw()}});
+}</script></body></html>

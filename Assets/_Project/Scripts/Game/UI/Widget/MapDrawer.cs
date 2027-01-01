@@ -26,7 +26,7 @@ namespace TrainIdle.Game.UI
         [SerializeField] private List<RectTransform> movesAlong = new List<RectTransform>();
         [Tooltip("Grows by what the console gives free.")]
         [SerializeField] private BottomStripWorldView strip;
-        [Tooltip("Seconds the slide takes (Settings ▸ Look ▸ Reduce motion: at once).")]
+        [Tooltip("Seconds the slide takes (Settings ▸ Scenery ▸ Reduce motion: at once).")]
         [SerializeField] private float slideSeconds = 0.35f;
 
         private readonly List<Vector2> rest = new List<Vector2>();

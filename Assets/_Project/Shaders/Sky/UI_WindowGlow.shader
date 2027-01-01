@@ -127,7 +127,7 @@ Shader "TrainIdle/UI/Window Glow"
                 float3 add = 0.0;
                 float cover = 0.0;
                 if (g.z > 0.5)
-                    add = float3(0.0, 0.17, 0.24) * saturate((g.x - 0.45) * 2.0) * min(on, 1.0); // brightest in the middle
+                    add = float3(0.04, 0.06, 0.07) * saturate((g.x - 0.45) * 2.0) * min(on, 1.0); // brightest in the middle
                 else
                 {
                     float2 p = t - _Size.z;
@@ -136,9 +136,9 @@ Shader "TrainIdle/UI/Window Glow"
                         float4 art = _MainTex.SampleLevel(sampler_point_clamp, (p + _SpriteRect.xy) * _MainTex_TexelSize.xy, 0);
                         // Lamplight takes the place of moonlight on the wall.
                         cover = saturate((close * 0.62 + wide * 0.70) * on) * step(0.5, art.a);
-                        add = TI_Out(saturate(TI_In(art.rgb) * float3(1.0, 0.74, 0.46))) * cover;
+                        add = TI_Out(saturate(TI_In(art.rgb) * float3(0.94, 0.76, 0.56))) * cover;
                     }
-                    add += TI_Out(float3(1.0, 0.62, 0.26) * saturate((close * 0.10 + wide * (0.30 + 0.25 * _TIWeather.w)) * on));
+                    add += TI_Out(TI_ROOM_AIR * saturate((close * 0.08 + wide * (0.24 + 0.25 * _TIWeather.w)) * on));
                 }
                 if (g.z > 0.5) add = TI_Out(add);
                 float show = 1.0;

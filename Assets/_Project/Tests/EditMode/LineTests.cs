@@ -41,7 +41,7 @@ namespace TrainIdle.Tests
             public readonly FleetManager Fleet;
             public readonly TrainState Train;
 
-            public Rig(float wearPerLeg = 0.05f, bool autoRepair = false)
+            public Rig(float wearPerLeg = 0.05f)
             {
                 LocomotiveDef loco = Def<LocomotiveDef>("loco");
                 Set(loco, "baseSpeed", 10f);
@@ -80,7 +80,6 @@ namespace TrainIdle.Tests
                 Bal.dockSeconds = 5f;
                 Bal.wagonWearPerSlot = 0f;
                 Bal.wearPerDistanceUnit = wearPerLeg / 1000f;
-                Bal.autoRepairUnlockedAtStart = autoRepair;
                 Fleet = new FleetManager(db, Bal, RailNetwork.FromDatabase(db), Wallet);
                 Fleet.EnsureStarterFleet();
                 Train = Fleet.Trains[0];
@@ -116,11 +115,11 @@ namespace TrainIdle.Tests
         {
             Rig rig = new Rig();
             TrainStats stats = rig.Fleet.GetStats(rig.Train);
-            Assert.AreEqual(20d * 60d, rig.Fleet.GetRestSeconds(stats, 0.4d, false), 1e-3, "the locomotive's own rest time is for 40%");
-            Assert.AreEqual(5d * 60d, rig.Fleet.GetRestSeconds(stats, 0.7d, false), 1e-3);
-            Assert.AreEqual(0d, rig.Fleet.GetRestSeconds(stats, 1d, false));
+            Assert.AreEqual(20d * 60d, rig.Fleet.GetRestSeconds(stats, 0.4d), 1e-3, "the locomotive's own rest time is for 40%");
+            Assert.AreEqual(5d * 60d, rig.Fleet.GetRestSeconds(stats, 0.7d), 1e-3);
+            Assert.AreEqual(0d, rig.Fleet.GetRestSeconds(stats, 1d));
             rig.Train.locomotiveLevel = 5; // +50% speed
-            Assert.AreEqual(20d * 60d / 1.5d, rig.Fleet.GetRestSeconds(rig.Fleet.GetStats(rig.Train), 0.4d, false), 1e-2, "faster trains rest shorter in step");
+            Assert.AreEqual(20d * 60d / 1.5d, rig.Fleet.GetRestSeconds(rig.Fleet.GetStats(rig.Train), 0.4d), 1e-2, "faster trains rest shorter in step");
         }
 
         [Test]
@@ -162,7 +161,7 @@ namespace TrainIdle.Tests
         [Test]
         public void Rest_FineStepsAndOneBigStep_GiveTheSame()
         {
-            Rig fine = new Rig(autoRepair: true), coarse = new Rig(autoRepair: true);
+            Rig fine = new Rig(), coarse = new Rig();
             foreach (Rig r in new[] { fine, coarse }) Assert.IsTrue(r.Fleet.TrySetRoute(r.Train.id, Line(RouteMode.PingPong, "a", "b", "c", "d"), out _));
             for (int i = 0; i < 36000; i++) fine.Fleet.Simulate(0.1d);
             coarse.Fleet.Simulate(3600d);
@@ -193,17 +192,27 @@ namespace TrainIdle.Tests
         }
 
         [Test]
-        public void AutoRepair_HalvesTheRest_ForAFee_AndPaysOff()
+        public void OldSave_WithAutoRepair_RestsNormally_AndPaysNothing()
         {
-            Rig without = new Rig(0.08f), with = new Rig(0.08f, autoRepair: true);
-            Assert.IsTrue(with.Train.autoRepair, "on by itself once unlocked");
-            foreach (Rig r in new[] { without, with }) { r.Wallet.Add(new BigNumber(1e6)); r.Start(RouteMode.PingPong, "a", "b", "c", "d"); }
-            LineEstimate a = without.Fleet.EstimateLine(without.Train), b = with.Fleet.EstimateLine(with.Train);
-            Assert.AreEqual(a.RestSeconds * 0.5d, b.RestSeconds, 1e-3);
-            Assert.Greater(b.RepairPerMinute.ToDouble(), 0d);
-            Assert.Greater(b.NetPerMinute.ToDouble(), a.NetPerMinute.ToDouble());
-            with.Until(() => with.Train.IsResting, "rests");
-            Assert.Greater(with.Train.lifetimeMaintenanceSpent.ToDouble(), 0d);
+            Rig old = new Rig(0.08f), plain = new Rig(0.08f);
+            string json = old.Fleet.Capture().Replace("\"nextTrainId\":", "\"autoRepairUnlocked\":true,\"nextTrainId\":").Replace("\"locomotiveId\":", "\"autoRepair\":true,\"locomotiveId\":");
+            StringAssert.Contains("\"autoRepair\":true", json);
+            StringAssert.Contains("\"autoRepairUnlocked\":true", json);
+            old.Fleet.Restore(json);
+            TrainState train = old.Fleet.Trains[0];
+            old.Wallet.Add(new BigNumber(1e6));
+            plain.Wallet.Add(new BigNumber(1e6));
+            foreach (FleetManager f in new[] { old.Fleet, plain.Fleet })
+                Assert.IsTrue(f.TrySetRoute(f.Trains[0].id, Line(RouteMode.PingPong, "a", "b", "c", "d"), out string why), why);
+            LineEstimate a = old.Fleet.EstimateLine(train), b = plain.Fleet.EstimateLine(plain.Train);
+            Assert.AreEqual(b.RestSeconds, a.RestSeconds, 1e-6);
+            Assert.AreEqual(b.IncomePerMinute.ToDouble(), a.IncomePerMinute.ToDouble(), 1e-6);
+            bool rested = false;
+            for (int i = 0; i < 7200; i++) { old.Fleet.Simulate(1d); plain.Fleet.Simulate(1d); rested |= train.IsResting; }
+            Assert.IsTrue(rested);
+            Assert.AreEqual(0d, train.lifetimeMaintenanceSpent.ToDouble(), "no fee");
+            Assert.AreEqual(plain.Wallet.Money.ToDouble(), old.Wallet.Money.ToDouble(), 1e-3);
+            StringAssert.DoesNotContain("autoRepair", old.Fleet.Capture(), "gone with the next save");
         }
 
         // ------------------------------------------------------------------ What a line earns
@@ -211,11 +220,9 @@ namespace TrainIdle.Tests
         [Test]
         public void Estimate_MatchesWhatTheTrainReallyEarns()
         {
-            foreach (bool autoRepair in new[] { false, true })
             foreach (string line in new[] { "ab", "abc", "abcd", "loop" })
             {
-                Rig rig = new Rig(0.07f, autoRepair);
-                rig.Wallet.Add(new BigNumber(1000d)); // so the first Auto-Repair fee can be paid
+                Rig rig = new Rig(0.07f);
                 if (line == "loop") rig.Start(RouteMode.Loop, "a", "b", "c", "d");
                 else rig.Start(RouteMode.PingPong, Array.ConvertAll(line.ToCharArray(), c => c.ToString()));
                 rig.Until(() => !rig.Train.docked && rig.Train.stopIndex == 0 && rig.Train.condition > 0.99d, "starts a fresh round");
@@ -223,7 +230,7 @@ namespace TrainIdle.Tests
                 double before = rig.Wallet.Money.ToDouble();
                 rig.Fleet.Simulate(e.RoundSeconds * 30d);
                 double perMinute = (rig.Wallet.Money.ToDouble() - before) / (e.RoundSeconds * 30d / 60d);
-                Assert.AreEqual(perMinute, e.NetPerMinute.ToDouble(), perMinute * 0.01d, $"{line}, Auto-Repair {autoRepair}");
+                Assert.AreEqual(perMinute, e.IncomePerMinute.ToDouble(), perMinute * 0.01d, line);
             }
         }
 
@@ -353,6 +360,38 @@ namespace TrainIdle.Tests
             Assert.AreEqual(a.odometer, b.odometer, 1e-6);
             Assert.AreEqual(a.condition, b.condition, 1e-9);
             CollectionAssert.AreEqual(a.route.stops, b.route.stops);
+        }
+
+        // ------------------------------------------------------------------ Names
+
+        [Test]
+        public void Name_IsThePlayers_AndIsSaved()
+        {
+            Rig rig = new Rig();
+            Assert.AreEqual("Train 1", rig.Train.name);
+            Assert.IsTrue(rig.Fleet.RenameLine(rig.Train.id, "  Night   <b>Mail\n "));
+            Assert.AreEqual("Night bMail", rig.Train.name, "no tags, line breaks or double spaces");
+
+            Rig loaded = new Rig();
+            loaded.Fleet.Restore(rig.Fleet.Capture());
+            Assert.AreEqual("Night bMail", loaded.Fleet.Trains[0].name);
+
+            rig.Fleet.RenameLine(rig.Train.id, new string('M', 50));
+            Assert.AreEqual(FleetManager.LineNameLength, rig.Train.name.Length);
+            rig.Fleet.RenameLine(rig.Train.id, "   ");
+            Assert.AreEqual("Train 1", rig.Train.name, "nothing typed: its first name again");
+        }
+
+        [Test]
+        public void Name_OfASaveWithoutOne_IsItsNumber()
+        {
+            Rig rig = new Rig();
+            string save = rig.Fleet.Capture();
+            StringAssert.Contains("\"name\":\"Train 1\",", save);
+            rig.Fleet.Restore(save);
+            Assert.AreEqual("Train 1", rig.Fleet.Trains[0].name, "a save from before renaming");
+            rig.Fleet.Restore(save.Replace("\"name\":\"Train 1\",", ""));
+            Assert.AreEqual("Train 1", rig.Fleet.Trains[0].name);
         }
     }
 }

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using System.Text.RegularExpressions;
 using TrainIdle.Core;
 using TrainIdle.Data;
 using UnityEngine;
@@ -9,7 +10,7 @@ namespace TrainIdle.Game.UI
     public enum ProfileTab { Lines, Manager, Region }
 
     /// <summary>
-    /// Profile (left rail, also the map's money tab), in three tabs. Lines: the money and every train line with what it needs,
+    /// Profile (left rail), in three tabs. Lines: the money and every train line with what it needs,
     /// and the button for a new one. Manager: level, XP and what the next levels bring. Region: welfare progress, the next
     /// unlock and the bonuses of new stations. One line in full is in the <see cref="FleetPanel"/>.
     /// </summary>
@@ -74,17 +75,11 @@ namespace TrainIdle.Game.UI
         {
             if (left == null) return;
             FleetManager fleet = ctx.Fleet;
-            BigNumber gross = BigNumber.Zero, repair = BigNumber.Zero;
-            foreach (TrainState t in fleet.Trains)
-            {
-                gross += fleet.EstimateIncomePerMinute(t);
-                repair += fleet.EstimateMaintenanceCostPerMinute(t);
-            }
-            BigNumber net = gross > repair ? gross - repair : BigNumber.Zero;
+            BigNumber income = fleet.EstimateFleetIncomePerMinute();
 
             left.SetHeader($"${ctx.Wallet.Money}");
             left.ShowBar(false);
-            left.SetInfo($"{Stat.Income(net)}\n{Stat.Plain($"{fleet.Trains.Count}/{fleet.MaxTrains} train lines")}");
+            left.SetInfo($"{Stat.Income(income)}\n{Stat.Plain($"{fleet.Trains.Count}/{fleet.MaxTrains} train lines")}");
 
             left.BeginRows();
             foreach (TrainState t in fleet.Trains)
@@ -96,19 +91,18 @@ namespace TrainIdle.Game.UI
                 LineEstimate e = fleet.EstimateLine(t);
 
                 StringBuilder sub = new StringBuilder();
-                if (e.IsValid) sub.Append(Stat.Income(e.NetPerMinute)).Append('\n');
-                sub.Append(flags != TrainAttention.None ? TrainAttentionRules.Describe(flags) : UiFormat.TrainStatus(ctx, t));
+                if (e.IsValid) sub.Append(Stat.Income(e.IncomePerMinute)).Append('\n');
+                bool needs = TrainAttentionRules.NeedsPlayer(flags); // what it needs stands in the Fleet manager
+                if (!needs) sub.Append(Regex.Replace(UiFormat.TrainStatus(ctx, t), " (• .*)$", " <nobr>$1</nobr>")); // the time stays in one piece
 
-                UiListRow row = left.AddRow()
+                left.AddRow()
                     .SetIcon(loco != null ? (loco.Icon != null ? loco.Icon : loco.SideViewSprite) : null)
-                    .SetText(t.name, sub.ToString())
-                    .SetButtonA("Open", () => { fleet.SelectTrain(line.id); Hud?.OpenPanel(WidgetPanelId.Fleet); }, true, UiButtonStyle.Accent)
+                    .SetMark(needs)
+                    .SetText(t.name, sub.ToString().TrimEnd('\n'))
+                    .SetKey(needs ? "needs" : shown ? "shown" : "line")
+                    .SetButtonA("Show", () => { fleet.SelectTrain(line.id); RefreshNow(); }, true, UiButtonStyle.View, chosen: shown)
+                    .SetButtonB("Fleet", () => { fleet.SelectTrain(line.id); Hud?.OpenPanel(WidgetPanelId.Fleet); }, true, UiButtonStyle.Accent)
                     .SetState(shown || TrainAttentionRules.IsUrgent(flags));
-                if (LineFix.TryGet(Hud, ctx, line, flags, out string label, out System.Action fix))
-                    row.SetKey("needs").SetButtonB(label, () => { fix(); RefreshNow(); }, true, UiButtonStyle.Accent);
-                else if (!shown)
-                    row.SetKey("line").SetButtonB("Show", () => { fleet.SelectTrain(line.id); RefreshNow(); }, true, UiButtonStyle.Secondary);
-                else row.SetKey("shown");
             }
             bool free = fleet.Trains.Count < fleet.MaxTrains;
             string more = free ? null : MoreLines(ctx);

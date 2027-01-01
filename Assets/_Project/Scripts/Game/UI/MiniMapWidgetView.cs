@@ -30,8 +30,6 @@ namespace TrainIdle.Game.UI
         [SerializeField] private Sprite routeHighlightSprite;
 
         [Header("Device Frame & Controls")]
-        [SerializeField] private UnityEngine.UI.Button topModeTabButton;
-        [SerializeField] private TMP_Text topTabLabel;
         [SerializeField] private UnityEngine.UI.Image deviceFrameImage;
         [SerializeField] private UnityEngine.UI.Image mapScreenImage;
         [SerializeField] private UnityEngine.UI.Image zoomBadgeImage;
@@ -54,10 +52,11 @@ namespace TrainIdle.Game.UI
         [SerializeField] private List<MapStationPinView> preplacedStationPins = new List<MapStationPinView>();
         [SerializeField] private RectTransform trainMarker;
         [SerializeField] private UnityEngine.UI.Image trainMarkerImage;
-        [Tooltip("Small badge drawn above trains that need attention (worn, no route, overloaded, …). UiTheme ▸ Badge.")]
+        [Tooltip("Exclamation mark drawn above trains that need attention (worn, no route, overloaded, …). UiTheme ▸ Badge.")]
         [SerializeField] private Sprite attentionBadgeSprite;
         [Tooltip("From the middle of the train marker, in UI units.")]
         [SerializeField] private Vector2 attentionBadgeOffset = new Vector2(9f, 11f);
+        [Tooltip("Width. The height follows from the sprite.")]
         [SerializeField] private float attentionBadgeSize = 13f;
 
         [Header("Zoom Layer 3 — Close-Up Telemetry")]
@@ -115,7 +114,6 @@ namespace TrainIdle.Game.UI
         [SerializeField] private Color lockedTrackColor = new Color(1f, 1f, 1f, 0.5f);
         private readonly List<GameObject> dynamicRouteLines = new List<GameObject>();
 
-        private Action onTabClicked;
         private Action<StationDef> onStationClicked;
         private MapZoomState zoomState = MapZoomState.Region;
         private bool callbacksWired;
@@ -128,8 +126,6 @@ namespace TrainIdle.Game.UI
         public void ConfigureSceneReferences(
             MapStationPinView pinPrefab,
             Sprite trackSprite,
-            UnityEngine.UI.Button tabBtn,
-            TMP_Text tabLbl,
             UnityEngine.UI.Image frameImg,
             UnityEngine.UI.Image screenImg,
             UnityEngine.UI.Image badgeImg,
@@ -152,8 +148,6 @@ namespace TrainIdle.Game.UI
         {
             stationPinPrefab = pinPrefab;
             lineSprite = trackSprite;
-            topModeTabButton = tabBtn;
-            topTabLabel = tabLbl;
             deviceFrameImage = frameImg;
             mapScreenImage = screenImg;
             zoomBadgeImage = badgeImg;
@@ -182,10 +176,9 @@ namespace TrainIdle.Game.UI
             routeHighlightSprite = routeHighlight;
         }
 
-        /// <summary>Hooks the top tab (money / profile) and station pin clicks up to the HUD.</summary>
-        public void BindRuntimeCallbacks(Action tabClickedCallback, Action<StationDef> stationClickedCallback)
+        /// <summary>Hooks station pin clicks up to the HUD.</summary>
+        public void BindRuntimeCallbacks(Action<StationDef> stationClickedCallback)
         {
-            onTabClicked = tabClickedCallback;
             onStationClicked = stationClickedCallback;
             WireButtonsOnce();
             PopulateOrBindNetworkGraph();
@@ -207,12 +200,6 @@ namespace TrainIdle.Game.UI
             if (callbacksWired) return;
             callbacksWired = true;
 
-            if (topModeTabButton != null)
-            {
-                topModeTabButton.onClick.RemoveAllListeners();
-                topModeTabButton.onClick.AddListener(() => onTabClicked?.Invoke());
-            }
-
             if (zoomInButton != null)
             {
                 zoomInButton.onClick.RemoveAllListeners();
@@ -230,12 +217,6 @@ namespace TrainIdle.Game.UI
                 globalActiveRegionButton.onClick.RemoveAllListeners();
                 globalActiveRegionButton.onClick.AddListener(() => SetZoomState(MapZoomState.Region));
             }
-        }
-
-        /// <summary>Text on the device's top tab (the HUD shows money and income there).</summary>
-        public void SetTabText(string text)
-        {
-            if (topTabLabel != null && topTabLabel.text != text) topTabLabel.text = text ?? "";
         }
 
         private void PopulateOrBindNetworkGraph()
@@ -1004,7 +985,7 @@ namespace TrainIdle.Game.UI
                 if (train.IsResting) p = (float)(1d - train.restRemaining / train.restTotal);
                 LineEstimate line = ctx.Fleet.EstimateLine(train);
                 closeUpInfoText.SetStats(
-                    $"<b>{train.name}</b>\n{UiFormat.TrainStatus(ctx, train)}\n{Stat.Income(line.NetPerMinute)}");
+                    $"<b>{train.name}</b>\n{UiFormat.TrainStatus(ctx, train)}\n{Stat.Income(line.IncomePerMinute)}");
 
                 if (closeUpProgressBarFill != null)
                     closeUpProgressBarFill.anchorMax = new Vector2(Mathf.Clamp01(p), 1f);
@@ -1016,7 +997,7 @@ namespace TrainIdle.Game.UI
 
         /// <summary>
         /// Size of pins and trains on the small screen (1 = their prefab size), and the "needs attention" badge over a train:
-        /// sprite, size and where it sits (HUD builder).
+        /// sprite, width and where it sits (HUD builder).
         /// </summary>
         public void ConfigureMarkers(Sprite badge, float badgeSize, Vector2 badgeOffset, float markerSize)
         {
@@ -1044,7 +1025,8 @@ namespace TrainIdle.Game.UI
                     rt.anchorMin = trainMarker.anchorMin;
                     rt.anchorMax = trainMarker.anchorMax;
                     rt.pivot = new Vector2(0.5f, 0.5f);
-                    rt.sizeDelta = new Vector2(attentionBadgeSize, attentionBadgeSize);
+                    Rect art = attentionBadgeSprite != null ? attentionBadgeSprite.rect : new Rect(0f, 0f, 1f, 1f);
+                    rt.sizeDelta = new Vector2(attentionBadgeSize, attentionBadgeSize * art.height / art.width);
                     UnityEngine.UI.Image img = go.AddComponent<UnityEngine.UI.Image>();
                     img.sprite = attentionBadgeSprite;
                     img.raycastTarget = false;
